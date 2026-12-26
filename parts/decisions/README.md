@@ -7,11 +7,12 @@ It adds `docs/decisions/README.md`. [Read the files first](../../patches/decisio
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
 
 ## 1. Go to the top folder of your project
 
@@ -21,13 +22,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until the line is empty.
-
-```shell
-git status --short -- AGENTS.md
-```
-
-This prints nothing. If not, look as in step 6 and commit that file first.
+You see an empty line. If you see a folder name, go up until you see an empty line.
 
 ## 2. Download the parts next to your project
 
@@ -35,7 +30,7 @@ This prints nothing. If not, look as in step 6 and commit that file first.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and in later commands.
+If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
 
 ## 3. See what will be added
 
@@ -52,7 +47,7 @@ You see:
  create mode 100644 docs/decisions/README.md
 ```
 
-**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong). If a folder in your project is a link to another place, the files land there.
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
 
 ## 4. Add the files
 
@@ -70,9 +65,9 @@ In `AGENTS.md`, add this row to the table under "Where new things go":
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 
-No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
+No such table? Say the same there in your own words. No `AGENTS.md`? Skip this step.
 
-Then run:
+Then choose the file for your next commit:
 
 ```shell
 git add AGENTS.md
@@ -80,25 +75,23 @@ git add AGENTS.md
 
 ## 6. Check the result
 
-This is what your next commit will save:
-
 ```shell
-git --no-pager diff --cached --stat --patch
+git status --short --untracked-files=no
 ```
 
-Only the files from step 3 and `AGENTS.md` may be there, and no earlier change of yours. `git reset -- FILE` takes a file out without changing it.
+You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
 
-Next: commit this.
+Next: commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already keep decisions there.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already keep decisions there. Keep your own page.
+- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
 
 ## Remove it again
 
-Go to the top folder of your project. You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.patch
@@ -106,14 +99,12 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.p
 
 This prints nothing.
 
-If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`.
-
 ```shell
-git --no-pager diff --cached --stat --patch
+git status --short --untracked-files=no
 ```
 
-As in step 6: only the files of this part and `AGENTS.md`. Then commit.
+You see `D`, for deleted, before each file. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 
-Several projects in one repository? Add this part once, at the top. `.parts/decisions.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/decisions.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

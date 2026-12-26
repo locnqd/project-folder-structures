@@ -77,7 +77,7 @@ You see `+ pytest`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and in later commands.
+If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
 
 ## 3. See what will be added
 
@@ -112,7 +112,7 @@ You see:
   ```
 - To leave a part out, delete its name, here and in step 4.
 
-**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -187,8 +187,8 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - `already exists in index`: you did this step before.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
+- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
 - `error` in step 4, although step 3 was fine: some files may be missing. Start over.
 - To start over, begin at step 1 with another name.
 
-To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

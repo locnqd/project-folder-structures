@@ -241,10 +241,6 @@ class Section(NamedTuple):
     step: bool = True
 
 
-class Words(str):
-    """Plain words in a listing, where a str is the name of a file."""
-
-
 def listing(names: Iterable, last: str) -> str:
     names = [f"`{name}`" if type(name) is str else str(name) for name in names]
     return f" {last} ".join(filter(None, [", ".join(names[:-1]), *names[-1:]]))
@@ -305,13 +301,14 @@ def here(names: list[str], eco: str | None, folder: str = "") -> list[Take]:
     ]
 
 
-FREE = f"The files are yours, no credit needed ([MIT-0]({{}}LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass]({RUNS})."
+FREE = f"The files are yours, no credit needed ([MIT-0]({{}}LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass]({RUNS})."
 GIT = "- `git --version` shows a version number. Git keeps the history of your files."
-OUTSIDE = "- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added."
-STOP = "**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong)."
-CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and in later commands.")
-LOOK = "git --no-pager diff --cached --stat --patch"  # the names first, then every change
-OUT = "`git reset -- FILE` takes a file out without changing it."  # "git restore --staged" fails before the first commit
+START = "git status --short --untracked-files=all"
+SAVED = f"- `{START}` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes."
+CHOSEN = "git status --short --untracked-files=no"  # without the loose files of the reader
+OUTSIDE = "- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet."
+STOP = "**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong)."
+CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and later.")
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing."
 
 
@@ -326,50 +323,49 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     fits = [Edit(own_files(patches[take.key])[0], f"In `{own_files(patches[take.key])[0]}`, {say(take, 'fit')}") for take in takes if say(take, "fit")]
     changed = list(dict.fromkeys([*[item.file for item in fits], *blank]))
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
-    touched = list(dict.fromkeys(item["file"] for item in shared))
-    tool = any("<<test_tool_ready>>" in PARTS[take.part].get("needs", "") for take in takes)
-    allowed = listing([Words("the files from step [[look]]"), *touched, *([Words("what the test tool changed")] if tool else [])], "and")
     found = [
         Section("before", "Before you start", [
-            GIT, *needs,
+            GIT, SAVED, *needs,
             *(["- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first."] if alone else []),
         ], step=False),
         Section("top", "Go to the top folder of your project", [
-            Do("git rev-parse --show-prefix", "Open a terminal, the window where you type commands. Go to your project and run:", after="You see an empty line. If you see a folder name, go up until the line is empty."),
-            # The exact path: "git status" alone hides a file in a new folder behind the name of the folder.
-            *([Do(f"git status --short -- {' '.join(touched)}", silent=True, after="If not, look as in step [[check]] and commit that file first.")] if touched else []),
+            Do("git rev-parse --show-prefix", "Open a terminal, the window where you type commands. Go to your project and run:", after="You see an empty line. If you see a folder name, go up until you see an empty line."),
         ]),
         Section("clone", "Download the parts next to your project", [CLONE]),
         Section("look", "See what will be added", [
             Do(f"{APPLY} --check --summary {near}", "This changes nothing:", prints=preview(takes, patches), takes=tuple(takes)),
-            f"{STOP} If a folder in your project is a link to another place, the files land there.",
+            f"{STOP} If a folder of yours is a link, the files land where it leads.",
         ]),
         Section("add", "Add the files", [Do(f"{APPLY} {near}", silent=True, takes=tuple(takes))]),
     ]
     for number, item in enumerate(shared):
         if item["under"]:
-            edit = Edit(item["file"], f"In `{item['file']}`, add this row to the table under \"{item['under']}\":", item["add"], item["under"], after=f"No such table? Say the same in your own words. No `{item['file']}`? Skip this step.")
+            edit = Edit(item["file"], f"In `{item['file']}`, add this row to the table under \"{item['under']}\":", item["add"], item["under"], after=f"No such table? Say the same there in your own words. No `{item['file']}`? Skip this step.")
         else:
             edit = Edit(item["file"], f"Add this at the end of `{item['file']}`, or create the file:", item["add"])
-        found.append(Section(f"shared{number}", f"Add a line to `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then run:")]))
+        found.append(Section(f"shared{number}", f"Add a line to `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then choose the file for your next commit:")]))
     if changed:  # what the reader changes after "git apply --index" has to be chosen again
         found.append(Section("blanks", "Fill in the blanks" if blank else "Make it fit your project", [
             *fits,
             *([Do(f"git grep FILL_ME_IN -- {' '.join(blank)}", "Some words only you know. This shows where they belong:", after=BLANKS)] if blank else []),
-            Do(f"git add {' '.join(changed)}", f"Then choose your changes for the next commit{', without a file that you left out' if one and len(own) > 1 else ''}:"),
+            Do(f"git add {' '.join(changed)}", "Then choose your changes for the next commit:"),
         ]))
     always, perhaps = [item["file"] for item in shared if not item["under"]], [item["file"] for item in shared if item["under"]]
+    also = "".join([
+        f", and `A` or `M` before {listing(always, 'and')}" if always else "",
+        f", and `A` or `M` before {listing(perhaps, 'and')} if you changed it" if perhaps else "",
+    ])
     found.append(Section("check", "Check the result", [
-        Do(LOOK, "This is what your next commit will save:", files=tuple(always), after=f"Only {allowed} may be there, and no earlier change of yours. {OUT}"),
+        Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}."),
         *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.") for take in takes if say(take, "check")],
-        "Next: commit this.",
+        "Next: commit only these files.",
     ]))
     taken = "- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. "
     if one:
         trouble = [taken + (say(one, "exists") or f"Compare it with [the new one](../../{patch_name(*one.key)}) and copy what you miss.")]
         if len(own) > 1:
             trouble += [
-                "  To take the others, leave out that file and the note in `.parts/`, for example:",
+                "  To take the other files of this part, leave out that file and the note in `.parts/`, for example:",
                 Do(f"{APPLY} --exclude={own[0]} --exclude=.parts/{one.part}.toml {near}", takes=tuple(takes), indent=True),
             ]
     else:
@@ -378,11 +374,10 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
-    gone = " ".join(f"If you added a row to `{file}`, take it out and run `git add {file}`." for file in perhaps)
+    gone = "".join(f" If you added a row to `{file}`, take it out and run `git add {file}`." for file in perhaps)
     found.append(Section("remove", "Remove it again", [
-        Do(f"{APPLY} --reverse {near}", "Go to the top folder of your project. You need the folder from step [[clone]] as it was then.", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if len(own) > 1 else "", takes=tuple(takes)),
-        *([gone] if gone else []),
-        Do(LOOK, after=f"As in step [[check]]: only the files of this part{''.join(f' and `{file}`' for file in perhaps)}. Then commit."),
+        Do(f"{APPLY} --reverse {near}", "Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step [[clone]] as it was then.", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if len(own) > 1 else "", takes=tuple(takes)),
+        Do(CHOSEN, after=f"You see `D`, for deleted, before each file.{gone} Then commit."),
         "**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.",
     ], step=False))
     if alone:
@@ -411,7 +406,7 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
         *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): each line that starts with `+` lands in your project."] if one else
           ["It adds these parts:", "", *[f"- [`{take.part}`]({up}{page_name(*take.key)}): {listing(own_files(patches[take.key]), 'and')}" for take in takes]]), "",
         f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.", "",
-        "**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user before you change a file that exists. Commit only if the user told you to.", "",
+        "**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.", "",
     ]
     note = [f"`.parts/{takes[0].part}.toml` is a note of what you took. You can delete it."] if one else []
     root = ["Several projects in one repository? Add this part once, at the top."] if one and PARTS[takes[0].part]["place"] == "root" else []

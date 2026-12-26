@@ -11,11 +11,12 @@ It adds these parts:
 
 No project yet? [Start a new one](../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
 - For `contributing`: Your project takes changes through pull or merge requests.
 - For `security-policy`: You have a private way to receive reports, such as an e-mail address. A public repository on GitHub can offer one: Settings, then Advanced Security, then Enable next to "Private vulnerability reporting". If you choose it, also watch the repository for All Activity or Security alerts, and keep notifications on.
 - For `issue-forms`: Your project is on GitHub with Issues turned on. GitHub shows the forms after they are on your default branch. The forms add the labels `bug` and `enhancement` only if your repository has them.
@@ -28,7 +29,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until the line is empty.
+You see an empty line. If you see a folder name, go up until you see an empty line.
 
 ## 2. Download the parts next to your project
 
@@ -36,7 +37,7 @@ You see an empty line. If you see a folder name, go up until the line is empty.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and in later commands.
+If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
 
 ## 3. See what will be added
 
@@ -59,7 +60,7 @@ You see:
  create mode 100644 .parts/issue-forms.toml
 ```
 
-**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong). If a folder in your project is a link to another place, the files land there.
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
 
 ## 4. Add the files
 
@@ -87,24 +88,22 @@ git add CONTRIBUTING.md SECURITY.md
 
 ## 6. Check the result
 
-This is what your next commit will save:
-
 ```shell
-git --no-pager diff --cached --stat --patch
+git status --short --untracked-files=no
 ```
 
-Only the files from step 3 may be there, and no earlier change of yours. `git reset -- FILE` takes a file out without changing it.
+You see a single `A`, for added, before each file from step 3.
 
-Next: commit this.
+Next: commit only these files.
 
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 5. Then open its page from the list above.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
+- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
 
 ## Remove it again
 
 Remove one part at a time. The page of each part, in the list above, says how.
 
-The files are yours, no credit needed ([MIT-0](../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

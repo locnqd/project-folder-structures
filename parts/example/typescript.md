@@ -7,11 +7,12 @@ It adds `examples/quickstart.ts` and `tests/examples.test.ts`. [Read the files f
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
 - Your project has its code in `src/`, and `src/index.ts` for what users import. If Vitest is missing, run `npm install --save-dev vitest`, then `git status --short`, and `git add` each file it made or changed, but no folder. The test runs the examples that you already have too: make sure that none of them sends or deletes something.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
@@ -23,7 +24,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until the line is empty.
+You see an empty line. If you see a folder name, go up until you see an empty line.
 
 ## 2. Download the parts next to your project
 
@@ -31,7 +32,7 @@ You see an empty line. If you see a folder name, go up until the line is empty.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and in later commands.
+If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
 
 ## 3. See what will be added
 
@@ -49,7 +50,7 @@ You see:
  create mode 100644 tests/examples.test.ts
 ```
 
-**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong). If a folder in your project is a link to another place, the files land there.
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
 
 ## 4. Add the files
 
@@ -61,13 +62,11 @@ This prints nothing.
 
 ## 5. Check the result
 
-This is what your next commit will save:
-
 ```shell
-git --no-pager diff --cached --stat --patch
+git status --short --untracked-files=no
 ```
 
-Only the files from step 3 and what the test tool changed may be there, and no earlier change of yours. `git reset -- FILE` takes a file out without changing it.
+You see a single `A`, for added, before each file from step 3.
 
 Then run:
 
@@ -77,23 +76,23 @@ npx vitest run
 
 You see `passed`.
 
-Next: commit this.
+Next: commit only these files.
 
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Take the other one, so that your examples are tested too.
 
-  To take the others, leave out that file and the note in `.parts/`, for example:
+  To take the other files of this part, leave out that file and the note in `.parts/`, for example:
 
   ```shell
   git --git-dir=.git apply --index --exclude=examples/quickstart.ts --exclude=.parts/example.toml ../template-draft/patches/typescript/example.patch
   ```
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
+- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
 
 ## Remove it again
 
-Go to the top folder of your project. You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/example.patch
@@ -102,10 +101,10 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
 ```shell
-git --no-pager diff --cached --stat --patch
+git status --short --untracked-files=no
 ```
 
-As in step 5: only the files of this part. Then commit.
+You see `D`, for deleted, before each file. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 
@@ -122,4 +121,4 @@ For example, to leave out a file:
 git --git-dir=.git apply --index --directory=packages/ui --exclude=packages/ui/examples/quickstart.ts --exclude=packages/ui/.parts/example.toml ../template-draft/patches/typescript/example.patch
 ```
 
-`.parts/example.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/example.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
