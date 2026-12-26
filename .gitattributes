@@ -1,0 +1,3 @@
+# Patches and the files behind them must reach every system byte for byte.
+*.patch -text
+parts/*/files/** -text

@@ -1,0 +1,48 @@
+diff --git a/.parts/example-python.toml b/.parts/example-python.toml
+new file mode 100644
+index 0000000..85eb5b0
+--- /dev/null
++++ b/.parts/example-python.toml
+@@ -0,0 +1,7 @@
++part = "example-python"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++version = "0c397bfaf5b005a21c71564dfc1f5153dbdeda6f"
++files = [
++    "examples/quickstart.py",
++    "tests/test_examples.py",
++]
+diff --git a/examples/quickstart.py b/examples/quickstart.py
+new file mode 100644
+index 0000000..cc95788
+--- /dev/null
++++ b/examples/quickstart.py
+@@ -0,0 +1,9 @@
++"""Quickstart. Replace the body with the first thing a user would do."""
++
++
++def main() -> None:
++    print("It works")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/test_examples.py b/tests/test_examples.py
+new file mode 100644
+index 0000000..7004eab
+--- /dev/null
++++ b/tests/test_examples.py
+@@ -0,0 +1,14 @@
++"""Runs every example, so that none of them goes stale."""
++
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++EXAMPLES = sorted((Path(__file__).resolve().parents[1] / "examples").glob("*.py"))
++
++
++@pytest.mark.parametrize("example", EXAMPLES, ids=lambda path: path.name)
++def test_example_runs(example):
++    subprocess.run([sys.executable, str(example)], check=True, timeout=60)

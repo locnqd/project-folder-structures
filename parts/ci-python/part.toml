@@ -1,0 +1,7 @@
+id = "ci-python"
+title = "Checks on GitHub, Python"
+what = "Runs the tests on GitHub for every pull request and every push to main."
+place = "root"
+needs = "A `uv.lock` file and pytest as a development dependency."
+check = "sh scripts/check.sh"
+shared = []

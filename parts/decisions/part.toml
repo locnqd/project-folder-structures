@@ -1,0 +1,11 @@
+id = "decisions"
+title = "Decision records"
+what = "One short page per decision that somebody will question later."
+place = "root"
+needs = ""
+check = ""
+
+[[shared]]
+file = "AGENTS.md"
+under = "## Where new things go"
+add = "| A choice that somebody will question later | `docs/decisions/`, see its README |"

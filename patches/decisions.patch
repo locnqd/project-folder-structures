@@ -1,0 +1,29 @@
+diff --git a/.parts/decisions.toml b/.parts/decisions.toml
+new file mode 100644
+index 0000000..190fee1
+--- /dev/null
++++ b/.parts/decisions.toml
+@@ -0,0 +1,6 @@
++part = "decisions"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++version = "b2b3ee9ecd28bdc348036addb6c482a76bc4063d"
++files = [
++    "docs/decisions/README.md",
++]
+diff --git a/docs/decisions/README.md b/docs/decisions/README.md
+new file mode 100644
+index 0000000..a616bbc
+--- /dev/null
++++ b/docs/decisions/README.md
+@@ -0,0 +1,11 @@
++# Decisions
++
++One page per decision that somebody will question later. Name it `YYYY-MM-DD-short-name.md`.
++
++## What a page holds
++1. **Question:** what had to be decided, and what forced it.
++2. **Decision:** what was chosen, in one sentence.
++3. **Reasons:** why, and which other ways were turned down.
++4. **What follows:** what gets easier, what gets harder.
++
++A decision that no longer holds stays. Add a line at its top that links to the new one.

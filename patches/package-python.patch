@@ -1,0 +1,56 @@
+diff --git a/.parts/package-python.toml b/.parts/package-python.toml
+new file mode 100644
+index 0000000..d265321
+--- /dev/null
++++ b/.parts/package-python.toml
+@@ -0,0 +1,7 @@
++part = "package-python"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++version = "657d8be2e80778aeeb9f8db30a6bfe6d90540f12"
++files = [
++    "AGENTS.md",
++    "tests/test_package.py",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..5f64ee9
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,19 @@
++# FILL_ME_IN: name of the package
++
++FILL_ME_IN: one sentence that says what this package does and for whom.
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `uv sync` |
++| Test | `uv run pytest` |
++| Build | `uv build` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code that users import | `src/<package>/` |
++| Test | `tests/test_<module>.py` |
++| Runnable example | `examples/` |
++
++Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.
+diff --git a/tests/test_package.py b/tests/test_package.py
+new file mode 100644
+index 0000000..7c1d214
+--- /dev/null
++++ b/tests/test_package.py
+@@ -0,0 +1,12 @@
++"""First test: the package can be imported under the name in pyproject.toml."""
++
++import importlib
++import tomllib
++from pathlib import Path
++
++
++def test_package_can_be_imported():
++    root = Path(__file__).resolve().parents[1]
++    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
++    name = project["project"]["name"].replace("-", "_").replace(".", "_")
++    assert importlib.import_module(name)
