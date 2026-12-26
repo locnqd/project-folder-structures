@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Is it a security problem? Do not write it here.** Report it in private, as the security policy of this repository says. If there is none, open a blank issue that only asks for a private contact.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Say what you saw. Copy error messages word for word.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      description: The steps, one per line, from the start.
+      placeholder: |
+        1. Run ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version or commit of this project that you use.
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      description: Such as the operating system, the browser or the language version.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Remove passwords, keys and personal data first.
+      render: text

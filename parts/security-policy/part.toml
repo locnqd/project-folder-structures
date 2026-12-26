@@ -1,0 +1,7 @@
+id = "security-policy"
+title = "Security policy"
+what = "`SECURITY.md` tells people how to report a security hole in private and what happens next."
+place = "root"
+needs = "Your project is a public repository on GitHub with Issues turned on. Turn on private reports there: Settings, then Advanced Security, then Enable next to \"Private vulnerability reporting\"."
+check = ""
+shared = []

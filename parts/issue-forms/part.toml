@@ -1,0 +1,7 @@
+id = "issue-forms"
+title = "Issue forms"
+what = "Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know."
+place = "root"
+needs = "Your project is on GitHub with Issues turned on. GitHub shows the forms after they are on your default branch."
+check = ""
+shared = []
