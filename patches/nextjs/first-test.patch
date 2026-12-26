@@ -1,0 +1,40 @@
+diff --git a/.parts/first-test.toml b/.parts/first-test.toml
+new file mode 100644
+index 0000000..822794d
+--- /dev/null
++++ b/.parts/first-test.toml
+@@ -0,0 +1,7 @@
++part = "first-test"
++ecosystem = "nextjs"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "tests/page.test.tsx",
++    "vitest.config.mts",
++]
+diff --git a/tests/page.test.tsx b/tests/page.test.tsx
+new file mode 100644
+index 0000000..13917ba
+--- /dev/null
++++ b/tests/page.test.tsx
+@@ -0,0 +1,9 @@
++import { renderToString } from "react-dom/server";
++import { expect, test } from "vitest";
++import Page from "../app/page";
++
++// First test: the start page can be shown.
++// Vitest cannot show an async page. If yours becomes one, test the functions and components that it uses.
++test("the start page can be shown", () => {
++  expect(renderToString(<Page />)).not.toBe("");
++});
+diff --git a/vitest.config.mts b/vitest.config.mts
+new file mode 100644
+index 0000000..dafc02f
+--- /dev/null
++++ b/vitest.config.mts
+@@ -0,0 +1,6 @@
++import { defineConfig } from "vitest/config";
++
++export default defineConfig({
++  // Understand imports that begin with @/, as tsconfig.json names them.
++  resolve: { tsconfigPaths: true },
++});

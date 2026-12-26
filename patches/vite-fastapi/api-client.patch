@@ -1,0 +1,62 @@
+diff --git a/.parts/api-client.toml b/.parts/api-client.toml
+new file mode 100644
+index 0000000..2a746c9
+--- /dev/null
++++ b/.parts/api-client.toml
+@@ -0,0 +1,7 @@
++part = "api-client"
++ecosystem = "vite-fastapi"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "api/health.py",
++    "web/orval.config.ts",
++]
+diff --git a/api/health.py b/api/health.py
+new file mode 100644
+index 0000000..ee6b854
+--- /dev/null
++++ b/api/health.py
+@@ -0,0 +1,15 @@
++"""Says that the API answers. Also an example: `web/` learns the fields from the type that a path returns."""
++
++from fastapi import APIRouter
++from pydantic import BaseModel
++
++router = APIRouter()
++
++
++class Health(BaseModel):
++    status: str
++
++
++@router.get("/health")
++def read_health() -> Health:
++    return Health(status="ok")
+diff --git a/web/orval.config.ts b/web/orval.config.ts
+new file mode 100644
+index 0000000..f671514
+--- /dev/null
++++ b/web/orval.config.ts
+@@ -0,0 +1,22 @@
++// `npx orval` writes src/api.ts: a function and types for each path of the API. Never change that file by hand.
++import { execFileSync } from 'node:child_process'
++import { fileURLToPath } from 'node:url'
++import { defineConfig } from 'orval'
++
++// Ask the code in ../api for its description (OpenAPI). The API does not have to run.
++const printed = execFileSync(
++  'uv',
++  ['run', 'python', '-c', 'import json, main; print(json.dumps(main.app.openapi()))'],
++  { cwd: fileURLToPath(new URL('../api', import.meta.url)), encoding: 'utf-8' },
++)
++// The description is the last line. Your own code may print something before it.
++const description = JSON.parse(printed.trim().split('\n').at(-1) ?? '')
++
++export default defineConfig({
++  api: {
++    input: { target: description },
++    // The web page asks /api/health, and the API gets /health. While you develop, vite.config.ts does that.
++    // Online, your host has to do the same: send all that begins with /api/ to the API, without the /api.
++    output: { target: 'src/api.ts', client: 'fetch', baseUrl: '/api' },
++  },
++})

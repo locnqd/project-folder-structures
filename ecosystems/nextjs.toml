@@ -1,0 +1,54 @@
+# Everything that the pages need to know about Next.js with npm. Only names of tools, no version numbers.
+name = "Next.js"
+before = ["`npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download). Take the version marked LTS, the one with long-term support."]
+lock = "package-lock.json"
+trouble = [
+    "`running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.",
+    "The app starts with another address than the one on this page: another program uses that address. Open the one that you see.",
+]
+
+[commands]
+install = "npm install"
+start = "npm run dev"
+test = "npx vitest run"
+check = "npm run lint"
+build = "npm run build"
+
+[places]
+code = "`app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own"
+tests = "`tests/NAME.test.tsx`"
+
+# What the command "start" answers: the words are in the page.
+[answer]
+url = "http://localhost:3000"
+shows = "<html"
+say = "You see the start page."
+
+# What the first test needs. May be left out: then the page only names the place of the code.
+[first_test]
+needs = "The start page of your app is in `app/page.tsx`, not in `src/app/`, and is not an `async` function."
+
+# The starter asks for older types of Node.js than Vitest accepts, so the newest ones come along.
+[test_tool]
+name = "Vitest"
+passed = "passed" # the word to look for when all tests pass
+add = "npm install --save-dev vitest @types/node@latest"
+
+# What the part "ci" runs on GitHub. "only_with": these lines run when that file is there.
+[ci]
+setup = ["- uses: actions/setup-node@v7", "  with:", "    node-version: lts/*"]
+run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWithNoTests", "npm run build"]
+
+[ci.only_with]
+"playwright.config.ts" = ["npx --no -- playwright install --with-deps chromium", "npx --no -- playwright test"]
+
+# How a project of this kind starts. The page has made a new empty folder and gone into it.
+# Each choice is in the command, because the starter remembers the answers that somebody gave before.
+[app]
+names = "Use only small letters, digits and `-`."
+start = [
+    { say = "The [official starter](https://nextjs.org/docs/app/api-reference/cli/create-next-app) of Next.js writes the project and installs its packages:", run = "npx --yes create-next-app@latest . --yes --ts --app --no-src-dir --eslint --tailwind --use-npm --no-agents-md --disable-git", sees = "Success!", after = "It also names commands to run next. Do not run those. Go on here." },
+    { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
+    { when = "tests", say = "install Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest @types/node@latest", sees = "added" },
+]
+started = "Next.js also writes a block for coding agents into `AGENTS.md`, or makes that file. Keep the block: it comes back at each start. To stop that, write `agentRules: false,` below `/* config options here */` in `next.config.ts`."

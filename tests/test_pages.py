@@ -54,6 +54,33 @@ class Pages(unittest.TestCase):
         for wanted in ("--directory=web ", "--directory=api ", " api/tests/test_package.py\n", "`first-test` in `web`"):
             self.assertIn(wanted, text)
 
+    def test_two_programs_that_belong_together(self):
+        """One AGENTS.md and one workflow at the top speak of both, each with its folder."""
+        text = PATCHES["agents-file", "vite-fastapi"].decode()
+        for wanted in ("| Test | `web/` | `npx vitest run` |", "| Test | `api/` | `uv run pytest` |", "| Code | `api/main.py` |"):
+            self.assertIn(f"+{wanted}\n", text)
+        steps = re.findall(r"(?m)^\+      - ((?:if|run): .*(?:\n\+        .*)*)", PATCHES["ci", "vite-fastapi"].decode())
+        self.assertGreater(len(steps), 5)
+        for step in steps:
+            self.assertTrue("working-directory: " in step or step.startswith("run: pipx "), step)
+
+    def test_a_row_that_only_one_part_needs(self):
+        """AGENTS.md brings the row of the client, so whoever does not take the client is told to delete it."""
+        [[_, components]] = build.pages_of("app-web-api").items()
+        takes = {take.key: take for take in build.offered(components)}
+        agents, client = takes["agents-file", "vite-fastapi"], takes["api-client", "vite-fastapi"]
+        rows = [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and "npx orval" in item.drop[0]]
+        self.assertEqual([item.when for item in rows], [build.When(every=(agents,), none=(client,))])
+
+    def test_every_program_that_starts_is_asked_and_stopped(self):
+        for name, components in {**build.pages_of("app"), **build.pages_of("app-web-api")}.items():
+            items = dict((section.key, section.items) for section in build.kind_sections(components, PATCHES))["check"]
+            serves = [place for place, item in enumerate(items) if isinstance(item, build.Do) and item.serves]
+            self.assertEqual(len(serves), len([part for part in components if part.start]), name)
+            for place in serves:
+                self.assertIsInstance(items[place + 1], build.Ask, name)
+            self.assertIn("Ctrl and C", "".join(item for item in items[serves[-1]:] if isinstance(item, str)), name)
+
     def test_two_parts_with_the_same_file(self):
         programs = [{"ecosystem": eco, "start": "trial", "folder": eco, "ticked": ["ci"], "listed": []} for eco in ("python", "typescript")]
         with self.assertRaises(build.Wrong):
@@ -62,7 +89,7 @@ class Pages(unittest.TestCase):
     def test_a_set_with_languages(self):
         with mock.patch.dict(build.SETS, {"trial": {"parts": ["first-test", "ci", "decisions"]}}):
             pages = build.set_pages("trial")
-        self.assertEqual(sorted(pages), [f"trial-{eco}" for eco in sorted(build.ECOSYSTEMS)])
+        self.assertEqual(sorted(pages), [f"trial-{eco}" for eco in sorted(build.ECOSYSTEMS) if eco in build.ecosystems_of("ci") and eco in build.ecosystems_of("first-test")])
         self.well_formed(build.part_page("A set", "", pages["trial-python"], PATCHES).decode())
 
     def test_no_page_and_no_part_throws_work_away(self):

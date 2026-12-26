@@ -1,0 +1,54 @@
+id = "e2e"
+title = "Test in a browser"
+what = "A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e."
+place = "root"
+needs = "The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too."
+fit = "check that the command that starts the app and its address are yours."
+fit_file = "playwright.config.ts"
+check = ""
+exists = "You already have such a test, so you do not need this part."
+gone = "Then run `npm uninstall @playwright/test` where you installed it."
+
+[[shared]]
+only = "nextjs"
+file = "AGENTS.md"
+under = "Commands"
+add = "| Test in a browser | `npx playwright test` |"
+
+[[shared]]
+only = "vite-fastapi"
+file = "AGENTS.md"
+under = "Commands"
+add = "| Test in a browser | `web/` | `npx playwright test` |"
+
+[[steps]]
+only = "vite-fastapi"
+say = "go into `web`:"
+run = "cd web"
+silent = true
+
+[[steps]]
+say = "install [Playwright](https://playwright.dev), the tool that runs a browser:"
+run = "npm install --save-dev @playwright/test"
+sees = "added"
+
+[[steps]]
+say = "download the browser:"
+run = "npx playwright install chromium"
+after = "It ends without an error. If the browser is there already, this prints nothing."
+
+[[steps]]
+say = "run the test. It starts the app and stops it again:"
+run = "npx playwright test"
+sees = "passed"
+
+[[steps]]
+say = "choose the files for your next commit:"
+run = "git add package.json package-lock.json"
+alone = true
+
+[[steps]]
+only = "vite-fastapi"
+say = "go back to the top folder:"
+run = "cd .."
+silent = true
