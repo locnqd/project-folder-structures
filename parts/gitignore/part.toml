@@ -1,0 +1,8 @@
+id = "gitignore"
+title = ".gitignore"
+what = "Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit."
+place = "package"
+needs = ""
+check = ""
+exists = "Keep your own `.gitignore`. Add the lines that it does not have yet."
+shared = []

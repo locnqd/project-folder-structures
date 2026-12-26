@@ -1,0 +1,8 @@
+id = "ci"
+title = "Checks on GitHub"
+what = "GitHub runs your tests for every pull request and every push to the main branch. This is called CI."
+place = "root"
+needs = "<<test_tool>> is installed in your project. If it is missing, run `<<test_tool_add>>`. If you have no test yet, the check still passes. Delete the `run:` lines that do not fit your project."
+check = ""
+exists = "Your project already has a check. If it runs your tests, you do not need this part. If not, copy the `run:` lines that it lacks into your own file."
+shared = []

@@ -1,0 +1,31 @@
+diff --git a/.parts/first-test.toml b/.parts/first-test.toml
+new file mode 100644
+index 0000000..59d00bf
+--- /dev/null
++++ b/.parts/first-test.toml
+@@ -0,0 +1,7 @@
++part = "first-test"
++ecosystem = "python"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++version = "bc41e7cbf61c8e0c7588b6f34f6404e47bbd8034"
++files = [
++    "tests/test_package.py",
++]
+diff --git a/tests/test_package.py b/tests/test_package.py
+new file mode 100644
+index 0000000..7c1d214
+--- /dev/null
++++ b/tests/test_package.py
+@@ -0,0 +1,12 @@
++"""First test: the package can be imported under the name in pyproject.toml."""
++
++import importlib
++import tomllib
++from pathlib import Path
++
++
++def test_package_can_be_imported():
++    root = Path(__file__).resolve().parents[1]
++    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
++    name = project["project"]["name"].replace("-", "_").replace(".", "_")
++    assert importlib.import_module(name)

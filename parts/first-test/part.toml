@@ -1,0 +1,8 @@
+id = "first-test"
+title = "First test"
+what = "A small test that passes at once. It checks that your package can be imported."
+place = "package"
+needs = "Your project has its code in <<code>>, and <<test_tool>> is installed. If <<test_tool>> is missing, run `<<test_tool_add>>`."
+check = "<<test>>"
+exists = "You already have a test with that name, so you do not need this part."
+shared = []

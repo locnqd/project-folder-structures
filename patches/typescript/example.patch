@@ -1,0 +1,39 @@
+diff --git a/.parts/example.toml b/.parts/example.toml
+new file mode 100644
+index 0000000..1415523
+--- /dev/null
++++ b/.parts/example.toml
+@@ -0,0 +1,8 @@
++part = "example"
++ecosystem = "typescript"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++version = "ee69f932d7c3166ac5fbdb33485c133c7d5d6f84"
++files = [
++    "examples/quickstart.ts",
++    "tests/examples.test.ts",
++]
+diff --git a/examples/quickstart.ts b/examples/quickstart.ts
+new file mode 100644
+index 0000000..093c1bd
+--- /dev/null
++++ b/examples/quickstart.ts
+@@ -0,0 +1,4 @@
++// Quickstart. Replace the last line with the first thing a user would do.
++import * as thisPackage from "../src/index.ts";
++
++console.log("You can import:", Object.keys(thisPackage).join(", "));
+diff --git a/tests/examples.test.ts b/tests/examples.test.ts
+new file mode 100644
+index 0000000..53a021d
+--- /dev/null
++++ b/tests/examples.test.ts
+@@ -0,0 +1,9 @@
++/// <reference types="vite/client" />
++import { expect, test } from "vitest";
++
++// Runs every example, so that none of them goes stale.
++const examples = import.meta.glob("../examples/*.ts");
++
++test.each(Object.entries(examples))("%s runs", async (_name, run) => {
++  await expect(run()).resolves.toBeDefined();
++});

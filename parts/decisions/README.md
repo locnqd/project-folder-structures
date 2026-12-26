@@ -3,7 +3,11 @@
 
 One short page per decision that somebody will question later.
 
-Starting from nothing? Use [Start a new package](../../kinds/package.md). The commands are the same in PowerShell, bash and zsh.
+It adds `docs/decisions/README.md`. [Read the files first](../../patches/decisions.patch): each line that starts with `+` lands in your project.
+
+Starting from nothing? Use a page from [Start a new project](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
+
+**Coding agents:** run these commands as they are. Ask the user before you change a file that exists. Commit only if the user told you to.
 
 ## Before you start
 
@@ -12,7 +16,7 @@ Starting from nothing? Use [Start a new package](../../kinds/package.md). The co
 
 ## 1. Go to the top folder of your project
 
-Open a terminal, go to your project and run:
+Open a terminal, the window where you type commands. Go to your project and run:
 
 ```shell
 git rev-parse --show-prefix
@@ -33,7 +37,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 This changes nothing:
 
 ```shell
-git apply --check --summary ../template-draft/patches/decisions.patch
+git --git-dir=.git apply --index --check --summary ../template-draft/patches/decisions.patch
 ```
 
 You see:
@@ -50,12 +54,14 @@ You see:
 This prints nothing. That is normal.
 
 ```shell
-git apply ../template-draft/patches/decisions.patch
+git --git-dir=.git apply --index ../template-draft/patches/decisions.patch
 ```
 
-## 5. Add one line to `AGENTS.md`
+## 5. Add lines to files that you share
 
-Your project has its own `AGENTS.md`, so you add this line yourself. If the file has a table under "Where new things go", add this row to it:
+Your project may have these files already, so you add the lines yourself.
+
+In `AGENTS.md`: if the file has a table under "Where new things go", add this row to it:
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
@@ -74,26 +80,22 @@ If there is no such table, or no such file, add this at the end of the file. Cre
 ## 6. Check the result
 
 ```shell
-git status --short -uall
+git status --short
 ```
 
-You see the files from step 3, each with `??` in front. `??` means new and not committed yet.
+You see the files from step 3, each with `A` in front. `A` means added: the file is part of your next commit.
 
 ## If something goes wrong
 
-- `already exists in working directory`: you have a file with that name. Nothing was added. Your file stays as it is. To take the other files of this part, leave that file out, for example:
+- `already exists in working directory` or `already exists in index`: you have a file with that name. Your file stays as it is. You already keep decisions there. Keep your own page.
 
-  ```shell
-  git apply --exclude=docs/decisions/README.md ../template-draft/patches/decisions.patch
-  ```
-
-  Then compare your file with the one in [`parts/decisions/files`](files) and take over by hand what you need.
-- `destination path '../template-draft' already exists`: you downloaded the parts before. Go on with step 3.
+- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
+- `destination path '../template-draft' already exists`: you downloaded the parts before. Get the newest ones with `git -C ../template-draft pull`, then go on with the next step.
 
 ## Remove it again
 
 ```shell
-git apply --reverse ../template-draft/patches/decisions.patch
+git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.patch
 ```
 
 If you changed one of the files, this fails and removes nothing. Delete the files yourself. Their names are in `.parts/decisions.toml`.
@@ -101,4 +103,5 @@ If you changed one of the files, this fails and removes nothing. Delete the file
 ## Good to know
 
 - In a repository with several projects, add it once, at the top.
-- `.parts/decisions.toml` says what you took and in which version. Commit it with the other files.
+- `.parts/decisions.toml` is a note of what you took and in which version. No tool needs it. You can delete it.
+- The files are yours. You need not name or credit this collection ([MIT-0](../../LICENSE)). [See when the commands last passed](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess) on Windows, macOS and Linux; they run every Monday.

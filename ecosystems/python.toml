@@ -1,0 +1,38 @@
+# Everything that the pages need to know about Python. Only names of tools, no version numbers.
+name = "Python"
+before = ["`uv --version` shows a version number. uv installs Python and packages for you. If the command is missing, [install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
+
+[commands]
+install = "uv sync"
+run = "uv run <file>"
+test = "uv run pytest"
+build = "uv build"
+
+[places]
+code = "`src/<package>/`"
+tests = "`tests/test_<module>.py`"
+examples = "`examples/<name>.py`"
+
+[test_tool]
+name = "pytest"
+passed = "passed"  # the word to look for when all tests pass
+add = "uv add --dev pytest"
+
+# What the part "ci" runs on GitHub. pytest ends with 5 when there is no test yet.
+[ci]
+setup = ["- run: pipx install uv"]
+run = ["uv sync --locked", "uv run pytest || test $? -eq 5  # 5: there is no test yet", "uv build"]
+
+# The steps before the parts, for each kind of project. The name to replace is always my-project.
+[package]
+start = [
+    { say = "Create the project. uv makes the folder `my-project` and a Git repository in it:", run = "uv init --lib --author-from none my-project" },
+    { say = "Go into the new folder. Stay there for all steps that follow:", run = "cd my-project" },
+    { say = "Install pytest, the tool that runs the tests:", run = "uv add --dev pytest" },
+]
+notes = [
+    "No tests, so none of `first-test`, `ci` and `example`? Then leave out the last command.",
+    "For a program that people run as a command, write `--package` instead of `--lib`.",
+    "`--author-from none` keeps your Git email address out of `pyproject.toml`.",
+    "`uv init` also writes an empty `README.md`. If you do not want one, add `--no-readme`.",
+]

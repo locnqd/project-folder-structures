@@ -1,0 +1,8 @@
+id = "agents-file"
+title = "AGENTS.md"
+what = "One page that tells coding agents and new people your commands and where new things go."
+place = "package"
+needs = "The page names commands such as `<<install>>` and `<<test>>`. If your project uses others, change them after step 4."
+check = ""
+exists = "Keep your own `AGENTS.md`. Copy only the table rows that it does not have yet."
+shared = []
