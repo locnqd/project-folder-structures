@@ -60,15 +60,15 @@ git switch -c BRANCH_NAME
 You see `Switched to a new branch`. Make your change and test it. Then look at which files changed:
 
 ```shell
-git status
+git status --short --untracked-files=all
 ```
 
-You see the changed and new files.
+You see every changed and new file.
 
-Choose what to send. **Never add a file that holds a secret.** If you want every file in the list, run the next command. If not, run `git add FILE_PATH` for each file that you want. Both print nothing.
+Choose what to send. **Never add a file that holds a secret:** `.env` stays out. Replace `FILE_NAME` with the name of a file from the list. Write more names after it, with a space between. This prints nothing:
 
 ```shell
-git add --all
+git add FILE_NAME
 ```
 
 Save the files as a commit (a saved version). Replace the text between the quotes with what your change does:

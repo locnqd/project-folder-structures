@@ -227,6 +227,24 @@ def try_loose_env() -> None:
     note("loose .env: is as it was", (repo / ".env").read_text() == "KEY=hidden-words\n" and ".env.example" in chosen, str(chosen))
 
 
+def try_contributing() -> None:
+    """Somebody follows the delivered CONTRIBUTING.md with a new folder that holds code and a .env."""
+    page = (ROOT / "parts/contributing/files/CONTRIBUTING.md").read_text(encoding="utf-8")
+    lines = commands(page.split("## Send a change")[1].split("## Remove")[0])
+    look, add = [next(line for line in lines if line.startswith(f"git {word}")) for word in ("status", "add")]
+    repo = own_project(new_folder("contributing change") / "project")
+    commit(repo)
+    (repo / "api").mkdir()
+    (repo / "api" / "main.py").write_text("one = 1\n")
+    (repo / "api" / ".env").write_text("KEY=hidden-words\n")
+    code, out = run(look, repo)
+    note(f"CONTRIBUTING.md: {look} shows each file of a new folder", code == 0 and {"?? api/.env", "?? api/main.py"} <= set(out.splitlines()), out)
+    code, out = run(add.replace("FILE_NAME", "api/main.py"), repo)
+    note(f"CONTRIBUTING.md: {add} chooses that file only", code == 0 and run("git diff --cached --name-only", repo)[1] == "api/main.py", out)
+    for file in [*ROOT.glob("parts/*/files*/**/*.md"), *ROOT.glob("parts/*/*.md"), *ROOT.glob("sets/*.md")]:
+        note(f"{file.relative_to(ROOT).as_posix()}: adds files by name", not re.search(r"git add (--all|-A|\.(\s|`|$))", file.read_text(encoding="utf-8")))
+
+
 def try_ignored() -> None:
     """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
     for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
@@ -651,7 +669,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in build.pages_of_all().items():
