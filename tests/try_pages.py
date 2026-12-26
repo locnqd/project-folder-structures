@@ -259,7 +259,12 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set
     note(f"{label} in {folder}: all files are there and chosen", names(repo) == inside and wanted <= names(repo / folder) and {line for line in status} == {f"A  {name}" for name in inside}, str(status))
 
 
-def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None, inside: str = "") -> None:
+def files_of(take: build.Take) -> set[str]:
+    """What a part brings: its files and its note."""
+    return {f"{take.folder}/{name}" if take.folder else name for name, _ in build.placed(PATCHES[take.key])}
+
+
+def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None, inside: str = "") -> Path | None:
     """Follow the page of a kind from an empty folder to the first commit, as a reader who takes these parts."""
     components, other = build.pages_of_all()[name], other or {}
     sections, label = build.kind_sections(components, PATCHES), f"{name}, {way}"
@@ -280,14 +285,14 @@ def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None
                 if chosen and len([part for part in components if part.eco]) > 1:
                     continue  # a page with several programs says to skip a command without a name
                 note(f"{label}: no command is left without the name of a part", False, item.run)
-                return
+                return None
             line = with_parts(item, chosen)
             if other.get("swap") and section.key == "create":
                 line = line.replace(*other["swap"])
             if section.key == "save" and line == "git add --all":
                 before_commit(label, folder, components, chosen)
             if not follow(label, item, folder, chosen, line):
-                return
+                return None
             if line.startswith("mkdir "):
                 note(f"{label}: stops if the folder exists", run(line, folder)[0] != 0)
             if line.startswith("cd "):
@@ -307,11 +312,44 @@ def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None
                 code, out = run(line, folder)
                 note(f"{label}: {line}", code == 0, out)
     code, out = run("git ls-files", folder)
+    for take in build.offered(components):
+        there = files_of(take) & {*names(folder), *out.splitlines()}
+        note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
     note(f"{label}: only a few files in the commit, and none forgotten", code == 0 and len(out.splitlines()) < 80 and clean(folder), out)
     note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv)/", out), out)
     note(f"{label}: no email address and no blank in the commit", run("git grep -n -e example.invalid -e FILL_ME_IN HEAD", folder) == (1, ""))
     if inside:
         note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir()} <= {inside, "my-project", "template-draft"})
+    return folder
+
+
+def try_later(name: str, components: list[build.Component]) -> None:
+    """Add each part with a test tool to a project that lacks the tool. A fresh copy of the commit has to pass the checks."""
+    project = walk(name, "parts that come later", set())
+    if not project:
+        return
+    run(f"git clone -q {build.SOURCE} {build.NEAR}", project)
+    start = run("git rev-parse HEAD", project)[1].strip()
+    for take in build.offered(components):
+        tool = build.ECOSYSTEMS[take.eco]["test_tool"] if take.eco else {}
+        if "add" not in tool or not {"tests", "test_tool"} & set(build.PARTS[take.part]):
+            continue
+        label, place = f"{name}, {take} later", project / take.folder
+        lines = [tool["add"], f"git add {' '.join(tool['changes'])}"]
+        note(f"{label}: the page names the commands for a missing tool", all(f"`{line}`" in build.say(take, "needs") for line in lines))
+        for line in lines:
+            code, out = run(line, place)
+            note(f"{label}: {line}", code == 0, out)
+        for line in (f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}", 'git commit -q -m "Add a part"'):
+            code, out = run(line, project)
+            note(f"{label}: {line}", code == 0, out)
+        note(f"{label}: nothing is left out of the commit", clean(project), run("git status --short", project)[1])
+        copy = new_folder(f"copy {label}")
+        run(f'git clone -q "{project.as_posix()}" .', copy)
+        for line in build.ECOSYSTEMS[take.eco]["ci"]["run"]:
+            code, out = run(line, copy / take.folder, "bash")  # as on GitHub
+            note(f"{label}, in a fresh copy: {line}", code == 0, out)
+        run(f"git reset -q --hard {start}", project)
 
 
 def before_commit(label: str, folder: Path, components: list[build.Component], chosen: set[build.Take]) -> None:
@@ -403,6 +441,8 @@ def try_choices(name: str, components: list[build.Component], tools: bool) -> No
                 continue  # installs a tool for the whole computer
             code, out = run(line, folder, "bash")  # GitHub runs the lines of a workflow in bash
             trouble += [f"{line}: {out}"] if code else []
+        extra = {file for take in takes if take not in chosen for file in files_of(take)} & names(folder) - {path.relative_to(folder).as_posix() for path in changed}
+        trouble += [f"not taken, but there: {extra}"] if extra else []
         for path, content in changed.items():
             path.unlink() if content is None else path.write_bytes(content)
         run("git status", folder)  # Git looks at the files again, and sees that they are as before
@@ -460,7 +500,7 @@ def main() -> int:
             tasks += ways[1:]
         if "choices" in WHAT:
             (tasks if "kinds" in WHAT else first).append((try_choices, name, components, True))
-            tasks.append((try_choices, name, components, False))
+            tasks += [(try_choices, name, components, False), (try_later, name, components)]
     if "choices" in WHAT:
         tasks.append((try_first_tests,))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:

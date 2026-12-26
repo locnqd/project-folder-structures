@@ -12,8 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status` shows no changes that are not committed, which means saved in Git.
-- Your project has its code in `src/`, and `src/index.ts` for what users import. Vitest is installed. If it is missing, run `npm install --save-dev vitest`. The test runs the examples that you already have too: make sure that none of them sends or deletes something.
+- `git status` shows no changes that are not committed (saved in Git).
+- Your project has its code in `src/`, and `src/index.ts` for what users import. If Vitest is missing, run `npm install --save-dev vitest`, then `git add package.json package-lock.json`. The test runs the examples that you already have too: make sure that none of them sends or deletes something.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project

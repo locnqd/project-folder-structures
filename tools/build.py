@@ -46,7 +46,7 @@ def values(eco: str) -> dict[str, str]:
     places = {"code": "Code", "tests": "Test", "examples": "Runnable example"}
     return {
         **data["commands"], **data["places"], "name": data["name"], "lock": data["lock"],
-        "test_tool_ready": f"{tool['name']} is installed. If it is missing, run `{tool['add']}`." if "add" in tool else "",
+        "test_tool_ready": f"If {tool['name']} is missing, run `{tool['add']}`, then `git add {' '.join(tool['changes'])}`." if "add" in tool else "",
         "command_rows": "\n".join(f"| {names[key]} | `{line}` |" for key, line in data["commands"].items()),
         "place_rows": "\n".join(f"| {places[key]} | {place} |" for key, place in data["places"].items()),
         "passed": data["test_tool"]["passed"],
@@ -317,7 +317,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
     found = [
         Section("before", "Before you start", [
-            GIT, "- `git status` shows no changes that are not committed, which means saved in Git.", *needs,
+            GIT, "- `git status` shows no changes that are not committed (saved in Git).", *needs,
             *(["- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first."] if alone else []),
         ], step=False),
         Section("top", "Go to the top folder of your project", [
@@ -451,7 +451,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         return tuple(take for take in takes if take.folder == folder and any(PARTS[take.part].get(key) for key in keys))
 
     create: list = [
-        Do("git rev-parse --show-toplevel", "Open a terminal, the window where you type commands. Go to the folder where you keep your projects. It must not be inside another project or a Git repository, a folder with a history:",
+        Do("git rev-parse --show-toplevel", "Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:",
            sees="fatal: not a git repository", fails=True, after="Here, that is good. **Stop if you see the name of a folder,** and go to another folder."),
         Do("mkdir my-project", "Make a new folder, with the name of your project instead of `my-project`:", after="**Stop if you see an error:** the name is taken. Choose another."),
         Do("cd my-project", "Go into it, and stay there:" if not several else "Go into it:", silent=True),
@@ -522,13 +522,13 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             *([Section("blanks", "Fill in the blanks", edits)] if edits else []),
         ]
     found.append(Section("check", "Check the result", [*check, "Your project is ready."]))
-    ignores = [  # whoever leaves out the part still needs its lines, or installed packages land in the commit
-        Edit(f"{take.folder}/{name}" if take.folder else name, f"write this into `{take.folder + '/' if take.folder else ''}{name}`:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
-        for take in takes if PARTS[take.part].get("ignores") for name, (path, _) in sources(*take.key).items()
+    ignores = [  # whoever leaves out the part gets no file, but installed packages must not land in the commit
+        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
+        for take in takes if PARTS[take.part].get("ignores") for path, _ in sources(*take.key).values()
     ]
     found.append(Section("save", "Save your first commit", [
         *ignores,
-        Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists the files that it will hold:", after="**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`."),
+        Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`."),
         Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),
     ]))
