@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status` shows no changes that are not committed (saved in Git).
-- Your project has its code in `src/PACKAGE_NAME/`. If pytest is missing, run `uv add --dev pytest`, then `git add pyproject.toml uv.lock`. The test runs the examples that you already have too: make sure that none of them sends or deletes something.
+- Your project has its code in `src/PACKAGE_NAME/`. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` with each file name as shown there, but no folder. The test runs the examples that you already have too: make sure that none of them sends or deletes something.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project

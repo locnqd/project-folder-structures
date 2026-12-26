@@ -38,6 +38,11 @@ KINDS = {path.stem: load(path) for path in sorted((ROOT / "kinds").glob("*.toml"
 PARTS = {path.parent.name: load(path) for path in sorted((ROOT / "parts").glob("*/part.toml"))}
 
 
+# No names of files here: in a workspace the lock file is in the top folder, and some projects do not keep it in Git.
+# No folder: that would be node_modules/, in a project that does not ignore it.
+CHANGED = "then `git status --short`, and `git add` with each file name as shown there, but no folder."
+
+
 def values(eco: str) -> dict[str, str]:
     """What the markers stand for in one ecosystem."""
     data = ECOSYSTEMS[eco]
@@ -46,7 +51,7 @@ def values(eco: str) -> dict[str, str]:
     places = {"code": "Code", "tests": "Test", "examples": "Runnable example"}
     return {
         **data["commands"], **data["places"], "name": data["name"], "lock": data["lock"],
-        "test_tool_ready": f"If {tool['name']} is missing, run `{tool['add']}`, then `git add {' '.join(tool['changes'])}`." if "add" in tool else "",
+        "test_tool_ready": f"If {tool['name']} is missing, run `{tool['add']}`, {CHANGED}" if "add" in tool else "",
         "command_rows": "\n".join(f"| {names[key]} | `{line}` |" for key, line in data["commands"].items()),
         "place_rows": "\n".join(f"| {places[key]} | {place} |" for key, place in data["places"].items()),
         "passed": data["test_tool"]["passed"],

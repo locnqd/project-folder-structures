@@ -323,6 +323,51 @@ def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None
     return folder
 
 
+def add_tool(label: str, take: build.Take, place: Path, top: Path) -> None:
+    """Install a missing test tool as the page says: Git shows what changed, and the reader chooses that."""
+    line = build.ECOSYSTEMS[take.eco]["test_tool"]["add"]
+    note(f"{label}: the page says what to do about a missing tool", f"`{line}`, {build.CHANGED}" in build.say(take, "needs"))
+    code, out = run(line, place)
+    note(f"{label}: {line}", code == 0, out)
+    changed = [line[3:] for line in run("git status --short", top)[1].splitlines() if not line.endswith("/")]
+    note(f"{label}: Git shows what the installation changed", bool(changed))
+    for name in changed:
+        code, out = run(f"git add {name}", top)
+        note(f"{label}: git add {name}", code == 0, out)
+
+
+def try_workspaces() -> None:
+    """A project in packages/ui of a workspace, which has one lock file for all, in the top folder."""
+    for eco, (files, start, lock, install) in {
+        "python": ({}, ["uv init --bare --name top", "uv init --lib packages/ui", "uv lock"], "uv.lock", "uv sync --locked --all-packages"),
+        "typescript": (
+            {"package.json": '{"private": true, "workspaces": ["packages/*"]}', "packages/ui/package.json": '{"name": "ui", "type": "module"}', "packages/ui/src/index.ts": "export const one = 1;\n"},  # and no .gitignore
+            ["npm install --package-lock-only"], "package-lock.json", "npm ci",
+        ),
+    }.items():
+        take, label = build.Take("first-test", eco, "packages/ui"), f"{eco} workspace"
+        top = repository(new_folder(label) / "project")
+        for name, content in files.items():
+            (top / name).parent.mkdir(parents=True, exist_ok=True)
+            (top / name).write_text(content, encoding="utf-8")
+        for line in start:
+            code, out = run(line, top)
+            note(f"{label}: {line}", code == 0, out)
+        commit(top)
+        run(f"git clone -q {build.SOURCE} {build.NEAR}", top)
+        add_tool(label, take, top / take.folder, top)
+        for line in (f"{build.APPLY} --directory={take.folder} {take.near}", 'git commit -q -m "Add a part"'):
+            code, out = run(line, top)
+            note(f"{label}: {line}", code == 0, out)
+        out = run("git show --name-only --format= HEAD", top)[1]
+        note(f"{label}: the lock file in the top folder is in the commit, and nothing is left out", lock in out.splitlines() and run("git status --short", top)[1].strip() in ("", "?? node_modules/"), out)
+        copy = new_folder(f"copy {label}")
+        run(f'git clone -q "{top.as_posix()}" .', copy)
+        for line, place in ((install, copy), (build.ECOSYSTEMS[eco]["commands"]["test"], copy / take.folder)):
+            code, out = run(line, place)
+            note(f"{label}, in a fresh copy: {line}", code == 0, out)
+
+
 def try_later(name: str, components: list[build.Component]) -> None:
     """Add each part with a test tool to a project that lacks the tool. A fresh copy of the commit has to pass the checks."""
     project = walk(name, "parts that come later", set())
@@ -335,11 +380,7 @@ def try_later(name: str, components: list[build.Component]) -> None:
         if "add" not in tool or not {"tests", "test_tool"} & set(build.PARTS[take.part]):
             continue
         label, place = f"{name}, {take} later", project / take.folder
-        lines = [tool["add"], f"git add {' '.join(tool['changes'])}"]
-        note(f"{label}: the page names the commands for a missing tool", all(f"`{line}`" in build.say(take, "needs") for line in lines))
-        for line in lines:
-            code, out = run(line, place)
-            note(f"{label}: {line}", code == 0, out)
+        add_tool(label, take, place, project)
         for line in (f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}", 'git commit -q -m "Add a part"'):
             code, out = run(line, project)
             note(f"{label}: {line}", code == 0, out)
@@ -502,7 +543,7 @@ def main() -> int:
             (tasks if "kinds" in WHAT else first).append((try_choices, name, components, True))
             tasks += [(try_choices, name, components, False), (try_later, name, components)]
     if "choices" in WHAT:
-        tasks.append((try_first_tests,))
+        tasks += [(try_first_tests,), (try_workspaces,)]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
         BASE = Path(temporary).resolve()
         config = BASE / "gitconfig"

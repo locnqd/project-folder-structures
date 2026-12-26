@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `gitignore` to your project (TypeScript)
 
-Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit.
+Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 
 It adds `.gitignore`. [Read the files first](../../patches/typescript/gitignore.patch): each line that starts with `+` lands in your project.
 

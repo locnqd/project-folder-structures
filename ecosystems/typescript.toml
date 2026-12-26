@@ -17,12 +17,11 @@ code = "`src/`, and `src/index.ts` for what users import"
 tests = "`tests/NAME.test.ts`"
 examples = "`examples/EXAMPLE_NAME.ts`"
 
-# "add" may be left out, for a language that brings its own tool. "changes": the files that it changes.
+# "add" may be left out, for a language that brings its own tool.
 [test_tool]
 name = "Vitest"
 passed = "passed" # the word to look for when all tests pass
 add = "npm install --save-dev vitest"
-changes = ["package.json", "package-lock.json"]
 
 # What the part "ci" runs on GitHub. Vitest fails without a test unless it is told not to.
 # npx --no --: stop when a tool is not installed, instead of downloading whatever has that name.
