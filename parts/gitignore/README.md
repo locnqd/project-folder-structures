@@ -82,7 +82,7 @@ Go to the top folder of your project. You need the folder from step 2 as it was 
 git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/gitignore.patch
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+This prints nothing.
 
 ```shell
 git status --short
@@ -90,13 +90,13 @@ git status --short
 
 You see `D`, for deleted, before each file. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed, for example because you filled in a blank. Keep it, and take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed since. Keep it, and take out by hand what you no longer want.
 
 ## Several projects in one repository
 
 Is your project in a folder such as `packages/ui`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before every other name of a file.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
 
 For example:
 
@@ -104,4 +104,4 @@ For example:
 git --git-dir=.git apply --index --directory=packages/ui ../template-draft/patches/typescript/gitignore.patch
 ```
 
-`.parts/gitignore.toml` is a note of what you took. No tool needs it, so you can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/gitignore.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

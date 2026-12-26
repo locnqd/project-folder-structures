@@ -86,7 +86,10 @@ def edit(item: build.Edit, folder: Path) -> bool:
     """Do by hand what the page says."""
     path = folder / item.file
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    if item.drop:
+    if not item.add and not item.drop:
+        done = bool(lines)
+        lines = lines[:-1]  # any change will do
+    elif item.drop:
         kept = [line for line in lines if not line.startswith(f"| {item.drop} |")]
         done = len(lines) - len(kept) == 2
         lines = kept
@@ -171,9 +174,16 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     status = [item for item in steps["check"] if isinstance(item, build.Do)][0]
     code, out = run(status.run, repo)
     note(f"{label}: all is chosen for the next commit, and nothing else", code == 0 and {line[3:] for line in out.splitlines()} == names(repo) and all(line[:2] in ("A ", "M ") for line in out.splitlines()), out)
+    note(f"{label}: the next commit holds every change that the page asked for", run("git diff --exit-code", repo) == (0, ""), out)
     note(f"{label}: no blank in the next commit", run("git grep --cached FILL_ME_IN", repo)[0] == 1)
     for item in [item for item in steps["check"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore")]:
         follow(label, item, repo, chosen)
+
+    if any(isinstance(item, build.Edit) and item.under for section in sections for item in section.items):
+        repo = repository(home / "without")
+        run(add.run, repo)
+        code, out = run(status.run, repo)
+        note(f"{label}: without the file that gets a row, the page promises only what is there", {line[3:] for line in out.splitlines()} == wanted | set(status.files), out)
 
     repo = repository(home / "again")
     run(add.run, repo)
@@ -240,7 +250,8 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set
             elif isinstance(item, build.Do) and item.run.startswith("git ") and not (section.key.startswith("shared") and "AGENTS.md" in item.run):
                 line = " ".join(f"{folder}/{word}" if word in files else word for word in item.run.replace("--index", f"--index --directory={folder}").split(" "))
                 code, out = run(line, repo)
-                note(f"{label} in {folder}: {line}", code == 0, out)
+                sees = f"{folder}/{item.sees}" if item.sees else ""
+                note(f"{label} in {folder}: {line}", code == 0 and sees in out, out)
                 if "FILL_ME_IN" in line:
                     fill_blanks(repo)
     status = run("git status --short", repo)[1].splitlines()
@@ -275,8 +286,6 @@ def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None
                 line = line.replace(*other["swap"])
             if section.key == "save" and line == "git add --all":
                 before_commit(label, folder, components, chosen)
-                if other.get("stop_before_commit"):
-                    return
             if not follow(label, item, folder, chosen, line):
                 return
             if line.startswith("mkdir "):
@@ -299,6 +308,7 @@ def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None
                 note(f"{label}: {line}", code == 0, out)
     code, out = run("git ls-files", folder)
     note(f"{label}: only a few files in the commit, and none forgotten", code == 0 and len(out.splitlines()) < 80 and clean(folder), out)
+    note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv)/", out), out)
     note(f"{label}: no email address and no blank in the commit", run("git grep -n -e example.invalid -e FILL_ME_IN HEAD", folder) == (1, ""))
     if inside:
         note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir()} <= {inside, "my-project", "template-draft"})
@@ -324,13 +334,12 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     def having(*keys: str) -> set[build.Take]:
         return {take for take in every if any(build.PARTS[take.part].get(key) for key in keys)}
 
-    ignored = {} if having("ignores") <= ticked - having("ignores") else {"stop_before_commit": True}
     found = {
         "as printed": (ticked, {}),
         "all parts": (every, {}),
-        "no part at all": (set(), ignored),
+        "no part at all": (set(), {}),
         "no tests": (ticked - having("tests", "test_tool"), {}),
-        "checks and AGENTS.md without tests": (having("test_tool", "commands"), ignored),
+        "checks and AGENTS.md without tests": (having("test_tool", "commands"), {}),
         "all but AGENTS.md": (every - having("commands"), {}),
     }
     tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
@@ -407,21 +416,31 @@ def try_choices(name: str, components: list[build.Component], tools: bool) -> No
 
 def try_first_tests() -> None:
     """The first test asks only for what its page asks for: no certain name, and no export."""
-    for eco, files in {
-        "python": {"pyproject.toml": '[project]\nname = "Another-Name"\nversion = "0"\nrequires-python = ">=3.11"\n', "src/import_name/__init__.py": ""},
-        "typescript": {"package.json": '{"type": "module"}', "src/index.ts": "export type Only = string;\n"},
-    }.items():
+    other_name = '\n[tool.uv.build-backend]\nmodule-name = "import_name"\n'
+    starts = {
+        "python, --lib": ("python", ["uv init --lib --name Another-Name"], {}),
+        "python, --package": ("python", ["uv init --package --name Another-Name"], {}),
+        "python, another import name": ("python", ["uv init --lib --name Another-Name"], {"pyproject.toml": other_name}),
+        "typescript, no exports": ("typescript", ["npm init --yes", "npm pkg set type=module"], {"src/index.ts": "export type Only = string;\n"}),
+    }
+    for label, (eco, start, more) in starts.items():
         data = build.ECOSYSTEMS[eco]
-        folder = new_folder(f"first test {eco}")
-        for name, content in {**files, **{name: path.read_text(encoding="utf-8") for name, (path, _) in build.sources("first-test", eco).items()}}.items():
+        folder = new_folder(f"first test {label}")
+        for line in start:
+            code, out = run(line, folder)
+            note(f"first-test {label}: {line}", code == 0, out)
+        if "pyproject.toml" in more:
+            (folder / "src/another_name").rename(folder / "src/import_name")
+        for name, content in more.items():
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
-            (folder / name).write_text(content, encoding="utf-8")
-        run(data["test_tool"]["add"], folder)
-        line = "uv run python -m pytest" if eco == "python" else data["commands"]["test"]
-        if eco == "python":
-            (folder / "conftest.py").write_text('import sys\nsys.path.insert(0, "src")\n')
-        code, out = run(line, folder)
-        note(f"first-test {eco}: passes with another import name and without exports", code == 0 and data["test_tool"]["passed"] in out, out)
+            with (folder / name).open("a", encoding="utf-8") as file:
+                file.write(content)
+        for name, (path, _) in build.sources("first-test", eco).items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(path.read_bytes())
+        for line in (data["test_tool"]["add"], data["commands"]["test"]):
+            code, out = run(line, folder)
+            note(f"first-test {label}: {line}", code == 0 and (line != data["commands"]["test"] or data["test_tool"]["passed"] in out), out)
 
 
 def main() -> int:

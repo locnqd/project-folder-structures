@@ -68,7 +68,7 @@ git grep FILL_ME_IN -- CONTRIBUTING.md
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
 
-Then choose the files with your words for your next commit:
+Then choose your changes for the next commit:
 
 ```shell
 git add CONTRIBUTING.md
@@ -98,7 +98,7 @@ Go to the top folder of your project. You need the folder from step 2 as it was 
 git --git-dir=.git apply --index --reverse ../template-draft/patches/contributing.patch
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+This prints nothing.
 
 ```shell
 git status --short
@@ -106,6 +106,6 @@ git status --short
 
 You see `D`, for deleted, before each file. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed, for example because you filled in a blank. Keep it, and take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed since. Keep it, and take out by hand what you no longer want.
 
-Several projects in one repository? Add this part once, at the top. `.parts/contributing.toml` is a note of what you took. No tool needs it, so you can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/contributing.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

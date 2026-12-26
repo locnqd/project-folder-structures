@@ -34,7 +34,7 @@ run = ["npm ci", "npx --no -- tsc --noEmit --skipLibCheck --allowImportingTsExte
 # sees: words that the command prints. silent: it prints nothing. git = true: it makes the Git repository.
 [package]
 start = [
-    { say = "The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, writes the project:", run = "npx --yes create-tsdown@latest . --template minimal", sees = "Done!", after = "It also names commands to run next. Do not run those. Go on here." },
+    { say = "The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, writes the project:", run = "npx --yes create-tsdown@latest . --template minimal", sees = "Done!", after = "It also names commands to run next. Skip those." },
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
     { say = "Write the name of your project into `package.json`:", run = "npm pkg set name=my-project", silent = true },
     { when = "tests", say = "install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", sees = "added" },

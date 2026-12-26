@@ -1,8 +1,10 @@
 id = "ci"
 title = "Checks on GitHub"
-what = "GitHub runs your tests for every change that you push and for every pull request, a change that somebody proposes. This is called CI."
+what = "GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI."
 place = "root"
-needs = "Your project is on GitHub, and `<<lock>>` is committed. <<test_tool_ready>> With no test yet, the check still passes. After step 4, delete the `run:` lines in the new file that do not fit your project."
+needs = "Your project is on GitHub, and `<<lock>>` is committed. <<test_tool_ready>> Without tests, the check still passes."
+fit = "delete the `run:` lines that do not fit your project. If your main branch is not called `main` or `master`, write its name there."
+fit_new = "if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`."
 test_tool = true
 check = ""
 exists = "Your project already has a check. If it runs your tests, you do not need this part. If not, copy the `run:` lines that it lacks into your own file."

@@ -16,6 +16,10 @@ code = "`src/PACKAGE_NAME/`"
 tests = "`tests/test_MODULE_NAME.py`"
 examples = "`examples/EXAMPLE_NAME.py`"
 
+# What the first test needs. May be left out: then the page only names the place of the code.
+[first_test]
+needs = "Your package is in `src/PACKAGE_NAME/` with an `__init__.py`, and `uv run pytest` can import it, as after `uv init --lib` or `uv init --package`."
+
 # "add" may be left out, for a language that brings its own tool.
 [test_tool]
 name = "pytest"

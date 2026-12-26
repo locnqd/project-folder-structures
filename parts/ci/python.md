@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `ci` to your project (Python)
 
-GitHub runs your tests for every change that you push and for every pull request, a change that somebody proposes. This is called CI.
+GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
 
 It adds `.github/workflows/check.yml`. [Read the files first](../../patches/python/ci.patch): each line that starts with `+` lands in your project.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status` shows no changes that are not committed, which means saved in Git.
-- Your project is on GitHub, and `uv.lock` is committed. pytest is installed. If it is missing, run `uv add --dev pytest`. With no test yet, the check still passes. After step 4, delete the `run:` lines in the new file that do not fit your project.
+- Your project is on GitHub, and `uv.lock` is committed. pytest is installed. If it is missing, run `uv add --dev pytest`. Without tests, the check still passes.
 
 ## 1. Go to the top folder of your project
 
@@ -58,7 +58,17 @@ git --git-dir=.git apply --index ../template-draft/patches/python/ci.patch
 
 This prints nothing.
 
-## 5. Check the result
+## 5. Make it fit your project
+
+In `.github/workflows/check.yml`, delete the `run:` lines that do not fit your project. If your main branch is not called `main` or `master`, write its name there.
+
+Then choose your changes for the next commit:
+
+```shell
+git add .github/workflows/check.yml
+```
+
+## 6. Check the result
 
 ```shell
 git status --short
@@ -82,7 +92,7 @@ Go to the top folder of your project. You need the folder from step 2 as it was 
 git --git-dir=.git apply --index --reverse ../template-draft/patches/python/ci.patch
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+This prints nothing.
 
 ```shell
 git status --short
@@ -90,6 +100,6 @@ git status --short
 
 You see `D`, for deleted, before each file. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed, for example because you filled in a blank. Keep it, and take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed since. Keep it, and take out by hand what you no longer want.
 
-Several projects in one repository? Add this part once, at the top. `.parts/ci.toml` is a note of what you took. No tool needs it, so you can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/ci.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

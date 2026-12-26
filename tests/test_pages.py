@@ -71,6 +71,11 @@ class Pages(unittest.TestCase):
                 found = re.search(r"branch -D|--force|reset --hard|git clean|checkout --|rm -r|[Dd]elete the (files|folder)", path.read_text(encoding="utf-8"))
                 self.assertIsNone(found, path)
 
+    def test_the_checks_run_once_per_change(self):
+        """Private repositories pay for the minutes: a push counts only on the main branch."""
+        for eco in build.ecosystems_of("ci"):
+            self.assertRegex(PATCHES["ci", eco].decode(), r"(?m)^\+  pull_request:\n\+  push:\n\+    branches: \[main, master\] #")
+
     def test_a_receipt_names_nothing_that_cannot_be_found(self):
         for patch in PATCHES.values():
             self.assertNotRegex(patch.decode(), r"(?m)^\+.*\b[0-9a-f]{40}\b")

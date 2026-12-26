@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `ci` to your project
 
-GitHub runs your tests for every change that you push and for every pull request, a change that somebody proposes. This is called CI.
+GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
 
 Choose your language:
 

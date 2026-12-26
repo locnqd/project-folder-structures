@@ -80,7 +80,7 @@ git grep FILL_ME_IN -- CONTRIBUTING.md SECURITY.md
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
 
-Then choose the files with your words for your next commit:
+Then choose your changes for the next commit:
 
 ```shell
 git add CONTRIBUTING.md SECURITY.md

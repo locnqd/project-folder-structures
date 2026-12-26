@@ -13,7 +13,6 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status` shows no changes that are not committed, which means saved in Git.
-- The page names commands such as `npm install` and `npx vitest run`. If your project uses others, or has no tests yet, change the lines after step 4.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project
@@ -61,6 +60,8 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
+In `AGENTS.md`, change commands such as `npm install` and `npx vitest run` if your project uses others or has no tests yet.
+
 Some words only you know. This shows where they belong:
 
 ```shell
@@ -69,7 +70,7 @@ git grep FILL_ME_IN -- AGENTS.md
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
 
-Then choose the files with your words for your next commit:
+Then choose your changes for the next commit:
 
 ```shell
 git add AGENTS.md
@@ -99,7 +100,7 @@ Go to the top folder of your project. You need the folder from step 2 as it was 
 git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/agents-file.patch
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+This prints nothing.
 
 ```shell
 git status --short
@@ -107,13 +108,13 @@ git status --short
 
 You see `D`, for deleted, before each file. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed, for example because you filled in a blank. Keep it, and take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed since. Keep it, and take out by hand what you no longer want.
 
 ## Several projects in one repository
 
 Is your project in a folder such as `packages/ui`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before every other name of a file.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
 
 For example:
 
@@ -121,4 +122,4 @@ For example:
 git --git-dir=.git apply --index --directory=packages/ui ../template-draft/patches/typescript/agents-file.patch
 ```
 
-`.parts/agents-file.toml` is a note of what you took. No tool needs it, so you can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/agents-file.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

@@ -1,11 +1,14 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..9f35bfc
+index 0000000..2ab6ca2
 --- /dev/null
 +++ b/.github/workflows/check.yml
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,22 @@
 +name: check
-+on: [push, pull_request]
++on:
++  pull_request:
++  push:
++    branches: [main, master] # your main branch, if it has another name
 +permissions:
 +  contents: read
 +jobs:

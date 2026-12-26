@@ -79,7 +79,7 @@ git add AGENTS.md
 git status --short
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md`.
+You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
 
 Next: commit these files, the way you always do.
 
@@ -97,14 +97,14 @@ Go to the top folder of your project. You need the folder from step 2 as it was 
 git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.patch
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+This prints nothing.
 
 ```shell
 git status --short
 ```
 
-You see `D`, for deleted, before each file. Take your row out of `AGENTS.md` yourself. Then commit.
+You see `D`, for deleted, before each file. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed, for example because you filled in a blank. Keep it, and take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed since. Keep it, and take out by hand what you no longer want.
 
-Several projects in one repository? Add this part once, at the top. `.parts/decisions.toml` is a note of what you took. No tool needs it, so you can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/decisions.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
