@@ -3,7 +3,7 @@
 
 A small test that passes at once. It loads your code.
 
-It adds `tests/package.test.ts`. [Read the files first](../../patches/typescript/first-test.patch): each line that starts with `+` lands in your project.
+It adds `tests/package.test.ts`. [Read the files first](../../patches/typescript/first-test.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` if it has `??`, but never `.env`.
 - Your project has its code in `src/`, and `src/index.ts` for what users import. If Vitest is missing, run `npm install --save-dev vitest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
@@ -24,7 +24,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until you see an empty line.
+You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
@@ -81,11 +81,11 @@ Next: commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already have a test with that name, so you do not need this part.
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/first-test.patch

@@ -5,7 +5,7 @@ place = "root"
 needs = "Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there."
 check = ""
 exists = "Compare the files, and keep yours if it does the same."
-gone = "Then take out by hand what the steps above changed: the lines in `api/main.py` and `web/vite.config.ts`, the folder `web/api-types/` and the file `web/src/api.d.ts`."
+gone = "Then take out by hand what the steps above changed: the lines in `api/main.py` and `web/vite.config.ts`, what is left in `web/api-types/`, and `web/src/api.d.ts`."
 
 [[shared]]
 file = "api/main.py"
@@ -29,10 +29,13 @@ under = "Commands"
 add = "| Write the types again, after a change in `api/` | `web/api-types/` | `npm run write` |"
 
 # The tool needs an older TypeScript than the one in web/. In a folder of its own it brings that along.
+# package.json there names it as "*": the lock file holds the version, and the install changes no file of this part.
+# Another tool means a change in web/api-types/, and in the sentence below.
 [[steps]]
-say = "install [openapi-typescript](https://openapi-ts.dev), the tool that writes the types:"
-run = "npm --prefix web/api-types install --save-dev openapi-typescript"
+say = "install the tool that writes the types:"
+run = "npm --prefix web/api-types install"
 sees = "added"
+after = "The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`."
 
 [[steps]]
 say = "write the types:"

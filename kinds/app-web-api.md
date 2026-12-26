@@ -82,18 +82,18 @@ npx --yes create-vite@latest web --template react-ts --no-interactive
 
 You see `Done.`. Do not run the commands that it names.
 
-Install its packages:
+Only with `ci` or `first-test` in `web`: install the packages, and Vitest, the tool that runs the tests:
 
 ```shell
-npm --prefix web install
+npm --prefix web install --save-dev vitest
 ```
 
 You see `added`.
 
-Only with `ci` or `first-test` in `web`: install Vitest, the tool that runs the tests:
+Only without `ci` and `first-test` in `web`: install the packages:
 
 ```shell
-npm --prefix web install --save-dev vitest
+npm --prefix web install
 ```
 
 You see `added`.
@@ -214,7 +214,7 @@ Only with `agents-file`, `operations` or `env-example` in `api`: some words only
 git grep FILL_ME_IN
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Only with `agents-file`, but without `first-test` in `web`: delete the two rows "Test" of `web/` from `AGENTS.md`.
 
@@ -248,13 +248,13 @@ Only with `env-example` in `api`, but without `gitignore`: add this at the end o
 !.env.example
 ```
 
-Only with `api-types`: install [openapi-typescript](https://openapi-ts.dev), the tool that writes the types:
+Only with `api-types`: install the tool that writes the types:
 
 ```shell
-npm --prefix web/api-types install --save-dev openapi-typescript
+npm --prefix web/api-types install
 ```
 
-You see `added`.
+You see `added`. The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`.
 
 Only with `api-types`: write the types:
 
@@ -318,7 +318,7 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list:
+Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer: copies of your project do not get it:
 
 ```text
 node_modules/

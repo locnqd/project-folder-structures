@@ -25,6 +25,7 @@ needs = "Your FastAPI app is called `app`, in `main.py`, and Python can load tha
 
 [test_tool]
 name = "pytest"
+manifest = "pyproject.toml"
 passed = "passed" # the word to look for when all tests pass
 add = "uv add --dev pytest"
 

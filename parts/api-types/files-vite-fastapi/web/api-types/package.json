@@ -4,5 +4,8 @@
   "scripts": {
     "write": "node types.js",
     "check": "node types.js --check"
+  },
+  "devDependencies": {
+    "openapi-typescript": "*"
   }
 }

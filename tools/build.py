@@ -98,6 +98,11 @@ def values(eco: str) -> dict[str, str]:
     }
 
 
+def manifests(eco: str) -> list[str]:
+    """The files that change when a test tool is added."""
+    return [f"{folder}/{name}" for folder, other in ECOSYSTEMS[eco]["together"].items() for name in manifests(other)] if "together" in ECOSYSTEMS[eco] else [ECOSYSTEMS[eco]["test_tool"]["manifest"]]
+
+
 def fill(text: str, eco: str | None, where: str) -> str:
     """Replace the markers. A value of several lines keeps the indentation of its marker."""
     def one(match: re.Match) -> str:
@@ -374,12 +379,13 @@ def here(names: list[str], eco: str | None, folder: str = "") -> list[Take]:
 FREE = f"The files are yours, no credit needed ([MIT-0]({{}}LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass]({RUNS})."
 GIT = "- `git --version` shows a version number. Git keeps the history of your files."
 START = "git status --short --untracked-files=all"
-SAVED = f"- `{START}` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes."
+SAVED = f"- `{START}` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first{{}}, but never `.env`."
 CHOSEN = "git status --short --untracked-files=no"  # without the loose files of the reader
+IGNORED = "- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command."
 OUTSIDE = "- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet."
 STOP = "**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong)."
 CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and later.")
-BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing."
+BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
 def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
@@ -396,13 +402,20 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         fits.append(Edit(name, f"In `{name}`, {say(take, 'fit')}"))
     changed = list(dict.fromkeys([*[item.file for item in fits], *blank]))
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
+    finish = [step for take in takes for step in steps_of(take, alone=True)]
+    tools = [name for take in takes if "<<test_tool_ready>>" in PARTS[take.part].get("needs", "") for name in manifests(take.eco)]
+    place = ""
+    for step in finish:
+        place = step.run[3:] + "/" if step.run.startswith("cd ") else place
+        tools += [f"{place}package.json"] if step.run.startswith("npm install --save-dev ") else []
+    touched = list(dict.fromkeys([*[item["file"] for item in changes], *tools]))  # files of the reader that this page changes
     found = [
         Section("before", "Before you start", [
-            GIT, SAVED, *needs,
+            GIT, SAVED.format(f", and {listing(touched, 'and')} if {'it has' if len(touched) == 1 else 'they have'} `??`" if touched else ""), *needs,
             *(["- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first."] if alone else []),
         ], step=False),
         Section("top", "Go to the top folder of your project", [
-            Do("git rev-parse --show-prefix", "Open a terminal, the window where you type commands. Go to your project and run:", after="You see an empty line. If you see a folder name, go up until you see an empty line."),
+            Do("git rev-parse --show-prefix", "Open a terminal, the window where you type commands. Go to your project and run:", after="You see an empty line. If not, go to the folder above and repeat."),
         ]),
         Section("clone", "Download the parts next to your project", [CLONE]),
         Section("look", "See what will be added", [
@@ -415,25 +428,20 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         if item["replace"]:
             edit = Edit(item["file"], f"In `{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], after="Does your line hold more? Keep that, and add only what is new here.")
         elif item["under"]:
-            edit = Edit(item["file"], f"In `{item['file']}`, add this row to the table under \"{item['under']}\":", item["add"], item["under"], after=f"No such table? Say the same there in your own words. No `{item['file']}`? Skip this step.")
+            edit = Edit(item["file"], f"In `{item['file']}`, add this row to the table under \"{item['under']}\":", item["add"], item["under"], after=f"No such table? Say the same in your own words. No `{item['file']}`? Skip this step.")
         else:
             edit = Edit(item["file"], f"Add this at the end of `{item['file']}`, or create the file:", item["add"])
-        found.append(Section(f"shared{number}", f"{'Change' if item['replace'] else 'Add'} a line {'in' if item['replace'] else 'to'} `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then choose the file for your next commit:")]))
+        found.append(Section(f"shared{number}", f"{'Change' if item['replace'] else 'Add'} a line {'in' if item['replace'] else 'to'} `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then run:")]))
     if changed:  # what the reader changes after "git apply --index" has to be chosen again
         found.append(Section("blanks", "Fill in the blanks" if blank else "Make it fit your project", [
             *fits,
-            *([Do(f"git grep FILL_ME_IN -- {' '.join(blank)}", "Some words only you know. This shows where they belong:", after=BLANKS)] if blank else []),
-            Do(f"git add {' '.join(changed)}", "Then choose your changes for the next commit:"),
+            *([Do(f"git grep FILL_ME_IN -- {' '.join(blank)}", "This shows where your own words belong:", after=BLANKS)] if blank else []),
+            Do(f"git add {' '.join(changed)}", "Then choose your changes, without a file that you left out:" if one and len(own) > 1 else "Then choose your changes for the next commit:"),
         ]))
-    finish = [step for take in takes for step in steps_of(take, alone=True)]
     if finish:
         found.append(Section("finish", "Install what it needs", list(finish)))
     always, perhaps = [item["file"] for item in changes if not item["under"]], [item["file"] for item in changes if item["under"]]
-    also = "".join([
-        f", and `A` or `M` before {listing(always, 'and')}" if always else "",
-        f", and `A` or `M` before {listing(perhaps, 'and')} if you changed it" if perhaps else "",
-        ". The files from step [[finish]] are in the list too" if finish else "",
-    ])
+    also = (f", and `A` or `M` before {listing(always + perhaps, 'and')} if you changed it" if changes else "") + (". The files from step [[finish]] are in the list too" if finish else "")
     found.append(Section("check", "Check the result", [
         Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}."),
         *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.") for take in takes if say(take, "check")],
@@ -449,14 +457,17 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             ]
     else:
         trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if changed else ''}. Then open its page from the list above."]
-    trouble += [OUTSIDE, "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and repeat step [[add]]."]
+    trouble += [OUTSIDE, *([IGNORED] if changes or one and len(own) > 1 and changed else []), "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and repeat."]
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
     gone = "".join(f" If you added a row to `{file}`, take it out and run `git add {file}`." for file in perhaps) + (f" {say(one, 'gone')}" if say(one, "gone") else "")
+    # The page made the reader change these files. Git would not take them out, nor any other file with them.
+    kept = "".join(f" --exclude={name}" for name in changed)
+    stays = f" {listing(changed, 'and')} may hold your own words, so {'it stays' if len(changed) == 1 else 'they stay'}. To take {'it' if len(changed) == 1 else 'them'} out too, run `git rm {' '.join(changed)}`." if changed else ""
     found.append(Section("remove", "Remove it again", [
-        Do(f"{APPLY} --reverse {near}", "Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step [[clone]] as it was then.", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if len(own) > 1 else "", takes=tuple(takes)),
-        Do(CHOSEN, after=f"You see `D`, for deleted, before each file.{gone} Then commit."),
+        Do(f"{APPLY} --reverse{kept} {near}", "Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]].", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if len(own) > 1 else "", takes=tuple(takes)),
+        Do(CHOSEN, after=f"You see `D`, for deleted, before each {'other ' if changed else ''}file.{stays}{gone} Then commit."),
         "**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.",
     ], step=False))
     if alone:
@@ -482,7 +493,7 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
     up = "../../" if one else "../"
     top = [
         MADE.format("part.toml" if one else "the file in sets/ that ends in .toml"), f"# {title}", "", what, "",
-        *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): each line that starts with `+` lands in your project."] if one else
+        *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
           ["It adds these parts:", "", *[f"- [`{take.part}`]({up}{page_name(*take.key)}): {listing(own_files(patches[take.key]), 'and')}" for take in takes]]), "",
         f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.", "",
         "**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.", "",
@@ -656,7 +667,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         ]
     found.append(Section("check", "Check the result", [*check, "Your project is ready."]))
     ignores = [  # whoever leaves out the part gets no file, but installed packages must not land in the commit
-        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
+        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer: copies of your project do not get it:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
         for take in ignoring for path, _ in sources(*take.key).values()
     ]
     for part in programs:  # an ignore file of the starter that does not know files with secrets

@@ -3,7 +3,7 @@
 
 A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e.
 
-It adds `e2e/start.e2e.ts` and `playwright.config.ts`. [Read the files first](../../patches/nextjs/e2e.patch): each line that starts with `+` lands in your project.
+It adds `e2e/start.e2e.ts` and `playwright.config.ts`. [Read the files first](../../patches/nextjs/e2e.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` and `package.json` if they have `??`, but never `.env`.
 - The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
 
 ## 1. Go to the top folder of your project
@@ -23,7 +23,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until you see an empty line.
+You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
@@ -67,9 +67,9 @@ In `AGENTS.md`, add this row to the table under "Commands":
 | Test in a browser | `npx playwright test` |
 ```
 
-No such table? Say the same there in your own words. No `AGENTS.md`? Skip this step.
+No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
 
-Then choose the file for your next commit:
+Then run:
 
 ```shell
 git add AGENTS.md
@@ -79,7 +79,7 @@ git add AGENTS.md
 
 In `playwright.config.ts`, check that the command that starts the app and its address are yours.
 
-Then choose your changes for the next commit:
+Then choose your changes, without a file that you left out:
 
 ```shell
 git add playwright.config.ts
@@ -139,14 +139,15 @@ Next: commit only these files.
   git --git-dir=.git apply --index --exclude=e2e/start.e2e.ts --exclude=.parts/e2e.toml ../template-draft/patches/nextjs/e2e.patch
   ```
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/nextjs/e2e.patch
+git --git-dir=.git apply --index --reverse --exclude=playwright.config.ts ../template-draft/patches/nextjs/e2e.patch
 ```
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
@@ -155,7 +156,7 @@ This prints nothing. If you left out a file, write the same `--exclude` words af
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then run `npm uninstall @playwright/test` where you installed it. Then commit.
+You see `D`, for deleted, before each other file. `playwright.config.ts` may hold your own words, so it stays. To take it out too, run `git rm playwright.config.ts`. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then run `npm uninstall @playwright/test` where you installed it. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 

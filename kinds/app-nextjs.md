@@ -131,7 +131,7 @@ Only with `agents-file`, `env-example` or `operations`: some words only you know
 git grep FILL_ME_IN
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Only with `agents-file`, but without `first-test`: delete the two rows "Test" from `AGENTS.md`.
 

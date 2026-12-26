@@ -156,7 +156,7 @@ Only with `agents-file`, `changelog`, `contributing` or `security-policy`: some 
 git grep FILL_ME_IN
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
 
@@ -190,13 +190,15 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list:
+Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer: copies of your project do not get it:
 
 ```text
 node_modules/
 dist/
 *.log
 .env
+.env.*
+!.env.example
 ```
 
 A commit is a state that you can go back to. This lists its files:

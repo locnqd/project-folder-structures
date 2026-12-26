@@ -16,7 +16,7 @@ No project yet? [Start a new one](../README.md#start-a-new-project). The command
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
 - For `contributing`: Your project takes changes through pull or merge requests.
 - For `security-policy`: You have a private way to receive reports, such as an e-mail address. A public repository on GitHub can offer one: Settings, then Advanced Security, then Enable next to "Private vulnerability reporting". If you choose it, also watch the repository for All Activity or Security alerts, and keep notifications on.
 - For `issue-forms`: Your project is on GitHub with Issues turned on. GitHub shows the forms after they are on your default branch. The forms add the labels `bug` and `enhancement` only if your repository has them.
@@ -29,7 +29,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until you see an empty line.
+You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
@@ -72,13 +72,13 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Some words only you know. This shows where they belong:
+This shows where your own words belong:
 
 ```shell
 git grep FILL_ME_IN -- CONTRIBUTING.md SECURITY.md
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Then choose your changes for the next commit:
 
@@ -100,7 +100,7 @@ Next: commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 5. Then open its page from the list above.
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 

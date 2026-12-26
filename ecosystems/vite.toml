@@ -30,6 +30,7 @@ needs = "Your app is React with TypeScript, and `src/App.tsx` exports it as defa
 
 [test_tool]
 name = "Vitest"
+manifest = "package.json"
 passed = "passed" # the word to look for when all tests pass
 add = "npm install --save-dev vitest"
 
@@ -41,6 +42,6 @@ run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWith
 ignore_lacks = [".env", ".env.*", "!.env.example"] # what the .gitignore of the starter does not know
 start = [
     { say = "The [official starter](https://vite.dev/guide/) of Vite writes the web page into `web`:", run = "npx --yes create-vite@latest <<folder>> --template react-ts --no-interactive", sees = "Done.", after = "Do not run the commands that it names." },
-    { say = "Install its packages:", run = "npm install", sees = "added" },
-    { when = "tests", say = "install Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", sees = "added" },
+    { when = "tests", say = "install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", sees = "added" },
+    { when = "no tests", say = "install the packages:", run = "npm install", sees = "added" },
 ]

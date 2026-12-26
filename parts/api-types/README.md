@@ -3,7 +3,7 @@
 
 `web/` gets its types from `api/`, and the part `ci` fails when they differ.
 
-It adds `api/health.py`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): each line that starts with `+` lands in your project.
+It adds `api/health.py`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if they have `??`, but never `.env`.
 - Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
 
 ## 1. Go to the top folder of your project
@@ -23,7 +23,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until you see an empty line.
+You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
@@ -73,7 +73,7 @@ app.include_router(router)
 
 Does your line hold more? Keep that, and add only what is new here.
 
-Then choose the file for your next commit:
+Then run:
 
 ```shell
 git add api/main.py
@@ -90,7 +90,7 @@ In `web/vite.config.ts`, look for the line `plugins: [react()],`. Put this in it
 
 Does your line hold more? Keep that, and add only what is new here.
 
-Then choose the file for your next commit:
+Then run:
 
 ```shell
 git add web/vite.config.ts
@@ -104,9 +104,9 @@ In `AGENTS.md`, add this row to the table under "Commands":
 | Write the types again, after a change in `api/` | `web/api-types/` | `npm run write` |
 ```
 
-No such table? Say the same there in your own words. No `AGENTS.md`? Skip this step.
+No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
 
-Then choose the file for your next commit:
+Then run:
 
 ```shell
 git add AGENTS.md
@@ -114,13 +114,13 @@ git add AGENTS.md
 
 ## 8. Install what it needs
 
-Install [openapi-typescript](https://openapi-ts.dev), the tool that writes the types:
+Install the tool that writes the types:
 
 ```shell
-npm --prefix web/api-types install --save-dev openapi-typescript
+npm --prefix web/api-types install
 ```
 
-You see `added`.
+You see `added`. The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`.
 
 Write the types:
 
@@ -144,7 +144,7 @@ Run `git add` with each file that these steps made or changed, but no folder.
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `api/main.py` and `web/vite.config.ts`, and `A` or `M` before `AGENTS.md` if you changed it. The files from step 8 are in the list too.
+You see a single `A`, for added, before each file from step 3, and `A` or `M` before `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if you changed it. The files from step 8 are in the list too.
 
 Next: commit only these files.
 
@@ -158,11 +158,12 @@ Next: commit only these files.
   git --git-dir=.git apply --index --exclude=api/health.py --exclude=.parts/api-types.toml ../template-draft/patches/vite-fastapi/api-types.patch
   ```
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/vite-fastapi/api-types.patch
@@ -174,7 +175,7 @@ This prints nothing. If you left out a file, write the same `--exclude` words af
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then take out by hand what the steps above changed: the lines in `api/main.py` and `web/vite.config.ts`, the folder `web/api-types/` and the file `web/src/api.d.ts`. Then commit.
+You see `D`, for deleted, before each file. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then take out by hand what the steps above changed: the lines in `api/main.py` and `web/vite.config.ts`, what is left in `web/api-types/`, and `web/src/api.d.ts`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 

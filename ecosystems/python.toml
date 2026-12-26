@@ -23,6 +23,7 @@ needs = "Your package is in `src/PACKAGE_NAME/` with an `__init__.py`, and `uv r
 # "add" may be left out, for a language that brings its own tool.
 [test_tool]
 name = "pytest"
+manifest = "pyproject.toml"
 passed = "passed" # the word to look for when all tests pass
 add = "uv add --dev pytest"
 

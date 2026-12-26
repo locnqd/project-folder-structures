@@ -31,6 +31,7 @@ needs = "The start page of your app is in `app/page.tsx`, not in `src/app/`, and
 # The starter asks for older types of Node.js than Vitest accepts, so the newest ones come along.
 [test_tool]
 name = "Vitest"
+manifest = "package.json"
 passed = "passed" # the word to look for when all tests pass
 add = "npm install --save-dev vitest @types/node@latest"
 

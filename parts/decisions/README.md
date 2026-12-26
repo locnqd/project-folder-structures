@@ -3,7 +3,7 @@
 
 One short page per decision that somebody will question later.
 
-It adds `docs/decisions/README.md`. [Read the files first](../../patches/decisions.patch): each line that starts with `+` lands in your project.
+It adds `docs/decisions/README.md`. [Read the files first](../../patches/decisions.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 
 ## 1. Go to the top folder of your project
 
@@ -22,7 +22,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until you see an empty line.
+You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
@@ -65,9 +65,9 @@ In `AGENTS.md`, add this row to the table under "Where new things go":
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 
-No such table? Say the same there in your own words. No `AGENTS.md`? Skip this step.
+No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
 
-Then choose the file for your next commit:
+Then run:
 
 ```shell
 git add AGENTS.md
@@ -87,11 +87,12 @@ Next: commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already keep decisions there. Keep your own page.
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.patch

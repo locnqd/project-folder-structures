@@ -35,16 +35,19 @@ index 0000000..ee6b854
 +    return Health(status="ok")
 diff --git a/web/api-types/package.json b/web/api-types/package.json
 new file mode 100644
-index 0000000..01a265b
+index 0000000..31bae2d
 --- /dev/null
 +++ b/web/api-types/package.json
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,11 @@
 +{
 +  "private": true,
 +  "type": "module",
 +  "scripts": {
 +    "write": "node types.js",
 +    "check": "node types.js --check"
++  },
++  "devDependencies": {
++    "openapi-typescript": "*"
 +  }
 +}
 diff --git a/web/api-types/types.js b/web/api-types/types.js
