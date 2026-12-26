@@ -37,6 +37,7 @@ ONLY = [word for word in sys.argv[3:] if word in build.KINDS]
 WHAT = [word for word in sys.argv[3:] if word not in ONLY] or ["shell", "parts", "kinds", "choices"]
 POWERSHELL = SHELL in ("powershell", "pwsh")
 PORTS = threading.Lock()  # an app has one address, so only one trial at a time may start it
+SYSTEM = threading.Lock()  # apt, which installs what a browser needs, runs only once at a time
 results: list[bool] = []
 LOOSE = "notes.txt"
 
@@ -47,7 +48,8 @@ def calling(line: str, shell: str) -> list[str]:
     return [shell, "-NoProfile", "-Command", caught] if shell in ("powershell", "pwsh") else [shell, "-c", line]
 
 
-OWN_GROUP = {} if os.name == "nt" else {"start_new_session": True}
+# A console of its own on Windows: when uvicorn loads the API again, it sends Ctrl and C to every program in its console.
+OWN_GROUP = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
 
 
 def end(program: subprocess.Popen) -> None:
@@ -65,7 +67,7 @@ def end(program: subprocess.Popen) -> None:
 
 
 def run(line: str, cwd: Path, shell: str = SHELL) -> tuple[int, str]:
-    with PORTS if "playwright test" in line else nullcontext():
+    with PORTS if "playwright test" in line else SYSTEM if "--with-deps" in line else nullcontext():
         program = subprocess.Popen(calling(line, shell), cwd=cwd, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **OWN_GROUP)
         try:
             out, errors = program.communicate(timeout=300)
