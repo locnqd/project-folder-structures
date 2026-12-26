@@ -542,14 +542,14 @@ def start_steps(programs: list[Component], takes: list[Take], several: bool) -> 
     found: list = []
     for number, part in enumerate(programs):
         eco = ECOSYSTEMS[part.eco]
-        words = f"Open a second terminal, go to the top folder of your project and start {eco['name']}:" if number else f"Start {eco['name'] if several else 'the app'}. It runs until you stop it, so this command does not end:"
+        words = f"Open a second terminal, go to the top folder of your project and start {eco['name']}:" if number else f"Start {eco['name'] if several else 'the app'}. It runs until you stop it:"
         found += [
             Do(within(part.folder, eco["commands"]["start"]), words, serves=True, after="Wait until you see its address."),
             Ask(eco["answer"]["url"], eco["answer"]["shows"], eco["answer"]["say"]),
         ]
     if programs:
         found += [Ask(item["url"], item["shows"], f"You see `{item['shows']}`: {item['say']}", When(every=(take,))) for take in takes for item in PARTS[take.part].get("ask", [])]
-        found.append("Press the keys Ctrl and C together to stop " + ("each of them, in its own terminal. Close the second one." if several else "the app."))
+        found.append("Press the keys Ctrl and C together to stop " + ("each, in its own terminal. Close the second terminal." if several else "the app."))
         found += [words for part in programs for words in [ECOSYSTEMS[part.eco][part.start].get("started")] if words]
     return found
 
@@ -629,7 +629,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             owner = [other for other in takes for name in own_files(patches[other.key]) if (f"{other.folder}/" if other.folder else "") + name == file + item["file"]]
             held = tuple(other for other in owner if set(item["add"].splitlines()) <= set(added(patches[other.key], (file + item["file"]).removeprefix(f"{other.folder}/"))))
             if item["replace"]:
-                edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], when=When(every=(take,))))
+                edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, replace the line `{item['replace'].strip()}` with:", item["add"], replace=item["replace"], when=When(every=(take,))))
             elif held and item["under"]:
                 edits.append(Edit(file + item["file"], f"delete the row \"{item['add'].split('|')[1].strip()}\" from `{file}{item['file']}`.", drop=(item["add"],), when=When(every=held, none=(take,))))
             elif not item["under"]:
@@ -644,7 +644,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 if len(rows) != 2:
                     raise Wrong(f"{take}: {file}AGENTS.md has {len(rows)} rows for the tests of {part.eco}, and the page says two")
                 whose = f" of `{part.folder}/`" if take.folder != part.folder else ""
-                edits.append(Edit(f"{file}AGENTS.md", f"delete the two rows \"Test\"{whose} from `{file}AGENTS.md`, until you have tests.", drop=tuple(rows), when=When(every=(take,), none=those(part.folder, "tests"))))
+                edits.append(Edit(f"{file}AGENTS.md", f"delete the two rows \"Test\"{whose} from `{file}AGENTS.md`.", drop=tuple(rows), when=When(every=(take,), none=those(part.folder, "tests"))))
     finish = [step for take in takes for step in steps_of(take, alone=False)]
     found = [Section("create", "Create the project", create)]
     if takes:
@@ -671,7 +671,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         Do('git commit -m "Start the project"', "Save them:"),
     ]))
     trouble = [
-        "- `already exists in index`: you did this step before.", OUTSIDE,
+        "- `already exists in index`: you did this step before.", "- `'--index' outside a repository`: you are not in the top folder of your project.",
         "- `error` only in step [[add]]: some files may be missing. Start over.",
     ] if takes else []
     trouble += [f"- {line}" for eco in dict.fromkeys(part.eco for part in programs) for line in ECOSYSTEMS[eco]["trouble"]]

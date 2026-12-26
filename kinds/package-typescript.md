@@ -25,7 +25,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download). Take the version marked LTS, the one with long-term support.
+- `npm --version` shows a version number. npm installs packages and comes with Node.js. Missing? [Install Node.js](https://nodejs.org/en/download), the version marked LTS, for long-term support.
 
 ## 1. Create the project
 
@@ -158,7 +158,7 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
 
-Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`, until you have tests.
+Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
@@ -222,7 +222,7 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - `already exists in index`: you did this step before.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
 - To start over, begin at step 1 with another name.

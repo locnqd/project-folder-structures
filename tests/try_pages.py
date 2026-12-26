@@ -13,6 +13,7 @@ It clones this repository, so it tries the last commit, not changes that are not
 
 import os
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -592,6 +593,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
     """Add a part to the finished project, as the page of the part says. The page of the kind says that this works."""
     label, chosen = f"{label}, then {take}", {take}
     note(f"{label}: starts from saved work", may_start(folder))
+    place = folder
     for section in build.part_sections([take], PATCHES):
         if not section.step or section.key == "clone":
             continue
@@ -603,13 +605,14 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
                     note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
             if not isinstance(item, build.Do) or skipped:
                 continue
-            code, out = run(item.run, folder) if item.run == "git status --short" else (0, "")
-            follow(label, item, folder, chosen)
+            code, out = run(item.run, place) if item.run == "git status --short" else (0, "")
+            follow(label, item, place, chosen)
+            place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
             if "FILL_ME_IN" in item.run:
                 fill_blanks(folder)
             for line in out.splitlines():
                 if line[1] != " " and not line.endswith("/"):
-                    run(f"git add {line[3:]}", folder)
+                    run(f"git add {line[3:]}", place)
     note(f"{label}: all is chosen for the commit", run("git diff --exit-code", folder) == (0, "") and "??" not in run("git status --short", folder)[1], run("git status --short", folder)[1])
     code, out = run('git commit -m "Add a part"', folder)
     note(f"{label}: git commit", code == 0, out)
@@ -854,6 +857,7 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
         trouble += [f"left over: {left}"] if left else []
         run("git reset -q --hard", folder)
         run("git clean -fdq", folder)
+        shutil.rmtree(folder / "web" / "api-types", ignore_errors=True)  # Git leaves the installed packages, which it ignores
         for place in installed:
             run("npm install", place)  # takes out the packages that are no longer in package.json
         trouble += [] if clean(folder) else ["the project is not as it was"]

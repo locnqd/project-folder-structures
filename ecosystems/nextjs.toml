@@ -1,6 +1,6 @@
 # Everything that the pages need to know about Next.js with npm. Only names of tools, no version numbers.
 name = "Next.js"
-before = ["`npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download). Take the version marked LTS, the one with long-term support."]
+before = ["`npm --version` shows a version number. npm installs packages and comes with Node.js. Missing? [Install Node.js](https://nodejs.org/en/download), the version marked LTS, for long-term support."]
 lock = "package-lock.json"
 trouble = [
     "`running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.",

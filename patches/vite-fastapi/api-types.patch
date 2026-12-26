@@ -49,15 +49,16 @@ index 0000000..01a265b
 +}
 diff --git a/web/api-types/types.js b/web/api-types/types.js
 new file mode 100644
-index 0000000..5928faf
+index 0000000..ca23b5c
 --- /dev/null
 +++ b/web/api-types/types.js
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,26 @@
 +// Writes ../src/api.d.ts: the types of the API. Never change that file by hand. With --check, it only compares.
 +// Use them like this, in a file in web/src/:
 +//   import type { components } from './api'
 +//   const answer = await fetch('/api/health')
 +//   const health: components['schemas']['Health'] = await answer.json()
++// The fields of an answer are known only if its path in the API names a type, as in api/health.py.
 +import { execFileSync } from 'node:child_process'
 +import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 +import openapi, { astToString } from 'openapi-typescript'

@@ -1,6 +1,6 @@
 # Everything that the pages need to know about Python. Only names of tools, no version numbers.
 name = "Python"
-before = ["`uv --version` shows a version number. uv installs Python and packages for you. If the command is missing, [install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
+before = ["`uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
 lock = "uv.lock"
 trouble = []
 

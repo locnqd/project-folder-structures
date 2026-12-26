@@ -1,6 +1,6 @@
 id = "api-types"
 title = "Types of the API"
-what = "`web/` gets its types from the API's own description. The part `ci` fails when the two no longer fit."
+what = "`web/` gets its types from `api/`, and the part `ci` fails when they differ."
 place = "root"
 needs = "Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there."
 check = ""
@@ -38,7 +38,7 @@ sees = "added"
 say = "write the types:"
 run = "npm --prefix web/api-types run write"
 sees = "Wrote web/src/api.d.ts"
-after = "Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types. They know the fields of an answer only if its path in the API names a type, as in `api/health.py`."
+after = "Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types."
 
 [[steps]]
 say = "let Git show what changed:"

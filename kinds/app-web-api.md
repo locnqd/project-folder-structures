@@ -14,7 +14,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
 - [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
-- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from the API's own description. The part `ci` fails when the two no longer fit. Files: `api/health.py`, `web/api-types/package.json`, `web/api-types/types.js`.
+- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and the part `ci` fails when they differ. Files: `api/health.py`, `web/api-types/package.json`, `web/api-types/types.js`.
 - [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
@@ -31,8 +31,8 @@ After step 7 you can add these, each from its own page:
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download). Take the version marked LTS, the one with long-term support.
-- `uv --version` shows a version number. uv installs Python and packages for you. If the command is missing, [install uv](https://docs.astral.sh/uv/getting-started/installation/).
+- `npm --version` shows a version number. npm installs packages and comes with Node.js. Missing? [Install Node.js](https://nodejs.org/en/download), the version marked LTS, for long-term support.
+- `uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ## 1. Create the project
 
@@ -74,7 +74,7 @@ git init
 
 You see `Initialized empty Git repository`.
 
-The [official starter](https://vite.dev/guide/) of Vite writes the web page into the new folder `web`, with React and TypeScript:
+The [official starter](https://vite.dev/guide/) of Vite writes the web page into `web`:
 
 ```shell
 npx --yes create-vite@latest web --template react-ts --no-interactive
@@ -98,7 +98,7 @@ npm --prefix web install --save-dev vitest
 
 You see `added`.
 
-The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes the API into the new folder `api` and installs its packages:
+The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes the API into `api` and installs its packages:
 
 ```shell
 uvx fastapi-new api
@@ -216,13 +216,13 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
 
-Only with `agents-file`, but without `first-test` in `web`: delete the two rows "Test" of `web/` from `AGENTS.md`, until you have tests.
+Only with `agents-file`, but without `first-test` in `web`: delete the two rows "Test" of `web/` from `AGENTS.md`.
 
-Only with `agents-file`, but without `first-test` in `api`: delete the two rows "Test" of `api/` from `AGENTS.md`, until you have tests.
+Only with `agents-file`, but without `first-test` in `api`: delete the two rows "Test" of `api/` from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `api-types`: in `api/main.py`, look for the line `app = FastAPI()`. Put this in its place:
+Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
 
 ```text
 from health import router
@@ -231,7 +231,7 @@ app = FastAPI()
 app.include_router(router)
 ```
 
-Only with `api-types`: in `web/vite.config.ts`, look for the line `plugins: [react()],`. Put this in its place:
+Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [react()],` with:
 
 ```text
   plugins: [react()],
@@ -262,7 +262,7 @@ Only with `api-types`: write the types:
 npm --prefix web/api-types run write
 ```
 
-You see `Wrote web/src/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types. They know the fields of an answer only if its path in the API names a type, as in `api/health.py`.
+You see `Wrote web/src/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types.
 
 ## 6. Check the result
 
@@ -290,7 +290,7 @@ uv --directory api run pytest
 
 You see `passed`.
 
-Start FastAPI. It runs until you stop it, so this command does not end:
+Start FastAPI. It runs until you stop it:
 
 ```shell
 uv --directory api run fastapi dev
@@ -312,7 +312,7 @@ Open `http://localhost:5173` in your browser. You see the start page.
 
 Only with `api-types`: open `http://localhost:5173/api/health` in your browser. You see `"status":"ok"`: the web page can ask the API.
 
-Press the keys Ctrl and C together to stop each of them, in its own terminal. Close the second one.
+Press the keys Ctrl and C together to stop each, in its own terminal. Close the second terminal.
 
 Your project is ready.
 
@@ -363,18 +363,18 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - `already exists in index`: you did this step before.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
-- The web page starts with another address: the usual one is taken. Open the one that you see.
-- `address already in use`: stop the other program that uses the address of the API, then start the API again.
+- The web page starts with another address: open that one.
+- `address already in use`: stop the other program that uses this address, then start the API again.
 - To start over, begin at step 1 with another name.
 
 ## Add a third part later
 
 A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing moves.
 
-- In the top folder, run its starter for a new folder, but make no Git repository: you have one. With uv, `uv init --no-workspace --author-from none worker` also keeps your e-mail address out. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
-- Add its commands and places to `AGENTS.md`, and its commands to `.github/workflows/check.yml`, each with the name of the folder, like those of `api`.
+- In the top folder, run its starter, but without a new Git repository. With uv, `uv init --no-workspace --author-from none worker` also leaves out your e-mail address. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
+- Add its commands to `AGENTS.md` and `.github/workflows/check.yml`, with its folder, like those of `api`.
 
 To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

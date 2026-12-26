@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `api-types` to your project (Vite and FastAPI)
 
-`web/` gets its types from the API's own description. The part `ci` fails when the two no longer fit.
+`web/` gets its types from `api/`, and the part `ci` fails when they differ.
 
 It adds `api/health.py`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): each line that starts with `+` lands in your project.
 
@@ -128,7 +128,7 @@ Write the types:
 npm --prefix web/api-types run write
 ```
 
-You see `Wrote web/src/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types. They know the fields of an answer only if its path in the API names a type, as in `api/health.py`.
+You see `Wrote web/src/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types.
 
 Let Git show what changed:
 
