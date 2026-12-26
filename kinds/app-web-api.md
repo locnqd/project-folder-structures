@@ -120,7 +120,7 @@ You see `+ pytest`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write `../template-draft-2` instead, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 

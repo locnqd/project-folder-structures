@@ -63,7 +63,7 @@ alone = true
 say = "Take out what the steps above wrote:"
 run = "git rm web/api-types/package-lock.json web/api-types/api.d.ts"
 sees = "rm 'web/api-types/api.d.ts'"
-after = "The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. Does your own code or CI use the types? Change that, and `git add` it."
+after = "Only installed packages stay in `web/api-types/`. Delete that folder before you add this part again. Does your own code or CI use the types? Change that, and `git add` it."
 
 [[ask]]
 url = "http://localhost:5173/api/health"

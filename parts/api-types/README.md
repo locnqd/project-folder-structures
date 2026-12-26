@@ -31,7 +31,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write `../template-draft-2` instead, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -177,7 +177,7 @@ Take out what the steps above wrote:
 git rm web/api-types/package-lock.json web/api-types/api.d.ts
 ```
 
-You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. Does your own code or CI use the types? Change that, and `git add` it.
+You see `rm 'web/api-types/api.d.ts'`. Only installed packages stay in `web/api-types/`. Delete that folder before you add this part again. Does your own code or CI use the types? Change that, and `git add` it.
 
 Take the rows with `web/api-types` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 

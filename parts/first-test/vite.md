@@ -32,7 +32,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write `../template-draft-2` instead, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -93,7 +93,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/vite/first-
 
 This prints nothing.
 
-Was this your last test? In the top folder, take only the rows "Test" of `web/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `npx vitest run` runs? In the top folder, take only the rows "Test" of `web/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

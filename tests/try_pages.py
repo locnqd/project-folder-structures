@@ -514,7 +514,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         if len(line.split(" ")) > 2:
             follow(f"{label}, removed", item if real else item._replace(sees=""), repo, {take}, line)
     for words in re.findall(r"[^?]*out of `AGENTS\.md`.*?`git add AGENTS\.md`\.", said):  # word by word: the place, the rows, and when to run the command
-        last = "Was this your last test?" in said
+        last = "Was this the last test that `" in said
         if last and [part for part in build.PARTS if build.PARTS[part].get("tests") and (repo / folder / ".parts" / f"{part}.toml").exists()]:
             continue
         many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
@@ -814,7 +814,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             note(f"{label}: without {take}", code == 0, out)
             no_traces(label, folder, take)
     if inside:
-        note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir()} <= {inside, "my-project", "template-draft"})
+        note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir() if not p.name.startswith("template-draft-")} <= {inside, "my-project", "template-draft"})
     return folder
 
 
@@ -822,9 +822,21 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
     """Add a part to the finished project, as the page of the part says. The page of the kind says that this works."""
     label, chosen = f"{label}, then {take}", {take}
     note(f"{label}: starts from saved work", may_start(folder))
-    place = folder
+    place, near = folder, build.NEAR
     for section in build.part_sections([take], PATCHES):
-        if not section.step or section.key == "clone":
+        if not section.step:
+            continue
+        if section.key == "clone":  # the clones for earlier parts are still there, so take another name, as the page says
+            [clone] = [item for item in section.items if isinstance(item, build.Do)]
+            taken = [name for name in (near, *re.findall(r"such as `([^`]+)`", clone.after)) if (folder / name).exists()]
+            if taken:
+                code, out = run(clone.run, folder)
+                note(f"{label}: {clone.run} fails with words that the page explains", code != 0 and "already exists" in out and "`already exists`" in clone.after, out)
+                if "any name that is not taken yet" in clone.after and "in all later commands" in clone.after:
+                    near = next(name for number in range(2, 99) if not (folder / (name := f"{build.NEAR}-{number}")).exists())
+                else:
+                    near = re.findall(r"`(\.\./[^`]+)`", clone.after)[0]
+            follow(label, clone, folder, chosen, clone.run.replace(build.NEAR, near))
             continue
         skipped = False
         for item in section.items:
@@ -834,7 +846,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
                     note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
             if not isinstance(item, build.Do) or skipped:
                 continue
-            follow(label, item, place, chosen)
+            follow(label, item, place, chosen, with_parts(item, chosen).replace(build.NEAR, near))
             place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
             if "FILL_ME_IN" in item.run:
                 fill_blanks(folder)
