@@ -338,6 +338,28 @@ def try_loose_env() -> None:
     note("loose .env: is as it was", (repo / ".env").read_text() == "KEY=hidden-words\n" and ".env.example" in chosen, str(chosen))
 
 
+def try_contributing() -> None:
+    """Somebody follows the delivered CONTRIBUTING.md with a new folder that holds code and a .env."""
+    page = (ROOT / "parts/contributing/files/CONTRIBUTING.md").read_text(encoding="utf-8")
+    lines = commands(page.split("## Send a change")[1].split("## Remove")[0])
+    look, add = [next(line for line in lines if line.startswith(f"git {word}")) for word in ("status", "add")]
+    repo = own_project(new_folder("contributing change") / "project")
+    commit(repo)
+    (repo / "api").mkdir()
+    (repo / "api" / "main.py").write_text("one = 1\n")
+    (repo / "api" / ".env").write_text("KEY=hidden-words\n")
+    code, out = run(look, repo)
+    note(f"CONTRIBUTING.md: {look} shows each file of a new folder", code == 0 and {"?? api/.env", "?? api/main.py", f"?? {LOOSE}"} <= set(out.splitlines()), out)
+    between = page.split(look)[1].split(add)[0]
+    note("CONTRIBUTING.md: tells the reader to stop at a .env before anything is chosen", "**Stop if you see a file that holds a secret,** such as `.env`" in between)
+    note(f"CONTRIBUTING.md: tells the reader to stop at a foreign file, such as {LOOSE}", re.search(r"\*\*Stop if you see [^.]*`\.env`, or one that is not part of your change\.", between) is not None)
+    (repo / "api" / ".env").unlink()
+    (repo / LOOSE).unlink()
+    listed = {line[3:] for line in run(look, repo)[1].splitlines()}
+    code, out = run(add, repo)
+    note(f"CONTRIBUTING.md: {add} takes the files of the list", code == 0 and set(run("git diff --cached --name-only", repo)[1].splitlines()) == listed, out)
+
+
 def try_ignored() -> None:
     """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
     for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
@@ -1011,7 +1033,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
