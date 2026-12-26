@@ -41,13 +41,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds package }
           - { os: windows-latest, shell: powershell, crlf: "false", what: parts }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds package }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: parts }
-          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds }
-          - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds }
-          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds package }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices package }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app app-web-api }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app app-web-api }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app app-web-api }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app app-web-api }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices app }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices app-web-api }
     steps:
       - uses: actions/checkout@v7
         with:
