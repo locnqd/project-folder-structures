@@ -25,6 +25,7 @@ import build  # noqa: E402
 SHELL, CRLF, WHAT = sys.argv[1], sys.argv[2], sys.argv[3:] or ["shell", "parts", "kinds", "choices"]
 POWERSHELL = SHELL in ("powershell", "pwsh")
 results: list[bool] = []
+LOOSE = "notes.txt"
 
 
 def run(line: str, cwd: Path, shell: str = SHELL) -> tuple[int, str]:
@@ -50,7 +51,8 @@ def commands(page: str) -> list[str]:
 
 
 def names(folder: Path) -> set[str]:
-    return {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file() and ".git" not in p.relative_to(folder).parts}
+    """All files but LOOSE, for which loose_kept() looks."""
+    return {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file() and ".git" not in p.relative_to(folder).parts} - {LOOSE}
 
 
 def new_folder(name: str) -> Path:
@@ -65,8 +67,26 @@ def repository(folder: Path) -> Path:
     return folder
 
 
+def own_project(folder: Path) -> Path:
+    """A repository in which the reader has a file that has nothing to do with the parts, and is not in Git."""
+    repository(folder)
+    (folder / LOOSE).write_text("mine\n")
+    return folder
+
+
+def status(folder: Path) -> list[str]:
+    """What Git shows, without the line for LOOSE."""
+    return [line for line in run("git status --short", folder)[1].splitlines() if line != f"?? {LOOSE}"]
+
+
+def loose_kept(label: str, folder: Path) -> None:
+    out = run("git status --short", folder)[1]
+    note(f"{label}: the loose file of the reader is as it was, and not chosen", (folder / LOOSE).read_text() == "mine\n" and f"?? {LOOSE}" in out.splitlines(), out)
+
+
 def commit(folder: Path) -> None:
     run("git add --all", folder)
+    run(f"git rm -q --cached --ignore-unmatch {LOOSE}", folder)
     code, out = run('git commit -q --allow-empty -m "state"', folder)
     assert code == 0, out
 
@@ -139,6 +159,117 @@ def try_shell() -> None:
     note(f"{SHELL}: sees that `git --version` works", run("git --version", BASE)[0] == 0)
 
 
+def may_start(folder: Path) -> bool:
+    """The page starts from saved work: only loose files, which Git marks with ??, may be there."""
+    code, out = run(build.START, folder)
+    return code == 0 and all(line.startswith("??") for line in out.splitlines())
+
+
+def try_start() -> None:
+    """The page stops at work of the reader that is not saved, of whatever kind."""
+    for what, lines in {
+        "changed": [], "chosen": ["git add own.txt"], "half chosen": ["git add own.txt", "+"], "renamed": ["git reset -q --hard", "git mv own.txt new.txt"], "deleted": ["git rm -q -f own.txt"],
+    }.items():
+        repo = own_project(new_folder(f"start {what}") / "project")
+        (repo / "own.txt").write_text("own\n")
+        commit(repo)
+        note(f"start, {what}: goes on before", may_start(repo))
+        (repo / "own.txt").write_text("changed\n")
+        for line in lines:
+            if line == "+":
+                (repo / "own.txt").write_text("changed again\n")
+            else:
+                run(line, repo)
+        note(f"start, {what}: stops", not may_start(repo), run(build.START, repo)[1])
+    (repo / "packages" / "ui").mkdir(parents=True)
+    (repo / "packages" / "ui" / ".gitignore").write_text("mine\n")
+    note("start: shows a loose file in a new folder by its name", "?? packages/ui/.gitignore" in run(build.START, repo)[1])
+
+
+def try_kept_env() -> None:
+    """Git already keeps a .env: the commands of the page take it out of Git, and print none of its contents."""
+    for folder in ("", "packages/ui"):
+        repo = own_project(new_folder(f"kept env {folder}") / "project")
+        place = repo / folder
+        place.mkdir(parents=True, exist_ok=True)
+        (place / ".env").write_text("KEY=hidden-words\n")
+        commit(repo)
+        needs = build.say(build.Take("env-example", None), "needs")
+        note(f"kept .env {folder}: the page sees it", run(re.findall(r"`(git ls-files [^`]*)`", needs)[0], place) == (0, ".env"))
+        (place / ".gitignore").write_text(".env\n")
+        out = ""
+        for line in [*re.findall(r"`(git (?:add|rm) [^`]*)`", needs), build.CHOSEN, "git commit -m state"]:
+            code, more = run(line, place)
+            note(f"kept .env {folder}: {line}", code == 0, more)
+            out += more
+        note(f"kept .env {folder}: its contents are not printed", "hidden-words" not in out, out)
+        note(f"kept .env {folder}: the page does not promise a line for a .gitignore that is saved already", "before `.gitignore` if you changed it" in by_key(build.part_sections([build.Take("env-example", None)], PATCHES))["check"][0].after)
+        note(f"kept .env {folder}: out of Git, still there, and nothing is left to save", run("git ls-files", repo)[1] == (f"{folder}/" if folder else "") + ".gitignore" and (place / ".env").is_file() and not status(repo), out)
+
+
+def try_loose_env() -> None:
+    """The reader has a .env that is not in Git. No command of the page chooses it."""
+    repo = own_project(new_folder("loose env") / "project")
+    (repo / ".env").write_text("KEY=hidden-words\n")
+    note("loose .env: may stay at the start", may_start(repo) and "?? .env" in status(repo))
+    for section in build.part_sections([build.Take("env-example", None)], PATCHES):
+        for item in section.items if section.step else []:
+            if isinstance(item, build.Edit):
+                edit(item, repo)
+                continue
+            if not isinstance(item, build.Do):
+                continue
+            code, out = run(item.run, repo)
+            chosen = run("git ls-files", repo)[1].splitlines()
+            note(f"loose .env: {item.run}", code == 0 and ".env" not in chosen and "hidden-words" not in out, out)
+            if "FILL_ME_IN" in item.run:
+                fill_blanks(repo)
+    note("loose .env: is as it was", (repo / ".env").read_text() == "KEY=hidden-words\n" and ".env.example" in chosen, str(chosen))
+
+
+def try_contributing() -> None:
+    """Somebody follows the delivered CONTRIBUTING.md with a new folder that holds code and a .env."""
+    page = (ROOT / "parts/contributing/files/CONTRIBUTING.md").read_text(encoding="utf-8")
+    lines = commands(page.split("## Send a change")[1].split("## Remove")[0])
+    look, add = [next(line for line in lines if line.startswith(f"git {word}")) for word in ("status", "add")]
+    repo = own_project(new_folder("contributing change") / "project")
+    commit(repo)
+    (repo / "api").mkdir()
+    (repo / "api" / "main.py").write_text("one = 1\n")
+    (repo / "api" / ".env").write_text("KEY=hidden-words\n")
+    code, out = run(look, repo)
+    note(f"CONTRIBUTING.md: {look} shows each file of a new folder", code == 0 and {"?? api/.env", "?? api/main.py"} <= set(out.splitlines()), out)
+    between = page.split(look)[1].split(add)[0]
+    note("CONTRIBUTING.md: tells the reader to stop at a .env before anything is chosen", "**Stop if you see a file that holds a secret,** such as `.env`" in between)
+    (repo / "api" / ".env").unlink()
+    listed = {line[3:] for line in run(look, repo)[1].splitlines()}
+    code, out = run(add, repo)
+    note(f"CONTRIBUTING.md: {add} takes the files of the list", code == 0 and set(run("git diff --cached --name-only", repo)[1].splitlines()) == listed, out)
+
+
+def try_ignored() -> None:
+    """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
+    for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
+        steps = by_key(build.part_sections([build.Take(part, None)], PATCHES))
+        repo = own_project(new_folder(f"ignored {part}") / "project")
+        (repo / ".gitignore").write_text(f"{name}\n")
+        commit(repo)
+        (repo / name).parent.mkdir(exist_ok=True)
+        (repo / name).write_text("mine\n")
+        note(f"ignored {name}: may start", may_start(repo))
+        run(steps["clone"][0].run, repo)
+        [add] = steps["add"]
+        if name in build.own_files(PATCHES[part, None]):
+            add = add._replace(run=add.run.replace("--index", f"--index --exclude={name}"))
+        code, out = run(add.run, repo)
+        note(f"ignored {name}: {add.run}", code == 0, out)
+        [choose] = [item for items in steps.values() for item in items if isinstance(item, build.Do) and item.run == f"git add {name}"]
+        code, out = run(choose.run, repo)
+        known = re.search(r"`(ignored by [^`]*)`", " ".join(item for item in steps["wrong"] if isinstance(item, str)))
+        note(f"ignored {name}: {choose.run} fails with words that the page explains", code != 0 and known is not None and known[1] in out, out)
+        note(f"ignored {name}: as it was, and not in the next commit", (repo / name).read_text() == "mine\n" and name not in run("git ls-files", repo)[1].splitlines())
+
+
 def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     """A page that adds one part, or a set of several, to a project."""
     sections = build.part_sections(takes, PATCHES)
@@ -148,8 +279,13 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     own = sorted(name for take in takes for name in build.own_files(PATCHES[take.key]))
     wanted = {*own, *[f".parts/{take.part}.toml" for take in takes]}
     home = new_folder(f"part {label}")
-    repo = repository(home / "project")
+    repo = own_project(home / "project")
     before = names(repo)
+    note(f"{label}: starts from saved work, and a loose file may stay", f"`{build.START}`" in steps["before"][1] and may_start(repo))
+    page = (ROOT / path).read_text(encoding="utf-8")
+    note(f"{label}: tells nobody to commit a .env", "but never `.env`." in steps["before"][1] and "this page names" not in page)
+    edited = {item.file for section in sections for item in section.items if isinstance(item, build.Edit) and section.key.startswith("shared")}
+    note(f"{label}: names each file of the reader that it changes", all(f"`{file}`" in steps["before"][1] for file in edited))
 
     for section in sections[1:]:
         if not section.step or section.key == "check":
@@ -171,25 +307,25 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
                 if item.under:
                     (repo / item.file).write_text(f"## {item.under}\n| New thing | Goes in |\n|---|---|\n")
                 note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
-    status = [item for item in steps["check"] if isinstance(item, build.Do)][0]
-    code, out = run(status.run, repo)
-    note(f"{label}: all is chosen for the next commit, and nothing else", code == 0 and {line[3:] for line in out.splitlines()} == names(repo) and all(line[:2] in ("A ", "M ") for line in out.splitlines()), out)
+    final = [item for item in steps["check"] if isinstance(item, build.Do)][0]
+    lines = run(final.run, repo)[1].splitlines()  # names of files that are chosen, and not the loose one
+    note(f"{label}: all is chosen for the next commit, and nothing else", {line[3:] for line in lines} == names(repo) and all(line[:2] in ("A ", "M ") for line in lines), str(lines))
+    loose_kept(label, repo)
     note(f"{label}: the next commit holds every change that the page asked for", run("git diff --exit-code", repo) == (0, ""), out)
     note(f"{label}: no blank in the next commit", run("git grep --cached FILL_ME_IN", repo)[0] == 1)
     for item in [item for item in steps["check"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore")]:
         follow(label, item, repo, chosen)
 
     if any(isinstance(item, build.Edit) and item.under for section in sections for item in section.items):
-        repo = repository(home / "without")
+        repo = own_project(home / "without")
         run(add.run, repo)
-        code, out = run(status.run, repo)
-        note(f"{label}: without the file that gets a row, the page promises only what is there", {line[3:] for line in out.splitlines()} == wanted | set(status.files), out)
+        note(f"{label}: without the file that gets a row, the page promises only what is there", {line[3:] for line in run(final.run, repo)[1].splitlines()} == wanted | set(final.files))
 
-    repo = repository(home / "again")
+    repo = own_project(home / "again")
     run(add.run, repo)
     commit(repo)
     if len(takes) > 1:
-        repo = repository(home / "taken")
+        repo = own_project(home / "taken")
         (repo / own[-1]).parent.mkdir(parents=True, exist_ok=True)
         (repo / own[-1]).write_text("mine\n")
         code, out = run(look.run, repo)
@@ -200,12 +336,13 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     follow(label, remove, repo, chosen)
     code, out = run(removed.run, repo)
     note(f"{label}: removed again, and ready for a commit", code == 0 and not names(repo) and {line[:3] for line in out.splitlines()} == {"D  "}, out)
+    loose_kept(f"{label}, removed", repo)
     run("git reset -q --hard", repo)
     (repo / own[0]).write_text("mine\n")
     code, out = run(remove.run, repo)
     note(f"{label}: a changed part is not removed", code != 0 and names(repo) == wanted and (repo / own[0]).read_text() == "mine\n", out)
 
-    repo = repository(home / "taken")
+    repo = own_project(home / "taken")
     (repo / own[0]).parent.mkdir(parents=True, exist_ok=True)
     (repo / own[0]).write_text("mine\n")
     for state in ("not committed", "committed"):
@@ -214,9 +351,9 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         commit(repo)
     for key, folder in (("wrong", ""), ("many", "packages/ui/")):
         for item in [item for item in steps.get(key, []) if isinstance(item, build.Do) and "--exclude" in item.run]:
-            leave_out(f"{label} in {folder or 'the top folder'}", take, item, remove, repository(home / f"leave-{key}"), own, folder)
+            leave_out(f"{label} in {folder or 'the top folder'}", take, item, remove, own_project(home / f"leave-{key}"), own, folder)
     if "many" in steps:
-        in_folder(label, sections, repository(home / "mono"), wanted, chosen)
+        in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
 
 
 def leave_out(label: str, take: build.Take, item: build.Do, remove: build.Do, repo: Path, own: list[str], folder: str) -> None:
@@ -254,9 +391,10 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set
                 note(f"{label} in {folder}: {line}", code == 0 and sees in out, out)
                 if "FILL_ME_IN" in line:
                     fill_blanks(repo)
-    status = run("git status --short", repo)[1].splitlines()
+    lines = status(repo)
     inside = {f"{folder}/{name}" for name in names(repo / folder)}
-    note(f"{label} in {folder}: all files are there and chosen", names(repo) == inside and wanted <= names(repo / folder) and {line for line in status} == {f"A  {name}" for name in inside}, str(status))
+    note(f"{label} in {folder}: all files are there and chosen", names(repo) == inside and wanted <= names(repo / folder) and set(lines) == {f"A  {name}" for name in inside}, str(lines))
+    loose_kept(f"{label} in {folder}", repo)
 
 
 def files_of(take: build.Take) -> set[str]:
@@ -327,13 +465,15 @@ def add_tool(label: str, take: build.Take, place: Path, top: Path) -> None:
     """Install a missing test tool as the page says: Git shows what changed, and the reader chooses that."""
     line = build.ECOSYSTEMS[take.eco]["test_tool"]["add"]
     note(f"{label}: the page says what to do about a missing tool", f"`{line}`, {build.CHANGED}" in build.say(take, "needs"))
+    (top / LOOSE).write_text("mine\n")
     code, out = run(line, place)
     note(f"{label}: {line}", code == 0, out)
-    changed = [line[3:] for line in run("git status --short", top)[1].splitlines() if not line.endswith("/")]
+    changed = [line[3:] for line in status(top) if not line.endswith("/")]
     note(f"{label}: Git shows what the installation changed", bool(changed))
     for name in changed:
         code, out = run(f"git add {name}", top)
         note(f"{label}: git add {name}", code == 0, out)
+    loose_kept(label, top)
 
 
 def try_workspaces() -> None:
@@ -360,7 +500,7 @@ def try_workspaces() -> None:
             code, out = run(line, top)
             note(f"{label}: {line}", code == 0, out)
         out = run("git show --name-only --format= HEAD", top)[1]
-        note(f"{label}: the lock file in the top folder is in the commit, and nothing is left out", lock in out.splitlines() and run("git status --short", top)[1].strip() in ("", "?? node_modules/"), out)
+        note(f"{label}: the lock file in the top folder is in the commit, and nothing is left out", lock in out.splitlines() and status(top) in ([], ["?? node_modules/"]), out)
         copy = new_folder(f"copy {label}")
         run(f'git clone -q "{top.as_posix()}" .', copy)
         for line, place in ((install, copy), (build.ECOSYSTEMS[eco]["commands"]["test"], copy / take.folder)):
@@ -384,7 +524,7 @@ def try_later(name: str, components: list[build.Component]) -> None:
         for line in (f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}", 'git commit -q -m "Add a part"'):
             code, out = run(line, project)
             note(f"{label}: {line}", code == 0, out)
-        note(f"{label}: nothing is left out of the commit", clean(project), run("git status --short", project)[1])
+        note(f"{label}: nothing is left out of the commit", not status(project), str(status(project)))
         copy = new_folder(f"copy {label}")
         run(f'git clone -q "{project.as_posix()}" .', copy)
         for line in build.ECOSYSTEMS[take.eco]["ci"]["run"]:
@@ -531,6 +671,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in build.pages_of_all().items():
