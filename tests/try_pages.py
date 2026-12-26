@@ -40,6 +40,10 @@ PORTS = threading.Lock()  # an app has one address, so only one trial at a time 
 SYSTEM = threading.Lock()  # apt, which installs what a browser needs, runs only once at a time
 results: list[bool] = []
 LOOSE = "notes.txt"
+# On Windows, "bash" alone would start the Linux of Windows. Git brings a bash of its own.
+BASH = str(Path(subprocess.check_output(["git", "--exec-path"], text=True).strip()).parents[2] / "bin" / "bash.exe") if os.name == "nt" else "bash"
+# Words that nothing in the project may hold after a part was removed. Lock files name packages that others could use.
+TRACES = {"api-types": ["api-types", "api.d.ts", "/api/health"], "e2e": ["@playwright/test", "playwright.config"]}
 
 
 def calling(line: str, shell: str) -> list[str]:
@@ -526,6 +530,14 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     note(f"{label}: nothing is left out of that commit", not shown, str(shown))
 
 
+def no_traces(label: str, folder: Path, take: build.Take) -> None:
+    """The commit that removed a part took all of it: also what a tool had installed or written. The checks and the ignore file may name it."""
+    held = [name for name in run("git ls-files", folder)[1].splitlines() if Path(name).name not in ("check.yml", ".gitignore")]
+    found = [f"{name}: {word}" for name in held for word in TRACES.get(take.part, []) if word in name or not name.endswith("package-lock.json") and word.encode() in (folder / name).read_bytes()]
+    note(f"{label}: the trials know what {take} leaves behind", take.part in TRACES or not build.steps_of(take, alone=True), "a part that installs something needs its words in TRACES")
+    note(f"{label}: nothing in the project still needs {take}", not found, str(found))
+
+
 def still_works(label: str, folder: Path) -> None:
     """A fresh copy of what is saved passes its own checks, as on GitHub, and the API can be loaded."""
     copy = new_folder(f"fresh {label}")
@@ -733,6 +745,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             take_out(label, folder, take, real=True)
             code, out = run('git commit -m "Remove a part"', folder)
             note(f"{label}: without {take}", code == 0, out)
+            no_traces(label, folder, take)
             if late(take) == 0:
                 still_works(f"{label}, without {take}", folder)
     if inside:
@@ -1032,9 +1045,9 @@ def workflow_steps(folder: Path) -> list[tuple[str, Path]]:
 def run_workflow(folder: Path, steps: list[tuple[str, Path]]) -> tuple[str, str] | None:
     """The first step that fails, and what it printed."""
     for line, place in steps:
-        if (line.startswith("pipx ") or "--with-deps" in line) and not os.environ.get("CI"):
+        if (line.startswith("pipx ") or "--with-deps" in line) and (os.name == "nt" or not os.environ.get("CI")):
             continue  # installs a tool for the whole computer
-        code, out = run(line, place, "bash")  # GitHub runs the lines of a workflow in bash
+        code, out = run(line, place, BASH)  # GitHub runs the lines of a workflow in bash
         if code:
             return line, out
     return None
