@@ -7,14 +7,14 @@ It adds `conftest.py` and `tests/test_main.py`. [Read the files first](../../pat
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If step 3 fails, leave this part out and go on with the others. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave out only this part. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` if it has `??`, but never `.env`.
 - Your FastAPI app is called `app`, in `main.py`, and Python can load that file without a password or a running database. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
-- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
+- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
 
@@ -76,7 +76,7 @@ uv run pytest
 
 You see `passed`.
 
-Next: commit only these files.
+Commit only these files.
 
 ## If something goes wrong
 
@@ -87,12 +87,12 @@ Next: commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=conftest.py --exclude=.parts/first-test.toml ../template-draft/patches/fastapi/first-test.patch
   ```
-- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
+- `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/fastapi/first-test.patch
@@ -100,11 +100,15 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/fastapi/fir
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
+Was this your last test? Take its rows "Test" out of `AGENTS.md`, then `git add AGENTS.md`.
+
+Then:
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. Then commit.
+You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 
@@ -121,4 +125,4 @@ For example, to leave out a file:
 git --git-dir=.git apply --index --directory=packages/ui --exclude=packages/ui/conftest.py --exclude=packages/ui/.parts/first-test.toml ../template-draft/patches/fastapi/first-test.patch
 ```
 
-`.parts/first-test.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

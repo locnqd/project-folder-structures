@@ -208,4 +208,4 @@ git commit -m "Start the project"
 - The app starts with another address: the usual one is taken. Open the one that you see.
 - To start over, begin at step 1 with another name.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

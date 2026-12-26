@@ -12,10 +12,10 @@ index 0000000..1c3fd63
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..0218713
+index 0000000..1fc0050
 --- /dev/null
 +++ b/AGENTS.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,27 @@
 +# About this project
 +
 +FILL_ME_IN (one sentence that says what this project does and for whom)
@@ -31,6 +31,7 @@ index 0000000..0218713
 +| Install | `api/` | `uv sync` |
 +| Start | `api/` | `uv run fastapi dev` |
 +| Test | `api/` | `uv run pytest` |
++| Install the tool that writes the types | `web/api-types/` | `npm ci` |
 +| Write the types again, after a change in `api/` | `web/api-types/` | `npm run write` |
 +
 +## Where new things go

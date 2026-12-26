@@ -220,6 +220,8 @@ Only with `agents-file`, but without `first-test` in `web`: delete the two rows 
 
 Only with `agents-file`, but without `first-test` in `api`: delete the two rows "Test" of `api/` from `AGENTS.md`.
 
+Only with `agents-file`, but without `api-types`: delete the two rows with `web/api-types` from `AGENTS.md`.
+
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
 Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
@@ -237,8 +239,6 @@ Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [reac
   plugins: [react()],
   server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
 ```
-
-Only with `agents-file`, but without `api-types`: delete the row "Write the types again, after a change in `api/`" from `AGENTS.md`.
 
 Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
 
@@ -262,7 +262,7 @@ Only with `api-types`: write the types:
 npm --prefix web/api-types run write
 ```
 
-You see `Wrote web/src/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types.
+You see `Wrote web/api-types/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types.
 
 ## 6. Check the result
 
@@ -377,4 +377,4 @@ A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing mov
 - In the top folder, run its starter, but without a new Git repository. With uv, `uv init --no-workspace --author-from none worker` also leaves out your e-mail address. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
 - Add its commands to `AGENTS.md` and `.github/workflows/check.yml`, with its folder, like those of `api`.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

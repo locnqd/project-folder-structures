@@ -7,7 +7,7 @@ It adds `.github/workflows/check.yml`. [Read the files first](../../patches/pyth
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If step 3 fails, leave this part out and go on with the others. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave out only this part. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -60,7 +60,7 @@ This prints nothing.
 
 ## 5. Make it fit your project
 
-In `.github/workflows/check.yml`, delete the `run:` lines that do not fit your project. If your main branch is not called `main` or `master`, write its name there.
+In `.github/workflows/check.yml`, delete whole steps that do not fit your project, each from its `- ` to the next one. If your main branch is not called `main` or `master`, write its name there.
 
 Then choose your changes for the next commit:
 
@@ -76,17 +76,17 @@ git status --short --untracked-files=no
 
 You see a single `A`, for added, before each file from step 3.
 
-Next: commit only these files.
+Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Your project already has a check. If it runs your tests, you do not need this part. If not, copy the `run:` lines that it lacks into your own file.
-- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Your project already has a check. If it runs your tests, you do not need this part. If not, copy whole steps that it lacks.
+- `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse --exclude=.github/workflows/check.yml ../template-draft/patches/python/ci.patch
@@ -102,4 +102,4 @@ You see `D`, for deleted, before each other file. `.github/workflows/check.yml` 
 
 **If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 
-Several projects in one repository? Add this part once, at the top. `.parts/ci.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/ci.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

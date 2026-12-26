@@ -1,6 +1,6 @@
 # template-draft
 
-Starting structures for projects. Take a whole kind of project or a single part. To add parts you need only Git: you paste a few commands, and the files are yours.
+Starting structures for projects. Take a whole kind of project or a single part. To add a part, you paste a few commands, and the files are yours.
 
 **This is a draft.** It will change.
 
@@ -69,14 +69,15 @@ Apart from that, stop and tell me if a command does not show what the page says.
 
 ## What is safe here
 
-- Nothing from this repository runs while you add a part. Git places plain text files. You can read them first: each part's page links to them.
-- Git refuses a part if one of its files exists in your project. Your file stays as it is.
+- Git adds a part as plain text files. You can read them first: each part's page links to them.
+- Git never overwrites a file of yours when you add a part. It refuses the part.
+- Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
 - Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
 
 ## Use it freely
 
-The [licence](LICENSE) is MIT-0. You need not name or credit this collection.
+The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
 

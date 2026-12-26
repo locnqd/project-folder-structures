@@ -52,13 +52,13 @@ index 0000000..31bae2d
 +}
 diff --git a/web/api-types/types.js b/web/api-types/types.js
 new file mode 100644
-index 0000000..ca23b5c
+index 0000000..a2bcba3
 --- /dev/null
 +++ b/web/api-types/types.js
 @@ -0,0 +1,26 @@
-+// Writes ../src/api.d.ts: the types of the API. Never change that file by hand. With --check, it only compares.
++// Writes api.d.ts: the types of the API. Never change that file by hand. With --check, it only compares.
 +// Use them like this, in a file in web/src/:
-+//   import type { components } from './api'
++//   import type { components } from '../api-types/api'
 +//   const answer = await fetch('/api/health')
 +//   const health: components['schemas']['Health'] = await answer.json()
 +// The fields of an answer are known only if its path in the API names a type, as in api/health.py.
@@ -66,7 +66,7 @@ index 0000000..ca23b5c
 +import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 +import openapi, { astToString } from 'openapi-typescript'
 +
-+const file = new URL('../src/api.d.ts', import.meta.url)
++const file = new URL('api.d.ts', import.meta.url)
 +// Ask the code in api/ for its description (OpenAPI). The API does not have to run.
 +const ask = 'import json, main; print(json.dumps(main.app.openapi()))'
 +const printed = execFileSync('uv', ['run', 'python', '-c', ask], { cwd: new URL('../../api/', import.meta.url), encoding: 'utf-8' })
@@ -75,10 +75,10 @@ index 0000000..ca23b5c
 +
 +if (!process.argv.includes('--check')) {
 +  writeFileSync(file, types)
-+  console.log('Wrote web/src/api.d.ts')
++  console.log('Wrote web/api-types/api.d.ts')
 +} else if (existsSync(file) && readFileSync(file, 'utf-8').replaceAll('\r\n', '\n') === types) {
-+  console.log('web/src/api.d.ts fits the API')
++  console.log('web/api-types/api.d.ts fits the API')
 +} else {
-+  console.error('web/src/api.d.ts does not fit the API. In the top folder, run: npm --prefix web/api-types run write')
++  console.error('web/api-types/api.d.ts does not fit the API. In the top folder, run: npm --prefix web/api-types run write')
 +  process.exitCode = 1
 +}

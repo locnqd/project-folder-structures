@@ -7,14 +7,14 @@ It adds `.env.example`. [Read the files first](../../patches/env-example.patch):
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If step 3 fails, leave this part out and go on with the others. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave out only this part. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `.gitignore` if it has `??`, but never `.env`.
 - `git ls-files .env`, run in the folder that gets the files, prints nothing. If it prints `.env`, replace those secrets where they were issued: Git history keeps the old ones. Then add `.env` to `.gitignore` (skip that step below), run `git add .gitignore` and `git rm --cached .env`, and commit. A line such as `.env*` in `.gitignore` needs `!.env.example` below it, committed.
-- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
+- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
 
@@ -59,7 +59,7 @@ git --git-dir=.git apply --index ../template-draft/patches/env-example.patch
 
 This prints nothing.
 
-## 5. Add a line to `.gitignore`
+## 5. Add to `.gitignore`
 
 Add this at the end of `.gitignore`, or create the file:
 
@@ -107,18 +107,18 @@ git check-ignore .env
 
 You see `.env`.
 
-Next: commit only these files.
+Commit only these files.
 
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/env-example.patch) and copy what you miss.
-- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
+- `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse --exclude=.env.example ../template-draft/patches/env-example.patch
@@ -146,4 +146,4 @@ For example:
 git --git-dir=.git apply --index --directory=packages/ui ../template-draft/patches/env-example.patch
 ```
 
-`.parts/env-example.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/env-example.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
