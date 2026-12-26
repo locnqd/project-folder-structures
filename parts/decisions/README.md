@@ -7,7 +7,7 @@ It adds `docs/decisions/README.md`. [Read the files first](../../patches/decisio
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave this part out and go on with the others. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -104,7 +104,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then commit.
+You see `D`, for deleted, before each file. If `AGENTS.md` has a row about this part, take it out and run `git add AGENTS.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 

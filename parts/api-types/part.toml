@@ -5,7 +5,6 @@ place = "root"
 needs = "Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there."
 check = ""
 exists = "Compare the files, and keep yours if it does the same."
-gone = "Then take out by hand what the steps above changed: the lines in `api/main.py` and `web/vite.config.ts`, what is left in `web/api-types/`, and `web/src/api.d.ts`."
 
 [[shared]]
 file = "api/main.py"
@@ -48,6 +47,12 @@ say = "let Git show what changed:"
 run = "git status --short"
 after = "Run `git add` with each file that these steps made or changed, but no folder."
 alone = true
+
+[[undo]]
+say = "Take out what the steps above wrote:"
+run = "git rm web/api-types/package-lock.json web/src/api.d.ts"
+sees = "rm 'web/src/api.d.ts'"
+after = "Delete what is left in `web/api-types/`. If your own code or your own CI uses the types, change that too, and `git add` it."
 
 [[ask]]
 url = "http://localhost:5173/api/health"

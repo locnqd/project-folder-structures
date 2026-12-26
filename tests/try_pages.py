@@ -354,6 +354,14 @@ def try_contributing() -> None:
     note("CONTRIBUTING.md: tells the reader to stop at a .env before anything is chosen", "**Stop if you see a file that holds a secret,** such as `.env`" in between)
     note(f"CONTRIBUTING.md: tells the reader to stop at a foreign file, such as {LOOSE}", re.search(r"\*\*Stop if you see [^.]*`\.env`, or one that is not part of your change\.", between) is not None)
     (repo / "api" / ".env").unlink()
+    single = re.search(r"`(git add '?FILE_PATH'?)`", between)
+    odd = "api/[id] (new)/page.ts"  # such names are usual in Next.js
+    (repo / odd).parent.mkdir()
+    (repo / odd).write_text("one = 1\n")
+    code, out = run(single[1].replace("FILE_PATH", odd), repo) if single else (1, "no way to take a single file")
+    note("CONTRIBUTING.md: a single file goes in, whatever its name, and nothing else", code == 0 and run("git -c core.quotePath=false diff --cached --name-only", repo)[1].splitlines() == [odd], out)
+    run("git reset -q", repo)
+    shutil.rmtree((repo / odd).parent)
     (repo / LOOSE).unlink()
     listed = {line[3:] for line in run(look, repo)[1].splitlines()}
     code, out = run(add, repo)
@@ -474,20 +482,55 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
 
 
-def take_out(label: str, repo: Path, take: build.Take) -> None:
-    """Remove a part from saved work, as its page says, also the files that the reader has changed."""
+def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> None:
+    """Remove a part from saved work, as its page says, also the files that the reader has changed.
+
+    Only a real project has what the last step of the page has installed and written.
+    """
     section = by_key(build.part_sections([take], PATCHES))["remove"]
-    remove, look = [item for item in section if isinstance(item, build.Do)]
+    remove, *undo, look = [item for item in section if isinstance(item, build.Do)]
     folder = f"{take.folder}/" if take.folder else ""
     line = remove.run.replace("--index", f"--index --directory={take.folder}").replace("--exclude=", f"--exclude={folder}") if folder else remove.run
     follow(f"{label}, removed", remove, repo, {take}, line)
+    for item in build.shared(take):  # by hand, as the page says
+        path = repo / folder / item["file"]
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        if item["replace"] and text:
+            old = item["add"].strip("\n")
+            note(f"{label}, removed: {item['file']} has the lines of this part", old in text or not real)
+            path.write_text(text.replace(old, item["replace"]), encoding="utf-8")
+        elif item["under"] and item["add"] in text:
+            path.write_text(text.replace(item["add"] + "\n", ""), encoding="utf-8")
+            said = re.search(r"has a row about this part, take it out and run `(git add [^`]+)`", look.after)
+            note(f"{label}, removed: the page says what to do about the row", said is not None and run(said[1], repo)[0] == 0)
+    for item in undo:
+        line, held = item.run, run("git ls-files", repo)[1].splitlines()
+        if not real:
+            line = " ".join(word for number, word in enumerate(line.split(" ")) if number < 2 or word in held) if line.startswith("git ") else ""
+        if len(line.split(" ")) > 2:
+            follow(f"{label}, removed", item if real else item._replace(sees=""), repo, {take}, line)
     for more in re.findall(r"`(git rm [^`]+)`", look.after):
         more = " ".join(["git rm", *[folder + name for name in more.split(" ")[2:]]])
         code, out = run(more, repo)
         note(f"{label}, removed: {more}", code == 0, out)
     code, out = run(look.run, repo)
     left = files_of(take) & set(run("git ls-files", repo)[1].splitlines())
-    note(f"{label}: removed again, and ready for a commit", code == 0 and not left and {line[:3] for line in out.splitlines()} == {"D  "}, f"{left} {out}")
+    note(f"{label}: removed again, and ready for a commit", code == 0 and not left and "D  " in {line[:3] for line in out.splitlines()} and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
+    changed = {line[3:] for line in out.splitlines() if line.startswith("M  ")}
+    note(f"{label}: the page names each file that is changed", all(f"`{name}`" in look.after for name in changed), str(changed))
+    note(f"{label}: nothing is left out of that commit", not [line for line in status(repo) if line[1] != " "], str(status(repo)))
+
+
+def still_works(label: str, folder: Path) -> None:
+    """A fresh copy of what is saved passes its own checks, as on GitHub, and the API can be loaded."""
+    copy = new_folder(f"fresh {label}")
+    run(f'git clone -q "{folder.as_posix()}" .', copy)
+    steps = workflow_steps(copy)
+    failed = run_workflow(copy, steps)
+    note(f"{label}: a fresh copy passes its own checks", len(steps) > 1 and failed is None, str(failed))
+    if (copy / "api" / "main.py").exists():
+        code, out = run("uv run python main.py", copy / "api")
+        note(f"{label}: a fresh copy can load the API", code == 0, out)
 
 
 def prepare(item: build.Edit, repo: Path) -> None:
@@ -676,10 +719,17 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv|\.next)/", out), out)
     note(f"{label}: no email address and no blank in the commit", run("git grep -n -e example.invalid -e FILL_ME_IN HEAD", folder) == (1, ""))
     if way == "all parts":  # the reader has used the project, and now removes every part
-        for take in [take for take in [*build.offered(components), *build.added_after(components)] if take in chosen]:
-            take_out(label, folder, take)
+        def late(take: build.Take) -> int:  # first the parts that installed something, and the checks last
+            return 0 if build.undo_of(take) else 2 if build.PARTS[take.part].get("test_tool") else 1
+
+        for take in sorted([take for take in reversed([*build.offered(components), *build.added_after(components)]) if take in chosen], key=late):
+            if late(take) == 2:
+                still_works(f"{label}, all other parts removed", folder)
+            take_out(label, folder, take, real=True)
             code, out = run('git commit -m "Remove a part"', folder)
             note(f"{label}: without {take}", code == 0, out)
+            if late(take) == 0:
+                still_works(f"{label}, without {take}", folder)
     if inside:
         note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir()} <= {inside, "my-project", "template-draft"})
     return folder

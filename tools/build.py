@@ -362,6 +362,15 @@ def steps_of(take: Take, alone: bool) -> list[Do]:
     ]
 
 
+def undo_of(take: Take) -> list[Do]:
+    """What the reader runs to remove a part, after Git has taken out its files. All of it goes into one commit."""
+    lines = {item["file"]: f"[[shared{number}]]" for number, item in enumerate(shared(take)) if item["replace"]}
+    return [
+        *([Do(f"git add {' '.join(lines)}", f"In {listing(list(lines), 'and')}, change back what you did in step{'s' if len(lines) > 1 else ''} {' and '.join(lines.values())}. Then run:")] if lines else []),
+        *[Do(item["run"], item["say"], item.get("sees", ""), after=item.get("after", "")) for item in PARTS[take.part].get("undo", []) if item.get("only", take.eco) == take.eco],
+    ]
+
+
 def added(patch: bytes, name: str) -> list[str]:
     """The lines of one file in a patch."""
     found = patch.decode(errors="replace").partition(f"diff --git a/{name} ")[2].partition("\ndiff --git ")[0]
@@ -384,7 +393,7 @@ CHOSEN = "git status --short --untracked-files=no"  # without the loose files of
 IGNORED = "- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command."
 OUTSIDE = "- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet."
 STOPS = "Stop if one does not show what the page says."
-ENDS = "If one does not show what the page says, stop this part, but add others the user wants."
+ENDS = "If step [[look]] fails, leave this part out and go on with the others. Stop if any other step does not show what the page says."
 STOP = "**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong)."
 CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and later.")
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
@@ -463,13 +472,18 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
-    gone = "".join(f" If you added a row to `{file}`, take it out and run `git add {file}`." for file in perhaps) + (f" {say(one, 'gone')}" if say(one, "gone") else "")
+    gone = "".join(f" If `{file}` has a row about this part, take it out and run `git add {file}`." for file in perhaps)
+    undo = undo_of(one)
+    out, edited = [[name for step in undo if step.run.startswith(f"git {word} ") for name in step.run.split(" ")[2:]] for word in ("rm", "add")]
     # The page made the reader change these files. Git would not take them out, nor any other file with them.
     kept = "".join(f" --exclude={name}" for name in changed)
-    stays = f" {listing(changed, 'and')} may hold your own words, so {'it stays' if len(changed) == 1 else 'they stay'}. To take {'it' if len(changed) == 1 else 'them'} out too, run `git rm {' '.join(changed)}`." if changed else ""
+    stay = [name for name in changed if name not in out]
+    stays = f" {listing(stay, 'and')} may hold your own words, so {'it stays' if len(stay) == 1 else 'they stay'}. To take {'it' if len(stay) == 1 else 'them'} out too, run `git rm {' '.join(stay)}`." if stay else ""
+    also = f", and `M`, for modified, before {listing(edited, 'and')}" if edited else ""
     found.append(Section("remove", "Remove it again", [
         Do(f"{APPLY} --reverse{kept} {near}", "Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]].", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if len(own) > 1 else "", takes=tuple(takes)),
-        Do(CHOSEN, after=f"You see `D`, for deleted, before each {'other ' if changed else ''}file.{stays}{gone} Then commit."),
+        *undo,
+        Do(CHOSEN, "Check the result:" if undo else "", after=f"You see `D`, for deleted, before each {'other ' if stay else ''}file{also}.{stays}{gone} Then commit."),
         "**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.",
     ], step=False))
     if alone:

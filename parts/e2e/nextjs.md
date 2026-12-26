@@ -7,7 +7,7 @@ It adds `e2e/start.e2e.ts` and `playwright.config.ts`. [Read the files first](..
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave this part out and go on with the others. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -152,11 +152,35 @@ git --git-dir=.git apply --index --reverse --exclude=playwright.config.ts ../tem
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
+Its settings need the tool. Take them out too, unless you had the file before:
+
+```shell
+git rm playwright.config.ts
+```
+
+You see `rm 'playwright.config.ts'`.
+
+Uninstall the tool:
+
+```shell
+npm uninstall @playwright/test
+```
+
+It ends without an error.
+
+Choose what that changed:
+
+```shell
+git add package.json package-lock.json
+```
+
+Check the result:
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `playwright.config.ts` may hold your own words, so it stays. To take it out too, run `git rm playwright.config.ts`. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then run `npm uninstall @playwright/test` where you installed it. Then commit.
+You see `D`, for deleted, before each file, and `M`, for modified, before `package.json` and `package-lock.json`. If `AGENTS.md` has a row about this part, take it out and run `git add AGENTS.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 

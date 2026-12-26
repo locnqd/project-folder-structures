@@ -7,7 +7,7 @@ It adds `api/health.py`, `web/api-types/package.json` and `web/api-types/types.j
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave this part out and go on with the others. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -171,11 +171,27 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/vite-fastap
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
+In `api/main.py` and `web/vite.config.ts`, change back what you did in steps 5 and 6. Then run:
+
+```shell
+git add api/main.py web/vite.config.ts
+```
+
+Take out what the steps above wrote:
+
+```shell
+git rm web/api-types/package-lock.json web/src/api.d.ts
+```
+
+You see `rm 'web/src/api.d.ts'`. Delete what is left in `web/api-types/`. If your own code or your own CI uses the types, change that too, and `git add` it.
+
+Check the result:
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then take out by hand what the steps above changed: the lines in `api/main.py` and `web/vite.config.ts`, what is left in `web/api-types/`, and `web/src/api.d.ts`. Then commit.
+You see `D`, for deleted, before each file, and `M`, for modified, before `api/main.py` and `web/vite.config.ts`. If `AGENTS.md` has a row about this part, take it out and run `git add AGENTS.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 

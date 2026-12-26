@@ -7,7 +7,6 @@ fit = "check that the command that starts the app and its address are yours."
 fit_file = "playwright.config.ts"
 check = ""
 exists = "You already have such a test, so you do not need this part."
-gone = "Then run `npm uninstall @playwright/test` where you installed it."
 
 [[shared]]
 only = "nextjs"
@@ -53,3 +52,37 @@ only = "vite-fastapi"
 say = "go back to the top folder:"
 run = "cd .."
 silent = true
+
+[[undo]]
+only = "nextjs"
+say = "Its settings need the tool. Take them out too, unless you had the file before:"
+run = "git rm playwright.config.ts"
+sees = "rm 'playwright.config.ts'"
+
+[[undo]]
+only = "nextjs"
+say = "Uninstall the tool:"
+run = "npm uninstall @playwright/test"
+after = "It ends without an error."
+
+[[undo]]
+only = "nextjs"
+say = "Choose what that changed:"
+run = "git add package.json package-lock.json"
+
+[[undo]]
+only = "vite-fastapi"
+say = "Its settings need the tool. Take them out too, unless you had the file before:"
+run = "git rm web/playwright.config.ts"
+sees = "rm 'web/playwright.config.ts'"
+
+[[undo]]
+only = "vite-fastapi"
+say = "Uninstall the tool:"
+run = "npm --prefix web uninstall @playwright/test"
+after = "It ends without an error."
+
+[[undo]]
+only = "vite-fastapi"
+say = "Choose what that changed:"
+run = "git add web/package.json web/package-lock.json"
