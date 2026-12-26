@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `first-test` to your project (Python)
 
-A small test that passes at once. It imports your package.
+A small test that passes at once. It loads your code.
 
 It adds `tests/test_package.py`. [Read the files first](../../patches/python/first-test.patch): each line that starts with `+` lands in your project.
 

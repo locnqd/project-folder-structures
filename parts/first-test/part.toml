@@ -1,6 +1,6 @@
 id = "first-test"
 title = "First test"
-what = "A small test that passes at once. It imports your package."
+what = "A small test that passes at once. It loads your code."
 place = "package"
 needs = "<<importable>> <<test_tool_ready>>"
 tests = true

@@ -3,7 +3,7 @@
 
 GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
 
-Choose your language:
+Choose what you use:
 
 - [Python](python.md)
 - [TypeScript](typescript.md)

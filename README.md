@@ -28,7 +28,7 @@ Add one of these to a project that you already have:
 | [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/README.md` |
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` |
 | [`example`](parts/example/README.md) | A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. | `examples/quickstart.py`<br>`tests/test_examples.py`<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` |
-| [`first-test`](parts/first-test/README.md) | A small test that passes at once. It imports your package. | `tests/test_package.py`<br>`tests/package.test.ts` |
+| [`first-test`](parts/first-test/README.md) | A small test that passes at once. It loads your code. | `tests/test_package.py`<br>`tests/package.test.ts` |
 | [`gitignore`](parts/gitignore/README.md) | Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit. | `.gitignore` |
 | [`issue-forms`](parts/issue-forms/README.md) | Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. | `.github/ISSUE_TEMPLATE/bug.yml`<br>`.github/ISSUE_TEMPLATE/config.yml`<br>`.github/ISSUE_TEMPLATE/idea.yml` |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` |

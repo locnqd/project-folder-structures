@@ -12,7 +12,7 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
 - [x] [`agents-file`](../parts/agents-file/python.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`first-test`](../parts/first-test/python.md): A small test that passes at once. It imports your package. Files: `tests/test_package.py`.
+- [x] [`first-test`](../parts/first-test/python.md): A small test that passes at once. It loads your code. Files: `tests/test_package.py`.
 - [x] [`ci`](../parts/ci/python.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`example`](../parts/example/python.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. Files: `examples/quickstart.py`, `tests/test_examples.py`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.

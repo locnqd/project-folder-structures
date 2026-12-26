@@ -12,7 +12,7 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
 - [x] [`agents-file`](../parts/agents-file/typescript.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once. It imports your package. Files: `tests/package.test.ts`.
+- [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once. It loads your code. Files: `tests/package.test.ts`.
 - [x] [`ci`](../parts/ci/typescript.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`example`](../parts/example/typescript.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. Files: `examples/quickstart.ts`, `tests/examples.test.ts`.
 - [x] [`gitignore`](../parts/gitignore/README.md): Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit. Files: `.gitignore`.

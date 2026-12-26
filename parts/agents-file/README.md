@@ -3,7 +3,7 @@
 
 One page that tells coding agents and new people your commands and where new things go.
 
-Choose your language:
+Choose what you use:
 
 - [Python](python.md)
 - [TypeScript](typescript.md)

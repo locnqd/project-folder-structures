@@ -3,7 +3,7 @@
 
 A small example program, and a test that runs every program directly in `examples/`, but none in folders below it.
 
-Choose your language:
+Choose what you use:
 
 - [Python](python.md)
 - [TypeScript](typescript.md)

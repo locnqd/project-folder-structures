@@ -1,14 +1,16 @@
 diff --git a/.env.example b/.env.example
 new file mode 100644
-index 0000000..c838341
+index 0000000..fc0bad4
 --- /dev/null
 +++ b/.env.example
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +# The settings of this project, without secret values. Git keeps this file.
 +#
 +# On your computer, copy this file to a new file named .env in the same folder, and write the values there.
 +# Do not copy over a .env that you already have.
 +# Git must ignore .env, because it holds your secrets. Never write a real secret in this file.
++# In a web page, everybody can read some settings: those that begin with VITE_ in Vite, and with NEXT_PUBLIC_ in Next.js.
++# Never give such a name to a secret.
 +# Not every program reads .env by itself. Check how this project gets its settings.
 +#
 +# Above each setting, write one comment line that says what it means.

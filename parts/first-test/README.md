@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `first-test` to your project
 
-A small test that passes at once. It imports your package.
+A small test that passes at once. It loads your code.
 
-Choose your language:
+Choose what you use:
 
 - [Python](python.md)
 - [TypeScript](typescript.md)
