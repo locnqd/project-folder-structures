@@ -37,7 +37,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write `../template-draft-2` instead, here and later.
 
 ## 3. See what will be added
 

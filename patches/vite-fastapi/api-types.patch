@@ -1,14 +1,15 @@
 diff --git a/.parts/api-types.toml b/.parts/api-types.toml
 new file mode 100644
-index 0000000..c07ead8
+index 0000000..a82be54
 --- /dev/null
 +++ b/.parts/api-types.toml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,9 @@
 +part = "api-types"
 +ecosystem = "vite-fastapi"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
 +files = [
 +    "api/health.py",
++    "web/api-types/.gitignore",
 +    "web/api-types/package.json",
 +    "web/api-types/types.js",
 +]
@@ -33,6 +34,15 @@ index 0000000..ee6b854
 +@router.get("/health")
 +def read_health() -> Health:
 +    return Health(status="ok")
+diff --git a/web/api-types/.gitignore b/web/api-types/.gitignore
+new file mode 100644
+index 0000000..281e855
+--- /dev/null
++++ b/web/api-types/.gitignore
+@@ -0,0 +1,3 @@
++# Git has to hold these two, whatever your other ignore files say.
++!api.d.ts
++!package-lock.json
 diff --git a/web/api-types/package.json b/web/api-types/package.json
 new file mode 100644
 index 0000000..31bae2d

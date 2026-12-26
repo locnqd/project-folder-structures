@@ -32,7 +32,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write `../template-draft-2` instead, here and later.
 
 ## 3. See what will be added
 
@@ -93,7 +93,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/
 
 This prints nothing.
 
-Was this your last test? Take its rows "Test" out of `AGENTS.md`, then `git add AGENTS.md`.
+Was this your last test? Take its rows "Test" out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
@@ -103,7 +103,7 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
 ## Several projects in one repository
 

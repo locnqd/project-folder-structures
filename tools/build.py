@@ -375,13 +375,21 @@ def steps_of(take: Take, alone: bool) -> list[Do]:
     ]
 
 
+def inside(eco: str | None) -> str:
+    """The folder of this program in a project of several, or an example of one."""
+    whole = ECOSYSTEMS.get(ECOSYSTEMS.get(eco, {}).get("in"), {})
+    return next((folder for folder, other in whole.get("together", {}).items() if other == eco), "packages/ui")
+
+
 def undo_of(take: Take) -> list[str | Do]:
     """What the reader does to remove a part, after Git has taken out its files. All of it goes into one commit."""
-    word, rows, steps = PARTS[take.part].get("named"), [line for item in shared(take) if item["under"] for line in item["add"].splitlines()], [step for item in asked(*take.key, "checks") for step in ci_lines(item["run"], item.get("in", ""), item["file"])]
-    if [line for line in rows + steps if not word or word not in line]:
-        raise Wrong(f"parts/{take.part}/part.toml: `named` is the word that stands in each of its rows and steps")
-    named = f"Take the row{'s' if len(rows) > 1 else ''} with `{word}` out of `AGENTS.md`" + (f", and the whole steps with `{word}`, each from its `- ` to the next one, out of your workflow in `.github/workflows/`. Then `git add` what you changed." if steps else ", and run `git add AGENTS.md`.")
-    tests = "Was this your last test? Take its rows \"Test\" out of `AGENTS.md`, then `git add AGENTS.md`."
+    word, rows = PARTS[take.part].get("named"), [line for item in shared(take) if item["under"] for line in item["add"].splitlines()]
+    if [line for line in rows if not word or word not in line]:
+        raise Wrong(f"parts/{take.part}/part.toml: `named` is the word that stands in each of its rows")
+    changed = "If you changed it, run `git add AGENTS.md`."
+    named = f"Take the row{'s' if len(rows) > 1 else ''} with `{word}` out of `AGENTS.md`. {changed}"
+    which = f"In the top folder, take only the rows \"Test\" of `{inside(take.eco)}/`" if take.eco and "in" in ECOSYSTEMS[take.eco] else "Take its rows \"Test\""
+    tests = f"Was this your last test? {which} out of `AGENTS.md`. {changed}"
     lines = {item["file"]: f"[[shared{number}]]" for number, item in enumerate(shared(take)) if item["replace"]}
     return [
         *([Do(f"git add {' '.join(lines)}", f"In {listing(list(lines), 'and')}, change back what you did in step{'s' if len(lines) > 1 else ''} {' and '.join(lines.values())}. Then run:")] if lines else []),
@@ -414,7 +422,7 @@ OUTSIDE = "- `'--index' outside a repository`: this is not the top folder of a G
 STOPS = "Stop if one does not show what the page says."
 ENDS = "If step [[look]] fails, leave out only this part. Stop if any other step does not show what the page says."
 STOP = "**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong)."
-CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and later.")
+CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write `{NEAR}-2` instead, here and later.")
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
@@ -488,7 +496,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             ]
     else:
         trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if changed else ''}. Then open its page from the list above."]
-    trouble += [OUTSIDE, *([IGNORED] if changes or one and len(own) > 1 and changed else []), "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and repeat."]
+    trouble += [OUTSIDE, *([" ".join([IGNORED, *filter(None, [one and say(one, "ignored")])])] if changes or one and len(own) > 1 and changed else []), "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and repeat."]
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
@@ -504,13 +512,13 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         Do(f"{APPLY} --reverse{kept} {near}", "In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]].", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if parted else "", takes=tuple(takes)),
         *undo,
         Do(CHOSEN, "Check the result:" if any(isinstance(step, Do) for step in undo) else "Then:" if undo else "", after=f"You see `D`, for deleted, before each {'other ' if stay else ''}file{also}.{stays}{gone} Then commit."),
-        "**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.",
+        "**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.",
     ], step=False))
     if alone:
-        path = "packages/ui"
+        path = inside(one.eco)
         found.append(Section("many", "Several projects in one repository", [
             f"Is your project in a folder such as `{path}`?",
-            f"- **Commands that begin with `git`:** run them in the top folder. Write `--directory={path}` after `--index`, and `{path}/` before each file of your project, but not before the `.patch` file."
+            f"- **Commands that begin with `git`:** run them in the top folder. Write `--directory={path}` after `--index`, and `{path}/` before each file of your project, but not before the `.patch` file{' or `AGENTS.md`' if path != 'packages/ui' else ''}."
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
             "For example, to leave out a file:" if len(own) > 1 else "For example:",

@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` and `package.json` if they have `??`, but never `.env`.
-- If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
+- If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
 
 ## 1. Go to the top folder of your project
 
@@ -31,7 +31,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write `../template-draft-2` instead, here and later.
 
 ## 3. See what will be added
 
@@ -167,7 +167,7 @@ Choose what that changed:
 git add package.json package-lock.json
 ```
 
-Take the rows with `playwright` out of `AGENTS.md`, and the whole steps with `playwright`, each from its `- ` to the next one, out of your workflow in `.github/workflows/`. Then `git add` what you changed.
+Take the rows with `playwright` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Check the result:
 
@@ -177,6 +177,6 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
 Several projects in one repository? Add this part once, at the top. `.parts/e2e.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

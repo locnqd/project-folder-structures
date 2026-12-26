@@ -3,7 +3,7 @@
 
 `web/` gets its types from `api/`, and the part `ci` fails when they differ.
 
-It adds `api/health.py`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
+It adds `api/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if they have `??`, but never `.env`.
-- If you have a folder `web/api-types/` already, this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
+- If you have a folder `web/api-types/` already, or npm workspaces (`workspaces` in a `package.json`), this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
 
 ## 1. Go to the top folder of your project
 
@@ -31,7 +31,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write `../template-draft-2` instead, here and later.
 
 ## 3. See what will be added
 
@@ -46,6 +46,7 @@ You see:
 ```text
  create mode 100644 .parts/api-types.toml
  create mode 100644 api/health.py
+ create mode 100644 web/api-types/.gitignore
  create mode 100644 web/api-types/package.json
  create mode 100644 web/api-types/types.js
 ```
@@ -151,7 +152,7 @@ Commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. This part is not for your project.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command. But Git has to hold `web/api-types/`: if a `.gitignore` names that folder, take out that line.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
@@ -176,9 +177,9 @@ Take out what the steps above wrote:
 git rm web/api-types/package-lock.json web/api-types/api.d.ts
 ```
 
-You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. If your own code uses the types, change it, and `git add` it.
+You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. If your own code or your own CI uses the types, change that, and `git add` it. The part `ci` needs no change.
 
-Take the rows with `web/api-types` out of `AGENTS.md`, and the whole steps with `web/api-types`, each from its `- ` to the next one, out of your workflow in `.github/workflows/`. Then `git add` what you changed.
+Take the rows with `web/api-types` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Check the result:
 
@@ -188,6 +189,6 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
 Several projects in one repository? Add this part once, at the top. `.parts/api-types.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

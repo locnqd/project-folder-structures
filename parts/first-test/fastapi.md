@@ -32,7 +32,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write `../template-draft-2` instead, here and later.
 
 ## 3. See what will be added
 
@@ -100,7 +100,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/fastapi/fir
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Was this your last test? Take its rows "Test" out of `AGENTS.md`, then `git add AGENTS.md`.
+Was this your last test? In the top folder, take only the rows "Test" of `api/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
@@ -110,19 +110,19 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
 ## Several projects in one repository
 
-Is your project in a folder such as `packages/ui`?
+Is your project in a folder such as `api`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
-- **Other commands**, such as `uv run pytest`: run them in `packages/ui`.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=api` after `--index`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
+- **Other commands**, such as `uv run pytest`: run them in `api`.
 
 For example, to leave out a file:
 
 ```shell
-git --git-dir=.git apply --index --directory=packages/ui --exclude=packages/ui/conftest.py --exclude=packages/ui/.parts/first-test.toml ../template-draft/patches/fastapi/first-test.patch
+git --git-dir=.git apply --index --directory=api --exclude=api/conftest.py --exclude=api/.parts/first-test.toml ../template-draft/patches/fastapi/first-test.patch
 ```
 
 `.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
