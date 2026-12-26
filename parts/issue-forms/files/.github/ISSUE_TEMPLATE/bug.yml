@@ -34,7 +34,7 @@ body:
     id: version
     attributes:
       label: Version (if you know it)
-      description: The version of this project that you use, such as a version number.
+      description: For example, 2.4.1.
   - type: input
     id: system
     attributes:

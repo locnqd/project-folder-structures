@@ -12,7 +12,7 @@ A version number has three parts, such as `2.4.1`. This page follows [Semantic V
 | Something new or marked as deprecated (to be removed later), and the old things still work | The middle number | `2.4.1` to `2.5.0` |
 | Only fixes | The last number | `2.4.1` to `2.4.2` |
 
-For a first release, take `0.1.0`, or `1.0.0` if people can already rely on the project. While the first number is `0`, anything may change. Many projects then raise the middle number for a change that breaks something.
+For a first release, take `0.1.0`, or `1.0.0` if people can already rely on the project. While the first number is `0`, anything may change.
 
 ## 2. Prepare the change
 
@@ -68,7 +68,13 @@ Create the tag. This prints nothing:
 git tag -a vVERSION -m "Version VERSION"
 ```
 
-A mistake? Before you send the tag, `git tag -d` with its name removes it.
+Optional: only if the tag is wrong, remove it before you send it, and create it again:
+
+```shell
+git tag -d vVERSION
+```
+
+You see `Deleted tag`.
 
 Send the tag to the server:
 

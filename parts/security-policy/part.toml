@@ -2,6 +2,6 @@ id = "security-policy"
 title = "Security policy"
 what = "`SECURITY.md` tells people how to report a security hole in private and what happens next."
 place = "root"
-needs = "You have a private way to receive reports. In a public repository on GitHub, you can turn one on: Settings, then Advanced Security, then Enable next to \"Private vulnerability reporting\". To be told of reports, watch the repository for All Activity or Security alerts, and keep notifications on."
+needs = "You have a private way to receive reports, such as an e-mail address. A public repository on GitHub can offer one: Settings, then Advanced Security, then Enable next to \"Private vulnerability reporting\". If you choose it, also watch the repository for All Activity or Security alerts, and keep notifications on."
 check = ""
 shared = []
