@@ -35,7 +35,7 @@ Open a terminal, the window where you type commands. Go to the folder with your 
 git rev-parse --show-toplevel
 ```
 
-You see `fatal: not a git repository`. Here, that is good. **Stop if you see the name of a folder,** and go to another folder.
+Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
 
 Make a new folder, with the name of your project instead of `my-project`:
 
@@ -102,7 +102,7 @@ You see `added`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write another name, such as `../template-draft-2`, here and in later commands.
 
 ## 3. See what will be added
 

@@ -2,7 +2,7 @@
 
 Starting structures for projects. Take a whole kind of project or a single part. To add parts you need only Git: you paste a few commands, and the files are yours.
 
-**This is a draft.** It is being tried out and will change.
+**This is a draft.** It will change.
 
 ## Start a new project
 
@@ -47,13 +47,14 @@ Copy this, change the first line and give it to your agent:
 
 ```text
 Set up a new Python library called my-project in this folder.
-Follow https://github.com/nguyenquocduyloc/template-draft (start with its README.md).
-Read the pages online. Show me every part with its files, ticked or not, and wait for my choice.
+Follow https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/README.md
+and its links. Read them with curl: search results can be old.
+Show me every part with its files, ticked or not, and wait for my choice.
 Before I choose, create, download and install nothing.
 Run the commands from the page. Do not write the files from memory.
 Ask me for the words that replace FILL_ME_IN. You are done when none is left.
 Never overwrite or delete a file of mine. Do not commit.
-The first check on a page for a new project must show "fatal: not a git repository".
+For a new project, go on if the first check shows "fatal: not a git repository".
 Apart from that, stop and tell me if a command does not show what the page says.
 ```
 

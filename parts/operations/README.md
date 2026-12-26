@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status` shows no changes that are not committed (saved in Git).
+- `git diff --cached` prints nothing: nothing waits for your next commit.
 - You have an app that somebody keeps running, such as a website or a service.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
@@ -32,7 +32,7 @@ You see an empty line. If you see the name of a folder, go up until the line is 
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write another name, such as `../template-draft-2`, here and in later commands.
 
 ## 3. See what will be added
 
@@ -81,15 +81,15 @@ git add docs/operations/run.md
 git status --short
 ```
 
-You see a single `A`, for added, before each file from step 3.
+You see a single `A`, for added, before each file from step 3. Other lines do no harm.
 
-Next: commit these files, the way you always do.
+Next: commit what is chosen by now, and nothing else.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: you have a file with that name. Your file stays as it is. Compare it with [the new one](../../patches/operations.patch) and copy what you miss.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/operations.patch) and copy what you miss.
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
-- `error` in step 4, although step 3 was fine: some files may be there already. `git status --short` shows them. Remove the cause, move those files out of your project and repeat step 4.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
 
 ## Remove it again
 
@@ -105,9 +105,9 @@ This prints nothing.
 git status --short
 ```
 
-You see `D`, for deleted, before each file. Then commit.
+You see `D`, for deleted, before each file of this part. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed since. Keep it, and take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 
 ## Several projects in one repository
 

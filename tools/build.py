@@ -40,7 +40,7 @@ PARTS = {path.parent.name: load(path) for path in sorted((ROOT / "parts").glob("
 
 # No names of files here: in a workspace the lock file is in the top folder, and some projects do not keep it in Git.
 # No folder: that would be node_modules/, in a project that does not ignore it.
-CHANGED = "then `git status --short`, and `git add` with each file name as shown there, but no folder."
+CHANGED = "then `git status --short`, and `git add` each file that this made or changed, as shown there, but no folder."
 
 
 def values(eco: str) -> dict[str, str]:
@@ -256,7 +256,7 @@ def lines_of(item: str | Do | Edit) -> list[str]:
     lines += shell(item.run)
     if item.prints:
         lines += ["You see:", "", *text(*item.prints)]
-    seen = " ".join(filter(None, ["This prints nothing." if item.silent else f"You see `{item.sees}`." if item.sees else "", item.after]))
+    seen = " ".join(filter(None, ["This prints nothing." if item.silent else f"You see `{item.sees}`." if item.sees and not item.fails else "", item.after]))
     lines += [seen, ""] if seen else []
     return [f"  {line}" if line else "" for line in lines] if item.indent else lines
 
@@ -305,7 +305,7 @@ FREE = f"The files are yours, no credit needed ([MIT-0]({{}}LICENSE)). We run th
 GIT = "- `git --version` shows a version number. Git keeps the history of your files."
 OUTSIDE = "- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added."
 STOP = "**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong)."
-CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and in all later commands.")
+CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and in later commands.")
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing."
 
 
@@ -320,9 +320,11 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     fits = [Edit(own_files(patches[take.key])[0], f"In `{own_files(patches[take.key])[0]}`, {say(take, 'fit')}") for take in takes if say(take, "fit")]
     changed = list(dict.fromkeys([*[item.file for item in fits], *blank]))
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
+    # Git stops by itself if a new file is in the way. What it cannot tell apart are changes of the reader in the same commit.
+    edited = f" `git status --short` shows no line for {listing(dict.fromkeys(item['file'] for item in shared), 'or')}." if shared else ""
     found = [
         Section("before", "Before you start", [
-            GIT, "- `git status` shows no changes that are not committed (saved in Git).", *needs,
+            GIT, f"- `git diff --cached` prints nothing: nothing waits for your next commit.{edited}", *needs,
             *(["- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first."] if alone else []),
         ], step=False),
         Section("top", "Go to the top folder of your project", [
@@ -340,7 +342,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             edit = Edit(item["file"], f"In `{item['file']}`, add this row to the table under \"{item['under']}\":", item["add"], item["under"], after=f"No such table? Say the same there in your own words. No `{item['file']}`? Skip this step.")
         else:
             edit = Edit(item["file"], f"Add this at the end of `{item['file']}`. Create the file if you do not have it:", item["add"])
-        found.append(Section(f"shared{number}", f"Add a line to `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then choose the file for your next commit:")]))
+        found.append(Section(f"shared{number}", f"Add a line to `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then choose it for your next commit:")]))
     if changed:  # what the reader changes after "git apply --index" has to be chosen again
         found.append(Section("blanks", "Fill in the blanks" if blank else "Make it fit your project", [
             *fits,
@@ -353,11 +355,11 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         f", and `A` or `M` before {listing(perhaps, 'and')} if you changed it" if perhaps else "",
     ])
     found.append(Section("check", "Check the result", [
-        Do("git status --short", files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}."),
+        Do("git status --short", files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}. Other lines do no harm."),
         *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.") for take in takes if say(take, "check")],
-        "Next: commit these files, the way you always do.",
+        "Next: commit what is chosen by now, and nothing else.",
     ]))
-    taken = "- `already exists in working directory` or `already exists in index`: you have a file with that name. Your file stays as it is. "
+    taken = "- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. "
     if one:
         trouble = [taken + (say(one, "exists") or f"Compare it with [the new one](../../{patch_name(*one.key)}) and copy what you miss.")]
         if len(own) > 1:
@@ -367,15 +369,15 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             ]
     else:
         trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if changed else ''}. Then open its page from the list above."]
-    trouble += [OUTSIDE, "- `error` in step [[add]], although step [[look]] was fine: some files may be there already. `git status --short` shows them. Remove the cause, move those files out of your project and repeat step [[add]]."]
+    trouble += [OUTSIDE, "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and repeat step [[add]]."]
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
     gone = "".join(f" If you added a row to `{file}`, take it out and run `git add {file}`." for file in perhaps)
     found.append(Section("remove", "Remove it again", [
         Do(f"{APPLY} --reverse {near}", "Go to the top folder of your project. You need the folder from step [[clone]] as it was then.", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if len(own) > 1 else "", takes=tuple(takes)),
-        Do("git status --short", after=f"You see `D`, for deleted, before each file.{gone} Then commit."),
-        "**If you see `error`, nothing was removed:** a file has changed since. Keep it, and take out by hand what you no longer want.",
+        Do("git status --short", after=f"You see `D`, for deleted, before each file of this part.{gone} Then commit."),
+        "**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.",
     ], step=False))
     if alone:
         path = "packages/ui"
@@ -457,7 +459,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
 
     create: list = [
         Do("git rev-parse --show-toplevel", "Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:",
-           sees="fatal: not a git repository", fails=True, after="Here, that is good. **Stop if you see the name of a folder,** and go to another folder."),
+           sees="fatal: not a git repository", fails=True, after="Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one."),
         Do("mkdir my-project", "Make a new folder, with the name of your project instead of `my-project`:", after="**Stop if you see an error:** the name is taken. Choose another."),
         Do("cd my-project", "Go into it, and stay there:" if not several else "Go into it:", silent=True),
         *([Do("git init", "Make it a Git repository:", sees="Initialized empty Git repository")] if several else []),
