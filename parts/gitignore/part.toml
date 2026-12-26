@@ -1,6 +1,6 @@
 id = "gitignore"
 title = ".gitignore"
-what = "Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit."
+what = "Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project."
 place = "package"
 needs = ""
 check = ""

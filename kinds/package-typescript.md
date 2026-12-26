@@ -15,7 +15,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once. It loads your code. Files: `tests/package.test.ts`.
 - [x] [`ci`](../parts/ci/typescript.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`example`](../parts/example/typescript.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. Files: `examples/quickstart.ts`, `tests/examples.test.ts`.
-- [x] [`gitignore`](../parts/gitignore/typescript.md): Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit. Files: `.gitignore`.
+- [x] [`gitignore`](../parts/gitignore/typescript.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
 - [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. Files: `CHANGELOG.md`, `docs/releasing.md`.
 - [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. Files: `CONTRIBUTING.md`.
@@ -29,7 +29,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 
 ## 1. Create the project
 
-Open a terminal, the window where you type commands. Go to the folder where you keep your projects. It must not be inside another project or a Git repository, a folder with a history:
+Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:
 
 ```shell
 git rev-parse --show-toplevel
@@ -191,7 +191,7 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-Only if you do not take `gitignore`: write this into `.gitignore`:
+Only if you do not take `gitignore`: add this at the end of `.git/info/exclude`, Git's private list:
 
 ```text
 node_modules/
@@ -200,7 +200,7 @@ dist/
 .env
 ```
 
-A commit is a state that you can go back to. This lists the files that it will hold:
+A commit is a state that you can go back to. This lists its files:
 
 ```shell
 git status --short --untracked-files=all

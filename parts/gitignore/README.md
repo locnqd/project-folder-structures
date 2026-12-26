@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `gitignore` to your project
 
-Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit.
+Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 
 Choose what you use:
 

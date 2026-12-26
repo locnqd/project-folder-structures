@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status` shows no changes that are not committed, which means saved in Git.
+- `git status` shows no changes that are not committed (saved in Git).
 - You have a private way to receive reports, such as an e-mail address. A public repository on GitHub can offer one: Settings, then Advanced Security, then Enable next to "Private vulnerability reporting". If you choose it, also watch the repository for All Activity or Security alerts, and keep notifications on.
 
 ## 1. Go to the top folder of your project

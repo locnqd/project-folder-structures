@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `gitignore` to your project (TypeScript)
 
-Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit.
+Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 
 It adds `.gitignore`. [Read the files first](../../patches/typescript/gitignore.patch): each line that starts with `+` lands in your project.
 
@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status` shows no changes that are not committed, which means saved in Git.
+- `git status` shows no changes that are not committed (saved in Git).
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project

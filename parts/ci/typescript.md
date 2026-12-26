@@ -12,8 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status` shows no changes that are not committed, which means saved in Git.
-- Your project is on GitHub, and Git holds `package-lock.json`. Vitest is installed. If it is missing, run `npm install --save-dev vitest`. Without tests, the check still passes.
+- `git status` shows no changes that are not committed (saved in Git).
+- Your project is on GitHub, and Git holds `package-lock.json`. If Vitest is missing, run `npm install --save-dev vitest`, then `git status --short`, and `git add` with each file name as shown there, but no folder. Without tests, the check still passes.
 
 ## 1. Go to the top folder of your project
 

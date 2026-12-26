@@ -12,8 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status` shows no changes that are not committed, which means saved in Git.
-- Your app is React with TypeScript, and `src/App.tsx` exports it as default. Vitest is installed. If it is missing, run `npm install --save-dev vitest`.
+- `git status` shows no changes that are not committed (saved in Git).
+- Your app is React with TypeScript, and `src/App.tsx` exports it as default. If Vitest is missing, run `npm install --save-dev vitest`, then `git status --short`, and `git add` with each file name as shown there, but no folder.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project

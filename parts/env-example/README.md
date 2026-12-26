@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status` shows no changes that are not committed, which means saved in Git.
+- `git status` shows no changes that are not committed (saved in Git).
 - `git ls-files .env`, run in the folder that gets the files, prints nothing. If it prints `.env`, replace those secrets where they were issued: Git history keeps the old ones. Then add `.env` to `.gitignore` (skip that step below), run `git rm --cached .env` and commit both. The second line in that step keeps `.env.example` in Git, also when a line such as `.env*` hides it.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 

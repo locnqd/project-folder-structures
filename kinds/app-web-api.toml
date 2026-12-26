@@ -7,7 +7,7 @@ listed = ["e2e", "decisions", "changelog", "contributing", "security-policy", "i
 later = """
 A third part, such as `worker/` or `mobile/`, goes beside `web/` and `api/`. Nothing moves.
 
-- Make its folder in the top folder, go into it, and run the starter of that part there. Leave out what makes a Git repository: you have one. With uv, write `uv init --no-workspace --author-from none`, which also keeps your e-mail address out of the files. Then copy `api/.gitignore` into the new folder.
+- Make its folder in the top folder, go into it, and run the starter of that part there. Leave out what makes a Git repository: you have one. With uv, write `uv init --no-workspace --author-from none`, which also keeps your e-mail address out of the files. Then copy `api/.gitignore`, if you have it, into the new folder.
 - Add its commands and places to `AGENTS.md`, with its folder.
 - Add its commands to `.github/workflows/check.yml`, each with `working-directory:` and the name of the folder, like those for `api`."""
 

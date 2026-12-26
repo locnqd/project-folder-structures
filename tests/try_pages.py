@@ -377,10 +377,20 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set
     note(f"{label} in {folder}: all files are there and chosen", names(repo) == inside and wanted <= names(repo / folder) and {line for line in status} == {f"A  {name}" for name in inside}, str(status))
 
 
-def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None, inside: str = "") -> None:
+def is_ours(page: Path) -> bool:
+    """A starter may write an AGENTS.md too, but never this heading."""
+    return page.exists() and "## Where new things go" in page.read_text(encoding="utf-8")
+
+
+def files_of(take: build.Take) -> set[str]:
+    """What a part brings: its files and its note."""
+    return {f"{take.folder}/{name}" if take.folder else name for name, _ in build.placed(PATCHES[take.key])}
+
+
+def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None, inside: str = "") -> Path | None:
     running = Running()
     try:
-        steps_of_a_kind(running, name, way, chosen, other, inside)
+        return steps_of_a_kind(running, name, way, chosen, other, inside)
     finally:
         running.stop()
 
@@ -391,7 +401,7 @@ ABOVE = {  # a project of somebody else in the folder above
 }
 
 
-def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Take], other: dict | None, inside: str) -> None:
+def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Take], other: dict | None, inside: str) -> Path | None:
     """Follow the page of a kind from an empty folder to the first commit, as a reader who takes these parts."""
     components, other = build.pages_of_all()[name], other or {}
     sections, label = build.kind_sections(components, PATCHES), f"{name}, {way}"
@@ -437,14 +447,14 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 if chosen and len([part for part in components if part.start]) > 1:
                     continue  # a page with several programs says to skip a command without a name
                 note(f"{label}: no command is left without the name of a part", False, item.run)
-                return
+                return None
             line = with_parts(item, chosen)
             if other.get("swap") and section.key == "create":
                 line = line.replace(*other["swap"])
             if section.key == "save" and line == "git add --all":
                 before_commit(label, folder, components, chosen, served)
             if not follow(label, item, folder, chosen, line):
-                return
+                return None
             if line.startswith("mkdir "):
                 note(f"{label}: stops if the folder exists", run(line, folder)[0] != 0)
             if line.startswith("cd "):
@@ -466,11 +476,90 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if "later" in other:
         third_part(label, folder, other["later"])
     code, out = run("git ls-files", folder)
+    for take in build.offered(components):
+        there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()}
+        if take not in chosen and "AGENTS.md" in there and not is_ours(folder / "AGENTS.md"):
+            there.remove("AGENTS.md")  # Next.js writes a file of that name
+        note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
     note(f"{label}: only a few files in the commit, and none forgotten", code == 0 and len(out.splitlines()) < 80 and clean(folder), out)
     note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv|\.next)/", out), out)
     note(f"{label}: no email address and no blank in the commit", run("git grep -n -e example.invalid -e FILL_ME_IN HEAD", folder) == (1, ""))
     if inside:
         note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir()} <= {inside, "my-project", "template-draft"})
+    return folder
+
+
+def add_tool(label: str, take: build.Take, eco: str, place: Path, top: Path) -> None:
+    """Install a missing test tool as the page says: Git shows what changed, and the reader chooses that."""
+    line = build.ECOSYSTEMS[eco]["test_tool"]["add"]
+    note(f"{label}: the page says what to do about a missing tool", f"`{line}`, {build.CHANGED}" in build.say(take, "needs"))
+    code, out = run(line, place)
+    note(f"{label}: {line}", code == 0, out)
+    changed = [line[3:] for line in run("git status --short", top)[1].splitlines() if not line.endswith("/")]
+    note(f"{label}: Git shows what the installation changed", bool(changed))
+    for name in changed:
+        code, out = run(f"git add {name}", top)
+        note(f"{label}: git add {name}", code == 0, out)
+
+
+def try_workspaces() -> None:
+    """A project in packages/ui of a workspace, which has one lock file for all, in the top folder."""
+    for eco, (files, start, lock, install) in {
+        "python": ({}, ["uv init --bare --name top", "uv init --lib packages/ui", "uv lock"], "uv.lock", "uv sync --locked --all-packages"),
+        "typescript": (
+            {"package.json": '{"private": true, "workspaces": ["packages/*"]}', "packages/ui/package.json": '{"name": "ui", "type": "module"}', "packages/ui/src/index.ts": "export const one = 1;\n"},  # and no .gitignore
+            ["npm install --package-lock-only"], "package-lock.json", "npm ci",
+        ),
+    }.items():
+        take, label = build.Take("first-test", eco, "packages/ui"), f"{eco} workspace"
+        top = repository(new_folder(label) / "project")
+        for name, content in files.items():
+            (top / name).parent.mkdir(parents=True, exist_ok=True)
+            (top / name).write_text(content, encoding="utf-8")
+        for line in start:
+            code, out = run(line, top)
+            note(f"{label}: {line}", code == 0, out)
+        commit(top)
+        run(f"git clone -q {build.SOURCE} {build.NEAR}", top)
+        add_tool(label, take, eco, top / take.folder, top)
+        for line in (f"{build.APPLY} --directory={take.folder} {take.near}", 'git commit -q -m "Add a part"'):
+            code, out = run(line, top)
+            note(f"{label}: {line}", code == 0, out)
+        out = run("git show --name-only --format= HEAD", top)[1]
+        note(f"{label}: the lock file in the top folder is in the commit, and nothing is left out", lock in out.splitlines() and run("git status --short", top)[1].strip() in ("", "?? node_modules/"), out)
+        copy = new_folder(f"copy {label}")
+        run(f'git clone -q "{top.as_posix()}" .', copy)
+        for line, place in ((install, copy), (build.ECOSYSTEMS[eco]["commands"]["test"], copy / take.folder)):
+            code, out = run(line, place)
+            note(f"{label}, in a fresh copy: {line}", code == 0, out)
+
+
+def try_later(name: str, components: list[build.Component]) -> None:
+    """Add each part with a test tool to a project that lacks the tool. A fresh copy of the commit has to pass the checks."""
+    project = walk(name, "parts that come later", set())
+    if not project:
+        return
+    run(f"git clone -q {build.SOURCE} {build.NEAR}", project)
+    start = run("git rev-parse HEAD", project)[1].strip()
+    for take in build.offered(components):
+        if not take.eco or not {"tests", "test_tool"} & set(build.PARTS[take.part]):
+            continue
+        programs = build.ECOSYSTEMS[take.eco].get("together", {take.folder: take.eco})
+        if any("add" not in build.ECOSYSTEMS[eco]["test_tool"] for eco in programs.values()):
+            continue
+        label = f"{name}, {take} later"
+        for place, eco in programs.items():
+            add_tool(label, take, eco, project / place, project)
+        for line in (f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}", 'git commit -q -m "Add a part"'):
+            code, out = run(line, project)
+            note(f"{label}: {line}", code == 0, out)
+        note(f"{label}: nothing is left out of the commit", clean(project), run("git status --short", project)[1])
+        copy = new_folder(f"copy {label}")
+        run(f'git clone -q "{project.as_posix()}" .', copy)
+        for line, place in [(line, copy / place) for place, eco in programs.items() for line in build.ECOSYSTEMS[eco]["ci"]["run"]]:
+            code, out = run(line, place, "bash")  # as on GitHub
+            note(f"{label}, in a fresh copy: {line}", code == 0, out)
+        run(f"git reset -q --hard {start}", project)
 
 
 def third_part(label: str, folder: Path, lines: list[str]) -> None:
@@ -494,8 +583,7 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
     """Every command that AGENTS.md names has to work with the parts that were taken."""
     for take in [take for take in build.offered(components) if build.PARTS[take.part].get("commands")]:
         page = folder / take.folder / "AGENTS.md"
-        # A starter may write a page of that name too, but never ours.
-        ours = page.exists() and "## Where new things go" in page.read_text(encoding="utf-8")
+        ours = is_ours(page)
         note(f"{label}: our AGENTS.md only if it was chosen", ours == (take in chosen))
         for name, place, line in re.findall(r"^\| ([^|]+) \|(?: `([^`|]+)/` \|)? `([^`]+)` \|$", page.read_text(encoding="utf-8").split("## Where")[0], re.M) if ours else []:
             where = (Path(take.folder) / place).as_posix()
@@ -570,6 +658,7 @@ def try_choices(name: str, components: list[build.Component], tools: bool, sets:
     exclude = folder / ".git" / "info" / "exclude"
     exclude.write_text(exclude.read_text() + "node_modules/\n.venv/\n__pycache__/\n")
     commit(folder)
+    base = set(run("git ls-files", folder)[1].splitlines())
     for key, chosen in sets.items():
         installed: set[Path] = set()
         trouble, groups = [], {take.folder: [other for other in takes if other in chosen and other.folder == take.folder] for take in chosen}
@@ -601,6 +690,8 @@ def try_choices(name: str, components: list[build.Component], tools: bool, sets:
         if any(build.PARTS[take.part].get("test_tool") for take in chosen) and len(steps) < 2:
             trouble.append("found no commands in the workflow")
         trouble += [": ".join(failed) for failed in [run_workflow(folder, steps)] if failed]
+        extra = {file for take in takes if take not in chosen for file in files_of(take)} & set(run("git ls-files", folder)[1].splitlines()) - base
+        trouble += [f"not taken, but there: {extra}"] if extra else []
         if key == "all" and any(take.part == "api-client" for take in chosen):
             contract(label, folder, steps)
         run("git checkout -q -- .", folder)  # as it was when Git placed the files, so that Git can take them out again
@@ -700,9 +791,9 @@ def main() -> int:
         if "choices" in WHAT:
             groups = [(try_choices, name, components, *group) for group in choices(components)]
             first += [] if "kinds" in WHAT else groups[:1]
-            tasks += groups if "kinds" in WHAT else groups[1:]
+            tasks += [*(groups if "kinds" in WHAT else groups[1:]), (try_later, name, components)]
     if "choices" in WHAT:
-        tasks.append((try_first_tests,))
+        tasks += [(try_first_tests,), (try_workspaces,)]
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()

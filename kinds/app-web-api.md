@@ -17,7 +17,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`api-client`](../parts/api-client/README.md): `web/` gets a function and types for each path of the API, made from the API's own description. This is called a client. The part `ci` fails when the two no longer fit. Files: `api/health.py`, `web/orval.config.ts`.
 - [x] [`first-test`](../parts/first-test/vite.md) in `web`: A small test that passes at once. It loads your code. Files: `src/App.test.tsx`.
 - [x] [`first-test`](../parts/first-test/fastapi.md) in `api`: A small test that passes at once. It loads your code. Files: `conftest.py`, `tests/test_main.py`.
-- [x] [`gitignore`](../parts/gitignore/fastapi.md) in `api`: Keeps installed packages, build results and settings with passwords out of Git. Without it, thousands of files land in your first commit. Files: `.gitignore`.
+- [x] [`gitignore`](../parts/gitignore/fastapi.md) in `api`: Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `.env.example`.
 - [ ] [`e2e`](../parts/e2e/vite-fastapi.md): A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e. Files: `web/e2e/start.e2e.ts`, `web/playwright.config.ts`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
@@ -35,7 +35,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 
 ## 1. Create the project
 
-Open a terminal, the window where you type commands. Go to the folder where you keep your projects. It must not be inside another project or a Git repository, a folder with a history:
+Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:
 
 ```shell
 git rev-parse --show-toplevel
@@ -493,7 +493,7 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-Only if you do not take `gitignore` in `api`: write this into `api/.gitignore`:
+Only if you do not take `gitignore` in `api`: add this at the end of `.git/info/exclude`, Git's private list:
 
 ```text
 .venv/
@@ -504,7 +504,7 @@ __pycache__/
 !.env.example
 ```
 
-A commit is a state that you can go back to. This lists the files that it will hold:
+A commit is a state that you can go back to. This lists its files:
 
 ```shell
 git status --short --untracked-files=all
@@ -538,7 +538,7 @@ git commit -m "Start the project"
 
 A third part, such as `worker/` or `mobile/`, goes beside `web/` and `api/`. Nothing moves.
 
-- Make its folder in the top folder, go into it, and run the starter of that part there. Leave out what makes a Git repository: you have one. With uv, write `uv init --no-workspace --author-from none`, which also keeps your e-mail address out of the files. Then copy `api/.gitignore` into the new folder.
+- Make its folder in the top folder, go into it, and run the starter of that part there. Leave out what makes a Git repository: you have one. With uv, write `uv init --no-workspace --author-from none`, which also keeps your e-mail address out of the files. Then copy `api/.gitignore`, if you have it, into the new folder.
 - Add its commands and places to `AGENTS.md`, with its folder.
 - Add its commands to `.github/workflows/check.yml`, each with `working-directory:` and the name of the folder, like those for `api`.
 

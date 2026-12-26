@@ -28,7 +28,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 
 ## 1. Create the project
 
-Open a terminal, the window where you type commands. Go to the folder where you keep your projects. It must not be inside another project or a Git repository, a folder with a history:
+Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:
 
 ```shell
 git rev-parse --show-toplevel
@@ -164,7 +164,7 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-A commit is a state that you can go back to. This lists the files that it will hold:
+A commit is a state that you can go back to. This lists its files:
 
 ```shell
 git status --short --untracked-files=all
