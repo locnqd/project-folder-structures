@@ -69,9 +69,9 @@ def end(program: subprocess.Popen) -> None:
     program.wait(30)
 
 
-def run(line: str, cwd: Path, shell: str = SHELL) -> tuple[int, str]:
+def run(line: str, cwd: Path, shell: str = SHELL, **env: str) -> tuple[int, str]:
     with PORTS if "playwright test" in line else SYSTEM if "--with-deps" in line else nullcontext():
-        program = subprocess.Popen(calling(line, shell), cwd=cwd, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **OWN_GROUP)
+        program = subprocess.Popen(calling(line, shell), cwd=cwd, env=ENV | env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **OWN_GROUP)
         try:
             out, errors = program.communicate(timeout=300)
         except subprocess.TimeoutExpired:
@@ -557,7 +557,7 @@ def table_of(page: Path) -> list[tuple[str, str, str]]:
     return re.findall(r"^\| ([^|]+) \|(?: `([^`|]+)/` \|)? `([^`]+)` \|$", page.read_text(encoding="utf-8").split("## Where")[0], re.M) if is_ours(page) else []
 
 
-def still_works(label: str, folder: Path) -> None:
+def still_works(label: str, folder: Path, **env: str) -> None:
     """In a fresh copy of what is saved, each command in AGENTS.md runs, and its checks pass, as on GitHub."""
     for what in ("AGENTS.md", "checks"):
         copy = new_folder(f"fresh {what} {label}")
@@ -568,8 +568,13 @@ def still_works(label: str, folder: Path) -> None:
             continue
         for name, place, line in table_of(copy / "AGENTS.md"):
             if name != "Start" and "_NAME" not in line:  # the browser test starts the app
-                code, out = run(line, copy / place)
+                code, out = run(line, copy / place, **env)
                 note(f"{label}: a fresh copy, AGENTS.md, in {place or 'the top folder'}: {line}", code == 0, out)
+
+
+def another_computer(label: str, finished: Path) -> None:
+    """The browser of the tests is not in the project, so a fresh copy on another computer lacks it too."""
+    still_works(f"{label}, on another computer", finished, PLAYWRIGHT_BROWSERS_PATH=str(new_folder(f"browsers {label}")))
 
 
 def without(label: str, finished: Path, take: build.Take) -> None:
@@ -774,6 +779,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         takes = [take for take in reversed([*build.offered(components), *build.added_after(components)]) if take in chosen]
         finished = new_folder(f"finished {label}")
         run(f'git clone -q "{folder.as_posix()}" .', finished)
+        LATER.append((another_computer, label, finished))
         LATER.extend((without, label, finished, take) for take in takes)
 
         def late(take: build.Take) -> int:  # the page with the commands and the checks last: they have to fit what is left
