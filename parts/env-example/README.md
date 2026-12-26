@@ -3,7 +3,7 @@
 
 `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
 
-It adds `.env.example`. [Read the files first](../../patches/env-example.patch): each line that starts with `+` lands in your project.
+It adds `.env.example`. [Read the files first](../../patches/env-example.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `.gitignore` if it has `??`, but never `.env`.
 - `git ls-files .env`, run in the folder that gets the files, prints nothing. If it prints `.env`, replace those secrets where they were issued: Git history keeps the old ones. Then add `.env` to `.gitignore` (skip that step below), run `git add .gitignore` and `git rm --cached .env`, and commit. A line such as `.env*` in `.gitignore` needs `!.env.example` below it, committed.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
@@ -24,7 +24,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until you see an empty line.
+You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
@@ -67,7 +67,7 @@ Add this at the end of `.gitignore`, or create the file:
 .env
 ```
 
-Then choose the file for your next commit:
+Then run:
 
 ```shell
 git add .gitignore
@@ -75,13 +75,13 @@ git add .gitignore
 
 ## 6. Fill in the blanks
 
-Some words only you know. This shows where they belong:
+This shows where your own words belong:
 
 ```shell
 git grep FILL_ME_IN -- .env.example
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Then choose your changes for the next commit:
 
@@ -95,7 +95,7 @@ git add .env.example
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `.gitignore`.
+You see a single `A`, for added, before each file from step 3, and `A` or `M` before `.gitignore` if you changed it.
 
 Then run:
 
@@ -111,11 +111,12 @@ Next: commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/env-example.patch) and copy what you miss.
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/env-example.patch

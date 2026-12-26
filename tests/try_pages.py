@@ -203,7 +203,51 @@ def try_kept_env() -> None:
             note(f"kept .env {folder}: {line}", code == 0, more)
             out += more
         note(f"kept .env {folder}: its contents are not printed", "hidden-words" not in out, out)
+        note(f"kept .env {folder}: the page does not promise a line for a .gitignore that is saved already", "before `.gitignore` if you changed it" in by_key(build.part_sections([build.Take("env-example", None)], PATCHES))["check"][0].after)
         note(f"kept .env {folder}: out of Git, still there, and nothing is left to save", run("git ls-files", repo)[1] == (f"{folder}/" if folder else "") + ".gitignore" and (place / ".env").is_file() and not status(repo), out)
+
+
+def try_loose_env() -> None:
+    """The reader has a .env that is not in Git. No command of the page chooses it."""
+    repo = own_project(new_folder("loose env") / "project")
+    (repo / ".env").write_text("KEY=hidden-words\n")
+    note("loose .env: may stay at the start", may_start(repo) and "?? .env" in status(repo))
+    for section in build.part_sections([build.Take("env-example", None)], PATCHES):
+        for item in section.items if section.step else []:
+            if isinstance(item, build.Edit):
+                edit(item, repo)
+                continue
+            if not isinstance(item, build.Do):
+                continue
+            code, out = run(item.run, repo)
+            chosen = run("git ls-files", repo)[1].splitlines()
+            note(f"loose .env: {item.run}", code == 0 and ".env" not in chosen and "hidden-words" not in out, out)
+            if "FILL_ME_IN" in item.run:
+                fill_blanks(repo)
+    note("loose .env: is as it was", (repo / ".env").read_text() == "KEY=hidden-words\n" and ".env.example" in chosen, str(chosen))
+
+
+def try_ignored() -> None:
+    """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
+    for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
+        steps = by_key(build.part_sections([build.Take(part, None)], PATCHES))
+        repo = own_project(new_folder(f"ignored {part}") / "project")
+        (repo / ".gitignore").write_text(f"{name}\n")
+        commit(repo)
+        (repo / name).parent.mkdir(exist_ok=True)
+        (repo / name).write_text("mine\n")
+        note(f"ignored {name}: may start", may_start(repo))
+        run(steps["clone"][0].run, repo)
+        [add] = steps["add"]
+        if name in build.own_files(PATCHES[part, None]):
+            add = add._replace(run=add.run.replace("--index", f"--index --exclude={name}"))
+        code, out = run(add.run, repo)
+        note(f"ignored {name}: {add.run}", code == 0, out)
+        [choose] = [item for items in steps.values() for item in items if isinstance(item, build.Do) and item.run == f"git add {name}"]
+        code, out = run(choose.run, repo)
+        known = re.search(r"`(ignored by [^`]*)`", " ".join(item for item in steps["wrong"] if isinstance(item, str)))
+        note(f"ignored {name}: {choose.run} fails with words that the page explains", code != 0 and known is not None and known[1] in out, out)
+        note(f"ignored {name}: as it was, and not in the next commit", (repo / name).read_text() == "mine\n" and name not in run("git ls-files", repo)[1].splitlines())
 
 
 def try_part(label: str, path: str, takes: list[build.Take]) -> None:
@@ -217,7 +261,11 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     home = new_folder(f"part {label}")
     repo = own_project(home / "project")
     before = names(repo)
-    note(f"{label}: starts from saved work, and a loose file may stay", build.SAVED in steps["before"] and may_start(repo))
+    note(f"{label}: starts from saved work, and a loose file may stay", f"`{build.START}`" in steps["before"][1] and may_start(repo))
+    page = (ROOT / path).read_text(encoding="utf-8")
+    note(f"{label}: tells nobody to commit a .env", "but never `.env`." in steps["before"][1] and "this page names" not in page)
+    edited = {item.file for section in sections for item in section.items if isinstance(item, build.Edit) and section.key.startswith("shared")}
+    note(f"{label}: names each file of the reader that it changes", all(f"`{file}`" in steps["before"][1] for file in edited))
 
     for section in sections[1:]:
         if not section.step or section.key == "check":
@@ -603,7 +651,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in build.pages_of_all().items():

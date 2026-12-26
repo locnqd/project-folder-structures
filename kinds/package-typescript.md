@@ -157,7 +157,7 @@ Only if you take `agents-file`, `changelog`, `contributing` or `security-policy`
 git grep FILL_ME_IN
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Only if you take `agents-file`, but none of `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`, until you have tests.
 

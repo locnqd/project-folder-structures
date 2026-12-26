@@ -3,7 +3,7 @@
 
 `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself.
 
-It adds `CHANGELOG.md` and `docs/releasing.md`. [Read the files first](../../patches/changelog.patch): each line that starts with `+` lands in your project.
+It adds `CHANGELOG.md` and `docs/releasing.md`. [Read the files first](../../patches/changelog.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and a `??` file that this page names or changes.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
 - Other people install your project, and you give each release a version number.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
@@ -24,7 +24,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see a folder name, go up until you see an empty line.
+You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
@@ -62,15 +62,15 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Some words only you know. This shows where they belong:
+This shows where your own words belong:
 
 ```shell
 git grep FILL_ME_IN -- docs/releasing.md
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Then choose your changes for the next commit:
+Then choose your changes, without a file that you left out:
 
 ```shell
 git add docs/releasing.md
@@ -96,11 +96,12 @@ Next: commit only these files.
   git --git-dir=.git apply --index --exclude=CHANGELOG.md --exclude=.parts/changelog.toml ../template-draft/patches/changelog.patch
   ```
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the folder from step 2 as it was then.
+Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/changelog.patch
