@@ -1,0 +1,13 @@
+title = "Start new documentation"
+what = "You get pages that people read to learn something or to look it up, such as a handbook or the guide to a product. They are plain text files in the folder `docs/`, and GitHub shows them as pages."
+choose = "Pages that people read to **do** something or to look it up, such as a handbook"
+link = "Documentation"
+ecosystem = "docs"
+ticked = ["agents-file", "docs-pages", "text-check"]
+listed = ["decisions", "issue-forms"]
+components = []
+later_title = "Make a website of it later"
+later = """
+GitHub can show the folder `docs/` as a website, and you install nothing. In the settings of your repository, open **Pages**, choose **Deploy from a branch**, then your main branch and `/docs`. [GitHub explains it](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+**Everybody can read that website,** often even if your repository is private."""

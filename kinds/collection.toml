@@ -1,0 +1,12 @@
+title = "Start a new collection of skills"
+what = "You get a place for many small things of one sort, from which people take single ones. The page uses skills: pages of instructions that a coding agent opens when a task needs them."
+choose = "**Many small things** of one sort, such as skills or prompts, and people take single ones"
+link = "Collection"
+ecosystem = "collection"
+ticked = ["agents-file", "first-skill", "text-check"]
+listed = ["decisions", "issue-forms"]
+components = []
+later_title = "Share it later"
+later = """
+- When your collection is on GitHub, people with Node.js can take a skill with `npx skills add OWNER/REPOSITORY`. That runs [a tool by Vercel](https://github.com/vercel-labs/skills), which finds the folder `skills/`. Without it, they copy the folder of the skill.
+- You collect something else? Name the folder after it, such as `prompts/`, and leave out `first-skill`. The check still looks at the links."""

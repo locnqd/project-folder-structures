@@ -1,8 +1,9 @@
 """Write the patches and all pages. With --check, fail if one is out of date.
 
 Written by hand: parts/<part>/part.toml and its files, ecosystems/<name>.toml, kinds/<kind>.toml, sets/<set>.toml.
-A part has `files/` for everybody and `files-<ecosystem>/` for code. A part that has code folders, or a
-<<marker>> in a file, gets one patch per ecosystem. Every other part gets a single patch.
+A part has `files/` for everybody and `files-<ecosystem>/` for one ecosystem. A file there takes the place of the
+one with the same name in `files/`. A part that has such folders, or a <<marker>> in a file, gets one patch per
+ecosystem. Every other part gets a single patch. A kind of text has an ecosystem without commands.
 """
 
 import os
@@ -69,16 +70,27 @@ def ci_lines(run: list[str | dict], folder: str = "", only_with: str = "") -> li
     return found
 
 
+def fit_commands(lines: dict[str, str]) -> str:
+    return f"change commands such as `{lines['install']}` and `{lines['test']}` if your project uses others or has no tests yet."
+
+
+def is_text(eco: str | None) -> bool:
+    """Whether projects of this ecosystem hold text and no program, so that nothing is installed, tested or built."""
+    return bool(eco) and not {"commands", "together"} & set(ECOSYSTEMS[eco])
+
+
 def values(eco: str) -> dict[str, str]:
     """What the markers stand for in one ecosystem, or in several that stand together, each in its folder."""
     data = ECOSYSTEMS[eco]
+    if is_text(eco):
+        return {"name": data["name"], "fit_commands": "change the rows that do not fit your project."}
     optional = [step for file, run in data["ci"].get("only_with", {}).items() for step in ci_lines(run, only_with=file)]
     if "together" in data:
         each = {folder: ECOSYSTEMS[other] for folder, other in data["together"].items()}
         rows = [f"| {NAMES[key]} | `{folder}/` | `{line}` |" for folder, one in each.items() for key, line in one["commands"].items()]
         return {
             **{key: next(iter(each.values()))["commands"][key] for key in ("install", "test")},  # examples of a command
-            "name": data["name"], "lock": "` and `".join(f"{folder}/{one['lock']}" for folder, one in each.items()),
+            "fit_commands": fit_commands(next(iter(each.values()))["commands"]), "name": data["name"], "lock": "` and `".join(f"{folder}/{one['lock']}" for folder, one in each.items()),
             "test_tool_ready": " ".join(f"If {one['test_tool']['name']} is missing, go into `{folder}`, run `{one['test_tool']['add']}`, {CHANGED}" for folder, one in each.items()),
             "command_table": "\n".join(["| To | In | Run |", "|---|---|---|", *rows, *data["rows"]["commands"]]),
             "place_rows": "\n".join(f"| {PLACES[key]} | {place.replace('`', f'`{folder}/', 1)} |" for folder, one in each.items() for key, place in one["places"].items()),
@@ -87,7 +99,7 @@ def values(eco: str) -> dict[str, str]:
         }
     tool = data["test_tool"]
     return {
-        **data["commands"], **data["places"], "name": data["name"], "lock": data["lock"],
+        **data["commands"], **data["places"], "fit_commands": fit_commands(data["commands"]), "name": data["name"], "lock": data["lock"],
         "test_tool_ready": f"If {tool['name']} is missing, run `{tool['add']}`, {CHANGED}" if "add" in tool else "",
         "command_table": "\n".join(["| To | Run |", "|---|---|", *[f"| {NAMES[key]} | `{line}` |" for key, line in data["commands"].items()]]),
         "place_rows": "\n".join(f"| {PLACES[key]} | {place} |" for key, place in data["places"].items()),
@@ -140,7 +152,8 @@ def ecosystems_of(part: str) -> list[str | None]:
     folder = ROOT / "parts" / part
     marked = any(is_marked(path.read_bytes()) for path, _ in sources(part).values())
     own = [eco for eco in ECOSYSTEMS if (folder / f"files-{eco}").is_dir()]
-    return [eco for eco, data in ECOSYSTEMS.items() if "in" not in data] if marked and not own else own or [None]
+    own_code = [eco for eco in own if not is_text(eco)]
+    return [eco for eco, data in ECOSYSTEMS.items() if eco in own or (marked and not own_code and not is_text(eco) and "in" not in data)] or [None]
 
 
 def patch_name(part: str, eco: str | None) -> str:
@@ -564,6 +577,11 @@ def added_after(components: list[Component]) -> list[Take]:
 FOR_PARTS = ("clone", "look", "add", "blanks")  # the steps that a reader without any part skips
 
 
+def skipped(components: list[Component], key: str) -> bool:
+    """Whether a reader without any part skips this step. Without a program too, there is nothing to check or to save."""
+    return key in FOR_PARTS or (key != "create" and not any(part.start for part in components))
+
+
 def start_steps(programs: list[Component], takes: list[Take], several: bool) -> list:
     """Start each program, ask it once, and stop all of them."""
     found: list = []
@@ -599,7 +617,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         *[Do(**item) for item in first],
         Do("mkdir my-project", " ".join(["Make a new folder, with the name of your project instead of `my-project`" + ("." if names else ":"), *names]), after="**Stop if you see an error:** the name is taken. Choose another."),
         Do("cd my-project", "Go into it, and stay there:", silent=True),
-        *([Do("git init", "Make it a Git repository:", sees="Initialized empty Git repository")] if several else []),
+        *([Do("git init", "Make it a Git repository:", sees="Initialized empty Git repository")] if len(programs) != 1 else []),
     ]
     look, add, check, edits = [], [], [], []
     for part in programs:
@@ -625,6 +643,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             found.append(Do(within(part.folder, final), f"build{where}:" if tests else f"Build{where}:", after="It ends without an error.", when=When(none=tests)))
         check += found
     check += start_steps([part for part in reversed(programs) if "answer" in ECOSYSTEMS[part.eco]], takes, several)
+    if not programs:
+        check += [Do(say(take, "check"), say(take, "check_new"), sees=say(take, "sees"), when=When(every=(take,))) for take in takes if say(take, "check_new")]
     for folder in dict.fromkeys(take.folder for take in takes):
         ticked = [take for part in components for take in part.ticked if take.folder == folder]
         listed = [take for part in components for take in part.listed if take.folder == folder]
@@ -711,7 +731,8 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
     kind = next(kind for kind in KINDS if name in pages_of(kind))
     data, ecos = KINDS[kind], [part.eco for part in components if part.start]
     takes, sections = offered(components), kind_sections(components, patches)
-    skip = [f"[[{section.key}]]" for section in sections if section.key in FOR_PARTS]
+    skip = [f"[[{section.key}]]" for section in sections if section.step and skipped(components, section.key)]
+    none = f"skip steps {skip[0]} to {skip[-1]}." if ecos and skip else "stop after step [[create]]: you have an empty Git repository."
 
     def rows(some: list[Take], mark: str) -> list[str]:
         """One line per part, also if it is for two folders."""
@@ -731,7 +752,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
         "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",
         *([
             "**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
-            "## Choose your parts", "", f"The parts with a tick are in the commands below. No part is required. If you take none, skip steps {skip[0]} to {skip[-1]}.", "",
+            "## Choose your parts", "", f"The parts with a tick are in the commands below. No part is required. If you take none, {none}", "",
             *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed], " "), "",
             *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}): {PARTS[take.part]['title']}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
@@ -756,9 +777,9 @@ def set_pages(name: str) -> dict[str, list[Take]]:
 def front_page(patches: Patches) -> bytes:
     """README.md with its lists renewed."""
     page = (ROOT / "README.md").read_text(encoding="utf-8")
-    kinds = ["| You want to build | Open |", "|---|---|"]
-    for kind, data in KINDS.items():
-        kinds.append(f"| {data['choose']} | " + ", ".join(f"[{' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
+    kinds = ["| People get | Open |", "|---|---|"]
+    for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1]):  # those without a program last
+        kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
     parts = ["| Part | What you get | Files |", "|---|---|---|"]
     for part, data in PARTS.items():
         files = {name: None for eco in ecosystems_of(part) for name, _ in placed(patches[part, eco]) if not name.startswith(".parts/")}

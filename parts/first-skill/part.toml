@@ -1,0 +1,8 @@
+id = "first-skill"
+title = "A first skill"
+what = "A small skill that works, as a pattern for yours: it rewrites a text in plain words."
+place = "package"
+needs = ""
+check = ""
+exists = "You already have a skill with that name. Keep your own."
+shared = []

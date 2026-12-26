@@ -372,6 +372,51 @@ def try_contributing() -> None:
     note(f"CONTRIBUTING.md: {add} takes the files of the list", code == 0 and set(run("git diff --cached --name-only", repo)[1].splitlines()) == listed, out)
 
 
+def try_text() -> None:
+    """The check of the part "text-check": what it finds, what it lets pass, and both kinds of line ends."""
+    pages = {
+        "docs/a.md": ["[b](b.md) [b](./b.md#part 'title') [up](../README.md) [folder](../docs/) [web](https://example.invalid/x.md) [here](#part) [mail](mailto:a@example.invalid)"],
+        "docs/b.md": ["`[no](x.md)` ``[no](`x.md)``", "```", "[no](x.md)", "```", "- ~~~~", "  ~~~", "  [no](x.md)", "  ~~~~", "<!-- [no](x.md) -->", "[site](/x.md)"],
+        "README.md": ["[space](a%20b/%C3%BC%20(1).md) [space](<a b/\u00fc (1).md>) ![b][b]", "", "[b]: docs/b.md", "[^1]: a note"],
+        "a b/\u00fc (1).md": ["text"],
+        "skills/good/SKILL.md": ["---", "name: good", "description: >", "  Says: this.", "---"],
+        "skills/quoted/SKILL.md": ["---", "description: 'Says: this.'", 'name: "quoted"', "---"],
+    }
+    wrong = {  # the page, its lines, and the start of what the check prints
+        "docs/c.md": (["fine", "[c](missing.md)"], "docs/c.md:2: the link missing.md"),
+        "docs/d.md": (["[case](B.md)"], "docs/d.md:1: the link B.md"),
+        "docs/e.md": (["[out](../../README.md)"], "docs/e.md:1: the link ../../README.md"),
+        "docs/f.md": (["```", "x", "```", "![f][f]", "[f]: f.png"], "docs/f.md:5: the link f.png"),
+        "docs/g.md": (["[good](b.md) and [g](g%20g.md)"], "docs/g.md:1: the link g%20g.md"),
+        "skills/other/SKILL.md": (["---", "name: another", "description: Text.", "---"], "skills/other/SKILL.md:1: the name another"),
+        "skills/empty/SKILL.md": (["---", "name: empty", "description:", "---"], "skills/empty/SKILL.md:1: the description is missing"),
+        "skills/colon/SKILL.md": (["---", "name: colon", "description: Use when: always", "---"], "skills/colon/SKILL.md:3: put the description in quotes"),
+        "skills/none/SKILL.md": (["# No first lines"], "skills/none/SKILL.md:1: a skill begins with"),
+    }
+    line = build.say(build.Take("text-check", None), "check")
+    script = build.sources("text-check")["tests/check-text.sh"][0].read_bytes()
+    for ends, new in {"Unix": b"\n", "Windows": b"\r\n"}.items():
+        repo = own_project(new_folder(f"text {ends}") / "project")
+        (repo / "tests").mkdir()
+        (repo / "tests" / "check-text.sh").write_bytes(script.replace(b"\n", new))
+
+        def write(name: str, lines: list[str]) -> None:
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo / name).write_bytes(new.join(text.encode() for text in [*lines, ""]))
+
+        for name, lines in pages.items():
+            write(name, lines)
+        run("git add --all", repo)
+        code, out = run(line, repo)
+        note(f"text-check, line ends of {ends}: good links and skills pass", code == 0 and "Nothing is wrong" in out, out)
+        for name, (lines, _) in wrong.items():
+            write(name, lines)
+        run("git add --all", repo)
+        code, out = run(line, repo)
+        found = [text for text in out.splitlines() if re.match(r"\S+:\d+: ", text)]
+        note(f"text-check, line ends of {ends}: finds each fault once, and nothing else", code != 0 and len(found) == len(wrong) and all(any(text.startswith(start) for text in found) for _, start in wrong.values()), out)
+
+
 def try_ignored() -> None:
     """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
     for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
@@ -437,7 +482,7 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     loose_kept(label, repo)
     note(f"{label}: the next commit holds every change that the page asked for", run("git diff --exit-code", repo) == (0, ""), out)
     note(f"{label}: no blank in the next commit", run("git grep --cached FILL_ME_IN", repo)[0] == 1)
-    for item in [item for item in steps["check"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore")]:
+    for item in [item for item in steps["check"] if isinstance(item, build.Do) and item.run.startswith(("git check-ignore", "git -c "))]:
         follow(label, item, repo, chosen)
 
     if any(isinstance(item, build.Edit) and item.under for section in sections for item in section.items):
@@ -657,7 +702,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         (home / inside).write_text(ABOVE[inside])
         kept = (home / inside).read_text()
     for section in sections:
-        if not section.step or (not chosen and section.key in build.FOR_PARTS):
+        if not section.step or (not chosen and build.skipped(components, section.key)):
             continue
         if section.key == "save":
             write_secrets(folder, places)
@@ -720,6 +765,9 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             for line in other.get("try", []):
                 code, out = run(line, folder)
                 note(f"{label}: {line}", code == 0, out)
+    if not chosen and not programs:
+        note(f"{label}: an empty Git repository, as the page says", not names(folder) and may_start(folder) and (folder / ".git").is_dir())
+        return None
     no_secrets(label, folder, places)
     if "later" in other:
         third_part(label, folder, other["later"])
@@ -901,7 +949,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
         return {take for take in every if any(build.PARTS[take.part].get(key) for key in keys)}
 
     found = {
-        "as printed": (ticked, {"later": ["uv init --no-workspace --author-from none worker", "uv --directory worker sync"]} if "later" in build.KINDS.get(name, {}) else {}),
+        "as printed": (ticked, {"later": ["uv init --no-workspace --author-from none worker", "uv --directory worker sync"]} if name == "app-web-api" else {}),
         "all parts": (every, {"after": after} if after else {}),
         "no part at all": (set(), {}),
         "no tests": (ticked - having("tests", "test_tool"), {}),
@@ -910,8 +958,10 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     }
     if len([part for part in components if part.start]) > 1:
         found["all but .gitignore"] = (every - having("ignores"), {})
-    tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
     programs = [part for part in components if part.start]
+    if not programs:  # no part of it has tests, so these would be the same ways again
+        found = {way: found[way] for way in ("as printed", "all parts", "no part at all", "all but AGENTS.md")}
+    tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
     for part in programs if len(programs) == 1 else []:
         tasks += [(name, f"way {number}", ticked, way) for number, way in enumerate(build.ECOSYSTEMS[part.eco][part.start].get("ways", []), 1)]
     above = "package.json" if all("answer" in build.ECOSYSTEMS[part.eco] for part in programs) and len(programs) == 1 else "pyproject.toml"
@@ -1101,7 +1151,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

@@ -1,0 +1,8 @@
+id = "research-notes"
+title = "Question, findings and sources"
+what = "The question with the answer so far, what you found and how sure it is, and where it comes from."
+place = "package"
+needs = ""
+check = ""
+exists = "Keep your own page. If it is `README.md`, add the question, the answer so far and a link to `findings.md`."
+shared = []

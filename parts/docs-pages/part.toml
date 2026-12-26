@@ -1,0 +1,8 @@
+id = "docs-pages"
+title = "Two first pages"
+what = "A list of all pages, and one page that takes a new reader from the start to a first result."
+place = "package"
+needs = ""
+check = ""
+exists = "Keep your own pages. Copy only what they lack."
+shared = []
