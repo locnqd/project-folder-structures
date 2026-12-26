@@ -1,6 +1,6 @@
 # About this project
 
-FILL_ME_IN: one sentence that says what this project does and for whom.
+FILL_ME_IN (one sentence that says what this project does and for whom)
 
 ## Commands
 | To | Run |

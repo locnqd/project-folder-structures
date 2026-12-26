@@ -1,0 +1,31 @@
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..c838341
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,13 @@
++# The settings of this project, without secret values. Git keeps this file.
++#
++# On your computer, copy this file to a new file named .env in the same folder, and write the values there.
++# Do not copy over a .env that you already have.
++# Git must ignore .env, because it holds your secrets. Never write a real secret in this file.
++# Not every program reads .env by itself. Check how this project gets its settings.
++#
++# Above each setting, write one comment line that says what it means.
++# Write names in capital letters, with no spaces around the = sign.
++# Leave a secret empty. Other settings may have a safe default.
++
++# FILL_ME_IN (what this setting does and where to get its value)
++FILL_ME_IN_NAME=
+diff --git a/.parts/env-example.toml b/.parts/env-example.toml
+new file mode 100644
+index 0000000..7fc3854
+--- /dev/null
++++ b/.parts/env-example.toml
+@@ -0,0 +1,6 @@
++part = "env-example"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++version = "eaab646c31fda73c26403812ece0a5d39cca5117"
++files = [
++    ".env.example",
++]

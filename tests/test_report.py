@@ -28,11 +28,19 @@ class Report(unittest.TestCase):
         return calls.count(("issue", "create"))
 
     def test_when_an_issue_is_opened(self):
-        bad, good = job(report.STEP, "failure"), job(report.STEP, "success")
+        bad, good = job(report.STEPS[0], "failure"), job(report.STEPS[1], "success")
         self.assertEqual(self.opened([good, bad, bad], []), 1)
         self.assertEqual(self.opened([bad], [{"number": 1, "title": "something else"}]), 1)
         self.assertEqual(self.opened([bad], [{"number": 1, "title": report.TITLE}]), 0)
         self.assertEqual(self.opened([good], []), 0)
+        self.assertEqual(self.opened([job(report.STEPS[1], "failure")], []), 1)
+
+    def test_the_steps_have_these_names_in_the_workflow(self):
+        workflow = (Path(report.__file__).parents[1] / ".github/workflows/try.yml").read_text(encoding="utf-8")
+        for name in report.STEPS:
+            self.assertIn(f"- name: {name}\n", workflow)
+
+    def test_what_is_no_fault_of_a_page(self):
         self.assertEqual(self.opened([{"name": "mac", "url": "", "steps": []}, job("Set up job", "failure")], []), 0)
 
 

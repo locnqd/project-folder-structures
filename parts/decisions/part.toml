@@ -9,5 +9,4 @@ exists = "You already keep decisions there. Keep your own page."
 [[shared]]
 file = "AGENTS.md"
 under = "Where new things go"
-head = ["| New thing | Goes in |", "|---|---|"]
 add = "| A choice that somebody will question later | `docs/decisions/`, see its README |"

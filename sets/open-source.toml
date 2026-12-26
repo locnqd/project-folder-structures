@@ -1,0 +1,3 @@
+title = "Add the pages that an open source project needs"
+what = "Other people learn how to help, how to report a security hole in private, and what to write in a bug report."
+parts = ["contributing", "security-policy", "issue-forms"]

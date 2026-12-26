@@ -1,6 +1,6 @@
 """Open one issue when a command on a page failed in this run. Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_RUN_ID.
 
-A computer that GitHub could not start is not a fault of a page: only a step named STEP counts.
+A computer that GitHub could not start is not a fault of a page: only the steps in STEPS count.
 """
 
 import json
@@ -8,7 +8,7 @@ import os
 import subprocess
 
 TITLE = "A command on a page fails"
-STEP = "Run the pages"
+STEPS = ("Run the pages", "Check the workflows")
 
 
 def gh(*args: str) -> str:
@@ -18,7 +18,7 @@ def gh(*args: str) -> str:
 def main() -> None:
     repo, run = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"]
     jobs = json.loads(gh("run", "view", run, "--repo", repo, "--json", "jobs"))["jobs"]
-    failed = [job for job in jobs if any(step["name"] == STEP and step["conclusion"] in ("failure", "timed_out", "cancelled") for step in job["steps"])]
+    failed = [job for job in jobs if any(step["name"] in STEPS and step["conclusion"] in ("failure", "timed_out", "cancelled") for step in job["steps"])]
     print(f"{len(jobs)} jobs, {len(failed)} with a page that fails")
     if not failed:
         return

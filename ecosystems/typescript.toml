@@ -1,42 +1,47 @@
 # Everything that the pages need to know about TypeScript with npm. Only names of tools, no version numbers.
 name = "TypeScript"
-before = ["`npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download), the version marked LTS."]
+before = ["`npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download). Take the version marked LTS, the one with long-term support."]
+lock = "package-lock.json"
+trouble = ["`running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`."]
 
+# Shown in AGENTS.md and on the pages. "check" may be left out.
 [commands]
 install = "npm install"
-run = "node <file>"
+run = "node FILE_NAME"
 test = "npx vitest run"
 check = "npx tsc --noEmit --skipLibCheck --allowImportingTsExtensions"
 build = "npm run build"
 
 [places]
 code = "`src/`, and `src/index.ts` for what users import"
-tests = "`tests/<name>.test.ts`"
-examples = "`examples/<name>.ts`"
+tests = "`tests/NAME.test.ts`"
+examples = "`examples/EXAMPLE_NAME.ts`"
 
+# "add" may be left out, for a language that brings its own tool.
 [test_tool]
 name = "Vitest"
-passed = "passed"  # the word to look for when all tests pass
+passed = "passed" # the word to look for when all tests pass
 add = "npm install --save-dev vitest"
 
 # What the part "ci" runs on GitHub. Vitest fails without a test unless it is told not to.
+# npx --no --: stop when a tool is not installed, instead of downloading whatever has that name.
 [ci]
 setup = ["- uses: actions/setup-node@v7", "  with:", "    node-version: lts/*"]
-run = ["npm ci", "npx tsc --noEmit --skipLibCheck --allowImportingTsExtensions", "npx vitest run --passWithNoTests", "npm run build --if-present"]
+run = ["npm ci", "npx --no -- tsc --noEmit --skipLibCheck --allowImportingTsExtensions", "npx --no -- vitest run --passWithNoTests", "npm run build --if-present"]
 
 # The steps before the parts, for each kind of project. The name to replace is always my-project.
+# when = "tests" or "no tests": only for a reader who takes a part with tests, or none of them.
 [package]
 start = [
-    { say = "Create the project with the starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages:", run = "npx --yes create-tsdown@latest my-project --template minimal" },
-    { say = "Go into the new folder. Stay there for all steps that follow:", run = "cd my-project" },
-    { say = "Make the folder a Git repository:", run = "git init" },
-    { say = "Write the name of your project into `package.json`:", run = "npm pkg set name=my-project" },
-    { say = "Install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest" },
+    { say = "The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, makes the folder `my-project`:", run = "npx --yes create-tsdown@latest my-project --template minimal", see = "You see `Done!` and commands to run next. Do not run those. Go on here." },
+    { say = "Go into the new folder. Stay there for all steps that follow. This prints nothing:", run = "cd my-project" },
+    { say = "Make the folder a Git repository:", run = "git init", see = "You see `Initialized empty Git repository`." },
+    { say = "Write the name of your project into `package.json`. This prints nothing:", run = "npm pkg set name=my-project" },
+    { when = "tests", say = "install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", see = "You see how many packages were added." },
+    { when = "no tests", say = "install the packages:", run = "npm install", see = "You see how many packages were added." },
 ]
+# Tests read these lines: write `X` instead of `Y`; also run `X`; `X` as the first line of `FILE`; try it at the end with `X`.
 notes = [
-    "No tests, so none of `first-test`, `ci` and `example`? Then run `npm install` instead of the last command.",
-    "For a program that people run as a command, also run `npm pkg set bin=dist/index.mjs`, and write `#!/usr/bin/env node` as the first line of `src/index.ts`.",
-    "`package.json` says `\"private\": true`, so that you cannot publish by mistake. Remove that line when you want to publish.",
-    "The starter writes no `README.md`. npm shows one on the page of your package, so write it before you publish.",
-    "PowerShell says `running scripts is disabled on this system`? Write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.",
+    "For a program that people run as a command, also run `npm pkg set bin=dist/index.mjs`, and write `#!/usr/bin/env node` as the first line of `src/index.ts`. Try it at the end with `npm run build`, then `node dist/index.mjs`.",
+    "Before you publish: remove `\"private\": true` from `package.json`, which stops you from publishing by mistake, and write a `README.md`.",
 ]

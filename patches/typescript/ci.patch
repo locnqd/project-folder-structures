@@ -1,6 +1,6 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..32ee448
+index 0000000..2ab6ca2
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,22 @@
@@ -8,7 +8,7 @@ index 0000000..32ee448
 +on:
 +  pull_request:
 +  push:
-+    branches: [main, master]
++    branches: [main, master] # your main branch, if it has another name
 +permissions:
 +  contents: read
 +jobs:
@@ -23,19 +23,19 @@ index 0000000..32ee448
 +        with:
 +          node-version: lts/*
 +      - run: npm ci
-+      - run: npx tsc --noEmit --skipLibCheck --allowImportingTsExtensions
-+      - run: npx vitest run --passWithNoTests
++      - run: npx --no -- tsc --noEmit --skipLibCheck --allowImportingTsExtensions
++      - run: npx --no -- vitest run --passWithNoTests
 +      - run: npm run build --if-present
 diff --git a/.parts/ci.toml b/.parts/ci.toml
 new file mode 100644
-index 0000000..9549f11
+index 0000000..84787a0
 --- /dev/null
 +++ b/.parts/ci.toml
 @@ -0,0 +1,7 @@
 +part = "ci"
 +ecosystem = "typescript"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "0130aa594745236a38dee27c3b30059e22f798e2"
++version = "ab21d51b05e3207dc15bcb51155bae5bc6fa9e1e"
 +files = [
 +    ".github/workflows/check.yml",
 +]

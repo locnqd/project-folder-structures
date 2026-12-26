@@ -1,38 +1,44 @@
 # Everything that the pages need to know about Python. Only names of tools, no version numbers.
 name = "Python"
 before = ["`uv --version` shows a version number. uv installs Python and packages for you. If the command is missing, [install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
+lock = "uv.lock"
+trouble = []
 
+# Shown in AGENTS.md and on the pages. "check" may be left out.
 [commands]
 install = "uv sync"
-run = "uv run <file>"
+run = "uv run FILE_NAME"
 test = "uv run pytest"
 build = "uv build"
 
 [places]
-code = "`src/<package>/`"
-tests = "`tests/test_<module>.py`"
-examples = "`examples/<name>.py`"
+code = "`src/PACKAGE_NAME/`"
+tests = "`tests/test_MODULE_NAME.py`"
+examples = "`examples/EXAMPLE_NAME.py`"
 
+# "add" may be left out, for a language that brings its own tool.
 [test_tool]
 name = "pytest"
-passed = "passed"  # the word to look for when all tests pass
+passed = "passed" # the word to look for when all tests pass
 add = "uv add --dev pytest"
 
 # What the part "ci" runs on GitHub. pytest ends with 5 when there is no test yet.
+# pipx: uv's documentation names it, GitHub's Ubuntu computers have it, and it needs no version number here.
+# The action that uv recommends, astral-sh/setup-uv, has to be named with a full version, which gets old.
 [ci]
 setup = ["- run: pipx install uv"]
 run = ["uv sync --locked", "uv run pytest || test $? -eq 5  # 5: there is no test yet", "uv build"]
 
 # The steps before the parts, for each kind of project. The name to replace is always my-project.
+# when = "tests" or "no tests": only for a reader who takes a part with tests, or none of them.
 [package]
 start = [
-    { say = "Create the project. uv makes the folder `my-project` and a Git repository in it:", run = "uv init --lib --author-from none my-project" },
-    { say = "Go into the new folder. Stay there for all steps that follow:", run = "cd my-project" },
-    { say = "Install pytest, the tool that runs the tests:", run = "uv add --dev pytest" },
+    { say = "uv makes the folder `my-project` and a Git repository in it. `--author-from none` keeps your email address out of the project:", run = "uv init --lib --author-from none my-project", see = "You see `Initialized project`." },
+    { say = "Go into the new folder. Stay there for all steps that follow. This prints nothing:", run = "cd my-project" },
+    { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", see = "You see `+ pytest` in the list." },
 ]
+# Tests read these lines: write `X` instead of `Y`; also run `X`; `X` as the first line of `FILE`; try it at the end with `X`.
 notes = [
-    "No tests, so none of `first-test`, `ci` and `example`? Then leave out the last command.",
-    "For a program that people run as a command, write `--package` instead of `--lib`.",
-    "`--author-from none` keeps your Git email address out of `pyproject.toml`.",
-    "`uv init` also writes an empty `README.md`. If you do not want one, add `--no-readme`.",
+    "For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`.",
+    "For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty.",
 ]

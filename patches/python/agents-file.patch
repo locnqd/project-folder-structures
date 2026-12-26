@@ -1,39 +1,39 @@
 diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
 new file mode 100644
-index 0000000..14bf0ae
+index 0000000..7f4df32
 --- /dev/null
 +++ b/.parts/agents-file.toml
 @@ -0,0 +1,7 @@
 +part = "agents-file"
 +ecosystem = "python"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "2c7e55efbff20b11f8845ba42c7996e5b5eb67a4"
++version = "5a1ad90164e501d73564ca6b4dd22ef0c376d508"
 +files = [
 +    "AGENTS.md",
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..1248e80
+index 0000000..a38ef38
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,20 @@
 +# About this project
 +
-+FILL_ME_IN: one sentence that says what this project does and for whom.
++FILL_ME_IN (one sentence that says what this project does and for whom)
 +
 +## Commands
 +| To | Run |
 +|---|---|
 +| Install | `uv sync` |
-+| Run a file | `uv run <file>` |
++| Run a file | `uv run FILE_NAME` |
 +| Test | `uv run pytest` |
 +| Build | `uv build` |
 +
 +## Where new things go
 +| New thing | Goes in |
 +|---|---|
-+| Code | `src/<package>/` |
-+| Test | `tests/test_<module>.py` |
-+| Runnable example | `examples/<name>.py` |
++| Code | `src/PACKAGE_NAME/` |
++| Test | `tests/test_MODULE_NAME.py` |
++| Runnable example | `examples/EXAMPLE_NAME.py` |
 +
 +Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.
