@@ -489,6 +489,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     """
     section = by_key(build.part_sections([take], PATCHES))["remove"]
     remove, *undo, look = [item for item in section if isinstance(item, build.Do)]
+    before = status(repo)
     folder = f"{take.folder}/" if take.folder else ""
     line = remove.run.replace("--index", f"--index --directory={take.folder}").replace("--exclude=", f"--exclude={folder}") if folder else remove.run
     follow(f"{label}, removed", remove, repo, {take}, line)
@@ -518,7 +519,11 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     note(f"{label}: removed again, and ready for a commit", code == 0 and not left and "D  " in {line[:3] for line in out.splitlines()} and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
     changed = {line[3:] for line in out.splitlines() if line.startswith("M  ")}
     note(f"{label}: the page names each file that is changed", all(f"`{name}`" in look.after for name in changed), str(changed))
-    note(f"{label}: nothing is left out of that commit", not [line for line in status(repo) if line[1] != " "], str(status(repo)))
+    shown = [line for line in status(repo) if line[1] != " " and line not in before]
+    if build.PARTS[take.part].get("ignores"):  # Git shows what it ignored before, and the page warns the reader
+        note(f"{label}: the page says that nothing keeps a .env out of Git now", "Git now shows `.env`" in look.after)
+        shown = [line for line in shown if not line.startswith("??")]
+    note(f"{label}: nothing is left out of that commit", not shown, str(shown))
 
 
 def still_works(label: str, folder: Path) -> None:

@@ -472,7 +472,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
-    gone = "".join(f" If `{file}` has a row about this part, take it out and run `git add {file}`." for file in perhaps)
+    gone = "".join(f" If `{file}` has a row about this part, take it out and run `git add {file}`." for file in perhaps) + (f" {say(one, 'gone')}" if say(one, "gone") else "")
     undo = undo_of(one)
     out, edited = [[name for step in undo if step.run.startswith(f"git {word} ") for name in step.run.split(" ")[2:]] for word in ("rm", "add")]
     # The page made the reader change these files. Git would not take them out, nor any other file with them.

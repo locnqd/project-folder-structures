@@ -88,7 +88,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. Then commit.
+You see `D`, for deleted, before each file. Git now shows `.env` and installed packages as new files. Never commit them: name them in an ignore file of your own. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 

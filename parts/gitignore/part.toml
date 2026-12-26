@@ -6,4 +6,5 @@ needs = ""
 check = ""
 ignores = true
 exists = "Keep your own `.gitignore`. Add the lines that it does not have yet."
+gone = "Git now shows `.env` and installed packages as new files. Never commit them: name them in an ignore file of your own."
 shared = []
