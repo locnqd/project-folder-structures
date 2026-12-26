@@ -2,7 +2,7 @@ id = "env-example"
 title = "Example of the settings file"
 what = "`.env.example` lists the settings of your app without their secret values, and Git ignores your own `.env`."
 place = "package"
-needs = "`git ls-files .env` prints nothing. If it prints `.env`, Git already holds that file: change the secrets in it, then run `git rm --cached .env`. If your `.gitignore` has a line such as `.env*`, add the line `!.env.example` below it."
+needs = "`git ls-files .env`, run in the folder that gets the files, prints nothing. If it prints `.env`: replace those secrets where they were issued (the old ones stay in Git history), add `.env` to `.gitignore`, run `git rm --cached .env` and commit both changes. If your `.gitignore` has a line such as `.env*`, add `!.env.example` below it and commit that too."
 check = "git check-ignore .env"
 
 [[shared]]

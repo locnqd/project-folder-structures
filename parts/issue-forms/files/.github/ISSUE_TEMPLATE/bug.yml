@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Is it a security problem? Do not write it here.** Report it in private, as the security policy of this repository says. If there is none, open a blank issue that only asks for a private contact.
+        **Is it a security problem? Do not write it here.** Report it in private, as the security policy of this repository says. If there is none, open an issue that only asks for a private contact and gives no details.
   - type: textarea
     id: what-happened
     attributes:
@@ -33,8 +33,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version
-      description: The version or commit of this project that you use.
+      label: Version (if you know it)
+      description: The version of this project that you use, such as a version number.
   - type: input
     id: system
     attributes:
@@ -44,5 +44,5 @@ body:
     id: logs
     attributes:
       label: Log output
-      description: Remove passwords, keys and personal data first.
+      description: Paste the text as it is, without backticks. Remove passwords, keys and personal data first.
       render: text

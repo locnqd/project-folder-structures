@@ -1,2 +1,3 @@
-# true keeps "Blank issue" in the list, for everything that fits no form.
+# true shows "Blank issue" to everyone, for what fits no form.
+# With false, only people who can write to the repository still see it.
 blank_issues_enabled: true

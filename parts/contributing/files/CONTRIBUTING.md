@@ -4,10 +4,14 @@ This page says how to set up this project, test it and send a change.
 
 | You have | Do this |
 |---|---|
-| A bug | Open an issue: what you did, what you expected, what happened |
-| An idea, or a large change | Open an issue and talk about it before you write code |
-| A small fix | Send a pull request |
-| A security hole | **Do not open a public issue about it.** Follow the security policy of this repository, or ask in an issue for a private contact and give no details |
+| A bug | Report it: what you did, what you expected, what happened |
+| An idea, or a large change | Report it and talk about it before you write code |
+| A small fix | Send a pull request, which asks for your change to be taken in (some hosts say merge request) |
+| A security hole | **Do not report it in public.** Follow the security policy of this repository. If there is none, ask for a private contact and give no details |
+
+Report bugs and ideas here:
+
+FILL_ME_IN (link to your issue tracker, the list of bugs and ideas)
 
 ## Set up
 
@@ -15,56 +19,68 @@ Git and these tools must be installed:
 
 FILL_ME_IN (the tools and their versions, with a link to how to install each)
 
-If you cannot push to this repository, first make a fork (your own copy) with the **Fork** button on GitHub.
+The `git` commands on this page work in PowerShell, bash and zsh.
 
-Download the code with `git clone` and the address that the **Code** button shows, then go into the new folder. In that folder, install what the project needs:
+If you may not push (send your changes) to this repository, first make a fork (your own copy) on your Git host.
+
+Open a terminal and go to the folder where you keep your projects. Download the code. Replace `REPOSITORY_ADDRESS` with the clone address of your fork, or of this repository if you made no fork:
 
 ```shell
-FILL_ME_IN
+git clone REPOSITORY_ADDRESS
 ```
 
-The blank above is the command that installs what the project needs.
+You see `Cloning into` and the name of the new folder. Go into it. Replace `REPOSITORY_FOLDER` with that name, and run all further commands there:
+
+```shell
+cd REPOSITORY_FOLDER
+```
+
+Install what the project needs:
+
+```shell
+FILL_ME_IN (command that installs what the project needs)
+```
 
 ## Test
 
-```shell
-FILL_ME_IN
-```
+Run the tests. They must pass before you change anything, and again before you send your change.
 
-The blank above is the command that runs the tests. It must pass before you change anything, and again before you send your change.
+```shell
+FILL_ME_IN (command that runs the tests)
+```
 
 ## Send a change
 
-A branch is a separate line of work. Create one, with a short name for your change instead of `my-change`:
+A branch is a separate line of work. Create one. Replace `BRANCH_NAME` with a short name for your change, such as `fix-typo`:
 
 ```shell
-git switch -c my-change
+git switch -c BRANCH_NAME
 ```
 
-Make your change. Then look at which files changed:
+You see `Switched to a new branch`. Make your change and test it. Then look at which files changed:
 
 ```shell
 git status
 ```
 
-Add all of them. Do this only if the list holds no secret and no file that you did not mean to send:
+Choose what to send. **Never add a file that holds a secret.** If you want every file in the list, run the next command. If not, run `git add FILE_PATH` for each file that you want. Both print nothing.
 
 ```shell
 git add --all
 ```
 
-Save them as a commit, and say in the message what the change does:
+Save the files as a commit (a saved version). Replace the text between the quotes with what your change does:
 
 ```shell
 git commit -m "Say what the change does"
 ```
 
-Send your branch to GitHub:
+You see how many files changed. Send your branch to the server:
 
 ```shell
 git push -u origin HEAD
 ```
 
-Then open the repository on GitHub and start a pull request from your branch. A pull request asks for your change to be taken in. In it, say what you changed, why, and how you tested it.
+You see lines about the new branch. Then open a pull request from your branch on your Git host. In it, say what you changed, why, and how you tested it.
 
 Keep one pull request to one change. A small one is easier to review.
