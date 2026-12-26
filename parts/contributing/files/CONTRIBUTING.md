@@ -63,12 +63,12 @@ You see `Switched to a new branch`. Make your change and test it. Then look at w
 git status --short --untracked-files=all
 ```
 
-You see every changed and new file.
+You see each file that the next command takes.
 
-Choose what to send. **Never add a file that holds a secret:** `.env` stays out. Replace `FILE_NAME` with the name of a file from the list. Write more names after it, with a space between. This prints nothing:
+**Stop if you see a file that holds a secret,** such as `.env`, or one that is not part of your change. `git add FILE_PATH` takes single files instead. If all is well, choose them all:
 
 ```shell
-git add FILE_NAME
+git add --all
 ```
 
 Save the files as a commit (a saved version). Replace the text between the quotes with what your change does:

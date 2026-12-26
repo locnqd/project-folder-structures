@@ -239,10 +239,12 @@ def try_contributing() -> None:
     (repo / "api" / ".env").write_text("KEY=hidden-words\n")
     code, out = run(look, repo)
     note(f"CONTRIBUTING.md: {look} shows each file of a new folder", code == 0 and {"?? api/.env", "?? api/main.py"} <= set(out.splitlines()), out)
-    code, out = run(add.replace("FILE_NAME", "api/main.py"), repo)
-    note(f"CONTRIBUTING.md: {add} chooses that file only", code == 0 and run("git diff --cached --name-only", repo)[1] == "api/main.py", out)
-    for file in [*ROOT.glob("parts/*/files*/**/*.md"), *ROOT.glob("parts/*/*.md"), *ROOT.glob("sets/*.md")]:
-        note(f"{file.relative_to(ROOT).as_posix()}: adds files by name", not re.search(r"git add (--all|-A|\.(\s|`|$))", file.read_text(encoding="utf-8")))
+    between = page.split(look)[1].split(add)[0]
+    note("CONTRIBUTING.md: tells the reader to stop at a .env before anything is chosen", "**Stop if you see a file that holds a secret,** such as `.env`" in between)
+    (repo / "api" / ".env").unlink()
+    listed = {line[3:] for line in run(look, repo)[1].splitlines()}
+    code, out = run(add, repo)
+    note(f"CONTRIBUTING.md: {add} takes the files of the list", code == 0 and set(run("git diff --cached --name-only", repo)[1].splitlines()) == listed, out)
 
 
 def try_ignored() -> None:
