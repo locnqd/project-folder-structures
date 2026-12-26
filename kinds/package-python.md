@@ -135,7 +135,7 @@ Only with `agents-file`, but without `first-test` and `example`: delete the two 
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row to the table under "Where new things go":
+Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |

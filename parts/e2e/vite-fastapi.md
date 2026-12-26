@@ -61,7 +61,7 @@ This prints nothing.
 
 ## 5. Add to `AGENTS.md`
 
-In `AGENTS.md`, add these rows to the table under "Commands":
+In `AGENTS.md`, add these rows at the end of the table under "Commands":
 
 ```text
 | Install the browser for the test | `web/` | `npx playwright install chromium` |

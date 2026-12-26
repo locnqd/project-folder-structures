@@ -229,8 +229,10 @@ def edit(item: build.Edit, folder: Path) -> bool:
             lines[number:number + 1] = item.add.splitlines()
     elif item.under:
         done = f"## {item.under}" in lines
-        place = next((number for number in range(lines.index(f"## {item.under}") + 1, len(lines)) if lines[number].startswith("|---")), 0) if done else 0
-        lines.insert(place + 1, item.add)
+        place = lines.index(f"## {item.under}") + 1 if done else 0
+        place = next((number for number in range(place, len(lines)) if lines[number].startswith("|")), place)
+        place = next((number for number in range(place, len(lines)) if not lines[number].startswith("|")), len(lines))
+        lines.insert(place, item.add)
     else:
         done = True
         lines.append(item.add)

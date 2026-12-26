@@ -59,7 +59,7 @@ This prints nothing.
 
 ## 5. Add to `AGENTS.md`
 
-In `AGENTS.md`, add this row to the table under "Where new things go":
+In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
