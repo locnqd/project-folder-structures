@@ -1,0 +1,22 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..dd8fe26
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,4 @@
++node_modules/
++dist/
++*.log
++.env
+diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
+new file mode 100644
+index 0000000..eb941cc
+--- /dev/null
++++ b/.parts/gitignore.toml
+@@ -0,0 +1,6 @@
++part = "gitignore"
++ecosystem = "typescript"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    ".gitignore",
++]

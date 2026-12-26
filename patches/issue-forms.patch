@@ -1,0 +1,105 @@
+diff --git a/.github/ISSUE_TEMPLATE/bug.yml b/.github/ISSUE_TEMPLATE/bug.yml
+new file mode 100644
+index 0000000..c59b03e
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/bug.yml
+@@ -0,0 +1,50 @@
++name: Bug report
++description: Something does not work as it should.
++labels: ["bug"]
++body:
++  - type: markdown
++    attributes:
++      value: |
++        **Is it a security problem? Do not write it here.** Report it in private, as the security policy of this repository says. If there is none, open an issue that only asks for a private contact and gives no details.
++
++        **Everybody can read this report.** Take passwords, keys and personal data out of everything that you paste, also out of error messages.
++  - type: textarea
++    id: what-happened
++    attributes:
++      label: What happened?
++      description: Say what you saw. Copy error messages word for word, but without secrets.
++    validations:
++      required: true
++  - type: textarea
++    id: expected
++    attributes:
++      label: What did you expect?
++    validations:
++      required: true
++  - type: textarea
++    id: steps
++    attributes:
++      label: How can we see it ourselves?
++      description: The steps, one per line, from the start.
++      placeholder: |
++        1. Run ...
++        2. Click ...
++        3. See ...
++    validations:
++      required: true
++  - type: input
++    id: version
++    attributes:
++      label: Version (if you know it)
++      description: For example, 2.4.1.
++  - type: input
++    id: system
++    attributes:
++      label: Your system
++      description: Such as the operating system, the browser or the language version.
++  - type: textarea
++    id: logs
++    attributes:
++      label: Log output
++      description: Paste the text as it is, without backticks. Remove passwords, keys and personal data first.
++      render: text
+diff --git a/.github/ISSUE_TEMPLATE/config.yml b/.github/ISSUE_TEMPLATE/config.yml
+new file mode 100644
+index 0000000..909aa0e
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/config.yml
+@@ -0,0 +1,3 @@
++# true shows "Blank issue" to everyone, for what fits no form.
++# With false, only people who can write to the repository still see it.
++blank_issues_enabled: true
+diff --git a/.github/ISSUE_TEMPLATE/idea.yml b/.github/ISSUE_TEMPLATE/idea.yml
+new file mode 100644
+index 0000000..abb41c1
+--- /dev/null
++++ b/.github/ISSUE_TEMPLATE/idea.yml
+@@ -0,0 +1,21 @@
++name: Idea
++description: Something new, or a way to make something better.
++labels: ["enhancement"]
++body:
++  - type: textarea
++    id: problem
++    attributes:
++      label: What is the problem?
++      description: What do you want to do, and what stops you today?
++    validations:
++      required: true
++  - type: textarea
++    id: idea
++    attributes:
++      label: What do you suggest?
++    validations:
++      required: true
++  - type: textarea
++    id: others
++    attributes:
++      label: What else did you try or think of?
+diff --git a/.parts/issue-forms.toml b/.parts/issue-forms.toml
+new file mode 100644
+index 0000000..07606b7
+--- /dev/null
++++ b/.parts/issue-forms.toml
+@@ -0,0 +1,7 @@
++part = "issue-forms"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    ".github/ISSUE_TEMPLATE/bug.yml",
++    ".github/ISSUE_TEMPLATE/config.yml",
++    ".github/ISSUE_TEMPLATE/idea.yml",
++]

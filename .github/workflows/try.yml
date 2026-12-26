@@ -3,34 +3,78 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 5 * * 1" # every Monday: the pages use the newest tools, so they can break without a change here
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: try-${{ github.ref }}
+  group: try-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  place:
-    name: ${{ matrix.shell }}, autocrlf ${{ matrix.crlf }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, shell: powershell, crlf: "true" }
-          - { os: windows-latest, shell: powershell, crlf: "false" }
-          - { os: windows-latest, shell: pwsh, crlf: "true" }
-          - { os: windows-latest, shell: pwsh, crlf: "false" }
-          - { os: ubuntu-latest, shell: bash, crlf: "false" }
-          - { os: macos-latest, shell: zsh, crlf: "false" }
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
-      - run: python tests/try_parts.py ${{ matrix.shell }} ${{ matrix.crlf }}
-      - if: matrix.os == 'ubuntu-latest'
-        run: python tools/build.py --check
+          python-version: "3.x"
+      - run: python tools/build.py --check
+      - run: python -m unittest tests/test_report.py tests/test_pages.py
+      # The newest actionlint from its own publisher, with proof of where it was built.
+      - run: |
+          gh release download --repo rhysd/actionlint --pattern '*_linux_amd64.tar.gz' --output actionlint.tar.gz
+          gh attestation verify actionlint.tar.gz --repo rhysd/actionlint
+          tar -xzf actionlint.tar.gz -C /usr/local/bin actionlint
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Check the workflows
+        run: python tests/try_workflows.py
+  pages:
+    name: ${{ matrix.shell }}, autocrlf ${{ matrix.crlf }}, ${{ matrix.what }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds }
+          - { os: windows-latest, shell: powershell, crlf: "false", what: parts }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: parts }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      # The tools of each language that a reader installs before step 1. Go and Rust are there already.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: python -m pip install uv
+      - name: Run the pages
+        run: python tests/try_pages.py ${{ matrix.shell }} ${{ matrix.crlf }} ${{ matrix.what }}
+  report:
+    needs: [sources, pages]
+    if: always() && (needs.sources.result != 'success' || needs.pages.result != 'success') && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 tools/report.py
+        env:
+          GH_TOKEN: ${{ github.token }}

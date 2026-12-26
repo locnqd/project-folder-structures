@@ -1,0 +1,7 @@
+id = "changelog"
+title = "Changelog and release page"
+what = "`CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself."
+place = "package"
+needs = "Other people install your project, and you give each release a version number."
+check = ""
+shared = []

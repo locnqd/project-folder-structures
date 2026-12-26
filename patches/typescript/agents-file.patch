@@ -1,0 +1,39 @@
+diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
+new file mode 100644
+index 0000000..d6cb89d
+--- /dev/null
++++ b/.parts/agents-file.toml
+@@ -0,0 +1,6 @@
++part = "agents-file"
++ecosystem = "typescript"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "AGENTS.md",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..5c4ee64
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,21 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `npm install` |
++| Run a file | `node FILE_NAME` |
++| Test | `npx vitest run` |
++| Check | `npx tsc --noEmit --skipLibCheck --allowImportingTsExtensions` |
++| Build | `npm run build` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | `src/`, and `src/index.ts` for what users import |
++| Test | `tests/NAME.test.ts` |
++| Runnable example | `examples/EXAMPLE_NAME.ts` |
++
++Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.

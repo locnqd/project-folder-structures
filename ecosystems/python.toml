@@ -1,0 +1,53 @@
+# Everything that the pages need to know about Python. Only names of tools, no version numbers.
+name = "Python"
+before = ["`uv --version` shows a version number. uv installs Python and packages for you. If the command is missing, [install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
+lock = "uv.lock"
+trouble = []
+
+# Shown in AGENTS.md and on the pages. "check" may be left out.
+[commands]
+install = "uv sync"
+run = "uv run FILE_NAME"
+test = "uv run pytest"
+build = "uv build"
+
+[places]
+code = "`src/PACKAGE_NAME/`"
+tests = "`tests/test_MODULE_NAME.py`"
+examples = "`examples/EXAMPLE_NAME.py`"
+
+# What the first test needs. May be left out: then the page only names the place of the code.
+[first_test]
+needs = "Your package is in `src/PACKAGE_NAME/` with an `__init__.py`, and `uv run pytest` can import it, as after `uv init --lib` or `uv init --package`."
+
+# "add" may be left out, for a language that brings its own tool.
+[test_tool]
+name = "pytest"
+passed = "passed" # the word to look for when all tests pass
+add = "uv add --dev pytest"
+
+# What the part "ci" runs on GitHub. pytest ends with 5 when there is no test yet.
+# pipx: uv's documentation names it, GitHub's Ubuntu computers have it, and it needs no version number here.
+# The action that uv recommends, astral-sh/setup-uv, has to be named with a full version, which gets old.
+[ci]
+setup = ["- run: pipx install uv"]
+run = ["uv sync --locked", "uv run pytest || test $? -eq 5  # 5: there is no test yet", "uv build"]
+
+# How a project of this kind starts. The page has made a new empty folder and gone into it.
+# when = "tests" or "no tests": only for a reader who takes a part with tests, or none of them.
+# sees: words that the command prints. silent: it prints nothing. git = true: it makes the Git repository.
+[package]
+start = [
+    { say = "uv writes the project and makes it a Git repository. `--author-from none` keeps your email address out, and `--no-workspace` keeps it apart from other projects:", run = "uv init --lib --author-from none --no-workspace", sees = "Initialized project" },
+    { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
+]
+
+# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them.
+[[package.ways]]
+say = "For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`."
+swap = ["--lib", "--package"]
+try = ["uv run my-project"]
+
+[[package.ways]]
+say = "For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty."
+swap = ["--lib", "--lib --no-readme"]

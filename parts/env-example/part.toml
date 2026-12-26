@@ -1,0 +1,12 @@
+id = "env-example"
+title = "Example of the settings file"
+what = "`.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`."
+place = "package"
+needs = "`git ls-files .env`, run in the folder that gets the files, prints nothing. If it prints `.env`, replace those secrets where they were issued: Git history keeps the old ones. Then add `.env` to `.gitignore` (skip that step below), run `git rm --cached .env` and commit both. A line such as `.env*` in `.gitignore` needs `!.env.example` below it, committed."
+check = "git check-ignore .env"
+sees = ".env"
+
+[[shared]]
+file = ".gitignore"
+under = ""
+add = ".env"

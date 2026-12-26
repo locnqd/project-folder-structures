@@ -1,12 +1,11 @@
 diff --git a/.parts/decisions.toml b/.parts/decisions.toml
 new file mode 100644
-index 0000000..190fee1
+index 0000000..116b779
 --- /dev/null
 +++ b/.parts/decisions.toml
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +part = "decisions"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "b2b3ee9ecd28bdc348036addb6c482a76bc4063d"
 +files = [
 +    "docs/decisions/README.md",
 +]

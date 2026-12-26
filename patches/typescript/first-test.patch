@@ -1,0 +1,25 @@
+diff --git a/.parts/first-test.toml b/.parts/first-test.toml
+new file mode 100644
+index 0000000..a7a8b0e
+--- /dev/null
++++ b/.parts/first-test.toml
+@@ -0,0 +1,6 @@
++part = "first-test"
++ecosystem = "typescript"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "tests/package.test.ts",
++]
+diff --git a/tests/package.test.ts b/tests/package.test.ts
+new file mode 100644
+index 0000000..271acfb
+--- /dev/null
++++ b/tests/package.test.ts
+@@ -0,0 +1,7 @@
++import { expect, test } from "vitest";
++import * as thisPackage from "../src/index";
++
++// First test: the package can be imported.
++test("the package can be imported", () => {
++  expect(thisPackage).toBeDefined();
++});
