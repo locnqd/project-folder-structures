@@ -670,6 +670,7 @@ def try_choices(name: str, components: list[build.Component], tools: bool, sets:
         for line in applies:
             code, out = run(line, folder)
             trouble += [out] if code else []
+        placed = run("git write-tree", folder)[1].strip()  # what Git holds now, before anything runs
         offered = {file for take in takes for file in files_of(take)}  # whoever declines a part does not write its files either
         for take, item in [(take, item) for take in chosen for item in build.shared(take) if not item["under"] and f"{take.folder}/{item['file']}".lstrip("/") not in offered]:
             if not edit(build.Edit(item["file"], "", item["add"], replace=item["replace"]), folder / take.folder):
@@ -702,7 +703,8 @@ def try_choices(name: str, components: list[build.Component], tools: bool, sets:
         trouble += [f"not taken, but there: {extra}"] if extra else []
         if key == "all" and any(take.part == "api-client" for take in chosen):
             contract(label, folder, steps)
-        run("git checkout -q -- .", folder)  # as it was when Git placed the files, so that Git can take them out again
+        code, out = run(f"git read-tree --reset -u {placed}", folder)  # as it was when Git placed the files, so that Git can take them out again
+        trouble += [out] if code else []
         for line in applies:
             code, out = run(line.replace("--index", "--index --reverse"), folder)
             trouble += [out] if code else []
