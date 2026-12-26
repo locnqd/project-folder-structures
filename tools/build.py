@@ -667,7 +667,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         ]
     found.append(Section("check", "Check the result", [*check, "Your project is ready."]))
     ignores = [  # whoever leaves out the part gets no file, but installed packages must not land in the commit
-        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer: copies of your project do not get it:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
+        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
         for take in ignoring for path, _ in sources(*take.key).values()
     ]
     for part in programs:  # an ignore file of the starter that does not know files with secrets

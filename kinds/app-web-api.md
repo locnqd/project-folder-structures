@@ -318,7 +318,7 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer: copies of your project do not get it:
+Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:
 
 ```text
 node_modules/

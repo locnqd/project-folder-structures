@@ -903,7 +903,8 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
                 trouble += [f"{item.run}: {out}"] if code or item.sees not in out or (item.silent and out) else []
                 if item.run == "git status --short":
                     named = [line[3:] for line in out.splitlines() if line[1] != " " and not line.endswith("/")]
-                    trouble += [] if {"package.json", "package-lock.json"} <= {Path(file).name for file in named} else [f"Git does not show what the installation changed: {out}"]
+                    writes = {"package-lock.json"} | ({"package.json"} if any("--save-dev" in other.run for other in build.steps_of(take, alone=True)) else set())
+                    trouble += [] if writes <= {Path(file).name for file in named} else [f"Git does not show what the installation changed: {out}"]
                     trouble += [f"git add {file}: failed" for file in named if run(f"git add {file}", place)[0]]
                 place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
         lines = {(build.say(take, "check"), take.folder) for take in chosen if build.say(take, "check")}
