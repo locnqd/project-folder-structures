@@ -1,12 +1,12 @@
 id = "api-types"
 title = "Types of the API"
-what = "`web/` gets its types from `api/`, and the part `ci` fails when they differ."
+what = "`web/` gets its types from `api/`, and `ci` fails when they differ."
 place = "root"
 named = "web/api-types"
 whole = true
 needs = "If you have a folder `web/api-types/` already, or npm workspaces (`workspaces` in a `package.json`), this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there."
 check = ""
-ignored = "But Git has to hold `web/api-types/`: if a `.gitignore` names that folder, take out that line."
+ignored = "But Git has to hold `web/api-types/`: take that folder out of your `.gitignore`."
 exists = "This part is not for your project."
 
 [[shared]]
@@ -63,7 +63,7 @@ alone = true
 say = "Take out what the steps above wrote:"
 run = "git rm web/api-types/package-lock.json web/api-types/api.d.ts"
 sees = "rm 'web/api-types/api.d.ts'"
-after = "The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. If your own code or your own CI uses the types, change that, and `git add` it. The part `ci` needs no change."
+after = "The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. Does your own code or CI use the types? Change that, and `git add` it."
 
 [[ask]]
 url = "http://localhost:5173/api/health"

@@ -6,5 +6,5 @@ needs = "<<importable>> <<test_tool_ready>>"
 tests = true
 check = "<<test>>"
 sees = "<<passed>>"
-exists = "You already have a test with that name, so you do not need this part."
+exists = "You do not need this part."
 shared = []

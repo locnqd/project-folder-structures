@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `api-types` to your project (Vite and FastAPI)
 
-`web/` gets its types from `api/`, and the part `ci` fails when they differ.
+`web/` gets its types from `api/`, and `ci` fails when they differ.
 
 It adds `api/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
 
@@ -152,7 +152,7 @@ Commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. This part is not for your project.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command. But Git has to hold `web/api-types/`: if a `.gitignore` names that folder, take out that line.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command. But Git has to hold `web/api-types/`: take that folder out of your `.gitignore`.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
@@ -177,7 +177,7 @@ Take out what the steps above wrote:
 git rm web/api-types/package-lock.json web/api-types/api.d.ts
 ```
 
-You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. If your own code or your own CI uses the types, change that, and `git add` it. The part `ci` needs no change.
+You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. You can delete that folder. Does your own code or CI use the types? Change that, and `git add` it.
 
 Take the rows with `web/api-types` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 

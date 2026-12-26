@@ -80,7 +80,7 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already have a test with that name, so you do not need this part.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You do not need this part.
 
   To take the other files of this part, leave out that file and the note in `.parts/`, for example:
 
