@@ -12,7 +12,6 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git diff --cached` prints nothing: nothing waits for your next commit.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project
@@ -23,7 +22,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see the name of a folder, go up until the line is empty.
+You see an empty line. If you see a folder name, go up until the line is empty.
 
 ## 2. Download the parts next to your project
 
@@ -78,13 +77,15 @@ git add AGENTS.md
 
 ## 6. Check the result
 
+This is what your next commit will save:
+
 ```shell
-git status --short
+git --no-pager diff --cached --stat --patch
 ```
 
-You see a single `A`, for added, before each file from step 3. Other lines do no harm.
+Only the files from step 3 may be there, and no earlier change of yours. `git reset -- FILE` takes a file out without changing it.
 
-Next: commit what is chosen by now, and nothing else.
+Next: commit this.
 
 ## If something goes wrong
 
@@ -103,10 +104,10 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/
 This prints nothing.
 
 ```shell
-git status --short
+git --no-pager diff --cached --stat --patch
 ```
 
-You see `D`, for deleted, before each file of this part. Then commit.
+As in step 6: only the files of this part. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 

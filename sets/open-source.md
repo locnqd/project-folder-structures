@@ -16,7 +16,6 @@ No project yet? [Start a new one](../README.md#start-a-new-project). The command
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git diff --cached` prints nothing: nothing waits for your next commit.
 - For `contributing`: Your project takes changes through pull or merge requests.
 - For `security-policy`: You have a private way to receive reports, such as an e-mail address. A public repository on GitHub can offer one: Settings, then Advanced Security, then Enable next to "Private vulnerability reporting". If you choose it, also watch the repository for All Activity or Security alerts, and keep notifications on.
 - For `issue-forms`: Your project is on GitHub with Issues turned on. GitHub shows the forms after they are on your default branch. The forms add the labels `bug` and `enhancement` only if your repository has them.
@@ -29,7 +28,7 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see the name of a folder, go up until the line is empty.
+You see an empty line. If you see a folder name, go up until the line is empty.
 
 ## 2. Download the parts next to your project
 
@@ -88,13 +87,15 @@ git add CONTRIBUTING.md SECURITY.md
 
 ## 6. Check the result
 
+This is what your next commit will save:
+
 ```shell
-git status --short
+git --no-pager diff --cached --stat --patch
 ```
 
-You see a single `A`, for added, before each file from step 3. Other lines do no harm.
+Only the files from step 3 may be there, and no earlier change of yours. `git reset -- FILE` takes a file out without changing it.
 
-Next: commit what is chosen by now, and nothing else.
+Next: commit this.
 
 ## If something goes wrong
 

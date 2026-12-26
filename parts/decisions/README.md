@@ -12,7 +12,6 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git diff --cached` prints nothing: nothing waits for your next commit. `git status --short` shows no line for `AGENTS.md`.
 
 ## 1. Go to the top folder of your project
 
@@ -22,7 +21,13 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see the name of a folder, go up until the line is empty.
+You see an empty line. If you see a folder name, go up until the line is empty.
+
+```shell
+git status --short -- AGENTS.md
+```
+
+This prints nothing. If not, look as in step 6 and commit that file first.
 
 ## 2. Download the parts next to your project
 
@@ -65,9 +70,9 @@ In `AGENTS.md`, add this row to the table under "Where new things go":
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 
-No such table? Say the same there in your own words. No `AGENTS.md`? Skip this step.
+No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
 
-Then choose it for your next commit:
+Then run:
 
 ```shell
 git add AGENTS.md
@@ -75,17 +80,19 @@ git add AGENTS.md
 
 ## 6. Check the result
 
+This is what your next commit will save:
+
 ```shell
-git status --short
+git --no-pager diff --cached --stat --patch
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it. Other lines do no harm.
+Only the files from step 3 and `AGENTS.md` may be there, and no earlier change of yours. `git reset -- FILE` takes a file out without changing it.
 
-Next: commit what is chosen by now, and nothing else.
+Next: commit this.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already keep decisions there. Keep your own page.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already keep decisions there.
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat step 4.
 
@@ -99,11 +106,13 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.p
 
 This prints nothing.
 
+If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`.
+
 ```shell
-git status --short
+git --no-pager diff --cached --stat --patch
 ```
 
-You see `D`, for deleted, before each file of this part. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then commit.
+As in step 6: only the files of this part and `AGENTS.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 

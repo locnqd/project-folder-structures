@@ -170,10 +170,13 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     home = new_folder(f"part {label}")
     repo = own_project(home / "project")
     before = names(repo)
-    asked = re.findall(r"`(git [^`]*)` prints nothing", steps["before"][1])
-    note(f"{label}: a loose file does not stop the reader before the first step", len(asked) == 1 and run(asked[0], repo) == (0, ""), str(asked))
+    for item in steps["top"][1:]:
+        for file in item.run.split(" -- ")[1].split():
+            (repo / file).write_text("mine\n")
+            note(f"{label}: the page sees a {file} that is not in Git", file in run(item.run, repo)[1])
+            (repo / file).unlink()
     files = {item.file for section in sections for item in section.items if isinstance(item, build.Edit) and section.key.startswith("shared")}
-    note(f"{label}: the page asks for the state of the files that get a line", all(f"`{file}`" in steps["before"][1] for file in files))
+    note(f"{label}: the page asks for the state of the files that get a line", files == {file for item in steps["top"][1:] for file in item.run.split(" -- ")[1].split()})
 
     for section in sections[1:]:
         if not section.step or section.key == "check":
@@ -195,8 +198,8 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
                 if item.under:
                     (repo / item.file).write_text(f"## {item.under}\n| New thing | Goes in |\n|---|---|\n")
                 note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
-    final = [item for item in steps["check"] if isinstance(item, build.Do)][0]
-    note(f"{label}: the last look is git status --short", final.run == "git status --short")
+    final = steps["check"][0]
+    take_out(label, final, repo, LOOSE)  # in a repository without a first commit
     lines = status(repo)
     note(f"{label}: all is chosen for the next commit, and nothing else", {line[3:] for line in lines} == names(repo) and all(line[:2] in ("A ", "M ") for line in lines), str(lines))
     loose_kept(label, repo)
@@ -223,9 +226,19 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     [take] = takes
     remove, removed = [item for item in steps["remove"] if isinstance(item, build.Do)]
     follow(label, remove, repo, chosen)
-    note(f"{label}: removed again, and ready for a commit", removed.run == "git status --short" and not names(repo) and {line[:3] for line in status(repo)} == {"D  "}, str(status(repo)))
+    take_out(f"{label}, removed", removed, repo, LOOSE)
+    note(f"{label}: removed again, and ready for a commit", not names(repo) and {line[:3] for line in status(repo)} == {"D  "}, str(status(repo)))
     loose_kept(f"{label}, removed", repo)
     run("git reset -q --hard", repo)
+    if own != ["AGENTS.md"]:  # the reader has work of his own when he removes the part
+        (repo / "AGENTS.md").write_text("a row\n")
+        commit(repo)
+        (repo / "AGENTS.md").write_text("work of the reader\n")
+        run(remove.run, repo)
+        take_out(f"{label}, removed with other work", removed, repo, "AGENTS.md", "work of the reader")
+        run("git reset -q --hard", repo)
+        (repo / "AGENTS.md").unlink()
+        commit(repo)
     (repo / own[0]).write_text("mine\n")
     code, out = run(remove.run, repo)
     note(f"{label}: a changed part is not removed", code != 0 and names(repo) == wanted and (repo / own[0]).read_text() == "mine\n", out)
@@ -240,6 +253,8 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     for key, folder in (("wrong", ""), ("many", "packages/ui/")):
         for item in [item for item in steps.get(key, []) if isinstance(item, build.Do) and "--exclude" in item.run]:
             leave_out(f"{label} in {folder or 'the top folder'}", take, item, remove, own_project(home / f"leave-{key}"), own, folder)
+            if not folder and "blanks" in steps:
+                left_out(label, steps, item, home, own)
     if "many" in steps:
         in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
 
@@ -263,10 +278,46 @@ def leave_out(label: str, take: build.Take, item: build.Do, remove: build.Do, re
     note(f"{label}: removing it with --exclude keeps the file of the reader", code == 0 and names(repo) == {folder + own[0]}, out)
 
 
+def left_out(label: str, steps: dict[str, list], item: build.Do, home: Path, own: list[str]) -> None:
+    """The reader keeps a loose file of his own, and a later command of the page names that file."""
+    choose = steps["blanks"][-1]
+    note(f"{label}: the page says that a later command must not name a file that was left out", "without a file that you left out" in choose.say)
+    for name in [name for name in choose.run.split()[2:] if name in own]:
+        repo = own_project(home / f"left out {name.replace('/', ' ')}")
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("mine\n")
+        code, out = run(item.run.replace(f"--exclude={own[0]}", f"--exclude={name}"), repo)
+        note(f"{label}: the part without {name}", code == 0 and names(repo) == set(own), out)
+        rest = [word for word in choose.run.split() if word != name]
+        if len(rest) > 2:
+            code, out = run(" ".join(rest), repo)
+            note(f"{label}: {' '.join(rest)}", code == 0, out)
+        note(f"{label}: {name} of the reader is not chosen", name not in run("git diff --cached --name-only", repo)[1].splitlines())
+        take_out(f"{label}, {name} chosen all the same", steps["check"][0], repo, name)
+
+
+def take_out(label: str, look: build.Do, repo: Path, name: str, words: str = "mine") -> None:
+    """Something of the reader is chosen too. The look before the commit shows it, and the page says how to take it out."""
+    before = (repo / name).read_bytes()
+    run(f"git add {name}", repo)
+    code, out = run(look.run, repo)
+    note(f"{label}: the look before the commit shows {name} and what is in it", code == 0 and name in out.split("diff --git")[0] and f"+{words}" in out, out)
+    [line] = re.findall(r"`(git [^`]*) FILE`", build.OUT)
+    code, out = run(f"{line} {name}", repo)
+    chosen = run("git diff --cached --name-only", repo)[1].splitlines()
+    note(f"{label}: {line} {name} takes it out and does not change it", code == 0 and name not in chosen and (repo / name).read_bytes() == before, out)
+
+
 def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set[str], chosen: set[build.Take]) -> None:
     """A project in packages/ui: the page says to add --directory and to write the folder before each name of a file."""
     folder = "packages/ui"
     (repo / folder).mkdir(parents=True)
+    for item in by_key(sections)["top"][1:]:
+        file = item.run.split()[-1]
+        (repo / folder / file).write_text("mine\n")
+        code, out = run(item.run.replace(file, f"{folder}/{file}"), repo)
+        note(f"{label} in {folder}: the page sees a {file} that is not in Git", f"{folder}/{file}" in out, out)
+        (repo / folder / file).unlink()
     files = [*sorted(wanted, key=len, reverse=True), *[item.file for section in sections for item in section.items if isinstance(item, build.Edit)], ".env"]
     for section in sections:
         for item in section.items if section.step and section.key != "clone" else []:
@@ -383,7 +434,14 @@ def try_workspaces() -> None:
             note(f"{label}: {line}", code == 0, out)
         commit(top)
         run(f"git clone -q {build.SOURCE} {build.NEAR}", top)
+        manifest = f"packages/ui/{'pyproject.toml' if eco == 'python' else 'package.json'}"
+        text = (top / manifest).read_text(encoding="utf-8")
+        (top / manifest).write_text(f"{text}# work of the reader\n" if eco == "python" else text.replace("{", '{"description": "work of the reader", ', 1), encoding="utf-8")
         add_tool(label, take, top / take.folder, top)
+        look = by_key(build.part_sections([take], PATCHES))["check"][0]
+        out = run(look.run, top)[1]
+        note(f"{label}: the look before the commit shows an earlier change in {manifest}", re.search(r"(?m)^\+.*work of the reader", out) is not None and "no earlier change of yours" in look.after, out)
+        take_out(label, look, top, LOOSE)
         for line in (f"{build.APPLY} --directory={take.folder} {take.near}", 'git commit -q -m "Add a part"'):
             code, out = run(line, top)
             note(f"{label}: {line}", code == 0, out)

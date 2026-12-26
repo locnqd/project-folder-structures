@@ -4,7 +4,7 @@ what = "One short page per decision that somebody will question later."
 place = "root"
 needs = ""
 check = ""
-exists = "You already keep decisions there. Keep your own page."
+exists = "You already keep decisions there."
 
 [[shared]]
 file = "AGENTS.md"

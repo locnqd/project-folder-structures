@@ -12,8 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git diff --cached` prints nothing: nothing waits for your next commit. `git status --short` shows no line for `.gitignore`.
-- `git ls-files .env`, run in the folder that gets the files, prints nothing. If it prints `.env`, replace those secrets where they were issued: Git history keeps the old ones. Then add `.env` to `.gitignore` (skip that step below), run `git rm --cached .env` and commit both. A line such as `.env*` in `.gitignore` needs `!.env.example` below it, committed.
+- `git ls-files .env`, in the folder that gets the files, prints nothing. If not, replace those secrets where they were issued: Git history keeps the old ones. Add `.env` to `.gitignore` (skip that step), run `git rm --cached .env`, look as in step 7 and commit both. A line such as `.env*` in `.gitignore` needs `!.env.example` below it, committed.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project
@@ -24,7 +23,13 @@ Open a terminal, the window where you type commands. Go to your project and run:
 git rev-parse --show-prefix
 ```
 
-You see an empty line. If you see the name of a folder, go up until the line is empty.
+You see an empty line. If you see a folder name, go up until the line is empty.
+
+```shell
+git status --short -- .gitignore
+```
+
+This prints nothing. If not, look as in step 7 and commit that file first.
 
 ## 2. Download the parts next to your project
 
@@ -61,13 +66,13 @@ This prints nothing.
 
 ## 5. Add a line to `.gitignore`
 
-Add this at the end of `.gitignore`. Create the file if you do not have it:
+Add this at the end of `.gitignore`, or create the file:
 
 ```text
 .env
 ```
 
-Then choose it for your next commit:
+Then run:
 
 ```shell
 git add .gitignore
@@ -91,11 +96,13 @@ git add .env.example
 
 ## 7. Check the result
 
+This is what your next commit will save:
+
 ```shell
-git status --short
+git --no-pager diff --cached --stat --patch
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `.gitignore`. Other lines do no harm.
+Only the files from step 3 and `.gitignore` may be there, and no earlier change of yours. `git reset -- FILE` takes a file out without changing it.
 
 Then run:
 
@@ -105,7 +112,7 @@ git check-ignore .env
 
 You see `.env`.
 
-Next: commit what is chosen by now, and nothing else.
+Next: commit this.
 
 ## If something goes wrong
 
@@ -124,10 +131,10 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/env-example
 This prints nothing.
 
 ```shell
-git status --short
+git --no-pager diff --cached --stat --patch
 ```
 
-You see `D`, for deleted, before each file of this part. Then commit.
+As in step 7: only the files of this part. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
 
