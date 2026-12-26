@@ -1,12 +1,11 @@
 diff --git a/.parts/changelog.toml b/.parts/changelog.toml
 new file mode 100644
-index 0000000..8dbdbe0
+index 0000000..fbb5600
 --- /dev/null
 +++ b/.parts/changelog.toml
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +part = "changelog"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "00ca06ad8e4051818d451e4197e7109c119dfb32"
 +files = [
 +    "CHANGELOG.md",
 +    "docs/releasing.md",
@@ -37,7 +36,7 @@ index 0000000..5945c33
 +## Unreleased
 diff --git a/docs/releasing.md b/docs/releasing.md
 new file mode 100644
-index 0000000..0fef664
+index 0000000..45be8c1
 --- /dev/null
 +++ b/docs/releasing.md
 @@ -0,0 +1,95 @@
@@ -103,7 +102,7 @@ index 0000000..0fef664
 +
 +A tag is a name for one commit. **Stop and check first if your repository has automation that runs for new tags: sending the tag may then publish.**
 +
-+In the next two commands, replace `VERSION` with your number, without a `v` in front, such as `2.5.0`. If the repository holds several packages, also put the package name in front of the `v`, such as `ui-v2.5.0`.
++In all commands of this step, replace `VERSION` with your number, without a `v` in front, such as `2.5.0`. If the repository holds several packages, also put the package name in front of the `v`, such as `ui-v2.5.0`.
 +
 +Create the tag. This prints nothing:
 +

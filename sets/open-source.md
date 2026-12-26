@@ -1,4 +1,4 @@
-<!-- Written by tools/build.py. Change the file with the same name that ends in .toml, not this page. -->
+<!-- Written by tools/build.py. Change the file in sets/ that ends in .toml, not this page. -->
 # Add the pages that an open source project needs
 
 Other people learn how to help, how to report a security hole in private, and what to write in a bug report.
@@ -7,11 +7,11 @@ It adds these parts:
 
 - [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md`
 - [`security-policy`](../parts/security-policy/README.md): `SECURITY.md`
-- [`issue-forms`](../parts/issue-forms/README.md): `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/idea.yml`
+- [`issue-forms`](../parts/issue-forms/README.md): `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml` and `.github/ISSUE_TEMPLATE/idea.yml`
 
 No project yet? [Start a new one](../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Ask the user before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user before you change a file that exists. Commit only if the user told you to.
 
 ## Before you start
 
@@ -33,11 +33,11 @@ You see an empty line. If you see the name of a folder, go up until the line is 
 
 ## 2. Download the parts next to your project
 
-Skip this step if you did it before.
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
+
+If it says `already exists`, write another name, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -60,43 +60,47 @@ You see:
  create mode 100644 .parts/issue-forms.toml
 ```
 
-**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong). If a folder in your project is a link to another place, the files land there.
 
 ## 4. Add the files
-
-This prints nothing. That is normal.
 
 ```shell
 git --git-dir=.git apply --index ../template-draft/patches/contributing.patch ../template-draft/patches/security-policy.patch ../template-draft/patches/issue-forms.patch
 ```
+
+This prints nothing.
 
 ## 5. Fill in the blanks
 
 Some words only you know. This shows where they belong:
 
 ```shell
-git grep --untracked FILL_ME_IN
+git grep FILL_ME_IN -- CONTRIBUTING.md SECURITY.md
 ```
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
 
-## 6. Check the result
+Then choose the files with your words for your next commit:
 
-This lists what is new:
+```shell
+git add CONTRIBUTING.md SECURITY.md
+```
+
+## 6. Check the result
 
 ```shell
 git status --short
 ```
 
-You see the files from step 3, each with `A` in front, for added.
+You see a single `A`, for added, before each file from step 3.
 
-Next: commit the new files, the way you always do.
+Next: commit these files, the way you always do.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: you have a file with that name. Your file stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and open its page from the list above.
+- `already exists in working directory` or `already exists in index`: you have a file with that name. Your file stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 5. Then open its page from the list above.
 - `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
-- `destination path '../template-draft' already exists`: you downloaded the parts before. Get the newest ones with `git -C ../template-draft pull`, then go on with the next step.
+- `error` in step 4, although step 3 was fine: some files may be there already. `git status --short` shows them. Remove the cause, move those files out of your project and repeat step 4.
 
 ## Remove it again
 

@@ -1,0 +1,80 @@
+"""Check tools/build.py with kinds and sets that this collection does not have yet, and what no page may say."""
+
+import re
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+
+PATCHES = {(part, eco): (ROOT / build.patch_name(part, eco)).read_bytes() for part in build.PARTS for eco in build.ecosystems_of(part)}
+KIND = {"title": "A kind", "what": "", "choose": "", "ticked": [], "listed": []}
+
+
+def page(kind: dict, name: str = "trial", **ecosystem) -> str:
+    """The page of a kind that starts with one command."""
+    start = {"trial": {"start": [{"say": "start:", "run": "start-it"}], **ecosystem}}
+    with mock.patch.dict(build.KINDS, {"trial": KIND | kind}), mock.patch.dict(build.ECOSYSTEMS["python"], start), mock.patch.dict(build.ECOSYSTEMS["typescript"], start):
+        return build.kind_page(name, build.pages_of("trial")[name], PATCHES).decode()
+
+
+class Pages(unittest.TestCase):
+    def well_formed(self, text: str) -> None:
+        steps = [int(number) for number in re.findall(r"^## (\d+)\. ", text, re.M)]
+        self.assertEqual(steps, list(range(1, len(steps) + 1)))
+        self.assertNotIn("[[", text)
+        self.assertNotIn("``", text.replace("```", ""))
+
+    def test_a_kind_without_tests(self):
+        text = page({"ticked": ["agents-file"]}, "trial-python")
+        self.well_formed(text)
+        self.assertNotIn("uv run pytest\n", text)
+        self.assertIn("uv build\n", text)
+
+    def test_a_kind_without_blanks_and_without_a_build(self):
+        text = page({"ticked": ["gitignore"]}, "trial-typescript", check="")
+        self.well_formed(text)
+        self.assertNotIn("FILL_ME_IN", text)
+        self.assertNotIn("npm run build\n", text)
+
+    def test_a_kind_without_parts(self):
+        text = page({}, "trial-python")
+        self.well_formed(text)
+        self.assertNotIn("apply", text)
+
+    def test_a_kind_of_two_programs(self):
+        text = page({"ticked": ["decisions"], "components": [
+            {"ecosystem": "typescript", "start": "trial", "folder": "web", "ticked": ["agents-file", "first-test"], "listed": []},
+            {"ecosystem": "python", "start": "trial", "folder": "api", "ticked": ["agents-file", "first-test"], "listed": ["env-example"]},
+        ]})
+        self.well_formed(text)
+        for wanted in ("--directory=web ", "--directory=api ", " api/tests/test_package.py\n", "`first-test` in `web`"):
+            self.assertIn(wanted, text)
+
+    def test_two_parts_with_the_same_file(self):
+        programs = [{"ecosystem": eco, "start": "trial", "folder": eco, "ticked": ["ci"], "listed": []} for eco in ("python", "typescript")]
+        with self.assertRaises(build.Wrong):
+            page({"components": programs})
+
+    def test_a_set_with_languages(self):
+        with mock.patch.dict(build.SETS, {"trial": {"parts": ["first-test", "ci", "decisions"]}}):
+            pages = build.set_pages("trial")
+        self.assertEqual(sorted(pages), [f"trial-{eco}" for eco in sorted(build.ECOSYSTEMS)])
+        self.well_formed(build.part_page("A set", "", pages["trial-python"], PATCHES).decode())
+
+    def test_no_page_and_no_part_throws_work_away(self):
+        for path in [*ROOT.glob("*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("sets/*.md"), *ROOT.glob("parts/**/*"), *ROOT.glob("parts/**/.*")]:
+            if path.is_file() and "__pycache__" not in path.parts:
+                found = re.search(r"branch -D|--force|reset --hard|git clean|checkout --|rm -r|[Dd]elete the (files|folder)", path.read_text(encoding="utf-8"))
+                self.assertIsNone(found, path)
+
+    def test_a_receipt_names_nothing_that_cannot_be_found(self):
+        for patch in PATCHES.values():
+            self.assertNotRegex(patch.decode(), r"(?m)^\+.*\b[0-9a-f]{40}\b")
+
+
+if __name__ == "__main__":
+    unittest.main()

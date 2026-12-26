@@ -101,4 +101,4 @@ You see `Switched to branch`. Remove your branch:
 git branch -d BRANCH_NAME
 ```
 
-You see `Deleted branch`, sometimes with a warning first. If you see `not fully merged`, nothing was removed: Git cannot find your commits, which is normal after a squash merge (your commits joined into one). Only if your Git host shows the change as merged, run `git branch -D BRANCH_NAME`.
+You see `Deleted branch`, sometimes with a warning first. If you see `not fully merged`, nothing was removed: Git cannot find your commits in the main branch, which is normal after a squash merge (your commits joined into one). You can keep the branch.

@@ -60,7 +60,7 @@ You see your release change at the top, or the merge of it. **Stop if it is miss
 
 A tag is a name for one commit. **Stop and check first if your repository has automation that runs for new tags: sending the tag may then publish.**
 
-In the next two commands, replace `VERSION` with your number, without a `v` in front, such as `2.5.0`. If the repository holds several packages, also put the package name in front of the `v`, such as `ui-v2.5.0`.
+In all commands of this step, replace `VERSION` with your number, without a `v` in front, such as `2.5.0`. If the repository holds several packages, also put the package name in front of the `v`, such as `ui-v2.5.0`.
 
 Create the tag. This prints nothing:
 

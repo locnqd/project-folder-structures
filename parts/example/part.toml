@@ -1,9 +1,10 @@
 id = "example"
 title = "Runnable example"
-what = "A small example program, and a test that runs every file in `examples/`, so that none of them goes stale."
+what = "A small example program, and a test that runs every program directly in `examples/`, but none in folders below it."
 place = "package"
-needs = "Your project has its code in <<code>>. <<test_tool_ready>>"
+needs = "Your project has its code in <<code>>. <<test_tool_ready>> The test runs the examples that you already have too: make sure that none of them sends or deletes something."
 tests = true
 check = "<<test>>"
+sees = "<<passed>>"
 exists = "Keep your own file. Take the other one, so that your examples are tested too."
 shared = []

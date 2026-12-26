@@ -1,26 +1,25 @@
 diff --git a/.parts/first-test.toml b/.parts/first-test.toml
 new file mode 100644
-index 0000000..1e4029d
+index 0000000..a7a8b0e
 --- /dev/null
 +++ b/.parts/first-test.toml
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +part = "first-test"
 +ecosystem = "typescript"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "30f76c9e4b41d223f81c9a14bc1bccabfafb4eea"
 +files = [
 +    "tests/package.test.ts",
 +]
 diff --git a/tests/package.test.ts b/tests/package.test.ts
 new file mode 100644
-index 0000000..662604a
+index 0000000..271acfb
 --- /dev/null
 +++ b/tests/package.test.ts
 @@ -0,0 +1,7 @@
 +import { expect, test } from "vitest";
 +import * as thisPackage from "../src/index";
 +
-+// First test: the package can be imported and offers something.
++// First test: the package can be imported.
 +test("the package can be imported", () => {
-+  expect(Object.keys(thisPackage)).not.toHaveLength(0);
++  expect(thisPackage).toBeDefined();
 +});

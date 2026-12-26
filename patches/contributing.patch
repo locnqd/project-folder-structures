@@ -1,18 +1,17 @@
 diff --git a/.parts/contributing.toml b/.parts/contributing.toml
 new file mode 100644
-index 0000000..58bddfa
+index 0000000..2dc9f2d
 --- /dev/null
 +++ b/.parts/contributing.toml
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +part = "contributing"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "b42fae7ffe7c1d8214ada2d5cc2e5c7363a051b3"
 +files = [
 +    "CONTRIBUTING.md",
 +]
 diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
 new file mode 100644
-index 0000000..b451b96
+index 0000000..3f3cb29
 --- /dev/null
 +++ b/CONTRIBUTING.md
 @@ -0,0 +1,104 @@
@@ -119,4 +118,4 @@ index 0000000..b451b96
 +git branch -d BRANCH_NAME
 +```
 +
-+You see `Deleted branch`, sometimes with a warning first. If you see `not fully merged`, nothing was removed: Git cannot find your commits, which is normal after a squash merge (your commits joined into one). Only if your Git host shows the change as merged, run `git branch -D BRANCH_NAME`.
++You see `Deleted branch`, sometimes with a warning first. If you see `not fully merged`, nothing was removed: Git cannot find your commits in the main branch, which is normal after a squash merge (your commits joined into one). You can keep the branch.

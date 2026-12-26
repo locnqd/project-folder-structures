@@ -1,13 +1,12 @@
 diff --git a/.parts/example.toml b/.parts/example.toml
 new file mode 100644
-index 0000000..0638d9d
+index 0000000..7015b75
 --- /dev/null
 +++ b/.parts/example.toml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,7 @@
 +part = "example"
 +ecosystem = "python"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "0c397bfaf5b005a21c71564dfc1f5153dbdeda6f"
 +files = [
 +    "examples/quickstart.py",
 +    "tests/test_examples.py",
@@ -29,11 +28,11 @@ index 0000000..cc95788
 +    main()
 diff --git a/tests/test_examples.py b/tests/test_examples.py
 new file mode 100644
-index 0000000..7004eab
+index 0000000..40c8e02
 --- /dev/null
 +++ b/tests/test_examples.py
 @@ -0,0 +1,14 @@
-+"""Runs every example, so that none of them goes stale."""
++"""Runs every .py file directly in examples/, not in folders below it, so that none of them goes stale."""
 +
 +import subprocess
 +import sys

@@ -22,7 +22,7 @@ def main() -> None:
     print(f"{len(jobs)} jobs, {len(failed)} with a page that fails")
     if not failed:
         return
-    is_open = [issue for issue in json.loads(gh("issue", "list", "--repo", repo, "--state", "open", "--limit", "1000", "--json", "number,title")) if issue["title"] == TITLE]
+    is_open = [issue for issue in json.loads(gh("issue", "list", "--repo", repo, "--state", "open", "--search", f'"{TITLE}" in:title', "--limit", "100", "--json", "number,title")) if issue["title"] == TITLE]
     if is_open:
         print(f"issue {is_open[0]['number']} is still open, so no second one")
         return

@@ -29,19 +29,22 @@ add = "npm install --save-dev vitest"
 setup = ["- uses: actions/setup-node@v7", "  with:", "    node-version: lts/*"]
 run = ["npm ci", "npx --no -- tsc --noEmit --skipLibCheck --allowImportingTsExtensions", "npx --no -- vitest run --passWithNoTests", "npm run build --if-present"]
 
-# The steps before the parts, for each kind of project. The name to replace is always my-project.
+# How a project of this kind starts. The page has made a new empty folder and gone into it.
 # when = "tests" or "no tests": only for a reader who takes a part with tests, or none of them.
+# sees: words that the command prints. silent: it prints nothing. git = true: it makes the Git repository.
 [package]
 start = [
-    { say = "The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, makes the folder `my-project`:", run = "npx --yes create-tsdown@latest my-project --template minimal", see = "You see `Done!` and commands to run next. Do not run those. Go on here." },
-    { say = "Go into the new folder. Stay there for all steps that follow. This prints nothing:", run = "cd my-project" },
-    { say = "Make the folder a Git repository:", run = "git init", see = "You see `Initialized empty Git repository`." },
-    { say = "Write the name of your project into `package.json`. This prints nothing:", run = "npm pkg set name=my-project" },
-    { when = "tests", say = "install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", see = "You see how many packages were added." },
-    { when = "no tests", say = "install the packages:", run = "npm install", see = "You see how many packages were added." },
+    { say = "The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, writes the project:", run = "npx --yes create-tsdown@latest . --template minimal", sees = "Done!", after = "It also names commands to run next. Do not run those. Go on here." },
+    { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
+    { say = "Write the name of your project into `package.json`:", run = "npm pkg set name=my-project", silent = true },
+    { when = "tests", say = "install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", sees = "added" },
+    { when = "no tests", say = "install the packages:", run = "npm install", sees = "added" },
 ]
-# Tests read these lines: write `X` instead of `Y`; also run `X`; `X` as the first line of `FILE`; try it at the end with `X`.
-notes = [
-    "For a program that people run as a command, also run `npm pkg set bin=dist/index.mjs`, and write `#!/usr/bin/env node` as the first line of `src/index.ts`. Try it at the end with `npm run build`, then `node dist/index.mjs`.",
-    "Before you publish: remove `\"private\": true` from `package.json`, which stops you from publishing by mistake, and write a `README.md`.",
-]
+notes = ["Before you publish: remove `\"private\": true` from `package.json`, which stops you from publishing by mistake, and write a `README.md`."]
+
+# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them.
+[[package.ways]]
+say = "For a program that people run as a command, also run `npm pkg set bin=dist/index.mjs`, and write `#!/usr/bin/env node` as the first line of `src/index.ts`. Try it at the end with `npm run build`, then `node dist/index.mjs`."
+also = ["npm pkg set bin=dist/index.mjs"]
+first_line = ["src/index.ts", "#!/usr/bin/env node"]
+try = ["npm run build", "node dist/index.mjs"]

@@ -4,5 +4,6 @@ what = "Keeps installed packages, build results and settings with passwords out 
 place = "package"
 needs = ""
 check = ""
+ignores = true
 exists = "Keep your own `.gitignore`. Add the lines that it does not have yet."
 shared = []

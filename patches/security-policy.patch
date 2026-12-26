@@ -1,18 +1,17 @@
 diff --git a/.parts/security-policy.toml b/.parts/security-policy.toml
 new file mode 100644
-index 0000000..be888f1
+index 0000000..0045547
 --- /dev/null
 +++ b/.parts/security-policy.toml
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +part = "security-policy"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "22533fd064ea2fa76a5ef4f9a59453a7edd59b64"
 +files = [
 +    "SECURITY.md",
 +]
 diff --git a/SECURITY.md b/SECURITY.md
 new file mode 100644
-index 0000000..2f352b6
+index 0000000..4705d91
 --- /dev/null
 +++ b/SECURITY.md
 @@ -0,0 +1,34 @@
@@ -41,7 +40,7 @@ index 0000000..2f352b6
 +## What you can expect
 +
 +- First response: FILL_ME_IN (such as "within 14 days" or "best effort, no fixed time")
-+- Then word on whether the report is confirmed, and if it is not, why.
++- After that: FILL_ME_IN (such as "we tell you whether we can confirm the hole" or "no further answer is promised")
 +
 +Please give time for a fix before you tell others, and suggest a date in your report.
 +

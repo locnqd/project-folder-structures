@@ -1,9 +1,9 @@
 diff --git a/.github/ISSUE_TEMPLATE/bug.yml b/.github/ISSUE_TEMPLATE/bug.yml
 new file mode 100644
-index 0000000..5296ec4
+index 0000000..c59b03e
 --- /dev/null
 +++ b/.github/ISSUE_TEMPLATE/bug.yml
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,50 @@
 +name: Bug report
 +description: Something does not work as it should.
 +labels: ["bug"]
@@ -12,11 +12,13 @@ index 0000000..5296ec4
 +    attributes:
 +      value: |
 +        **Is it a security problem? Do not write it here.** Report it in private, as the security policy of this repository says. If there is none, open an issue that only asks for a private contact and gives no details.
++
++        **Everybody can read this report.** Take passwords, keys and personal data out of everything that you paste, also out of error messages.
 +  - type: textarea
 +    id: what-happened
 +    attributes:
 +      label: What happened?
-+      description: Say what you saw. Copy error messages word for word.
++      description: Say what you saw. Copy error messages word for word, but without secrets.
 +    validations:
 +      required: true
 +  - type: textarea
@@ -90,13 +92,12 @@ index 0000000..abb41c1
 +      label: What else did you try or think of?
 diff --git a/.parts/issue-forms.toml b/.parts/issue-forms.toml
 new file mode 100644
-index 0000000..851685f
+index 0000000..07606b7
 --- /dev/null
 +++ b/.parts/issue-forms.toml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,7 @@
 +part = "issue-forms"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "aa979e2f3ca68b5347931e7da20e4f181379299d"
 +files = [
 +    ".github/ISSUE_TEMPLATE/bug.yml",
 +    ".github/ISSUE_TEMPLATE/config.yml",

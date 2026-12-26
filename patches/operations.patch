@@ -1,12 +1,11 @@
 diff --git a/.parts/operations.toml b/.parts/operations.toml
 new file mode 100644
-index 0000000..9fd65d7
+index 0000000..bfc3a21
 --- /dev/null
 +++ b/.parts/operations.toml
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +part = "operations"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "23feca096af0f867386258f4b2b6a115fd6eb0c7"
 +files = [
 +    "docs/operations/run.md",
 +]

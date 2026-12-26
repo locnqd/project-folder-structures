@@ -1,4 +1,4 @@
-"""Runs every example, so that none of them goes stale."""
+"""Runs every .py file directly in examples/, not in folders below it, so that none of them goes stale."""
 
 import subprocess
 import sys

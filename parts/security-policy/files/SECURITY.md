@@ -23,7 +23,7 @@ Do not include other people's data or real passwords. Test only on your own copy
 ## What you can expect
 
 - First response: FILL_ME_IN (such as "within 14 days" or "best effort, no fixed time")
-- Then word on whether the report is confirmed, and if it is not, why.
+- After that: FILL_ME_IN (such as "we tell you whether we can confirm the hole" or "no further answer is promised")
 
 Please give time for a fix before you tell others, and suggest a date in your report.
 

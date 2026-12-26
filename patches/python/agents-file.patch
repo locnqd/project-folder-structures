@@ -1,13 +1,12 @@
 diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
 new file mode 100644
-index 0000000..7f4df32
+index 0000000..58bb49b
 --- /dev/null
 +++ b/.parts/agents-file.toml
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +part = "agents-file"
 +ecosystem = "python"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "5a1ad90164e501d73564ca6b4dd22ef0c376d508"
 +files = [
 +    "AGENTS.md",
 +]

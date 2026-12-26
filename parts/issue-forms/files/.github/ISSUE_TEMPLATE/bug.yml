@@ -6,11 +6,13 @@ body:
     attributes:
       value: |
         **Is it a security problem? Do not write it here.** Report it in private, as the security policy of this repository says. If there is none, open an issue that only asks for a private contact and gives no details.
+
+        **Everybody can read this report.** Take passwords, keys and personal data out of everything that you paste, also out of error messages.
   - type: textarea
     id: what-happened
     attributes:
       label: What happened?
-      description: Say what you saw. Copy error messages word for word.
+      description: Say what you saw. Copy error messages word for word, but without secrets.
     validations:
       required: true
   - type: textarea

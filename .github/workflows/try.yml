@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.x"
       - run: python tools/build.py --check
-      - run: python -m unittest tests/test_report.py
+      - run: python -m unittest tests/test_report.py tests/test_pages.py
       # The newest actionlint from its own publisher, with proof of where it was built.
       - run: |
           gh release download --repo rhysd/actionlint --pattern '*_linux_amd64.tar.gz' --output actionlint.tar.gz

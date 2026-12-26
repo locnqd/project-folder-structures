@@ -1,12 +1,17 @@
-"""First test: the package can be imported under the name in pyproject.toml."""
+"""First test: each package in src/ can be imported."""
 
 import importlib
-import tomllib
 from pathlib import Path
 
+import pytest
 
-def test_package_can_be_imported():
-    root = Path(__file__).resolve().parents[1]
-    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    name = project["project"]["name"].lower().replace("-", "_").replace(".", "_")
+PACKAGES = sorted(path.parent.name for path in (Path(__file__).resolve().parents[1] / "src").glob("*/__init__.py"))
+
+
+@pytest.mark.parametrize("name", PACKAGES)
+def test_package_can_be_imported(name):
     assert importlib.import_module(name)
+
+
+def test_there_is_a_package():
+    assert PACKAGES, "found no src/PACKAGE_NAME/__init__.py"

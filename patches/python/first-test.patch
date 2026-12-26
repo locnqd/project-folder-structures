@@ -1,31 +1,35 @@
 diff --git a/.parts/first-test.toml b/.parts/first-test.toml
 new file mode 100644
-index 0000000..d46f95b
+index 0000000..e64d1db
 --- /dev/null
 +++ b/.parts/first-test.toml
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +part = "first-test"
 +ecosystem = "python"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "629c96ffc45e6d885af6da93416d8a3dc07a7b5b"
 +files = [
 +    "tests/test_package.py",
 +]
 diff --git a/tests/test_package.py b/tests/test_package.py
 new file mode 100644
-index 0000000..2e27eab
+index 0000000..4a3b852
 --- /dev/null
 +++ b/tests/test_package.py
-@@ -0,0 +1,12 @@
-+"""First test: the package can be imported under the name in pyproject.toml."""
+@@ -0,0 +1,17 @@
++"""First test: each package in src/ can be imported."""
 +
 +import importlib
-+import tomllib
 +from pathlib import Path
 +
++import pytest
 +
-+def test_package_can_be_imported():
-+    root = Path(__file__).resolve().parents[1]
-+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-+    name = project["project"]["name"].lower().replace("-", "_").replace(".", "_")
++PACKAGES = sorted(path.parent.name for path in (Path(__file__).resolve().parents[1] / "src").glob("*/__init__.py"))
++
++
++@pytest.mark.parametrize("name", PACKAGES)
++def test_package_can_be_imported(name):
 +    assert importlib.import_module(name)
++
++
++def test_there_is_a_package():
++    assert PACKAGES, "found no src/PACKAGE_NAME/__init__.py"

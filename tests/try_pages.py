@@ -6,6 +6,7 @@ Usage: try_pages.py <bash|zsh|pwsh|powershell> <autocrlf: true|false> [shell] [p
   kinds  every page of a kind, from an empty folder to the first commit: as printed, and each way that the page
          offers to leave something out or to do it differently
   choices  every part alone, every part missing, none, and all; then what the part "ci" would run on GitHub
+The steps come from tools/build.py, which also writes the pages, so no trial depends on the wording of a page.
 It clones this repository, so it tries the last commit, not changes that are not committed.
 """
 
@@ -14,7 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
-import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,60 +44,90 @@ def note(name: str, good: bool, detail: str = "") -> bool:
     return good
 
 
-def blocks(page: str, kind: str = "shell") -> dict[str, list[str]]:
-    """The code blocks of a page, by the heading above them."""
-    found: dict[str, list[str]] = {}
-    heading, inside, lines = "", "", []
-    for line in page.splitlines():
-        if line.strip().startswith("```"):
-            if inside == kind:
-                found.setdefault(heading, []).append("\n".join(lines))
-            inside, lines = ("" if inside else line.strip()[3:]), []
-        elif inside:
-            lines.append(line)
-        elif line.startswith("## "):
-            heading = re.sub(r"^\d+\. ", "", line[3:])
-    return found
-
-
-def for_reader(page: str, heading: str, chosen: set[str], kind: str = "shell") -> list[str]:
-    """The blocks below a heading that a reader with these parts uses: the line before a block may set a condition."""
-    section = re.split(r"^## (?:\d+\. )?", page, flags=re.M)
-    [body] = [part for part in section if part.startswith(heading + "\n")]
-    used = []
-    for before, name, code in re.findall(r"^([^\n]+)\n\n```(\w+)\n(.*?)\n```$", body, re.M | re.S):
-        condition = re.match(r"Only if you take (none of )?((?:`[\w-]+`(?:, | or | and )?)+): ", before)
-        assert condition or not before.startswith("Only if"), f"a condition that this script does not understand: {before}"
-        fits = True
-        if condition:
-            named = set(re.findall(r"`([\w-]+)`", condition[2]))
-            fits = not named & chosen if condition[1] else named <= chosen if " and " in condition[2] else bool(named & chosen)
-        if fits and name == kind:
-            used.append(code)
-    return used
+def commands(page: str) -> list[str]:
+    """The commands in the code blocks of a page, in their order."""
+    return [line.strip() for block in re.findall(r"^ *```shell\n(.*?)^ *```$", page, re.M | re.S) for line in block.splitlines()]
 
 
 def names(folder: Path) -> set[str]:
     return {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file() and ".git" not in p.relative_to(folder).parts}
 
 
-def repository(name: str) -> Path:
-    folder = BASE / name
+def new_folder(name: str) -> Path:
+    folder = BASE / re.sub(r"\W+", "-", name)
+    folder.mkdir(parents=True)
+    return folder
+
+
+def repository(folder: Path) -> Path:
     folder.mkdir(parents=True)
     run("git init -q", folder)
     return folder
 
 
-def commit(folder: Path) -> tuple[int, str]:
+def commit(folder: Path) -> None:
     run("git add --all", folder)
-    return run('git commit -q --allow-empty -m "state"', folder)
+    code, out = run('git commit -q --allow-empty -m "state"', folder)
+    assert code == 0, out
+
+
+def clean(folder: Path) -> bool:
+    return run("git status --short", folder) == (0, "")
 
 
 def fill_blanks(folder: Path) -> None:
-    for name in names(folder):
+    for name in run("git ls-files", folder)[1].splitlines():
         path = folder / name
-        if "node_modules" not in name and ".venv" not in name and b"FILL_ME_IN" in path.read_bytes():
+        if b"FILL_ME_IN" in path.read_bytes():
             path.write_bytes(re.sub(rb"FILL_ME_IN[^\r\n]*", b"My own words.", path.read_bytes()))
+
+
+def edit(item: build.Edit, folder: Path) -> bool:
+    """Do by hand what the page says."""
+    path = folder / item.file
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    if item.drop:
+        kept = [line for line in lines if not line.startswith(f"| {item.drop} |")]
+        done = len(lines) - len(kept) == 2
+        lines = kept
+    elif item.under:
+        done = f"## {item.under}" in lines
+        place = next((number for number in range(lines.index(f"## {item.under}") + 1, len(lines)) if lines[number].startswith("|---")), 0) if done else 0
+        lines.insert(place + 1, item.add)
+    else:
+        done = True
+        lines.append(item.add)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return done
+
+
+def with_parts(item: build.Do, chosen: set[build.Take]) -> str:
+    """The command with the names of these parts: the reader deletes some, and adds others at the end."""
+    line = item.run
+    for take in set(item.takes) - chosen:
+        line = line.replace(f" {take.near}", "")
+    return " ".join([line, *[take.near for take in item.more if take in chosen]])
+
+
+def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], line: str = "") -> bool:
+    """Run one command of a page and check each claim that the page makes about it."""
+    line = line or with_parts(item, chosen)
+    code, out = run(line, folder)
+    good = (code != 0) == item.fails and item.sees in out and not (item.silent and out)
+    if item.prints:
+        used = [take for take in (*item.takes, *item.more) if take in chosen]
+        good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
+    return note(f"{label}: {line}", good, out)
+
+
+def by_key(sections: list[build.Section]) -> dict[str, list]:
+    return {section.key: section.items for section in sections}
+
+
+def same_commands(label: str, path: str, sections: list[build.Section]) -> None:
+    """The trials follow the steps from build.py, so the page has to print exactly those."""
+    page = (ROOT / path).read_text(encoding="utf-8")
+    note(f"{label}: the page prints the commands that are tried", commands(page) == [item.run for section in sections for item in section.items if isinstance(item, build.Do)])
 
 
 def try_shell() -> None:
@@ -105,257 +136,314 @@ def try_shell() -> None:
     note(f"{SHELL}: sees that `git --version` works", run("git --version", BASE)[0] == 0)
 
 
-def try_part(label: str, path: str, parts: list[build.Key]) -> None:
-    """A page that adds one part, or a set of several."""
-    page = (ROOT / path).read_text(encoding="utf-8")
-    commands, printed = blocks(page), blocks(page, "text")
-    [top], [clone] = commands["Go to the top folder of your project"], commands["Download the parts next to your project"]
-    [look], [add] = commands["See what will be added"], commands["Add the files"]
-    wanted = {line.split()[-1] for line in printed["See what will be added"][0].splitlines()}
-    own = sorted(name for name in wanted if not name.startswith(".parts/"))
+def try_part(label: str, path: str, takes: list[build.Take]) -> None:
+    """A page that adds one part, or a set of several, to a project."""
+    sections = build.part_sections(takes, PATCHES)
+    same_commands(label, path, sections)
+    steps, chosen = by_key(sections), set(takes)
+    [look, _], [add] = steps["look"], steps["add"]
+    own = sorted(name for take in takes for name in build.own_files(PATCHES[take.key]))
+    wanted = {*own, *[f".parts/{take.part}.toml" for take in takes]}
+    home = new_folder(f"part {label}")
+    repo = repository(home / "project")
+    before = names(repo)
 
-    home = BASE / re.sub(r"\W+", "-", f"part {label}")
-    repo = repository(f"{home.name}/project")
-    code, out = run(top, repo)
-    note(f"{label}: top folder prints an empty line", code == 0 and out == "", out)
-    code, out = run(clone, repo)
-    note(f"{label}: download", code == 0, out)
-    code, out = run(look, repo)
-    note(f"{label}: preview prints what the page says and writes nothing", code == 0 and out.splitlines() == printed["See what will be added"][0].splitlines() and not names(repo), out)
-    for folder in ("inside", "docs", ".github"):
-        (repo / folder).mkdir()
-        for line in (look, add):
-            code, out = run(line.replace("../template-draft", "../../template-draft"), repo / folder)
-            note(f"{label}: stops with an error inside {folder}/", code != 0 and "outside a repository" in out and not names(repo), out)
-    code, out = run(add, repo)
-    note(f"{label}: added whole and silent", code == 0 and out == "" and names(repo) == wanted, out)
-    code, out = run(commands["Check the result"][0], repo)
-    note(f"{label}: status shows A for each file", code == 0 and sorted(out.splitlines()) == sorted(f"A  {name}" for name in wanted), out)
-    if "Fill in the blanks" in commands:
-        [grep] = commands["Fill in the blanks"]
-        before = run(grep, repo)
-        fill_blanks(repo)
-        after = run(grep, repo)
-        note(f"{label}: blanks are shown until they are filled", before[0] == 0 and "FILL_ME_IN" in before[1] and after == (1, ""), f"{before} {after}")
-        run("git checkout -q -- .", repo)
-    else:
-        note(f"{label}: no blank that the page is silent about", all(b"FILL_ME_IN" not in (repo / name).read_bytes() for name in wanted))
-    for heading in commands:
-        for line in printed.get(heading, []) if heading.startswith("Add a line to") else []:
-            raise AssertionError(f"{heading} holds a command: {line}")
-    if any(heading.startswith("Add a line to `.gitignore`") for heading in printed):
-        [line] = printed["Add a line to `.gitignore`"]
-        (repo / ".gitignore").write_text(line + "\n")
-        check = commands["Check the result"][1]
-        note(f"{label}: {check}", run(check, repo)[0] == 0)
-        (repo / ".gitignore").unlink()
+    for section in sections[1:]:
+        if not section.step or section.key == "check":
+            continue
+        if section.key == "add":
+            note(f"{label}: nothing written before step {section.title}", names(repo) == before)
+            for folder in ("inside", "docs", ".github"):
+                (repo / folder).mkdir()
+                for item in (look, add):
+                    code, out = run(item.run.replace(build.NEAR, f"../{build.NEAR}"), repo / folder)
+                    note(f"{label}: stops with an error inside {folder}/", code != 0 and "outside a repository" in out and not names(repo), out)
+        for item in section.items:
+            if isinstance(item, build.Do):
+                follow(label, item, repo, chosen)
+                if "FILL_ME_IN" in item.run:
+                    fill_blanks(repo)
+                    note(f"{label}: no blank is left", run(item.run, repo) == (1, ""))
+            elif isinstance(item, build.Edit):
+                if item.under:
+                    (repo / item.file).write_text(f"## {item.under}\n| New thing | Goes in |\n|---|---|\n")
+                note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
+    status = [item for item in steps["check"] if isinstance(item, build.Do)][0]
+    code, out = run(status.run, repo)
+    note(f"{label}: all is chosen for the next commit, and nothing else", code == 0 and {line[3:] for line in out.splitlines()} == names(repo) and all(line[:2] in ("A ", "M ") for line in out.splitlines()), out)
+    note(f"{label}: no blank in the next commit", run("git grep --cached FILL_ME_IN", repo)[0] == 1)
+    for item in [item for item in steps["check"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore")]:
+        follow(label, item, repo, chosen)
+
+    repo = repository(home / "again")
+    run(add.run, repo)
     commit(repo)
-    code, out = run("git status --short", repo)
-    note(f"{label}: clean after the commit", code == 0 and out == "", out)
-    if len(parts) > 1:
+    if len(takes) > 1:
+        repo = repository(home / "taken")
+        (repo / own[-1]).parent.mkdir(parents=True, exist_ok=True)
         (repo / own[-1]).write_text("mine\n")
-        for name in own[:-1]:
-            (repo / name).unlink()
-        for name in wanted - set(own):
-            (repo / name).unlink()
-        commit(repo)
-        code, out = run(look, repo)
+        code, out = run(look.run, repo)
         note(f"{label}: with a file in the way the preview shows an error and writes nothing", code != 0 and "already exists in" in out and names(repo) == {own[-1]}, out)
         return
-    [(part, eco)] = parts
-    [remove] = commands["Remove it again"]
-    code, out = run(remove, repo)
-    note(f"{label}: removed again", code == 0 and not names(repo), out)
+    [take] = takes
+    remove, removed = [item for item in steps["remove"] if isinstance(item, build.Do)]
+    follow(label, remove, repo, chosen)
+    code, out = run(removed.run, repo)
+    note(f"{label}: removed again, and ready for a commit", code == 0 and not names(repo) and {line[:3] for line in out.splitlines()} == {"D  "}, out)
     run("git reset -q --hard", repo)
     (repo / own[0]).write_text("mine\n")
-    before = names(repo)
-    code, out = run(remove, repo)
-    note(f"{label}: a changed part is not removed", code != 0 and names(repo) == before and (repo / own[0]).read_text() == "mine\n", out)
+    code, out = run(remove.run, repo)
+    note(f"{label}: a changed part is not removed", code != 0 and names(repo) == wanted and (repo / own[0]).read_text() == "mine\n", out)
 
-    repo = repository(f"{home.name}/taken")
+    repo = repository(home / "taken")
     (repo / own[0]).parent.mkdir(parents=True, exist_ok=True)
     (repo / own[0]).write_text("mine\n")
     for state in ("not committed", "committed"):
-        code, out = run(add, repo)
+        code, out = run(add.run, repo)
         note(f"{label}: file in the way, {state}: refused, nothing added", code != 0 and "already exists in" in out and (repo / own[0]).read_text() == "mine\n" and names(repo) == {own[0]}, out)
         commit(repo)
-    if len(own) > 1:
-        # The worst case: the file of the reader is the same as ours, so that Git would remove it without a word.
-        ours = run(f"git --git-dir=../template-draft/.git show HEAD:{build.sources(part, eco)[own[0]][0].relative_to(ROOT).as_posix()}", repo)
-        (repo / own[0]).write_bytes(build.fill(ours[1], eco, "").encode() + b"\n")
-        commit(repo)
-        leave = commands["If something goes wrong"][0].strip()
-        code, out = run(leave, repo)
-        note(f"{label}: the other files without that one, and no note that is not true", code == 0 and names(repo) == {*own}, out)
-        commit(repo)
-        code, out = run(remove, repo)
-        note(f"{label}: removing it without --exclude stops and keeps the file of the reader", code != 0 and names(repo) == {*own}, out)
-        words = " ".join(re.findall(r"--exclude=\S+", leave))
-        code, out = run(remove.replace("--index", f"--index {words}"), repo)
-        note(f"{label}: removing it with --exclude keeps the file of the reader", code == 0 and names(repo) == {own[0]}, out)
-
-    if build.PARTS[part]["place"] == "package":
-        repo = repository(f"{home.name}/mono")
-        code, out = run(add.replace("--index", "--index --directory=packages/ui"), repo)
-        note(f"{label}: into packages/ui", code == 0 and names(repo) == {f"packages/ui/{name}" for name in wanted}, out)
-    receipt = tomllib.loads((repo.parent / "template-draft" / build.patch_name(part, eco)).read_text(encoding="utf-8").split(f"+++ b/.parts/{part}.toml", 1)[1].split("diff --git", 1)[0].split("@@\n", 1)[1].replace("\n+", "\n").removeprefix("+"))
-    note(f"{label}: receipt names the files", sorted(receipt["files"]) == own)
+    for key, folder in (("wrong", ""), ("many", "packages/ui/")):
+        for item in [item for item in steps.get(key, []) if isinstance(item, build.Do) and "--exclude" in item.run]:
+            leave_out(f"{label} in {folder or 'the top folder'}", take, item, remove, repository(home / f"leave-{key}"), own, folder)
+    if "many" in steps:
+        in_folder(label, sections, repository(home / "mono"), wanted, chosen)
 
 
-def start(kind: str, eco: str, folder: Path, chosen: set[str], label: str, change=lambda line: line) -> Path | None:
-    """The page until the project exists. Follows `cd` and returns the folder of the project."""
-    page = (ROOT / "kinds" / f"{kind}-{eco}.md").read_text(encoding="utf-8")
-    [top] = for_reader(page, "Choose the folder", chosen)
-    code, out = run(top, folder)
-    if not note(f"{label}: outside a repository the check says so", code != 0 and "not a git repository" in out, out):
-        return None
-    for line in map(change, for_reader(page, "Create the project", chosen)):
-        code, out = run(line, folder)
-        if not note(f"{label}: {line}", code == 0, out):
-            return None
-        folder = folder / line[3:] if line.startswith("cd ") else folder
-    return folder
+def leave_out(label: str, take: build.Take, item: build.Do, remove: build.Do, repo: Path, own: list[str], folder: str) -> None:
+    """The worst case: the file of the reader is the same as ours, so that Git would remove it without a word."""
+    mine, both = repo / folder / own[0], {folder + name for name in own}
+    run(f"{build.APPLY} {f'--directory={folder[:-1]} ' if folder else ''}{take.near}", repo)
+    ours = mine.read_bytes()
+    run("git rm -rqf .", repo)
+    mine.parent.mkdir(parents=True, exist_ok=True)
+    mine.write_bytes(ours)
+    commit(repo)
+    code, out = run(item.run, repo)
+    note(f"{label}: the other files without that one, and no note that is not true", code == 0 and names(repo) == both, out)
+    commit(repo)
+    plain = remove.run.replace("--index", f"--index --directory={folder[:-1]}") if folder else remove.run
+    code, out = run(plain, repo)
+    note(f"{label}: removing it without --exclude stops and keeps the file of the reader", code != 0 and names(repo) == both, out)
+    code, out = run(plain.replace("--index", f"--index {' '.join(re.findall(r'--exclude=[^ ]+', item.run))}"), repo)
+    note(f"{label}: removing it with --exclude keeps the file of the reader", code == 0 and names(repo) == {folder + own[0]}, out)
 
 
-def try_inside(kind: str, eco: str) -> None:
+def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set[str], chosen: set[build.Take]) -> None:
+    """A project in packages/ui: the page says to add --directory and to write the folder before each name of a file."""
+    folder = "packages/ui"
+    (repo / folder).mkdir(parents=True)
+    files = [*sorted(wanted, key=len, reverse=True), *[item.file for section in sections for item in section.items if isinstance(item, build.Edit)], ".env"]
+    for section in sections:
+        for item in section.items if section.step and section.key != "clone" else []:
+            if isinstance(item, build.Edit) and not item.under:
+                edit(item, repo / folder)
+            elif isinstance(item, build.Do) and item.run.startswith("git ") and not (section.key.startswith("shared") and "AGENTS.md" in item.run):
+                line = " ".join(f"{folder}/{word}" if word in files else word for word in item.run.replace("--index", f"--index --directory={folder}").split(" "))
+                code, out = run(line, repo)
+                note(f"{label} in {folder}: {line}", code == 0, out)
+                if "FILL_ME_IN" in line:
+                    fill_blanks(repo)
+    status = run("git status --short", repo)[1].splitlines()
+    inside = {f"{folder}/{name}" for name in names(repo / folder)}
+    note(f"{label} in {folder}: all files are there and chosen", names(repo) == inside and wanted <= names(repo / folder) and {line for line in status} == {f"A  {name}" for name in inside}, str(status))
+
+
+def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None, inside: str = "") -> None:
+    """Follow the page of a kind from an empty folder to the first commit, as a reader who takes these parts."""
+    components, other = build.pages_of_all()[name], other or {}
+    sections, label = build.kind_sections(components, PATCHES), f"{name}, {way}"
+    home = folder = new_folder(f"kind {label}")
+    if inside:  # a project of somebody else in the folder above
+        (home / inside).write_text('[project]\nname = "above"\nversion = "0"\nrequires-python = ">=3.11"\n')
+        kept = (home / inside).read_text()
+    for section in sections:
+        if not section.step or (not chosen and section.key in build.FOR_PARTS):
+            continue
+        for item in section.items:
+            if isinstance(item, str) or not item.when.fits(chosen):
+                continue
+            if isinstance(item, build.Edit):
+                note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
+                continue
+            if item.takes and not chosen & {*item.takes, *item.more}:
+                if chosen and len([part for part in components if part.eco]) > 1:
+                    continue  # a page with several programs says to skip a command without a name
+                note(f"{label}: no command is left without the name of a part", False, item.run)
+                return
+            line = with_parts(item, chosen)
+            if other.get("swap") and section.key == "create":
+                line = line.replace(*other["swap"])
+            if section.key == "save" and line == "git add --all":
+                before_commit(label, folder, components, chosen)
+                if other.get("stop_before_commit"):
+                    return
+            if not follow(label, item, folder, chosen, line):
+                return
+            if line.startswith("mkdir "):
+                note(f"{label}: stops if the folder exists", run(line, folder)[0] != 0)
+            if line.startswith("cd "):
+                folder = (folder / line[3:]).resolve()
+            if "FILL_ME_IN" in line:
+                fill_blanks(folder)
+                note(f"{label}: no blank is left", run(line, folder) == (1, ""))
+        if section.key == "create":
+            for line in other.get("also", []):
+                code, out = run(line, folder)
+                note(f"{label}: {line}", code == 0, out)
+            if "first_line" in other:
+                path = folder / other["first_line"][0]
+                path.write_text(other["first_line"][1] + "\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+        if section.key == "check":
+            for line in other.get("try", []):
+                code, out = run(line, folder)
+                note(f"{label}: {line}", code == 0, out)
+    code, out = run("git ls-files", folder)
+    note(f"{label}: only a few files in the commit, and none forgotten", code == 0 and len(out.splitlines()) < 80 and clean(folder), out)
+    note(f"{label}: no email address and no blank in the commit", run("git grep -n -e example.invalid -e FILL_ME_IN HEAD", folder) == (1, ""))
+    if inside:
+        note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir()} <= {inside, "my-project", "template-draft"})
+
+
+def before_commit(label: str, folder: Path, components: list[build.Component], chosen: set[build.Take]) -> None:
+    """Every command that AGENTS.md names has to work with the parts that were taken."""
+    for part in components:
+        page = folder / part.folder / "AGENTS.md"
+        if part.eco:
+            note(f"{label}: AGENTS.md only if it was chosen", page.exists() == any(build.PARTS[take.part].get("commands") and take.folder == part.folder for take in chosen))
+        if part.eco and page.exists():
+            for line in re.findall(r"^\|[^|]+\| `([^`]+)` \|$", page.read_text(encoding="utf-8").split("## Where")[0], re.M):
+                if "_NAME" not in line:
+                    code, out = run(line, folder / part.folder)
+                    note(f"{label}: AGENTS.md: {line}", code == 0, out)
+
+
+def walks(name: str, components: list[build.Component]) -> list[tuple]:
+    """The ways through a page: as printed, some choices that have steps of their own, and each other way that it offers."""
+    ticked, every = {take for part in components for take in part.ticked}, set(build.offered(components))
+
+    def having(*keys: str) -> set[build.Take]:
+        return {take for take in every if any(build.PARTS[take.part].get(key) for key in keys)}
+
+    ignored = {} if having("ignores") <= ticked - having("ignores") else {"stop_before_commit": True}
+    found = {
+        "as printed": (ticked, {}),
+        "all parts": (every, {}),
+        "no part at all": (set(), ignored),
+        "no tests": (ticked - having("tests", "test_tool"), {}),
+        "checks and AGENTS.md without tests": (having("test_tool", "commands"), ignored),
+        "all but AGENTS.md": (every - having("commands"), {}),
+    }
+    tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
+    programs = [part for part in components if part.eco]
+    for part in programs if len(programs) == 1 else []:
+        tasks += [(name, f"way {number}", ticked, way) for number, way in enumerate(build.ECOSYSTEMS[part.eco][part.start].get("ways", []), 1)]
+    return [*tasks, (name, "below another project", ticked, {}, "pyproject.toml")]
+
+
+def try_inside(name: str, components: list[build.Component]) -> None:
     """In a folder of a Git repository, the page shows the reader a folder and says stop."""
-    page = (ROOT / "kinds" / f"{kind}-{eco}.md").read_text(encoding="utf-8")
-    folder = repository(f"inside-{kind}-{eco}") / "projects"
+    sections = build.kind_sections(components, PATCHES)
+    same_commands(name, f"kinds/{name}.md", sections)
+    folder = repository(new_folder(f"inside {name}") / "outer") / "projects"
     folder.mkdir()
-    code, out = run(for_reader(page, "Choose the folder", set())[0], folder)
-    note(f"{kind} {eco}: inside a repository the check shows its folder", code == 0 and f"inside-{kind}-{eco}" in out, out)
+    code, out = run(sections[0].items[0].run, folder)
+    note(f"{name}: inside a repository the check shows its folder", code == 0 and "outer" in out, out)
 
 
-def try_kind(kind: str, eco: str) -> None:
-    try_inside(kind, eco)
-    ticked, listed = (build.here(build.KINDS[kind][key], eco) for key in ("ticked", "listed"))
-    ids = {part for part, _ in ticked}
-    page = (ROOT / "kinds" / f"{kind}-{eco}.md").read_text(encoding="utf-8")
-    without_tests = {part for part in ids if not {"tests", "test_tool"} & set(build.PARTS[part])}
-    walk(kind, eco, "as printed", ids)
-    walk(kind, eco, "no tests", without_tests)
-    walk(kind, eco, "only ci", {"ci"})
-    walk(kind, eco, "no AGENTS.md, all others", {part for part, _ in [*ticked, *listed]} - {"agents-file"})
-    walk(kind, eco, "all parts", {part for part, _ in [*ticked, *listed]})
-    walk(kind, eco, "no part at all", set())
-    ways = [line for line in re.split(r"^## ", page, flags=re.M)[4].splitlines() if line.startswith("- ") and re.search("write `[^`]+` instead of|also run", line)]
-    assert "Create the project" in re.split(r"^## ", page, flags=re.M)[4]
-    note(f"{kind} {eco}: the page offers another way", bool(ways))
-    for line in ways:
-        walk(kind, eco, line[2:].split(",")[0], ids, line)
+def try_choices(name: str, components: list[build.Component], tools: bool) -> None:
+    """Each part alone and each part missing, in a project that was started for a reader who takes these parts.
 
-
-def walk(kind: str, eco: str, way: str, chosen: set[str], note_line: str = "") -> None:
-    """Follow the page from an empty folder with these parts, and with one of the hints below step 2 if there is one."""
-    label = f"{kind} {eco}, {way}"
-    page = (ROOT / "kinds" / f"{kind}-{eco}.md").read_text(encoding="utf-8")
-    home = BASE / f"kind-{sum(1 for _ in BASE.iterdir())}"
-    home.mkdir()
-    instead = re.search(r"write `([^`]+)` instead of `([^`]+)`", note_line)
-    project = start(kind, eco, home, chosen, label, lambda line: line.replace(instead[2], instead[1]) if instead else line)
-    if not project:
-        return
-    for line in re.findall(r"also run `([^`]+)`", note_line):
-        code, out = run(line, project)
-        note(f"{label}: {line}", code == 0, out)
-    for first, name in re.findall(r"write `([^`]+)` as the first line of `([^`]+)`", note_line):
-        (project / name).write_text(first + "\n" + (project / name).read_text(encoding="utf-8"), encoding="utf-8")
-    [clone], [look], [add] = (for_reader(page, heading, chosen) for heading in ("Download the parts next to your project", "See what will be added", "Add the files"))
-    ticked = re.findall(r"\S+\.patch", look)
-    more = blocks(page, "text")["See what will be added"][0].split() if len(blocks(page, "text")["See what will be added"]) > 1 else []
-    names_of = {path: Path(path).stem for path in [*ticked, *more]}
-    for path in ticked:  # the reader deletes the names of the parts to leave out, and adds others at the end
-        if names_of[path] not in chosen:
-            look, add = look.replace(" " + path, ""), add.replace(" " + path, "")
-    for path in more:
-        if names_of[path] in chosen:
-            look, add = f"{look} {path}", f"{add} {path}"
-    note(f"{label}: every part has a name to add", chosen <= set(names_of.values()))
-    if chosen:
-        code, out = run(clone, project)
-        note(f"{label}: download", code == 0, out)
-        code, out = run(look, project)
-        shown = out.splitlines() == blocks(page, "text")["See what will be added"][-1].splitlines()
-        note(f"{label}: preview", code == 0 and (shown if way == "as printed" else "create mode" in out), out)
-        code, out = run(add, project)
-        if not note(f"{label}: files added", code == 0 and out == "", out):
-            return
-    before = b"FILL_ME_IN" in b"".join((project / name).read_bytes() for name in names(project) if "node_modules" not in name and ".venv" not in name)
-    grep = for_reader(page, "Fill in the blanks", chosen)
-    note(f"{label}: the page asks for blanks only if there are some", bool(grep) == before)
-    for line in grep:
-        shown, _ = run(line, project), fill_blanks(project)
-        after = run(line, project)
-        note(f"{label}: blanks are shown until they are filled", shown[0] == 0 and after == (1, ""), f"{shown} {after}")
-    rows = for_reader(page, "Fill in the blanks", chosen, "text")
-    note(f"{label}: a row for AGENTS.md only if it is there", bool(rows) == ({"decisions", "agents-file"} <= chosen) and (not rows or "## Where new things go" in (project / "AGENTS.md").read_text(encoding="utf-8")))
-    note(f"{label}: AGENTS.md only if it was chosen", (project / "AGENTS.md").exists() == ("agents-file" in chosen))
-    checks = for_reader(page, "Check the result", chosen)
-    note(f"{label}: one check at the end", len(checks) == 1, str(checks))
-    tests = any("tests" in build.PARTS[part] for part in chosen)
-    for line in checks:
-        code, out = run(line, project)
-        note(f"{label}: {line}", code == 0 and (not tests or build.ECOSYSTEMS[eco]["test_tool"]["passed"] in out), out)
-    for hint in re.findall(r"Try it at the end with (.+)$", note_line):
-        for line in re.findall(r"`([^`]+)`", hint):
-            code, out = run(line, project)
-            note(f"{label}: {line}", code == 0, out)
-    if "gitignore" not in chosen and "gitignore" in {part for part, _ in build.here(build.KINDS[kind]["ticked"], eco)}:
-        return  # the page warns that the first commit then holds every installed package
-    for line in for_reader(page, "Next", chosen):
-        code, out = run(line, project)
-        note(f"{label}: {line}", code == 0, out)
-    code, out = run("git status --short", project)
-    note(f"{label}: nothing left over after the commit", code == 0 and out == "", out)
-    code, out = run("git ls-files", project)
-    note(f"{label}: only a few files in the commit", code == 0 and len(out.splitlines()) < 50, out)
-    found = run("git grep -n example.invalid", project)
-    note(f"{label}: no email address in the project", found == (1, ""), found[1])
-
-
-def try_choices(kind: str, eco: str) -> None:
-    """One project, into which each set of parts goes and out of which it comes again."""
-    home = BASE / f"choices-{kind}-{eco}"
-    home.mkdir()
-    project = start(kind, eco, home, {"first-test"}, f"{kind} {eco}")
-    if not project:
-        return
-    run(f"git clone -q {build.SOURCE} {build.NEAR}", project)
-    (project / ".git" / "info" / "exclude").write_text("node_modules/\ndist/\n.venv/\n__pycache__/\n.pytest_cache/\n")
-    commit(project)
-    ticked, listed = (build.here(build.KINDS[kind][key], eco) for key in ("ticked", "listed"))
-    parts, data = [*ticked, *listed], build.ECOSYSTEMS[eco]
-    sets = {"none": [], "all": parts, "ticked": ticked}
-    sets |= {f"only {part[0]}": [part] for part in parts} | {f"all but {part[0]}": [p for p in parts if p != part] for part in parts}
-    for name, chosen in sets.items():
-        paths = " ".join(f"{build.NEAR}/{build.patch_name(*part)}" for part in chosen)
-        ids, trouble = {part[0] for part in chosen}, []
-        for line in [f"{build.APPLY} --check {paths}", f"{build.APPLY} {paths}"] if chosen else []:
-            code, out = run(line, project)
+    Then what the part itself says to run, and what the part "ci" would run on GitHub.
+    """
+    takes = build.offered(components)
+    need = {take for take in takes if {"tests", "test_tool"} & set(build.PARTS[take.part])}
+    sets = {"none": set(), "all": set(takes), **{f"only {take}": {take} for take in takes}, **{f"all but {take}": set(takes) - {take} for take in takes}}
+    sets = {key: chosen for key, chosen in sets.items() if bool(chosen & need) == tools}
+    label = f"{name}, {'with' if tools else 'without'} the test tool"
+    folder = new_folder(f"choices {label}")
+    for item in build.kind_sections(components, PATCHES)[0].items:
+        if isinstance(item, build.Do) and item.when.fits(need if tools else set()):
+            if not follow(label, item, folder, set()):
+                return
+            folder = (folder / item.run[3:]).resolve() if item.run.startswith("cd ") else folder
+    run(f"git clone -q {build.SOURCE} {build.NEAR}", folder)
+    for key, chosen in sets.items():
+        trouble, groups = [], {take.folder: [other for other in takes if other in chosen and other.folder == take.folder] for take in chosen}
+        applies = [f"{build.APPLY} {f'--directory={place} ' if place else ''}{' '.join(take.near for take in group)}" for place, group in groups.items()]
+        for line in applies:
+            code, out = run(line, folder)
             trouble += [out] if code else []
-        workflow = project / ".github" / "workflows" / "check.yml"
-        lines = re.findall(r"^ +- run: (.+)$", workflow.read_text(encoding="utf-8"), re.M) if "ci" in ids else [data["commands"]["build"]]
-        if "ci" in ids and len(lines) < 2:
-            trouble.append("found no commands in check.yml")
-        if ids & {"first-test", "example"}:
-            lines.append(data["commands"]["test"])
-        if "example" in ids:
-            [example] = [name for name in names(project) if name.startswith("examples/")]
-            lines.append(data["commands"]["run"].replace("FILE_NAME", example))
-        for line in lines:
+        changed: dict[Path, bytes | None] = {}
+        for take, item in [(take, item) for take in chosen for item in build.PARTS[take.part]["shared"] if not item["under"]]:
+            path = folder / take.folder / item["file"]
+            changed.setdefault(path, path.read_bytes() if path.exists() else None)
+            edit(build.Edit(item["file"], "", item["add"]), folder / take.folder)
+        lines = {(build.say(take, "check"), take.folder) for take in chosen if build.say(take, "check")}
+        for take in chosen:
+            ecosystem = build.ECOSYSTEMS.get(take.eco, {})
+            for file in [file for file in build.own_files(PATCHES[take.key]) if file.startswith("examples/")]:
+                lines.add((ecosystem["commands"]["run"].replace("FILE_NAME", file), take.folder))
+        for line, place in sorted(lines):
+            code, out = run(line, folder / place)
+            trouble += [f"{line}: {out}"] if code else []
+        steps = [line for path in sorted((folder / ".github" / "workflows").glob("*.yml")) for line in re.findall(r"^ +- run: (.+)$", path.read_text(encoding="utf-8"), re.M)]
+        if any(build.PARTS[take.part].get("test_tool") for take in chosen) and len(steps) < 2:
+            trouble.append("found no commands in the workflow")
+        for line in steps:
             if line.startswith("pipx ") and not os.environ.get("CI"):
                 continue  # installs a tool for the whole computer
-            code, out = run(line, project, "bash")  # GitHub runs the lines of a workflow in bash
+            code, out = run(line, folder, "bash")  # GitHub runs the lines of a workflow in bash
             trouble += [f"{line}: {out}"] if code else []
-        code, out = run(f"{build.APPLY} --reverse {paths}" if chosen else "git status", project)
-        trouble += [out] if code else []
-        code, out = run("git status --short", project)
+        for path, content in changed.items():
+            path.unlink() if content is None else path.write_bytes(content)
+        run("git status", folder)  # Git looks at the files again, and sees that they are as before
+        for line in applies:
+            code, out = run(line.replace("--index", "--index --reverse"), folder)
+            trouble += [out] if code else []
+        code, out = run("git ls-files", folder)
         trouble += [f"left over: {out}"] if out else []
-        note(f"{kind} {eco}, {name}: {len(lines)} commands", not trouble, "\n".join(trouble))
+        note(f"{label}, {key}: {len(lines) + len(steps)} commands", not trouble, "\n".join(trouble))
+
+
+def try_first_tests() -> None:
+    """The first test asks only for what its page asks for: no certain name, and no export."""
+    for eco, files in {
+        "python": {"pyproject.toml": '[project]\nname = "Another-Name"\nversion = "0"\nrequires-python = ">=3.11"\n', "src/import_name/__init__.py": ""},
+        "typescript": {"package.json": '{"type": "module"}', "src/index.ts": "export type Only = string;\n"},
+    }.items():
+        data = build.ECOSYSTEMS[eco]
+        folder = new_folder(f"first test {eco}")
+        for name, content in {**files, **{name: path.read_text(encoding="utf-8") for name, (path, _) in build.sources("first-test", eco).items()}}.items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_text(content, encoding="utf-8")
+        run(data["test_tool"]["add"], folder)
+        line = "uv run python -m pytest" if eco == "python" else data["commands"]["test"]
+        if eco == "python":
+            (folder / "conftest.py").write_text('import sys\nsys.path.insert(0, "src")\n')
+        code, out = run(line, folder)
+        note(f"first-test {eco}: passes with another import name and without exports", code == 0 and data["test_tool"]["passed"] in out, out)
 
 
 def main() -> int:
-    global BASE, ENV
+    global BASE, ENV, PATCHES
+    PATCHES = {(part, eco): (ROOT / build.patch_name(part, eco)).read_bytes() for part in build.PARTS for eco in build.ecosystems_of(part)}
+    first, tasks = [], []
+    if "shell" in WHAT:
+        tasks.append((try_shell,))
+    if "parts" in WHAT:
+        tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
+        tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
+    for name, components in build.pages_of_all().items():
+        if "kinds" in WHAT:
+            tasks.append((try_inside, name, components))
+            ways = [(walk, *way) for way in walks(name, components)]
+            first.append(ways[0])
+            tasks += ways[1:]
+        if "choices" in WHAT:
+            (tasks if "kinds" in WHAT else first).append((try_choices, name, components, True))
+            tasks.append((try_choices, name, components, False))
+    if "choices" in WHAT:
+        tasks.append((try_first_tests,))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
         BASE = Path(temporary).resolve()
         config = BASE / "gitconfig"
@@ -363,19 +451,11 @@ def main() -> int:
         ENV = {**os.environ, "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1", "NO_COLOR": "1"}
         for key in ("VIRTUAL_ENV", "FORCE_COLOR"):
             ENV.pop(key, None)
-        if "shell" in WHAT:
-            try_shell()
-        if "parts" in WHAT:
-            for part in build.PARTS:
-                for eco in build.ecosystems_of(part):
-                    try_part(f"{part} {eco or ''}".strip(), build.page_name(part, eco), [(part, eco)])
-            for name, data in build.SETS.items():
-                try_part(f"set {name}", f"sets/{name}.md", build.here(data["parts"], None))
-        for name, attempt in (("kinds", try_kind), ("choices", try_choices)):
-            for kind in build.KINDS if name in WHAT else []:
-                for eco in build.ECOSYSTEMS:
-                    if kind in build.ECOSYSTEMS[eco]:
-                        attempt(kind, eco)
+        for function, *rest in first:  # one after the other: they fill the stores of npm and uv for all others
+            function(*rest)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for done in [pool.submit(function, *rest) for function, *rest in tasks]:
+                done.result()
     print(f"{SHELL} autocrlf={CRLF} {' '.join(WHAT)}: {sum(results)} of {len(results)} passed")
     return 0 if results and all(results) else 1
 

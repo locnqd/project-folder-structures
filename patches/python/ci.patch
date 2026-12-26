@@ -1,14 +1,11 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..2fcce1d
+index 0000000..196b6fe
 --- /dev/null
 +++ b/.github/workflows/check.yml
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,16 @@
 +name: check
-+on:
-+  pull_request:
-+  push:
-+    branches: [main, master] # your main branch, if it has another name
++on: [push, pull_request]
 +permissions:
 +  contents: read
 +jobs:
@@ -25,14 +22,13 @@ index 0000000..2fcce1d
 +      - run: uv build
 diff --git a/.parts/ci.toml b/.parts/ci.toml
 new file mode 100644
-index 0000000..d9b6c90
+index 0000000..4f49e62
 --- /dev/null
 +++ b/.parts/ci.toml
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +part = "ci"
 +ecosystem = "python"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
-+version = "d38d9613eebaf99f3a6e2baa50566c2a7eb5ba1b"
 +files = [
 +    ".github/workflows/check.yml",
 +]
