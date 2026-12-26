@@ -44,13 +44,32 @@ def calling(line: str, shell: str) -> list[str]:
     return [shell, "-NoProfile", "-Command", caught] if shell in ("powershell", "pwsh") else [shell, "-c", line]
 
 
+OWN_GROUP = {} if os.name == "nt" else {"start_new_session": True}
+
+
+def end(program: subprocess.Popen) -> None:
+    """Stop a program and all that it has started."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(program.pid)], capture_output=True)
+    else:
+        for sign in (signal.SIGTERM, signal.SIGKILL):  # the second one is for whatever is left of the group
+            try:
+                os.killpg(program.pid, sign)
+                program.wait(10)
+            except (ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+                pass
+    program.wait(30)
+
+
 def run(line: str, cwd: Path, shell: str = SHELL) -> tuple[int, str]:
     with PORTS if "playwright test" in line else nullcontext():
+        program = subprocess.Popen(calling(line, shell), cwd=cwd, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **OWN_GROUP)
         try:
-            done = subprocess.run(calling(line, shell), cwd=cwd, env=ENV, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300, stdin=subprocess.DEVNULL)
+            out, errors = program.communicate(timeout=300)
         except subprocess.TimeoutExpired:
+            end(program)
             return 124, f"no end after 300 seconds: {line}"
-    return done.returncode, (done.stdout + done.stderr).strip("\r\n")
+    return program.returncode, (out + errors).strip("\r\n")
 
 
 class Running:
@@ -63,10 +82,9 @@ class Running:
         if not self.started:
             PORTS.acquire()
         log = BASE / f"log-{time.monotonic_ns()}"
-        own = {} if os.name == "nt" else {"start_new_session": True}
         with log.open("wb") as file:
             try:  # standard input stays open, as in a terminal
-                self.started.append((subprocess.Popen(calling(line, SHELL), cwd=folder, env=ENV, stdin=subprocess.PIPE, stdout=file, stderr=subprocess.STDOUT, **own), log))
+                self.started.append((subprocess.Popen(calling(line, SHELL), cwd=folder, env=ENV, stdin=subprocess.PIPE, stdout=file, stderr=subprocess.STDOUT, **OWN_GROUP), log))
             except OSError:
                 if not self.started:
                     PORTS.release()
@@ -80,19 +98,7 @@ class Running:
             return
         try:
             for program, _ in self.started:
-                if os.name == "nt":
-                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(program.pid)], capture_output=True)
-                else:
-                    try:
-                        os.killpg(program.pid, signal.SIGTERM)
-                        program.wait(10)
-                    except (ProcessLookupError, subprocess.TimeoutExpired):
-                        pass
-                    try:
-                        os.killpg(program.pid, signal.SIGKILL)  # whatever is left of the group
-                    except (ProcessLookupError, PermissionError):
-                        pass
-                program.wait(30)
+                end(program)
                 program.stdin.close()
         finally:
             self.started.clear()
@@ -697,11 +703,14 @@ def main() -> int:
             tasks += groups if "kinds" in WHAT else groups[1:]
     if "choices" in WHAT:
         tasks.append((try_first_tests,))
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+    # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()
         config = BASE / "gitconfig"
         config.write_text(f'[user]\n\tname = t\n\temail = t@example.invalid\n[core]\n\tautocrlf = {CRLF}\n[safe]\n\tdirectory = *\n[url "{ROOT.as_uri()}"]\n\tinsteadOf = {build.SOURCE}\n', encoding="utf-8")
         ENV = {**os.environ, "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1", "NO_COLOR": "1", "NEXT_TELEMETRY_DISABLED": "1", "PLAYWRIGHT_BROWSERS_PATH": str(BASE / "browsers")}
+        if "RUNNER_TEMP" in os.environ:
+            ENV |= {"npm_config_cache": str(BASE / "npm"), "UV_CACHE_DIR": str(BASE / "uv")}
         for key in ("VIRTUAL_ENV", "FORCE_COLOR"):
             ENV.pop(key, None)
         for function, *rest in first:  # one after the other: they fill the stores of npm and uv for all others
