@@ -91,16 +91,21 @@ def values(eco: str) -> dict[str, str]:
         "test_tool_ready": f"If {tool['name']} is missing, run `{tool['add']}`, {CHANGED}" if "add" in tool else "",
         "command_table": "\n".join(["| To | Run |", "|---|---|", *[f"| {NAMES[key]} | `{line}` |" for key, line in data["commands"].items()]]),
         "place_rows": "\n".join(f"| {PLACES[key]} | {place} |" for key, place in data["places"].items()),
-        "passed": data["test_tool"]["passed"],
+        "passed": tool["passed"],
         "importable": data.get("first_test", {}).get("needs", f"Your project has its code in {data['places']['code']}."),
+        "example_needs": data.get("example", {}).get("needs") or f"Your project has its code in {data['places']['code']}. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.",
+        **{f"test_{key}": tool.get(key, "") for key in ("fit", "fit_new")},
         "ci_setup": "\n".join(data["ci"]["setup"]),
         "ci_run": "\n".join([*ci_lines(data["ci"]["run"]), *optional]),
     }
 
 
 def manifests(eco: str) -> list[str]:
-    """The files that change when a test tool is added."""
-    return [f"{folder}/{name}" for folder, other in ECOSYSTEMS[eco]["together"].items() for name in manifests(other)] if "together" in ECOSYSTEMS[eco] else [ECOSYSTEMS[eco]["test_tool"]["manifest"]]
+    """The files that change when a test tool is added. None in a language that brings its own."""
+    if "together" in ECOSYSTEMS[eco]:
+        return [f"{folder}/{name}" for folder, other in ECOSYSTEMS[eco]["together"].items() for name in manifests(other)]
+    tool = ECOSYSTEMS[eco]["test_tool"]
+    return [tool["manifest"]] if "add" in tool else []
 
 
 def fill(text: str, eco: str | None, where: str) -> str:
@@ -592,7 +597,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         data = ECOSYSTEMS[part.eco][part.start]
         tools, tests = those(part.folder, "tests", "test_tool"), those(part.folder, "tests")
         for way in data.get("ways", []):
-            unsaid = [words for words in [*way.get("swap", []), *way.get("also", []), *way.get("first_line", []), *way.get("try", [])] if words not in way["say"]]
+            unsaid = [words for words in [*way.get("swap", []), *way.get("also", []), *way.get("first_line", []), *way.get("write", []), *way.get("try", [])] if words not in way["say"]]
             if unsaid:
                 raise Wrong(f"ecosystems/{part.eco}.toml: a way does not say {unsaid}")
         for item in data["start"]:
@@ -601,14 +606,18 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 continue
             words = item["say"] if tools or not when else item["say"][0].upper() + item["say"][1:]
             only = When(some=tools) if when == "tests" else When(none=tools) if when else When()
+            if "file" in item:  # a starter that writes no code
+                create.append(Edit(f"{part.folder}/{item['file']}" if part.folder else item["file"], words, item["add"].strip(), after=item.get("after", ""), when=only))
+                continue
             line = item["run"].replace("<<folder>>", part.folder) if "<<folder>>" in item["run"] else within(part.folder, item["run"])
             create.append(Do(line, words, item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=only))
         create += [f"- {note}" for note in [*[way["say"] for way in data.get("ways", [])], *data.get("notes", [])]]
-        final = data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ""))
+        final = data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ECOSYSTEMS[part.eco]["commands"].get("check", "")))
         where = f" `{part.folder}`" if part.folder else " it"
         found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests))] if tests else []
+        verb = "build" if final == ECOSYSTEMS[part.eco]["commands"].get("build") else "check"
         if final:
-            found.append(Do(within(part.folder, final), f"build{where}:" if tests else f"Build{where}:", after="It ends without an error.", when=When(none=tests)))
+            found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
         check += found
     check += start_steps([part for part in reversed(programs) if "answer" in ECOSYSTEMS[part.eco]], takes, several)
     for folder in dict.fromkeys(take.folder for take in takes):

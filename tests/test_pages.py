@@ -104,6 +104,13 @@ class Pages(unittest.TestCase):
         self.assertEqual(sorted(pages), [f"trial-{eco}" for eco in sorted(build.ECOSYSTEMS) if eco in build.ecosystems_of("ci") and eco in build.ecosystems_of("first-test")])
         self.well_formed(build.part_page("A set", "", pages["trial-python"], PATCHES).decode())
 
+    def test_a_page_that_installs_a_test_tool_names_the_file_that_changes(self):
+        for part, eco in PATCHES:
+            tool = build.ECOSYSTEMS.get(eco, {}).get("test_tool", {})
+            if "add" in tool and tool["add"] in build.say(build.Take(part, eco), "needs"):
+                saved = build.part_sections([build.Take(part, eco)], PATCHES)[0].items[1]
+                self.assertIn(f"`{tool['manifest']}`", saved, f"{part}, {eco}")
+
     def test_no_page_and_no_part_throws_work_away(self):
         for path in [*ROOT.glob("*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("sets/*.md"), *ROOT.glob("parts/**/*"), *ROOT.glob("parts/**/.*")]:
             if path.is_file() and "__pycache__" not in path.parts:

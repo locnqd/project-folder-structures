@@ -5,6 +5,7 @@ One page that tells coding agents and new people your commands and where new thi
 
 Choose what you use:
 
+- [Go](go.md)
 - [Next.js](nextjs.md)
 - [Python](python.md)
 - [TypeScript](typescript.md)

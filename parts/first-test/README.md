@@ -6,6 +6,7 @@ A small test that passes at once. It loads your code.
 Choose what you use:
 
 - [FastAPI](fastapi.md)
+- [Go](go.md)
 - [Next.js](nextjs.md)
 - [Python](python.md)
 - [TypeScript](typescript.md)

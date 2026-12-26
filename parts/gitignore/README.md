@@ -5,6 +5,7 @@ Keeps installed packages, build results and settings with passwords out of Git, 
 
 Choose what you use:
 
+- [Go](go.md)
 - [TypeScript](typescript.md)
 - [Vite and FastAPI](vite-fastapi.md)
 

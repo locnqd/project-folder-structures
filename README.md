@@ -11,7 +11,7 @@ Starting structures for projects. Take a whole kind of project or a single part.
 |---|---|
 | An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
 | An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
-| A library or a command-line tool | [Python](kinds/package-python.md), [TypeScript](kinds/package-typescript.md) |
+| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [TypeScript](kinds/package-typescript.md) |
 <!-- end of kinds -->
 
 **For an app, one question: how many parts do you deploy on their own?** To deploy is to put online. The files tell you:
@@ -36,8 +36,8 @@ Add one of these to a project that you already have:
 | [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/README.md` |
 | [`e2e`](parts/e2e/README.md) | A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e. | `e2e/start.e2e.ts`<br>`playwright.config.ts`<br>`web/e2e/start.e2e.ts`<br>`web/playwright.config.ts` |
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` |
-| [`example`](parts/example/README.md) | A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. | `examples/quickstart.py`<br>`tests/test_examples.py`<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` |
-| [`first-test`](parts/first-test/README.md) | A small test that passes at once. It loads your code. | `conftest.py`<br>`tests/test_main.py`<br>`tests/page.test.tsx`<br>`vitest.config.mts`<br>`tests/test_package.py`<br>`tests/package.test.ts`<br>`src/App.test.tsx` |
+| [`example`](parts/example/README.md) | A small example for the people who use your code. Your tests run it, so you see when it no longer works. | `example_test.go`<br>`examples/quickstart.py`<br>`tests/test_examples.py`<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` |
+| [`first-test`](parts/first-test/README.md) | A small test that passes at once. It loads your code. | `conftest.py`<br>`tests/test_main.py`<br>`first_test.go`<br>`tests/page.test.tsx`<br>`vitest.config.mts`<br>`tests/test_package.py`<br>`tests/package.test.ts`<br>`src/App.test.tsx` |
 | [`gitignore`](parts/gitignore/README.md) | Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |
 | [`issue-forms`](parts/issue-forms/README.md) | Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. | `.github/ISSUE_TEMPLATE/bug.yml`<br>`.github/ISSUE_TEMPLATE/config.yml`<br>`.github/ISSUE_TEMPLATE/idea.yml` |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` |
@@ -83,7 +83,7 @@ The [licence](LICENSE) is MIT-0. You need not name or credit this collection.
 | To | Do |
 |---|---|
 | Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py` |
-| Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test` and `example`, then run `python3 tools/build.py` |
+| Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test`, `example` and, if the starter writes no `.gitignore`, `gitignore`. `git add` them, then run `python3 tools/build.py` |
 | Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app` |
 | Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
 | Check the workflows | Install [actionlint](https://github.com/rhysd/actionlint), then run `python3 tests/try_workflows.py` |

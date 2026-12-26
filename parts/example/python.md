@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `example` to your project (Python)
 
-A small example program, and a test that runs every program directly in `examples/`, but none in folders below it.
+A small example for the people who use your code. Your tests run it, so you see when it no longer works.
 
 It adds `examples/quickstart.py` and `tests/test_examples.py`. [Read the files first](../../patches/python/example.patch): lines with `+` land in your project.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` if it has `??`, but never `.env`.
-- Your project has its code in `src/PACKAGE_NAME/`. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder. The test runs the examples that you already have too: make sure that none of them sends or deletes something.
+- Your project has its code in `src/PACKAGE_NAME/`. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
 
 ## 1. Go to the top folder of your project
@@ -80,7 +80,7 @@ Next: commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Take the other one, so that your examples are tested too.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. If this part has another one that you lack, take that.
 
   To take the other files of this part, leave out that file and the note in `.parts/`, for example:
 
