@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "write": "node types.js",
+    "check": "node types.js --check"
+  }
+}

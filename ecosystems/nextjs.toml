@@ -4,7 +4,7 @@ before = ["`npm --version` shows a version number. npm installs packages and com
 lock = "package-lock.json"
 trouble = [
     "`running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.",
-    "The app starts with another address than the one on this page: another program uses that address. Open the one that you see.",
+    "The app starts with another address: the usual one is taken. Open the one that you see.",
 ]
 
 [commands]
@@ -45,10 +45,11 @@ run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWith
 # How a project of this kind starts. The page has made a new empty folder and gone into it.
 # Each choice is in the command, because the starter remembers the answers that somebody gave before.
 [app]
+ignored = [".env", ".env.*"] # the .gitignore of the starter covers these
 names = "Use only small letters, digits and `-`."
 start = [
-    { say = "The [official starter](https://nextjs.org/docs/app/api-reference/cli/create-next-app) of Next.js writes the project and installs its packages:", run = "npx --yes create-next-app@latest . --yes --ts --app --no-src-dir --eslint --tailwind --use-npm --no-agents-md --disable-git", sees = "Success!", after = "It also names commands to run next. Do not run those. Go on here." },
+    { say = "The [official starter](https://nextjs.org/docs/app/api-reference/cli/create-next-app) of Next.js writes the project and installs its packages:", run = "npx --yes create-next-app@latest . --yes --ts --app --no-src-dir --eslint --tailwind --use-npm --no-agents-md --disable-git", sees = "Success!", after = "Do not run the commands that it names." },
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
     { when = "tests", say = "install Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest @types/node@latest", sees = "added" },
 ]
-started = "Next.js also writes a block for coding agents into `AGENTS.md`, or makes that file. Keep the block: it comes back at each start. To stop that, write `agentRules: false,` below `/* config options here */` in `next.config.ts`."
+started = "Next.js also writes a block for coding agents into `AGENTS.md`, or makes that file. Keep the block: it comes back at each start. Its documentation says [how to turn that off](https://nextjs.org/docs/app/guides/ai-agents)."

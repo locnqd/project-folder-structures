@@ -16,7 +16,7 @@ KIND = {"title": "A kind", "what": "", "choose": "", "ticked": [], "listed": []}
 
 def page(kind: dict, name: str = "trial", **ecosystem) -> str:
     """The page of a kind that starts with one command."""
-    start = {"trial": {"start": [{"say": "start:", "run": "start-it"}], **ecosystem}}
+    start = {"trial": {"start": [{"say": "start:", "run": "npm start-it"}], **ecosystem}}
     with mock.patch.dict(build.KINDS, {"trial": KIND | kind}), mock.patch.dict(build.ECOSYSTEMS["python"], start), mock.patch.dict(build.ECOSYSTEMS["typescript"], start):
         return build.kind_page(name, build.pages_of("trial")[name], PATCHES).decode()
 
@@ -65,12 +65,24 @@ class Pages(unittest.TestCase):
             self.assertTrue("working-directory: " in step or step.startswith("run: pipx "), step)
 
     def test_a_row_that_only_one_part_needs(self):
-        """AGENTS.md brings the row of the client, so whoever does not take the client is told to delete it."""
+        """AGENTS.md brings the row about the types, so whoever does not take them is told to delete it."""
         [[_, components]] = build.pages_of("app-web-api").items()
         takes = {take.key: take for take in build.offered(components)}
-        agents, client = takes["agents-file", "vite-fastapi"], takes["api-client", "vite-fastapi"]
-        rows = [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and "npx orval" in item.drop[0]]
-        self.assertEqual([item.when for item in rows], [build.When(every=(agents,), none=(client,))])
+        agents, types = takes["agents-file", "vite-fastapi"], takes["api-types", "vite-fastapi"]
+        rows = [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and "npm run write" in item.drop[0]]
+        self.assertEqual([item.when for item in rows], [build.When(every=(agents,), none=(types,))])
+
+    def test_no_command_of_a_kind_goes_into_another_folder(self):
+        """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""
+        for name, components in build.pages_of_all().items():
+            lines = [item.run for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Do) and item.run.startswith("cd ")]
+            self.assertEqual(lines, ["cd my-project"], name)
+
+    def test_a_part_that_the_reader_adds_later(self):
+        """The page of the kind only names it: no command, no blank and no row of it."""
+        text = page({"ticked": ["gitignore", "agents-file"], "after": ["changelog"]}, "trial-typescript")
+        self.well_formed(text)
+        self.assertEqual(text.count("changelog"), 2, "its name and its page")
 
     def test_every_program_that_starts_is_asked_and_stopped(self):
         for name, components in {**build.pages_of("app"), **build.pages_of("app-web-api")}.items():

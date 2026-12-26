@@ -7,8 +7,8 @@ api = "fastapi"
 
 # Rows of AGENTS.md that need both programs. A part brings the same row, so a page can say when to delete it.
 [rows]
-commands = ["| Make the API client again, after a change in `api/` | `web/` | `npx orval` |"]
+commands = ["| Write the types again, after a change in `api/` | `web/api-types/` | `npm run write` |"]
 
 [ci.only_with]
-"web/orval.config.ts" = [{ in = "web", run = "npx --no -- orval --outdated  # fails when web/ does not fit the API: run npx orval" }]
+"web/api-types/types.js" = [{ in = "web/api-types", run = "npm ci" }, { in = "web/api-types", run = "npm run check" }]
 "web/playwright.config.ts" = [{ in = "web", run = "npx --no -- playwright install --with-deps chromium" }, { in = "web", run = "npx --no -- playwright test" }]

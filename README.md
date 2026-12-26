@@ -2,7 +2,7 @@
 
 Starting structures for projects. Take a whole kind of project or a single part. To add parts you need only Git: you paste a few commands, and the files are yours.
 
-**This is a draft.** It is being tried out and will change.
+**This is a draft.** It will change.
 
 ## Start a new project
 
@@ -29,7 +29,7 @@ Add one of these to a project that you already have:
 | Part | What you get | Files |
 |---|---|---|
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |
-| [`api-client`](parts/api-client/README.md) | `web/` gets a function and types for each path of the API, made from the API's own description. This is called a client. The part `ci` fails when the two no longer fit. | `api/health.py`<br>`web/orval.config.ts` |
+| [`api-types`](parts/api-types/README.md) | `web/` gets its types from the API's own description. The part `ci` fails when the two no longer fit. | `api/health.py`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
 | [`changelog`](parts/changelog/README.md) | `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. | `CHANGELOG.md`<br>`docs/releasing.md` |
 | [`ci`](parts/ci/README.md) | GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. | `.github/workflows/check.yml` |
 | [`contributing`](parts/contributing/README.md) | `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. | `CONTRIBUTING.md` |
@@ -56,13 +56,14 @@ Copy this, change the first line and give it to your agent:
 
 ```text
 Set up a new Python library called my-project in this folder.
-Follow https://github.com/nguyenquocduyloc/template-draft (start with its README.md).
-Read the pages online. Show me every part with its files, ticked or not, and wait for my choice.
+Follow https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/README.md
+and its links. Read them with curl: search results can be old.
+Show me every part with its files, ticked or not, and wait for my choice.
 Before I choose, create, download and install nothing.
 Run the commands from the page. Do not write the files from memory.
 Ask me for the words that replace FILL_ME_IN. You are done when none is left.
 Never overwrite or delete a file of mine. Do not commit.
-The first check on a page for a new project must show "fatal: not a git repository".
+For a new project, go on if the first check shows "fatal: not a git repository".
 Apart from that, stop and tell me if a command does not show what the page says.
 ```
 

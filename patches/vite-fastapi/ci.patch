@@ -1,9 +1,9 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..aac24e4
+index 0000000..174811d
 --- /dev/null
 +++ b/.github/workflows/check.yml
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,43 @@
 +name: check
 +on:
 +  pull_request:
@@ -35,9 +35,12 @@ index 0000000..aac24e4
 +        working-directory: api
 +      - run: uv run pytest || test $? -eq 5  # 5: there is no test yet
 +        working-directory: api
-+      - if: hashFiles('web/orval.config.ts') != ''
-+        run: npx --no -- orval --outdated  # fails when web/ does not fit the API: run npx orval
-+        working-directory: web
++      - if: hashFiles('web/api-types/types.js') != ''
++        run: npm ci
++        working-directory: web/api-types
++      - if: hashFiles('web/api-types/types.js') != ''
++        run: npm run check
++        working-directory: web/api-types
 +      - if: hashFiles('web/playwright.config.ts') != ''
 +        run: npx --no -- playwright install --with-deps chromium
 +        working-directory: web

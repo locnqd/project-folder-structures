@@ -35,7 +35,7 @@ Open a terminal, the window where you type commands. Go to the folder with your 
 git rev-parse --show-toplevel
 ```
 
-You see `fatal: not a git repository`. Here, that is good. **Stop if you see the name of a folder,** and go to another folder.
+Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
 
 Make a new folder, with the name of your project instead of `my-project`:
 
@@ -50,8 +50,6 @@ Go into it, and stay there:
 ```shell
 cd my-project
 ```
-
-This prints nothing.
 
 The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, writes the project:
 
@@ -77,7 +75,7 @@ npm pkg set name=my-project
 
 This prints nothing.
 
-Only if you take `first-test`, `ci` or `example`: install the packages, and Vitest, the tool that runs the tests:
+Only with `first-test`, `ci` or `example`: install the packages, and Vitest, the tool that runs the tests:
 
 ```shell
 npm install --save-dev vitest
@@ -85,7 +83,7 @@ npm install --save-dev vitest
 
 You see `added`.
 
-Only if you take none of `first-test`, `ci` and `example`: install the packages:
+Only without `first-test`, `ci` and `example`: install the packages:
 
 ```shell
 npm install
@@ -102,9 +100,11 @@ You see `added`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
 
 ## 3. See what will be added
+
+To leave a part out, delete its name, here and in step 4.
 
 This changes nothing:
 
@@ -137,9 +137,8 @@ You see:
   ../template-draft/patches/security-policy.patch
   ../template-draft/patches/issue-forms.patch
   ```
-- To leave a part out, delete its name, here and in step 4.
 
-**Stop if you see `error`, or no lines at all.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -151,7 +150,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Only if you take `agents-file`, `changelog`, `contributing` or `security-policy`: some words only you know. This shows where they belong:
+Only with `agents-file`, `changelog`, `contributing` or `security-policy`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -159,11 +158,11 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Run the command again, until it prints nothing.
 
-Only if you take `agents-file`, but none of `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`, until you have tests.
+Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`, until you have tests.
 
-Only if you take `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
+Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only if you take `decisions` and `agents-file`: in `AGENTS.md`, add this row to the table under "Where new things go":
+Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row to the table under "Where new things go":
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
@@ -171,7 +170,7 @@ Only if you take `decisions` and `agents-file`: in `AGENTS.md`, add this row to 
 
 ## 6. Check the result
 
-Only if you take `first-test` or `example`: run the tests:
+Only with `first-test` or `example`: run the tests:
 
 ```shell
 npx vitest run
@@ -179,7 +178,7 @@ npx vitest run
 
 You see `passed`.
 
-Only if you take none of `first-test` and `example`: build it:
+Only without `first-test` and `example`: build it:
 
 ```shell
 npm run build
@@ -191,7 +190,7 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-Only if you do not take `gitignore`: add this at the end of `.git/info/exclude`, Git's private list:
+Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list:
 
 ```text
 node_modules/
@@ -223,9 +222,9 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - `already exists in index`: you did this step before.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet. Nothing was added.
-- `error` in step 4, although step 3 was fine: some files may be missing. Start over.
+- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
 - To start over, begin at step 1 with another name.
 
-To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). We run the commands every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

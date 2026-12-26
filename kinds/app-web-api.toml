@@ -1,26 +1,24 @@
 title = "Start a new app with a web page and an API"
-what = "You get an app that you put online as two parts: a web page in `web/`, made with Vite, React and TypeScript, and an API in `api/`, made with FastAPI and Python. An API is the program that other programs ask for data. Both are in one Git repository."
+what = "You get one Git repository for an app that you put online as two parts: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python)."
 choose = "An app that keeps running, and you put **two** parts online, each on its own: a web page and an API"
 ecosystem = "vite-fastapi"
-ticked = ["agents-file", "ci", "operations", "api-client"]
-listed = ["e2e", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+ticked = ["agents-file", "ci", "operations", "api-types", "gitignore"]
+after = ["e2e", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+later_title = "Add a third part later"
 later = """
-A third part, such as `worker/` or `mobile/`, goes beside `web/` and `api/`. Nothing moves.
+A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing moves.
 
-- Make its folder in the top folder, go into it, and run the starter of that part there. Leave out what makes a Git repository: you have one. With uv, write `uv init --no-workspace --author-from none`, which also keeps your e-mail address out of the files. Then copy `api/.gitignore`, if you have it, into the new folder.
-- Add its commands and places to `AGENTS.md`, with its folder.
-- Add its commands to `.github/workflows/check.yml`, each with `working-directory:` and the name of the folder, like those for `api`."""
+- In the top folder, run its starter for a new folder, but make no Git repository: you have one. With uv, `uv init --no-workspace --author-from none worker` also keeps your e-mail address out. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
+- Add its commands and places to `AGENTS.md`, and its commands to `.github/workflows/check.yml`, each with the name of the folder, like those of `api`."""
 
 [[components]]
 folder = "web"
 ecosystem = "vite"
 start = "web"
 ticked = ["first-test"]
-listed = ["env-example"]
 
 [[components]]
 folder = "api"
 ecosystem = "fastapi"
 start = "api"
-ticked = ["first-test", "gitignore", "env-example"]
-listed = []
+ticked = ["first-test", "env-example"]

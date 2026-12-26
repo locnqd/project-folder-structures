@@ -1,11 +1,11 @@
 # Everything that the pages need to know about Vite with React and npm. Only names of tools, no version numbers.
 name = "Vite with React"
-in = "vite-fastapi" # parts that speak of the whole project, such as "ci", have no page of their own for this
+in = "vite-fastapi" # parts that speak of the whole project, such as "ci", get no page for this alone. Delete the line when a kind needs one
 before = ["`npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download). Take the version marked LTS, the one with long-term support."]
 lock = "package-lock.json"
 trouble = [
     "`running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.",
-    "The web page starts with another address than the one on this page: another program uses that address. Open the one that you see.",
+    "The web page starts with another address: the usual one is taken. Open the one that you see.",
 ]
 
 [commands]
@@ -38,8 +38,9 @@ setup = ["- uses: actions/setup-node@v7", "  with:", "    node-version: lts/*"]
 run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWithNoTests", "npm run build"]
 
 [web]
+ignore_lacks = [".env", ".env.*", "!.env.example"] # what the .gitignore of the starter does not know
 start = [
-    { say = "The [official starter](https://vite.dev/guide/) of Vite writes the web page, with React and TypeScript:", run = "npx --yes create-vite@latest . --template react-ts --no-interactive", sees = "Done.", after = "It also names commands to run next. Do not run those. Go on here." },
-    { when = "tests", say = "install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", sees = "added" },
-    { when = "no tests", say = "install the packages:", run = "npm install", sees = "added" },
+    { say = "The [official starter](https://vite.dev/guide/) of Vite writes the web page into the new folder `web`, with React and TypeScript:", run = "npx --yes create-vite@latest <<folder>> --template react-ts --no-interactive", sees = "Done.", after = "Do not run the commands that it names." },
+    { say = "Install its packages:", run = "npm install", sees = "added" },
+    { when = "tests", say = "install Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", sees = "added" },
 ]

@@ -45,7 +45,7 @@ sees = "passed"
 [[steps]]
 say = "let Git show what changed:"
 run = "git status --short"
-after = "Run `git add` with each file name that these steps changed, as shown there, but no folder."
+after = "Run `git add` with each file that these steps made or changed, but no folder."
 alone = true
 
 [[steps]]
