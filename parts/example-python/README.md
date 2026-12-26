@@ -9,7 +9,7 @@ Starting from nothing? Use [Start a new package](../../kinds/package.md). The co
 
 - `git --version` shows a version number. This means that Git is installed.
 - `git status` shows no changes of yours that are not committed.
-- pytest as a development dependency.
+- Your project uses uv and pytest. If pytest is missing, run `uv add --dev pytest`.
 
 ## 1. Go to the top folder of your project
 
@@ -57,7 +57,7 @@ git apply ../template-draft/patches/example-python.patch
 
 ## 5. Add one line to `.gitignore`
 
-Your project has its own `.gitignore`, so you add this line yourself, at the end:
+Your project has its own `.gitignore`, so you add this line yourself, at the end. Create the file if you do not have it:
 
 ```text
 examples/output/
@@ -81,7 +81,13 @@ It ends without an error.
 
 ## If something goes wrong
 
-- `already exists in working directory`: you have a file with that name. Nothing was added. Compare the two files and take over what you need by hand.
+- `already exists in working directory`: you have a file with that name. Nothing was added. Your file stays as it is. To take the other files of this part, leave that file out, for example:
+
+  ```shell
+  git apply --exclude=examples/quickstart.py ../template-draft/patches/example-python.patch
+  ```
+
+  Then compare your file with the one in [`parts/example-python/files`](files) and take over by hand what you need.
 - `destination path '../template-draft' already exists`: you downloaded the parts before. Go on with step 3.
 
 ## Remove it again

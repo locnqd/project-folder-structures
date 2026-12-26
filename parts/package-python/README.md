@@ -9,7 +9,7 @@ Starting from nothing? Use [Start a new package](../../kinds/package.md). The co
 
 - `git --version` shows a version number. This means that Git is installed.
 - `git status` shows no changes of yours that are not committed.
-- A project made with `uv init --lib` or `uv init --package`.
+- Your project was made with `uv init --lib` or `uv init --package`, and uses pytest. If pytest is missing, run `uv add --dev pytest`.
 
 ## 1. Go to the top folder of your project
 
@@ -55,7 +55,15 @@ This prints nothing. That is normal.
 git apply ../template-draft/patches/package-python.patch
 ```
 
-## 5. Check the result
+## 5. Fill in the blanks
+
+This shows every blank. Replace each `FILL_ME_IN` with your own words, until the command prints nothing:
+
+```shell
+git grep --untracked FILL_ME_IN
+```
+
+## 6. Check the result
 
 ```shell
 git status --short -uall
@@ -73,7 +81,13 @@ It ends without an error.
 
 ## If something goes wrong
 
-- `already exists in working directory`: you have a file with that name. Nothing was added. Compare the two files and take over what you need by hand.
+- `already exists in working directory`: you have a file with that name. Nothing was added. Your file stays as it is. To take the other files of this part, leave that file out, for example:
+
+  ```shell
+  git apply --exclude=AGENTS.md ../template-draft/patches/package-python.patch
+  ```
+
+  Then compare your file with the one in [`parts/package-python/files`](files) and take over by hand what you need.
 - `destination path '../template-draft' already exists`: you downloaded the parts before. Go on with step 3.
 
 ## Remove it again

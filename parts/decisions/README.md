@@ -55,9 +55,19 @@ git apply ../template-draft/patches/decisions.patch
 
 ## 5. Add one line to `AGENTS.md`
 
-Your project has its own `AGENTS.md`, so you add this line yourself, to the table under "Where new things go":
+Your project has its own `AGENTS.md`, so you add this line yourself. If the file has a table under "Where new things go", add this row to it:
 
 ```text
+| A choice that somebody will question later | `docs/decisions/`, see its README |
+```
+
+If there is no such table, or no such file, add this at the end of the file. Create the file if you need to:
+
+```text
+## Where new things go
+
+| New thing | Goes in |
+|---|---|
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 
@@ -71,7 +81,13 @@ You see the files from step 3, each with `??` in front. `??` means new and not c
 
 ## If something goes wrong
 
-- `already exists in working directory`: you have a file with that name. Nothing was added. Compare the two files and take over what you need by hand.
+- `already exists in working directory`: you have a file with that name. Nothing was added. Your file stays as it is. To take the other files of this part, leave that file out, for example:
+
+  ```shell
+  git apply --exclude=docs/decisions/README.md ../template-draft/patches/decisions.patch
+  ```
+
+  Then compare your file with the one in [`parts/decisions/files`](files) and take over by hand what you need.
 - `destination path '../template-draft' already exists`: you downloaded the parts before. Go on with step 3.
 
 ## Remove it again

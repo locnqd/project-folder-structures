@@ -2,6 +2,6 @@ id = "ci-python"
 title = "Checks on GitHub, Python"
 what = "Runs the tests on GitHub for every pull request and every push to main."
 place = "root"
-needs = "A `uv.lock` file and pytest as a development dependency."
+needs = "Your project has the files `pyproject.toml` and `uv.lock`, and uses pytest. If `uv.lock` or pytest is missing, run `uv add --dev pytest`."
 check = "sh scripts/check.sh"
 shared = []

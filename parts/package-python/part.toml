@@ -2,6 +2,6 @@ id = "package-python"
 title = "Core of a Python package"
 what = "AGENTS.md with the commands and the place for new things, and a first test that runs."
 place = "package"
-needs = "A project made with `uv init --lib` or `uv init --package`."
+needs = "Your project was made with `uv init --lib` or `uv init --package`, and uses pytest. If pytest is missing, run `uv add --dev pytest`."
 check = "uv run pytest"
 shared = []

@@ -2,7 +2,7 @@ id = "example-python"
 title = "Runnable example, Python"
 what = "An example that a test runs, so that it cannot go stale."
 place = "package"
-needs = "pytest as a development dependency."
+needs = "Your project uses uv and pytest. If pytest is missing, run `uv add --dev pytest`."
 check = "uv run pytest tests/test_examples.py"
 
 [[shared]]

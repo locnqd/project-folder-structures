@@ -81,14 +81,27 @@ def page(part: str) -> bytes:
     step = 5
     for item in data["shared"]:
         lines += [f"## {step}. Add one line to `{item['file']}`", ""]
-        lines += [f"Your project has its own `{item['file']}`, so you add this line yourself" + (f", to the table under \"{item['under'].lstrip('# ')}\":" if item["under"] else ", at the end:"), "", "```text", item["add"], "```", ""]
+        if item["under"]:
+            lines += [
+                f"Your project has its own `{item['file']}`, so you add this line yourself. If the file has a table under \"{item['under']}\", add this row to it:", "",
+                "```text", item["add"], "```", "",
+                "If there is no such table, or no such file, add this at the end of the file. Create the file if you need to:", "",
+                "```text", f"## {item['under']}", "", *item["head"], item["add"], "```", "",
+            ]
+        else:
+            lines += [f"Your project has its own `{item['file']}`, so you add this line yourself, at the end. Create the file if you do not have it:", "", "```text", item["add"], "```", ""]
+        step += 1
+    if any("FILL_ME_IN" in path.read_text(encoding="utf-8") for path in folder.rglob("*.md")):
+        lines += [f"## {step}. Fill in the blanks", "", "This shows every blank. Replace each `FILL_ME_IN` with your own words, until the command prints nothing:", "", "```shell", "git grep --untracked FILL_ME_IN", "```", ""]
         step += 1
     lines += [f"## {step}. Check the result", "", "```shell", "git status --short -uall", "```", "", "You see the files from step 3, each with `??` in front. `??` means new and not committed yet.", ""]
     if data["check"]:
         lines += ["Then run:", "", "```shell", data["check"], "```", "", "It ends without an error.", ""]
     lines += [
         "## If something goes wrong", "",
-        "- `already exists in working directory`: you have a file with that name. Nothing was added. Compare the two files and take over what you need by hand.",
+        "- `already exists in working directory`: you have a file with that name. Nothing was added. Your file stays as it is. To take the other files of this part, leave that file out, for example:", "",
+        "  ```shell", f"  git apply --exclude={files[0]} {patch}", "  ```", "",
+        f"  Then compare your file with the one in [`parts/{part}/files`](files) and take over by hand what you need.",
         "- `destination path '../template-draft' already exists`: you downloaded the parts before. Go on with step 3.", "",
         "## Remove it again", "", "```shell", f"git apply --reverse {patch}", "```", "",
         "If you changed one of the files, this fails and removes nothing. Delete the files yourself. Their names are in " + f"`.parts/{part}.toml`.", "",

@@ -103,7 +103,13 @@ Some parts need a line in a file that your project already has. You add it yours
 
 ## 8. Fill in the blanks
 
-Open `AGENTS.md`. Replace each `FILL_ME_IN` with your own words.
+`AGENTS.md` has blanks that only you can fill. This shows them:
+
+```shell
+git grep --untracked FILL_ME_IN
+```
+
+Replace each `FILL_ME_IN` with your own words. Run the command again: it prints nothing when you are done.
 
 ## 9. Check the result
 
