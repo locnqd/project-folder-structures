@@ -43,8 +43,9 @@ run = "npx playwright test"
 sees = "passed"
 
 [[steps]]
-say = "choose the files for your next commit:"
-run = "git add package.json package-lock.json"
+say = "let Git show what changed:"
+run = "git status --short"
+after = "Run `git add` with each file name that these steps changed, as shown there, but no folder."
 alone = true
 
 [[steps]]

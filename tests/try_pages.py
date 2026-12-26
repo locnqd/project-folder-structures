@@ -477,9 +477,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         third_part(label, folder, other["later"])
     code, out = run("git ls-files", folder)
     for take in build.offered(components):
-        there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()}
-        if take not in chosen and "AGENTS.md" in there and not is_ours(folder / "AGENTS.md"):
-            there.remove("AGENTS.md")  # Next.js writes a file of that name
+        there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
     note(f"{label}: only a few files in the commit, and none forgotten", code == 0 and len(out.splitlines()) < 80 and clean(folder), out)
     note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv|\.next)/", out), out)
@@ -609,6 +607,8 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
         "checks and AGENTS.md without tests": (having("test_tool", "commands"), {}),
         "all but AGENTS.md": (every - having("commands"), {}),
     }
+    if len([part for part in components if part.start]) > 1:
+        found["all but .gitignore"] = (every - having("ignores"), {})
     tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
     programs = [part for part in components if part.start]
     for part in programs if len(programs) == 1 else []:
@@ -656,18 +656,22 @@ def try_choices(name: str, components: list[build.Component], tools: bool, sets:
             folder = (folder / item.run[3:]).resolve() if item.run.startswith("cd ") else folder
     run(f"git clone -q {build.SOURCE} {build.NEAR}", folder)
     exclude = folder / ".git" / "info" / "exclude"
-    exclude.write_text(exclude.read_text() + "node_modules/\n.venv/\n__pycache__/\n")
+    always = exclude.read_text() + "node_modules/\n.venv/\n__pycache__/\n"
+    exclude.write_text(always)
+    ignored = {take: "\n".join(path.read_text(encoding="utf-8") for path, _ in build.sources(*take.key).values()) for take in takes if build.PARTS[take.part].get("ignores")}
     commit(folder)
     base = set(run("git ls-files", folder)[1].splitlines())
     for key, chosen in sets.items():
         installed: set[Path] = set()
+        exclude.write_text(always + "\n".join(lines for take, lines in ignored.items() if take not in chosen))  # as the page says
         trouble, groups = [], {take.folder: [other for other in takes if other in chosen and other.folder == take.folder] for take in chosen}
         own = {(f"{take.folder}/" if take.folder else "") + file for take in chosen for file in [*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"]}
         applies = [f"{build.APPLY} {f'--directory={place} ' if place else ''}{' '.join(take.near for take in group)}" for place, group in groups.items()]
         for line in applies:
             code, out = run(line, folder)
             trouble += [out] if code else []
-        for take, item in [(take, item) for take in chosen for item in build.shared(take) if not item["under"] and f"{take.folder}/{item['file']}".lstrip("/") not in own]:
+        offered = {file for take in takes for file in files_of(take)}  # whoever declines a part does not write its files either
+        for take, item in [(take, item) for take in chosen for item in build.shared(take) if not item["under"] and f"{take.folder}/{item['file']}".lstrip("/") not in offered]:
             if not edit(build.Edit(item["file"], "", item["add"], replace=item["replace"]), folder / take.folder):
                 trouble.append(f"{item['file']} has no line {item['replace']}")
         for take in [take for take in takes if take in chosen]:  # what the page of the part installs
@@ -677,6 +681,10 @@ def try_choices(name: str, components: list[build.Component], tools: bool, sets:
                     installed.add(place)
                 code, out = run(item.run, place)
                 trouble += [f"{item.run}: {out}"] if code or item.sees not in out or (item.silent and out) else []
+                if item.run == "git status --short":
+                    named = [line[3:] for line in out.splitlines() if line[1] != " " and not line.endswith("/")]
+                    trouble += [] if {"package.json", "package-lock.json"} <= set(named) else [f"Git does not show what the installation changed: {out}"]
+                    trouble += [f"git add {file}: failed" for file in named if run(f"git add {file}", place)[0]]
                 place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
         lines = {(build.say(take, "check"), take.folder) for take in chosen if build.say(take, "check")}
         for take in chosen:
@@ -690,7 +698,7 @@ def try_choices(name: str, components: list[build.Component], tools: bool, sets:
         if any(build.PARTS[take.part].get("test_tool") for take in chosen) and len(steps) < 2:
             trouble.append("found no commands in the workflow")
         trouble += [": ".join(failed) for failed in [run_workflow(folder, steps)] if failed]
-        extra = {file for take in takes if take not in chosen for file in files_of(take)} & set(run("git ls-files", folder)[1].splitlines()) - base
+        extra = {file for take in takes if take not in chosen for file in files_of(take) if (folder / file).exists()} - base - (set() if is_ours(folder / "AGENTS.md") else {"AGENTS.md"})
         trouble += [f"not taken, but there: {extra}"] if extra else []
         if key == "all" and any(take.part == "api-client" for take in chosen):
             contract(label, folder, steps)

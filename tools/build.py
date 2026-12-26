@@ -614,10 +614,12 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             held = tuple(other for other in owner if set(item["add"].splitlines()) <= set(added(patches[other.key], (file + item["file"]).removeprefix(f"{other.folder}/"))))
             if item["replace"]:
                 edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], when=When(every=(take,))))
-            elif not item["under"]:
-                edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,), none=held)))
-            elif held:
+            elif held and item["under"]:
                 edits.append(Edit(file + item["file"], f"delete the row \"{item['add'].split('|')[1].strip()}\" from `{file}{item['file']}`.", drop=(item["add"],), when=When(every=held, none=(take,))))
+            elif held:  # it is in the file that another part brings. Whoever declines that part gets no such file: see "ignores"
+                continue
+            elif not item["under"]:
+                edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,))))
             elif owner:
                 edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, add this row to the table under \"{item['under']}\":", item["add"], item["under"], when=When(every=(take, *owner))))
         if say(take, "fit_new"):

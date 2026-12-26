@@ -137,11 +137,13 @@ npx orval
 
 You have a new file `src/api.ts`. Run this again after each change in `api/`. It knows the fields of an answer only if the path in the API says what it returns, as `api/health.py` does. Use Orval only for your own API: a description from a stranger can put a stranger's code into yours.
 
-Choose the files for your next commit:
+Let Git show what changed:
 
 ```shell
-git add package.json package-lock.json src/api.ts
+git status --short
 ```
+
+Run `git add` with each file name that these steps changed or made, as shown there, but no folder.
 
 Go back to the top folder:
 

@@ -119,11 +119,13 @@ npx playwright test
 
 You see `passed`.
 
-Choose the files for your next commit:
+Let Git show what changed:
 
 ```shell
-git add package.json package-lock.json
+git status --short
 ```
+
+Run `git add` with each file name that these steps changed, as shown there, but no folder.
 
 Go back to the top folder:
 

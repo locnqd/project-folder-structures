@@ -320,13 +320,6 @@ Only if you take `env-example` in `web`: add this at the end of `web/.gitignore`
 !.env.example
 ```
 
-Only if you take `env-example` in `api`, but not `gitignore` in `api`: add this at the end of `api/.gitignore`:
-
-```text
-.env
-!.env.example
-```
-
 Only if you take `api-client`: go into `web`:
 
 ```shell
