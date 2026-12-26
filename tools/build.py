@@ -384,7 +384,7 @@ CHOSEN = "git status --short --untracked-files=no"  # without the loose files of
 IGNORED = "- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command."
 OUTSIDE = "- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet."
 STOPS = "Stop if one does not show what the page says."
-ENDS = "If one does not show what the page says, stop this part, but still add others the user wants."
+ENDS = "If one does not show what the page says, stop this part, but add others the user wants."
 STOP = "**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong)."
 CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and later.")
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."

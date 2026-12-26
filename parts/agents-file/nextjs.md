@@ -7,7 +7,7 @@ It adds `AGENTS.md`. [Read the files first](../../patches/nextjs/agents-file.pat
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but still add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
