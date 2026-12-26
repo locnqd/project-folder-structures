@@ -5,9 +5,9 @@ One page for the person who runs your app: start, stop, read the logs, go back a
 
 It adds `docs/operations/run.md`. [Read the files first](../../patches/operations.patch): lines with `+` land in your project.
 
-No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but still add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -88,7 +88,7 @@ Next: commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/operations.patch) and copy what you miss.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
@@ -107,7 +107,7 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file. `docs/operations/run.md` may hold your own words, so it stays. To take it out too, run `git rm docs/operations/run.md`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 
 ## Several projects in one repository
 

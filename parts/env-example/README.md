@@ -5,9 +5,9 @@
 
 It adds `.env.example`. [Read the files first](../../patches/env-example.patch): lines with `+` land in your project.
 
-No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but still add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -112,7 +112,7 @@ Next: commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/env-example.patch) and copy what you miss.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
@@ -132,7 +132,7 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file. `.env.example` may hold your own words, so it stays. To take it out too, run `git rm .env.example`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 
 ## Several projects in one repository
 

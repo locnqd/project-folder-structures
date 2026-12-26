@@ -3,9 +3,9 @@
 
 You get a project whose code other people can install and import, or run as a command.
 
-Already have a project? Take single parts from the [list](../README.md#parts). The commands are the same in PowerShell, bash and zsh.
+Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the name of the project and the parts. Create, download and install nothing before the answer. Change nothing else in the commands, and skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
@@ -79,7 +79,7 @@ If it says `already exists`, write another name, such as `../template-draft-2`, 
 
 ## 3. See what will be added
 
-To leave a part out, delete its name, here and in step 4.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
 This changes nothing:
 
@@ -101,7 +101,7 @@ You see:
  create mode 100644 tests/test_examples.py
 ```
 
-- To take one more, open its page to see what it needs. Then put a space and its name at the end, here and in step 4:
+- To add one, open its page to see what it needs. Then put a space and its name at the end:
 
   ```text
   ../template-draft/patches/decisions.patch
@@ -190,4 +190,4 @@ git commit -m "Start the project"
 - `error` only in step 4: some files may be missing. Start over.
 - To start over, begin at step 1 with another name.
 
-To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

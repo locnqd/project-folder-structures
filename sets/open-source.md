@@ -9,9 +9,9 @@ It adds these parts:
 - [`security-policy`](../parts/security-policy/README.md): `SECURITY.md`
 - [`issue-forms`](../parts/issue-forms/README.md): `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml` and `.github/ISSUE_TEMPLATE/idea.yml`
 
-No project yet? [Start a new one](../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
+No project yet? [Start a new one](../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -99,7 +99,7 @@ Next: commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 5. Then open its page from the list above.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again

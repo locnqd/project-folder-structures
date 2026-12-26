@@ -382,7 +382,9 @@ START = "git status --short --untracked-files=all"
 SAVED = f"- `{START}` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first{{}}, but never `.env`."
 CHOSEN = "git status --short --untracked-files=no"  # without the loose files of the reader
 IGNORED = "- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command."
-OUTSIDE = "- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet."
+OUTSIDE = "- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet."
+STOPS = "Stop if one does not show what the page says."
+ENDS = "If one does not show what the page says, stop this part, but still add others the user wants."
 STOP = "**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong)."
 CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write another name, such as `{NEAR}-2`, here and later.")
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
@@ -468,7 +470,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     found.append(Section("remove", "Remove it again", [
         Do(f"{APPLY} --reverse{kept} {near}", "Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]].", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if len(own) > 1 else "", takes=tuple(takes)),
         Do(CHOSEN, after=f"You see `D`, for deleted, before each {'other ' if changed else ''}file.{stays}{gone} Then commit."),
-        "**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.",
+        "**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.",
     ], step=False))
     if alone:
         path = "packages/ui"
@@ -495,8 +497,8 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
         MADE.format("part.toml" if one else "the file in sets/ that ends in .toml"), f"# {title}", "", what, "",
         *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
           ["It adds these parts:", "", *[f"- [`{take.part}`]({up}{page_name(*take.key)}): {listing(own_files(patches[take.key]), 'and')}" for take in takes]]), "",
-        f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.", "",
-        "**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.", "",
+        f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.", "",
+        f"**Coding agents:** run these commands as they are. {ENDS if len(takes) == 1 else STOPS} Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.", "",
     ]
     note = [f"`.parts/{takes[0].part}.toml` is a note of what you took. You can delete it."] if one else []
     root = ["Several projects in one repository? Add this part once, at the top."] if one and PARTS[takes[0].part]["place"] == "root" else []
@@ -619,7 +621,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         own = {"takes": tuple(ticked), "more": tuple(listed)}
         look.append(Do(f"{APPLY} --check --summary {names}", where or "This changes nothing:", prints=preview(ticked, patches), **own))
         if listed:
-            look.append("\n".join(["- To take one more, open its page to see what it needs. Then put a space and its name at the end, here and in step [[add]]:", "", *[f"  {line}" for line in text(*[take.near for take in listed])[:-1]]]))
+            look.append("\n".join(["- To add one, open its page to see what it needs. Then put a space and its name at the end:", "", *[f"  {line}" for line in text(*[take.near for take in listed])[:-1]]]))
         add.append(Do(f"{APPLY} {names}", where, silent=True, **own))
     names = [(take.folder, name) for take in takes for name in own_files(patches[take.key])]
     if len(names) != len(set(names)):
@@ -661,7 +663,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     if takes:
         found += [
             Section("clone", "Download the parts next to your project", [CLONE]),
-            Section("look", "See what will be added", ["To leave a part out, delete its name, here and in step [[add]]." + (" Skip a command that has no name left." if several else ""), *look, STOP]),
+            Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else ""), *look, STOP]),
             Section("add", "Add the files", add),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]
@@ -712,9 +714,9 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
     before = list(dict.fromkeys(line for eco in ecos for line in ECOSYSTEMS[eco]["before"]))
     top = [
         MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
-        "Already have a project? Take single parts from the [list](../README.md#parts). The commands are the same in PowerShell, bash and zsh.", "",
+        "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",
         *([
-            "**Coding agents:** show the user the list below and ask for the name of the project and the parts. Create, download and install nothing before the answer. Change nothing else in the commands, and skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
+            "**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
             "## Choose your parts", "", f"The parts with a tick are in the commands below. No part is required. If you take none, skip steps {skip[0]} to {skip[-1]}.", "",
             *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed], " "), "",
             *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}): {PARTS[take.part]['title']}" for take in after], ""] if after else []),
@@ -722,7 +724,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
         "## Before you start", "", GIT, *[f"- {line}" for line in before], "",
     ]
     sections += [Section("later", data["later_title"], [data["later"].strip()], step=False)] if "later" in data else []
-    end = "To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. " if takes else ""
+    end = "To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. " if takes else ""
     return render(top, sections, [end + FREE.format("../"), ""])
 
 

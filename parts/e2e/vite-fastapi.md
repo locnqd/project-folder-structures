@@ -5,9 +5,9 @@ A test that starts the whole app, opens it in a real browser and looks for error
 
 It adds `web/e2e/start.e2e.ts` and `web/playwright.config.ts`. [Read the files first](../../patches/vite-fastapi/e2e.patch): lines with `+` land in your project.
 
-No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If one does not show what the page says, stop this part, but still add others the user wants. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -150,7 +150,7 @@ Next: commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=web/e2e/start.e2e.ts --exclude=.parts/e2e.toml ../template-draft/patches/vite-fastapi/e2e.patch
   ```
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
@@ -170,6 +170,6 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file. `web/playwright.config.ts` may hold your own words, so it stays. To take it out too, run `git rm web/playwright.config.ts`. If you added a row to `AGENTS.md`, take it out and run `git add AGENTS.md`. Then run `npm uninstall @playwright/test` where you installed it. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
 
 Several projects in one repository? Add this part once, at the top. `.parts/e2e.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

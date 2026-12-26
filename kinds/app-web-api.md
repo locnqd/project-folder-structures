@@ -3,9 +3,9 @@
 
 You get one Git repository for an app that you put online as two parts: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python).
 
-Already have a project? Take single parts from the [list](../README.md#parts). The commands are the same in PowerShell, bash and zsh.
+Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the name of the project and the parts. Create, download and install nothing before the answer. Change nothing else in the commands, and skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
@@ -124,7 +124,7 @@ If it says `already exists`, write another name, such as `../template-draft-2`, 
 
 ## 3. See what will be added
 
-To leave a part out, delete its name, here and in step 4. Skip a command that has no name left.
+**You choose the part names, the same here and in step 4.** Delete those you do not take. Skip a command that has no name left.
 
 For the top folder:
 
@@ -377,4 +377,4 @@ A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing mov
 - In the top folder, run its starter, but without a new Git repository. With uv, `uv init --no-workspace --author-from none worker` also leaves out your e-mail address. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
 - Add its commands to `AGENTS.md` and `.github/workflows/check.yml`, with its folder, like those of `api`.
 
-To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
