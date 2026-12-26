@@ -1,0 +1,36 @@
+name: try
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: try-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  place:
+    name: ${{ matrix.shell }}, autocrlf ${{ matrix.crlf }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, shell: powershell, crlf: "true" }
+          - { os: windows-latest, shell: powershell, crlf: "false" }
+          - { os: windows-latest, shell: pwsh, crlf: "true" }
+          - { os: windows-latest, shell: pwsh, crlf: "false" }
+          - { os: ubuntu-latest, shell: bash, crlf: "false" }
+          - { os: macos-latest, shell: zsh, crlf: "false" }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python tests/try_parts.py ${{ matrix.shell }} ${{ matrix.crlf }}
+      - if: matrix.os == 'ubuntu-latest'
+        run: python tools/build.py --check

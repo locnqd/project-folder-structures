@@ -7,5 +7,5 @@ check = ""
 
 [[shared]]
 file = "AGENTS.md"
-under = "## Where new things go"
+under = "Where new things go"
 add = "| A choice that somebody will question later | `docs/decisions/`, see its README |"
