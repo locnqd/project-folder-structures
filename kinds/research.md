@@ -13,7 +13,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 
 - [x] [`agents-file`](../parts/agents-file/research.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
 - [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from. Files: `README.md`, `findings.md`, `sources.md`.
-- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
+- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/user/README.md`.
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/dev/README.md`.
 - [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds. Files: `docs/product/README.md`.
@@ -118,6 +118,14 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
 
+Only with `research-notes` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| What the sources show, and how sure it is | `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+```
+
 Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
 
 Only with `docs-user` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
@@ -135,7 +143,7 @@ Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end 
 Only with `docs-product` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |
+| What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 ```
 
 Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":

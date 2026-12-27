@@ -7,7 +7,6 @@ A skill is a page of instructions that a coding agent opens when a task needs it
 ## What is in it
 | Skill | What it does |
 |---|---|
-| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text so that a new reader understands it the first time |
 
 ## Take one
 

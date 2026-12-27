@@ -183,7 +183,7 @@ Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end 
 Only with `docs-product` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |
+| What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 ```
 
 Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":

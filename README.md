@@ -46,14 +46,14 @@ Add one of these to a project that you already have:
 | [`e2e`](parts/e2e/README.md) | A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e. | `e2e/start.e2e.ts`<br>`playwright.config.ts`<br>`web/e2e/start.e2e.ts`<br>`web/playwright.config.ts` |
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` |
 | [`example`](parts/example/README.md) | A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. | `examples/quickstart.py`<br>`tests/test_examples.py`<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` |
-| [`first-skill`](parts/first-skill/README.md) | A small skill that works, as a pattern for yours: it rewrites a text in plain words. | `skills/plain-words/SKILL.md` |
 | [`first-test`](parts/first-test/README.md) | A small test that passes at once. It loads your code. | `conftest.py`<br>`tests/test_main.py`<br>`tests/page.test.tsx`<br>`vitest.config.mts`<br>`tests/test_package.py`<br>`tests/package.test.ts`<br>`src/App.test.tsx` |
 | [`gitignore`](parts/gitignore/README.md) | Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |
 | [`issue-forms`](parts/issue-forms/README.md) | Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. | `.github/ISSUE_TEMPLATE/bug.yml`<br>`.github/ISSUE_TEMPLATE/config.yml`<br>`.github/ISSUE_TEMPLATE/idea.yml` |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` |
 | [`research-notes`](parts/research-notes/README.md) | The question with the answer so far, what you found and how sure it is, and where it comes from. | `README.md`<br>`findings.md`<br>`sources.md` |
 | [`security-policy`](parts/security-policy/README.md) | `SECURITY.md` tells people how to report a security hole in private and what happens next. | `SECURITY.md` |
-| [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. | `.github/workflows/text.yml`<br>`tests/check-text.sh` |
+| [`skills-folder`](parts/skills-folder/README.md) | The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification). | `skills/README.md` |
+| [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. | `.github/workflows/text.yml`<br>`tests/check-text.sh` |
 <!-- end of parts -->
 
 Take several at once:

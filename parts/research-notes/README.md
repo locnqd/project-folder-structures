@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -60,7 +60,25 @@ git --git-dir=.git apply --index ../template-draft/patches/research-notes.patch
 
 This prints nothing.
 
-## 5. Fill in the blanks
+## 5. Add to `AGENTS.md`
+
+In `AGENTS.md`, add these rows at the end of the table under "Where new things go":
+
+```text
+| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| What the sources show, and how sure it is | `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+```
+
+No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
+
+Then run:
+
+```shell
+git add AGENTS.md
+```
+
+## 6. Fill in the blanks
 
 This shows where your own words belong:
 
@@ -76,13 +94,13 @@ Then choose your changes, without a file that you left out:
 git add README.md
 ```
 
-## 6. Check the result
+## 7. Check the result
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3.
+You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
 
 Commit only these files.
 
@@ -109,11 +127,15 @@ git --git-dir=.git apply --index --reverse --exclude=README.md ../template-draft
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
+Take the rows with `findings.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+
+Then:
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `README.md` may hold your own words, so it stays. To take it out too, run `git rm README.md`. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `README.md` may hold your own words, so it stays. To take it out too, run `git rm README.md`. If it stays, delete the lines under "Where it comes from", because those pages are gone, and run `git add README.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 

@@ -59,7 +59,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-In `README.md`, keep the row of `plain-words` only if you have that skill. Add a row for each skill of yours.
+In `README.md`, add a row for each skill, such as `| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text in plain words |`.
 
 This shows where your own words belong:
 

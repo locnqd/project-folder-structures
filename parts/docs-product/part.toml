@@ -10,4 +10,4 @@ exists = "Keep your own page. Copy only the headings that it lacks."
 [[shared]]
 file = "AGENTS.md"
 under = "Where new things go"
-add = "| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |"
+add = "| What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |"

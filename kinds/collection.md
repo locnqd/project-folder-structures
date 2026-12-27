@@ -13,8 +13,8 @@ The parts with a tick are in the commands below. No part is required. If you tak
 
 - [x] [`agents-file`](../parts/agents-file/collection.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
 - [x] [`collection-readme`](../parts/collection-readme/README.md): The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. Files: `README.md`.
-- [x] [`first-skill`](../parts/first-skill/README.md): A small skill that works, as a pattern for yours: it rewrites a text in plain words. Files: `skills/plain-words/SKILL.md`.
-- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
+- [x] [`skills-folder`](../parts/skills-folder/README.md): The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification). Files: `skills/README.md`.
+- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/user/README.md`.
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/dev/README.md`.
 - [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds. Files: `docs/product/README.md`.
@@ -72,7 +72,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/first-skill.patch ../template-draft/patches/text-check.patch
+git --git-dir=.git apply --index --check --summary ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/skills-folder.patch ../template-draft/patches/text-check.patch
 ```
 
 You see:
@@ -82,8 +82,8 @@ You see:
  create mode 100644 AGENTS.md
  create mode 100644 .parts/collection-readme.toml
  create mode 100644 README.md
- create mode 100644 .parts/first-skill.toml
- create mode 100644 skills/plain-words/SKILL.md
+ create mode 100644 .parts/skills-folder.toml
+ create mode 100644 skills/README.md
  create mode 100644 .github/workflows/text.yml
  create mode 100644 .parts/text-check.toml
  create mode 100644 tests/check-text.sh
@@ -104,7 +104,7 @@ You see:
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/first-skill.patch ../template-draft/patches/text-check.patch
+git --git-dir=.git apply --index ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/skills-folder.patch ../template-draft/patches/text-check.patch
 ```
 
 This prints nothing.
@@ -120,8 +120,6 @@ git grep FILL_ME_IN
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
-
-Only with `collection-readme`, but without `first-skill`: delete the row with `plain-words` from `README.md`.
 
 Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
 
@@ -140,7 +138,7 @@ Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end 
 Only with `docs-product` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |
+| What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 ```
 
 Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
@@ -193,6 +191,6 @@ git commit -m "Start the project"
 ## Share it later
 
 - When your collection is on GitHub, people with Node.js can take a skill with `npx skills add OWNER/REPOSITORY`. Put that line into your `README.md`. That runs [a tool by Vercel](https://github.com/vercel-labs/skills), which finds the folder `skills/`. Without it, they copy the folder of the skill.
-- You collect something else? Name the folder after it, such as `prompts/`, and leave out `first-skill`. The check still looks at the links.
+- You collect something else? Name the folder after it, such as `prompts/`, and leave out `skills-folder`. In `README.md` and `AGENTS.md`, change what is said about skills. The check still looks at the links.
 
 To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

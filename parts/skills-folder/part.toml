@@ -1,0 +1,8 @@
+id = "skills-folder"
+title = "Folder for skills"
+what = "The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification)."
+place = "package"
+needs = ""
+check = ""
+exists = "Keep your own page."
+shared = []

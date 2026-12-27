@@ -11,10 +11,10 @@ index 0000000..be8d4a4
 +]
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000..c1a022c
+index 0000000..27b6147
 --- /dev/null
 +++ b/README.md
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,17 @@
 +# FILL_ME_IN (the name of this collection)
 +
 +FILL_ME_IN (one sentence that says what this collection holds and for whom)
@@ -24,7 +24,6 @@ index 0000000..c1a022c
 +## What is in it
 +| Skill | What it does |
 +|---|---|
-+| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text so that a new reader understands it the first time |
 +
 +## Take one
 +
