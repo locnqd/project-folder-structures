@@ -45,6 +45,16 @@ class Pages(unittest.TestCase):
         self.well_formed(text)
         self.assertNotIn("apply", text)
 
+    def test_a_kind_without_a_program(self):
+        """Git alone is enough, and no command is there for a tool of a language."""
+        for name in ("research", "collection"):
+            [[_, components]] = build.pages_of(name).items()
+            lines = [item.run for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Do)]
+            self.assertIn("git init", lines)
+            self.assertEqual({line.split(" ")[0] for line in lines}, {"git", "mkdir", "cd"}, name)
+            self.assertIn("stop after step 1:", build.kind_page(name, components, PATCHES).decode())
+        self.assertNotIn("research", build.ecosystems_of("ci"))
+
     def test_a_kind_of_two_programs(self):
         text = page({"ticked": ["decisions"], "components": [
             {"ecosystem": "typescript", "start": "trial", "folder": "web", "ticked": ["agents-file", "first-test"], "listed": []},

@@ -1,0 +1,17 @@
+name: text
+on:
+  pull_request:
+  push:
+    branches: [main, master] # your main branch, if it has another name
+permissions:
+  contents: read
+jobs:
+  text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: hashFiles('tests/check-text.sh') != ''
+        run: sh tests/check-text.sh

@@ -5,8 +5,10 @@ One page that tells coding agents and new people your commands and where new thi
 
 Choose what you use:
 
+- [Collection of skills, only text](collection.md)
 - [Next.js](nextjs.md)
 - [Python](python.md)
+- [Research, only text](research.md)
 - [TypeScript](typescript.md)
 - [Vite and FastAPI](vite-fastapi.md)
 

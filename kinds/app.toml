@@ -3,4 +3,4 @@ what = "You get an app that keeps running and that you put online as one part: t
 choose = "An app that keeps running, and you put **one** part online"
 ticked = ["agents-file", "first-test", "ci", "env-example", "operations"]
 listed = ["code-folders"]
-after = ["e2e", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+after = ["e2e", "docs-user", "docs-dev", "docs-product", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]

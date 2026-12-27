@@ -1,0 +1,32 @@
+diff --git a/.parts/docs-map.toml b/.parts/docs-map.toml
+new file mode 100644
+index 0000000..91b2c49
+--- /dev/null
++++ b/.parts/docs-map.toml
+@@ -0,0 +1,5 @@
++part = "docs-map"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "docs/README.md",
++]
+diff --git a/docs/README.md b/docs/README.md
+new file mode 100644
+index 0000000..f83c0da
+--- /dev/null
++++ b/docs/README.md
+@@ -0,0 +1,15 @@
++# Documentation
++
++Who reads the page decides its folder:
++
++| The reader | Folder |
++|---|---|
++| Uses the project | `user/` |
++| Changes the project, as a person or an agent | `dev/` |
++| Decides what the project does next | `product/` |
++| Asks why something was decided | `decisions/` |
++| Keeps the app running | `operations/` |
++
++A folder is missing? Create it with its first page. If a folder has a `README.md` or `run.md`, read it first.
++
++Write each fact on one page, and link to it from the others.

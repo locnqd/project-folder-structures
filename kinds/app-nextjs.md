@@ -21,6 +21,9 @@ The parts with a tick are in the commands below. No part is required. If you tak
 After step 7 you can add these, each from its own page:
 
 - [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser
+- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
+- [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
@@ -156,6 +159,12 @@ Only with `env-example`: add this at the end of `.gitignore`:
 
 ```text
 !.env.example
+```
+
+Only with `operations` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
 ```
 
 Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":

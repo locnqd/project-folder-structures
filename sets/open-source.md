@@ -68,6 +68,8 @@ You see:
  create mode 100644 .parts/issue-forms.toml
 ```
 
+No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below.
+
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
@@ -88,7 +90,7 @@ git grep FILL_ME_IN -- CONTRIBUTING.md SECURITY.md
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Then choose your changes for the next commit:
+Then choose your changes, without a file that you left out:
 
 ```shell
 git add CONTRIBUTING.md SECURITY.md

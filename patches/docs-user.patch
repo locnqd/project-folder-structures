@@ -1,0 +1,27 @@
+diff --git a/.parts/docs-user.toml b/.parts/docs-user.toml
+new file mode 100644
+index 0000000..462e838
+--- /dev/null
++++ b/.parts/docs-user.toml
+@@ -0,0 +1,5 @@
++part = "docs-user"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "docs/user/README.md",
++]
+diff --git a/docs/user/README.md b/docs/user/README.md
+new file mode 100644
+index 0000000..0e07583
+--- /dev/null
++++ b/docs/user/README.md
+@@ -0,0 +1,10 @@
++# Pages for people who use this project
++
++| The reader wants to | The page goes in |
++|---|---|
++| Learn it step by step | `tutorials/`, such as `tutorials/first-report.md` |
++| Do one task | `how-to/`, such as `how-to/change-password.md` |
++| Look something up | `reference/`, such as `reference/settings.md` |
++| Understand why it is so | `explanation/`, such as `explanation/two-accounts.md` |
++
++One page does one of these jobs. Name it after what the reader looks for, in small letters with hyphens. Create a folder when its first page comes.

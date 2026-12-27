@@ -4,4 +4,9 @@ what = "One page for the person who runs your app: start, stop, read the logs, g
 place = "package"
 needs = "You have an app that somebody keeps running, such as a website or a service."
 check = ""
-shared = []
+named = "docs/operations/"
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| How to run the app, failures and outages | `docs/operations/`, see `run.md` |"

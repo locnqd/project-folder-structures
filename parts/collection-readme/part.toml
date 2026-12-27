@@ -1,0 +1,10 @@
+id = "collection-readme"
+title = "Front page of a collection"
+what = "The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one."
+place = "root"
+needs = ""
+check = ""
+fit = "add a row for each skill, such as `| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text in plain words |`."
+fit_file = "README.md"
+exists = "Keep your own `README.md`, and leave this part out. Copy only what yours lacks."
+shared = []

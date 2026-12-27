@@ -23,6 +23,9 @@ The parts with a tick are in the commands below. No part is required. If you tak
 After step 7 you can add these, each from its own page:
 
 - [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser
+- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
+- [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
@@ -261,6 +264,12 @@ Only with `agents-file`, but without `first-test` in `api`: delete the two rows 
 Only with `agents-file`, but without `api-types`: delete the two rows with `web/api-types` from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
+
+Only with `operations` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+```
 
 Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
 
