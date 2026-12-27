@@ -24,6 +24,7 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import combinations
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -487,6 +488,67 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
             leave_out(f"{label} in {folder or 'the top folder'}", take, item, remove, own_project(home / f"leave-{key}"), own, folder)
     if "many" in steps:
         in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
+
+
+class Raw(BaseHTTPRequestHandler):
+    """Gives out single files of the commit under test, as GitHub does for `main`. Below /cut/ it breaks off between two files of a patch."""
+
+    def do_GET(self) -> None:
+        cut, name = self.path.startswith("/cut/"), self.path.removeprefix("/cut").lstrip("/")
+        found = subprocess.run(["git", "cat-file", "blob", f"HEAD:{name}"], cwd=ROOT, capture_output=True)
+        self.send_response(404 if found.returncode else 200)
+        self.send_header("Content-Length", str(len(found.stdout)))
+        self.end_headers()
+        self.wfile.write(found.stdout[: found.stdout.index(b"diff --git", 1)] if cut else found.stdout)
+
+    def log_message(self, *_: object) -> None:
+        pass
+
+
+def try_only() -> None:
+    """Take each part without the collection: one file, as its page says, which then serves for all later commands."""
+    with ThreadingHTTPServer(("127.0.0.1", 0), Raw) as server:  # any free port
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            for part, eco in PATCHES:
+                only_part(build.Take(part, eco), f"http://127.0.0.1:{server.server_port}")
+        finally:
+            server.shutdown()
+
+
+def only_part(take: build.Take, address: str) -> None:
+    label = f"only {take} {take.eco or ''}".strip()
+    home = new_folder(label)
+    repo, steps = own_project(home / "project"), by_key(build.part_sections([take], PATCHES))
+    [get] = steps["only"]
+    file, said = build.single(*take.key), f"{get.say} {get.after}"
+    note(f"{label}: the page says what the command replaces, and what to write later", f"If you have `{file}` already, write another name" in said and f"write `{file}` instead of `{take.near}`" in said)
+    line = get.run.replace(build.RAW, address)
+    if SHELL == "powershell" and "In Windows PowerShell, write `curl.exe`" in said:
+        code, out = run(line, repo)
+        note(f"{label}: without that change, Windows PowerShell shows an error and writes nothing", code != 0 and out != "" and not (repo / file).exists(), out)
+        line = line.replace("curl ", "curl.exe ", 1)
+    for what, bad in {"missing": line.replace("/patches/", "/none/"), "cut off": line.replace(address, f"{address}/cut")}.items():
+        code, out = run(bad, repo)
+        note(f"{label}: a download that is {what} ends with an error, and the project is as it was", code != 0 and "curl:" in out and not names(repo) and may_start(repo), out)
+    note(f"{label}: {line}", run(line, repo) == (0, ""))  # it also replaces what the broken one has left
+    here = lambda item: item._replace(run=item.run.replace(take.near, file))  # noqa: E731
+    [look, *_], [add] = steps["look"], steps["add"]
+    follow(label, here(look), repo, {take})
+    follow(label, here(add), repo, {take})
+    wanted = {*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"}
+    note(f"{label}: all files are there, and nothing of the collection", names(repo) == wanted and {path.name for path in home.iterdir()} == {"project", Path(file).name}, str(names(repo)))
+    commit(repo)
+    remove = [item for item in steps["remove"] if isinstance(item, build.Do)][0]
+    follow(label, here(remove), repo, {take})
+    kept = set(re.findall(r"--exclude=(\S+)", remove.run))
+    left = set(run("git ls-files", repo)[1].splitlines()) & wanted
+    note(f"{label}: the same file removes the part", left == kept, str(left))
+    for item in [item for item in steps.get("many", []) if isinstance(item, build.Do)]:
+        repo, folder = own_project(home / "several"), build.inside(take.eco)
+        out_of = set(re.findall(r"--exclude=(\S+)", item.run))
+        follow(label, here(item), repo, {take})
+        note(f"{label}: the example for {folder}/ works with it too", names(repo) == {f"{folder}/{name}" for name in wanted} - out_of, str(names(repo)))
 
 
 def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> None:
@@ -1209,7 +1271,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

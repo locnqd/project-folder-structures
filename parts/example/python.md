@@ -34,6 +34,16 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+## Only this part?
+
+Then download this one file instead of the folder. In Windows PowerShell, write `curl.exe` instead of `curl`. If you have `../template-draft-python-example.patch` already, write another name, because this command replaces it:
+
+```shell
+curl -fsSL -o ../template-draft-python-example.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/python/example.patch
+```
+
+This prints nothing. If you see an error, repeat the command before you go on. In all later commands, write `../template-draft-python-example.patch` instead of `../template-draft/patches/python/example.patch`. Keep the file: you need it to remove this part.
+
 ## 3. See what will be added
 
 This changes nothing:

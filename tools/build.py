@@ -17,6 +17,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://github.com/nguyenquocduyloc/template-draft"
+RAW = f"{SOURCE.replace('github.com', 'raw.githubusercontent.com')}/main"  # single files
 NEAR = "../template-draft"  # where a reader has the collection, seen from the project
 APPLY = "git --git-dir=.git apply --index"  # both options together make Git stop outside the top folder
 RUNS = f"{SOURCE}/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess"
@@ -158,6 +159,11 @@ def ecosystems_of(part: str) -> list[str | None]:
 
 def patch_name(part: str, eco: str | None) -> str:
     return f"patches/{eco}/{part}.patch" if eco else f"patches/{part}.patch"
+
+
+def single(part: str, eco: str | None) -> str:
+    """Where a reader puts the patch who downloads only that. The names of two languages differ, so both fit side by side."""
+    return "-".join([NEAR, *filter(None, [eco]), f"{part}.patch"])
 
 
 def check_tracked() -> None:
@@ -426,6 +432,15 @@ CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, wr
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
+def only_this(take: Take) -> Section:
+    """One file instead of the collection. Not in a pipe: a download that breaks off could then place a part of the files."""
+    file = single(*take.key)
+    return Section("only", "Only this part?", [
+        Do(f"curl -fsSL -o {file} {RAW}/{patch_name(*take.key)}", f"Then download this one file instead of the folder. In Windows PowerShell, write `curl.exe` instead of `curl`. If you have `{file}` already, write another name, because this command replaces it:", silent=True,
+           after=f"If you see an error, repeat the command before you go on. In all later commands, write `{file}` instead of `{take.near}`. Keep the file: you need it to remove this part."),
+    ], step=False)
+
+
 def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     """How to add one part to a project, or several at once."""
     one = takes[0] if len(takes) == 1 else None
@@ -457,6 +472,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             Do("git rev-parse --show-prefix", "Open a terminal, the window where you type commands. Go to your project and run:", after="You see an empty line. If not, go to the folder above and repeat."),
         ]),
         Section("clone", "Download the parts next to your project", [CLONE]),
+        *([only_this(one)] if one else []),
         Section("look", "See what will be added", [
             Do(f"{APPLY} --check --summary {near}", "This changes nothing:", prints=preview(takes, patches), takes=tuple(takes)),
             f"{STOP} If a folder of yours is a link, the files land where it leads.",
