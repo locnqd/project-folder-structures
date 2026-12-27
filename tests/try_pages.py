@@ -388,9 +388,9 @@ def try_text() -> None:
     pages = {
         "docs/a.md": ["[b](b.md) [b](./b.md#part 'title') [up](../README.md) [folder](../docs/) [web](https://example.invalid/x.md) [here](#part) [mail](mailto:a@example.invalid) [site](/x.md) [forge](../../issues/x.md)"],
         "docs/b.md": ["`[no](x.md)` ``[no](`x.md)``", "```", "[no](x.md)", "```", "- ~~~~", "  ~~~", "  [no](x.md)", "  ~~~~", "", "> ```", "> [no](x.md)", "> ```", "", "Text:", "", "    [no](x.md)", "", "<!-- [no](x.md) -->", "<!--", "[no](x.md)", "-->", "[Note]: This is not a link.", "Write \\[no](x.md), (0, 1](2, 3) and f[0](1)."],
-        "README.md": ["[space](a%20b/c.md) [![b](docs/b.md)](docs/b.md) ![b][b]", "", "[b]: docs/b.md", "[a: b]: https://example.invalid/x.md", "[^1]: note.md"],
+        "README.md": ["[space](a%20b/c.md) [![b](docs/b.md)](docs/b.md) ![b][b]", "", "[b]: docs/b.md", "[a: b]: https://example.invalid/x.md", "[c]: <https://example.invalid/x.md>", "[d]: <docs/b.md>", "<pre>", "[no](x.md)", "</pre>", "[^1]: note.md"],
         "a b/c.md": ["text"],
-        "skills/good/SKILL.md": ["---", "name: good", "description: >", "  Says: this.", "---"],
+        "skills/good/SKILL.md": ["---", "name: good # as the folder", "description: >", "  Says: this.", "---"],
         "skills/below/SKILL.md": ["---", "name: below", "description:", "  Says this.", "---"],
         "skills/first/SKILL.md": ["---", "description: >-", "  Says this.", "  And: that.", "name: first", "---"],
         "skills/quoted/SKILL.md": ["---", "description: 'Says: this.'", 'name: "quoted"', "---"],
@@ -399,11 +399,14 @@ def try_text() -> None:
         "docs/c.md": (["fine", "[c](missing.md)"], "docs/c.md:2: the link missing.md"),
         "docs/d.md": (["[case](B.md)"], "docs/d.md:1: the link B.md"),
         "docs/e.md": (["```", "x", "```", "![e][e]", "[e]: e.png"], "docs/e.md:5: the link e.png"),
+        "docs/k.md": (["[k]: <k.md/x.png>"], "docs/k.md:1: the link k.md/x.png"),
         "docs/f.md": (["- [good](b.md) and [f](f%20f.md 'title')"], "docs/f.md:1: the link f%20f.md"),
         "docs/g.md": (["[![good](b.md)](../g.md)"], "docs/g.md:1: the link ../g.md"),
         "docs/H.MD": (["[h](h.png)"], "docs/H.MD:1: the link h.png"),
         "skills/other/SKILL.md": (["---", "name: another", "description: Text.", "---"], "skills/other/SKILL.md:1: the name another"),
         "skills/empty/SKILL.md": (["---", "name: empty", "description:", "---"], "skills/empty/SKILL.md:1: the description is missing"),
+        "skills/comment/SKILL.md": (["---", "name: comment", "description: # later", "---"], "skills/comment/SKILL.md:1: the description is missing"),
+        "skills/twowords/SKILL.md": (["---", "name: two words", "description: Text.", "---"], "skills/twowords/SKILL.md:1: the name must have"),
         "skills/colon/SKILL.md": (["---", "name: colon", "description: Use when: always", "---"], "skills/colon/SKILL.md:3: put the description in quotes"),
         "skills/absent/SKILL.md": (["---", "description:", "name: absent", "---"], "skills/absent/SKILL.md:1: the description is missing"),
         "skills/none/SKILL.md": (["# No first lines"], "skills/none/SKILL.md:1: a skill begins with"),
@@ -491,6 +494,36 @@ def try_folders() -> None:
         wrong += [out] if code or "Nothing is wrong" not in out else []
         note(f"folders, {'all at once' if len(some) > 1 else f'only {some[0]}'}: AGENTS.md right, no dead link", not wrong, str(wrong))
         run("git reset -q --hard", repo)
+
+
+def try_notes() -> None:
+    """AGENTS.md of research names only pages that are there, and a README.md that stays leads to none that are gone."""
+    repo = own_project(new_folder("notes") / "project")
+    agents, notes, check = build.Take("agents-file", "research"), build.Take("research-notes", None), build.Take("text-check", None)
+    row, words = build.shared(notes)[0], '"Where it comes from"'
+    run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
+    run("git rm -q README.md", repo)
+
+    def right(name: str) -> None:
+        fill_blanks(repo)
+        run("git add --all", repo)
+        code, out = run(build.say(check, "check"), repo)
+        lost = [page for page in re.findall(r"`([a-z]+\.md)`", (repo / "AGENTS.md").read_text(encoding="utf-8")) if not (repo / page).exists()]
+        note(f"research, {name}: no dead link, and AGENTS.md names no page that is not there", code == 0 and not lost, f"{lost} {out}")
+
+    code, out = run(f"{build.APPLY} {agents.near} {check.near}", repo)
+    note("research without its notes can be added", code == 0, out)
+    right("without its notes")
+    code, out = run(f"{build.APPLY} {notes.near}", repo)
+    note("research, its notes can be added", code == 0 and edit(build.Edit("AGENTS.md", "", row["add"], row["under"]), repo), out)
+    right("with its notes")
+    run('git commit -qm "Add notes"', repo)
+    code, out = run(f"{build.APPLY} --reverse --exclude=README.md {notes.near}", repo)
+    page, front = repo / "AGENTS.md", repo / "README.md"
+    page.write_text("".join(line for line in page.read_text(encoding="utf-8").splitlines(keepends=True) if "findings.md" not in line), encoding="utf-8")
+    front.write_text(front.read_text(encoding="utf-8").partition("## Where it comes from")[0], encoding="utf-8")
+    note("research, its notes can be removed, and the page says what to delete from README.md", code == 0 and words in build.say(notes, "gone"), out)
+    right("its notes removed, README.md kept")
 
 
 def try_ignored() -> None:
@@ -1361,7 +1394,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,), (try_docs,), (try_folders,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,), (try_docs,), (try_folders,), (try_notes,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco, build.PARTS[part].get("into", ""))]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

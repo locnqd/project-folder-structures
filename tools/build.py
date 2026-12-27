@@ -719,10 +719,10 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                     where = f"at the end of the table under \"{item['under']}\":"
                     same = next((number for number, edit in enumerate(edits) if isinstance(edit, Edit) and (edit.file, edit.under) == (file + item["file"], item["under"])), None)
                     if same is None:
-                        edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, add this row {where}", item["add"], item["under"], when=When(every=(take, other))))
+                        edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, add {'these rows' if len(item['add'].strip().splitlines()) > 1 else 'this row'} {where}", item["add"], item["under"], when=When(every=(take, other))))
                     else:  # one step for all rows of a table
                         old = edits[same]
-                        edits[same] = old._replace(say=f"in `{old.file}`, add the rows for the parts that you took {where}", add=f"{old.add}\n{item['add']}", when=When(every=(other,), some=(*old.when.some, *[one for one in old.when.every if one != other], take)))
+                        edits[same] = old._replace(say=f"in `{old.file}`, add the rows for the parts that you took {where}", add=f"{old.add.strip()}\n{item['add'].strip()}", when=When(every=(other,), some=(*old.when.some, *[one for one in old.when.every if one != other], take)))
         if say(take, "fit_new"):
             edits.append(f"{When(every=(take,))}{say(take, 'fit_new')}")
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []

@@ -9,4 +9,4 @@ components = []
 later_title = "Share it later"
 later = """
 - When your collection is on GitHub, people with Node.js can take a skill with `npx skills add OWNER/REPOSITORY`. Put that line into your `README.md`. That runs [a tool by Vercel](https://github.com/vercel-labs/skills), which finds the folder `skills/`. Without it, they copy the folder of the skill.
-- You collect something else? Name the folder after it, such as `prompts/`, and leave out `skills-folder`. The check still looks at the links."""
+- You collect something else? Name the folder after it, such as `prompts/`, and leave out `skills-folder`. In `README.md` and `AGENTS.md`, change what is said about skills. The check still looks at the links."""

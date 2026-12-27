@@ -59,7 +59,7 @@ Add one of these to a project that you already have:
 | [`research-notes`](parts/research-notes/README.md) | The question with the answer so far, what you found and how sure it is, and where it comes from. | `README.md`<br>`findings.md`<br>`sources.md` |
 | [`security-policy`](parts/security-policy/README.md) | `SECURITY.md` tells people how to report a security hole in private and what happens next. | `SECURITY.md` |
 | [`skills-folder`](parts/skills-folder/README.md) | The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification). | `skills/README.md` |
-| [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. | `.github/workflows/text.yml`<br>`tests/check-text.sh` |
+| [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. | `.github/workflows/text.yml`<br>`tests/check-text.sh` |
 <!-- end of parts -->
 
 Take several at once:

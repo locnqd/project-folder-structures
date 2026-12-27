@@ -1,7 +1,7 @@
 # This looks into the Markdown files of this repository. It finds:
 # - links that lead to no file in Git
 # - skills (files named SKILL.md) that agents cannot load: the name is not that of the folder, or the description is missing
-# It does not look at web addresses, at links that begin with "/", at the heading after a "#", at lines that begin with four spaces, or at examples of code.
+# It does not look at web addresses, at links that begin with "/", at the heading after a "#", at lines that begin with four spaces, or at examples in code, `<pre>` or a comment.
 # To switch it off, delete this file. GitHub then skips it. If AGENTS.md has a row with its name, delete that too.
 # Nothing is installed: Git needs sh and awk itself, and brings them along on Windows.
 # On Windows, the lines of this file may end in a way that sh cannot read. The next line repairs that:
@@ -43,11 +43,11 @@ function check_page(    line, mark, fence, comment, start, link) {
       continue
     }
     if (fence) continue
-    if (line ~ /<!--/) comment = 1
-    if (comment) { if (line ~ /-->/) comment = 0; continue }
+    if (line ~ /<!--|<pre/) comment = 1
+    if (comment) { if (line ~ /-->|<\/pre>/) comment = 0; continue }
     gsub(/`[^`]+`/, "", line)
     if (line ~ /^(    |\t)|`|\\/) continue
-    if (line ~ /^ *\[[^]^][^]]*\]: +[^ ]+ *$/) { sub(/^ *\[[^]]*\]: +/, "", line); sub(/ *$/, "", line); check_link(line) }
+    if (line ~ /^ *\[[^]^][^]]*\]: +[^ ]+ *$/) { sub(/^ *\[[^]]*\]: +/, "", line); gsub(/^<|>? *$/, "", line); check_link(line) }
     else while (match(line, /\[[^][]*\]\([^][ ()<>{}$]+( +("[^"]*"|\047[^\047]*\047))?\)/)) {
       start = RSTART
       link = substr(line, start, RLENGTH)
@@ -65,6 +65,7 @@ function check_skill(    line, folder, name, about, ended) {
   while (!ended && (getline line < file) > 0) {
     sub(/\r$/, "", line)
     if (++number == 1 && line != "---") break
+    if (line ~ /^(name|description):/) sub(/[ \t]+#.*/, "", line)  # a comment
     if (line ~ /^description:/) {
       about = substr(line, 13)
       if (about ~ /^[ \t]*[^"\047|> \t].*: /) wrong("put the description in quotes, because it has a colon")
@@ -75,7 +76,7 @@ function check_skill(    line, folder, name, about, ended) {
       }
       gsub(/["\047 \t]/, "", about)
     }
-    if (line ~ /^name:/) { name = substr(line, 6); gsub(/["\047 \t]/, "", name) }
+    if (line ~ /^name:/) { name = substr(line, 6); gsub(/^["\047 \t]+|["\047 \t]+$/, "", name) }
     if (number > 1 && line == "---") ended = 1
   }
   close(file)

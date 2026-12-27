@@ -173,7 +173,7 @@ Only with `agents-file`: in `AGENTS.md`, add the rows for the parts that you too
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
-| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |
+| What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 

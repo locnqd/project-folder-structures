@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `text-check` to your project
 
-Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change.
+Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch.
 
 It adds `.github/workflows/text.yml` and `tests/check-text.sh`. [Read the files first](../../patches/text-check.patch): lines with `+` land in your project.
 
