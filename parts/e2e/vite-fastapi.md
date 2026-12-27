@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` and `web/package.json` if they have `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md`, `web/package.json` and `web/package-lock.json` if they have `??`, but never `.env`.
 - If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
 
 ## 1. Go to the top folder of your project
@@ -35,10 +35,18 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/vite-fastapi/e2e.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/e2e.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/e2e.patch
 ```
 
 You see:
@@ -49,7 +57,7 @@ You see:
  create mode 100644 web/playwright.config.ts
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -100,7 +108,7 @@ Install [Playwright](https://playwright.dev), the tool that runs a browser:
 npm install --save-dev @playwright/test
 ```
 
-You see `added`.
+It ends without an error.
 
 Download the browser:
 
@@ -143,6 +151,7 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already have such a test, so you do not need this part.
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.

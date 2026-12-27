@@ -9,5 +9,5 @@ test = "FILL_ME_IN (the command that runs all tests)"
 build = "FILL_ME_IN (the command that builds it)"
 
 [places]
-code = "`FILL_ME_IN (the folder for code)`"
-tests = "`FILL_ME_IN (the folder for tests)`"
+code = "FILL_ME_IN (the folder or folders for code)"
+tests = "FILL_ME_IN (the folder or folders for tests)"

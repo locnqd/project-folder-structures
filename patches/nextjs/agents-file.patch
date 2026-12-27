@@ -12,7 +12,7 @@ index 0000000..fa8eb21
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..61fd77f
+index 0000000..e4c22d8
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,20 @@
@@ -35,4 +35,4 @@ index 0000000..61fd77f
 +| Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own |
 +| Test | `tests/NAME.test.tsx` |
 +
-+Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.
++Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

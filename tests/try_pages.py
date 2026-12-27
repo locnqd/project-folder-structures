@@ -21,6 +21,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
@@ -423,17 +424,19 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     sections = build.part_sections(takes, PATCHES)
     same_commands(label, path, sections)
     steps, chosen = by_key(sections), set(takes)
-    [look, _], [add] = steps["look"], steps["add"]
+    if "add" not in steps:
+        try_by_hand(label, sections, takes[0])
+        return
+    [fits, look, _], [add] = steps["look"], steps["add"]
     own = sorted(name for take in takes for name in build.own_files(PATCHES[take.key]))
-    wanted = {*own, *[f".parts/{take.part}.toml" for take in takes]}
-    own = own or sorted(wanted)  # a part without files: its note is all that Git adds
+    wanted = {*own, *[f".parts/{take.part}.toml" for take in takes if PATCHES[take.key]]}
     home = new_folder(f"part {label}")
     repo = own_project(home / "project")
     before = names(repo)
     note(f"{label}: starts from saved work, and a loose file may stay", f"`{build.START}`" in steps["before"][1] and may_start(repo))
     page = (ROOT / path).read_text(encoding="utf-8")
     note(f"{label}: tells nobody to commit a .env", "but never `.env`." in steps["before"][1] and "this page names" not in page)
-    edited = {item.file for section in sections for item in section.items if isinstance(item, build.Edit) and section.key.startswith("shared")}
+    edited = {item.file for section in sections for item in section.items if isinstance(item, build.Edit) and (section.key.startswith("shared") or item.add)}
     note(f"{label}: names each file of the reader that it changes", all(f"`{file}`" in steps["before"][1] for file in edited))
 
     for section in sections[1:]:
@@ -443,9 +446,9 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
             note(f"{label}: nothing written before step {section.title}", names(repo) == before)
             for folder in ("inside", "docs", ".github"):
                 (repo / folder).mkdir()
-                for item in (look, add):
+                for item, word in ((fits, "look"), (add, "add")):
                     code, out = run(item.run.replace(build.NEAR, f"../{build.NEAR}"), repo / folder)
-                    note(f"{label}: stops with an error inside {folder}/", code != 0 and "outside a repository" in out and not names(repo), out)
+                    note(f"{label}: stops with an error inside {folder}/, {word}", code != 0 and "outside a repository" in out and not names(repo), out)
         for item in section.items:
             if isinstance(item, build.Do):
                 follow(label, item, repo, chosen)
@@ -473,6 +476,28 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
             run(f"git add {item.file}", repo)
         note(f"{label}: without the file that gets a row, the page promises only what is there", {line[3:] for line in run(final.run, repo)[1].splitlines()} == wanted | set(final.files))
 
+    linked = next((name for name in own if "/" in name), None)
+    if linked:
+        there = home / "outside" / linked.partition("/")[2]  # a file of the reader in another place, and a link that leads to it
+        for state in ("not committed", "committed"):
+            repo = own_project(home / f"linked, {state}")
+            there.parent.mkdir(parents=True, exist_ok=True)
+            there.write_text("mine\n")
+            (repo / linked.partition("/")[0]).symlink_to(home / "outside", target_is_directory=True)
+            commit(repo) if state == "committed" else None
+            code, out = run(look.run, repo)
+            note(f"{label}: a folder is a link, {state}: the page stops the reader", code != 0 and "is beyond a symbolic link" in out and any("`is beyond a symbolic link`" in item for item in steps["wrong"] if isinstance(item, str)), out)
+            note(f"{label}: a folder is a link, {state}: nothing is written", there.read_text() == "mine\n" and [path for path in (home / "outside").rglob("*") if path.is_file()] == [there])
+
+    repo = own_project(home / "index")
+    (repo / own[-1]).parent.mkdir(parents=True, exist_ok=True)
+    (repo / own[-1]).write_text("mine\n")
+    commit(repo)
+    run(f"git update-index --skip-worktree {own[-1]}", repo)  # Git has the file, the folder does not, and "git status" is silent
+    (repo / own[-1]).unlink()
+    code, out = run(fits.run, repo)
+    note(f"{label}: a file that only Git has: the look stops the reader, and nothing is written", code != 0 and "already exists in index" in out and not names(repo) and not (repo / own[-1]).exists() and not (repo / ".parts").exists(), out)
+
     repo = own_project(home / "again")
     run(add.run, repo)
     commit(repo)
@@ -480,8 +505,9 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         repo = own_project(home / "taken")
         (repo / own[-1]).parent.mkdir(parents=True, exist_ok=True)
         (repo / own[-1]).write_text("mine\n")
-        code, out = run(look.run, repo)
+        code, out = run(fits.run, repo)
         note(f"{label}: with a file in the way the preview shows an error and writes nothing", code != 0 and "already exists in" in out and names(repo) == {own[-1]}, out)
+        own_page(label, sections, takes, own_project(home / "own page"))
         return
     [take] = takes
     remove = [item for item in steps["remove"] if isinstance(item, build.Do)][0]
@@ -510,24 +536,83 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
 
 
+def own_page(label: str, sections: list[build.Section], takes: list[build.Take], repo: Path) -> None:
+    """A set for a reader who has an AGENTS.md: leave out the part that brings it, as the page says, and do every other step."""
+    bring = [take for take in takes if "AGENTS.md" in build.own_files(PATCHES[take.key])]
+    if not bring:
+        return
+    label, chosen, own = f"{label}, with an own AGENTS.md", set(takes) - set(bring), "# Mine\n\n## Where new things go\n| New thing | Goes in |\n|---|---|\n| Code | `lib/` |\n"
+    (repo / "AGENTS.md").write_text(own, encoding="utf-8")
+    (repo / "other.txt").write_text("FILL_ME_IN is a word of the reader here\n", encoding="utf-8")
+    commit(repo)
+    wrong = by_key(sections)["wrong"][0]
+    note(f"{label}: the page says what to leave out, and that its step is still right", "delete its name in steps [[look]] and [[add]]. " in wrong and "Step [[blanks]] is for your own `AGENTS.md` too." in wrong, wrong)
+    for section in sections[1:]:
+        for item in section.items if section.step else []:
+            if isinstance(item, build.Edit) and item.add:
+                note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
+            elif isinstance(item, build.Do) and "FILL_ME_IN" in item.run:
+                note(f"{label}: no blank to fill, and no other file is searched", run(item.run, repo) == (1, ""))
+            elif isinstance(item, build.Do):
+                follow(label, item, repo, chosen, with_parts(item, chosen))
+    page = (repo / "AGENTS.md").read_text(encoding="utf-8")
+    note(f"{label}: the reader's own words stay, and each row and section is there", page.startswith(own) and all(item["add"] in page for take in chosen for item in build.shared(take)), page)
+    note(f"{label}: all is chosen for the next commit", run("git diff --exit-code", repo) == (0, "") and "M  AGENTS.md" in status(repo), str(status(repo)))
+
+
+def try_by_hand(label: str, sections: list[build.Section], take: build.Take) -> None:
+    """A part without files: the reader puts a section into a file, new or already there, and takes it out again."""
+    steps = by_key(sections)
+    [[change, add]] = [items for key, items in steps.items() if key.startswith("shared")]
+    for state in ("no file yet", "a file of the reader"):
+        repo = own_project(new_folder(f"part {label}, {state}") / "project")
+        page = repo / change.file
+        if state != "no file yet":
+            page.write_text("# Mine\n\nmy own words\n", encoding="utf-8")
+            commit(repo)
+        before = page.read_text(encoding="utf-8") if page.exists() else ""
+        note(f"{label}, {state}: starts from saved work, and the page names the file that it changes", f"`{change.file}`" in steps["before"][1] and may_start(repo))
+        note(f"{label}, {state}: can be changed as the page says", edit(change, repo) and page.read_text(encoding="utf-8").startswith(before))
+        follow(label, add, repo, {take})
+        mark, lines = "M" if before else "A", run(steps["check"][0].run, repo)[1].splitlines()
+        note(f"{label}, {state}: only this file is chosen, as the page says", lines == [f"{mark}  {change.file}"] and f"`{mark}`" in steps["check"][0].after, str(lines))
+        loose_kept(f"{label}, {state}", repo)
+        commit(repo)
+        take_out(f"{label}, {state}", repo, take, real=True)
+        note(f"{label}, {state}: only the section is gone", (page.read_text(encoding="utf-8").strip() if page.exists() else "") == before.strip())
+
+
+def at_top(take: build.Take, name: str) -> str:
+    """Where the reader has a file such as AGENTS.md: at the top, if the page of the part says so, or in the folder of the part."""
+    many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
+    return name if not take.folder or f"or `{name}`" in many else f"{take.folder}/{name}"
+
+
 def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> None:
     """Remove a part from saved work, as its page says, also the files that the reader has changed.
 
     Only a real project has what the last step of the page has installed and written.
     """
     section = by_key(build.part_sections([take], PATCHES))["remove"]
-    remove, *undo, look = [item for item in section if isinstance(item, build.Do)]
+    *undo, look = [item for item in section if isinstance(item, build.Do)]
+    remove = undo.pop(0) if PATCHES[take.key] else None  # a part without files is only words in a file of the reader
     said = " ".join(item for item in section if isinstance(item, str))
     before = status(repo, EACH)
     folder = f"{take.folder}/" if take.folder else ""
-    line = remove.run.replace("--index", f"--index --directory={take.folder}").replace("--exclude=", f"--exclude={folder}") if folder else remove.run
-    follow(f"{label}, removed", remove, repo, {take}, line)
+    if remove:
+        line = build.aimed(remove.run, take.folder).replace("--exclude=", f"--exclude={folder}") if folder else remove.run
+        follow(f"{label}, removed", remove, repo, {take}, line)
     for item in [item for item in build.shared(take) if item["replace"]]:  # by hand, as the page says
-        path = repo / folder / item["file"]
+        path = repo / (at_top(take, item["file"]) if item["under"] else folder + item["file"])
         text = path.read_text(encoding="utf-8") if path.exists() else ""
         note(f"{label}, removed: {item['file']} has the lines of this part", item["add"] in text or not real)
         if text:
             path.write_text(text.replace(item["add"], item["replace"]), encoding="utf-8")
+        if item["under"]:
+            line = f"git add {item['file']}"
+            note(f"{label}, removed: the page shows the row that was there before", item["replace"] in said and f"If you changed it, run `{line}`" in said)
+            if text:
+                follow(f"{label}, removed", build.Do(line, silent=True), repo, {take})
     for item in undo:
         line, held = item.run, run("git ls-files", repo)[1].splitlines()
         if not real:
@@ -538,8 +623,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         last = "Was this the last test that `" in said
         if last and [part for part in build.PARTS if build.PARTS[part].get("tests") and (repo / folder / ".parts" / f"{part}.toml").exists()]:
             continue
-        many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
-        name = "AGENTS.md" if "or `AGENTS.md`" in many else f"{folder}AGENTS.md"
+        name = at_top(take, "AGENTS.md")
         section = re.search(r'the section "([^"]+)"', words)
         if section:
             page = repo / name
@@ -555,7 +639,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             code, out = run(f"git add {name}", repo)
             note(f"{label}, removed: git add {name}, without the section", code == 0, out)
             continue
-        page, word = repo / name, re.search(r"rows? with `([^`]+)`|\"Test\" of `([^`]+)`", words)
+        page, word = repo / name, re.search(r"rows? with `([^`]+)`|only those of `([^`]+)`", words)
         old = page.read_text(encoding="utf-8") if page.exists() else ""
         going = [line for line in old.splitlines() if line.startswith("| Test |" if last else "|") and (not word or (word[1] or word[2]) in line)]
         note(f"{label}, removed: {name} had the rows that the page names", bool(going) or not real)
@@ -569,9 +653,9 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         code, out = run(more, repo)
         note(f"{label}, removed: {more}", code == 0, out)
     code, out = run(look.run, repo)
-    left = files_of(take) & set(run("git ls-files", repo)[1].splitlines())
-    note(f"{label}: removed again, and ready for a commit", code == 0 and not left and "D  " in {line[:3] for line in out.splitlines()} and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
-    note(f"{label}: the page says that Git shows changed files too", "M  " not in {line[:3] for line in out.splitlines()} or "`M` before those that you changed" in look.after, out)
+    left = files_of(take) & set(run("git ls-files", repo)[1].splitlines()) - ({name for name in files_of(take) if Path(name).name in build.PARTS[take.part].get("stay", [])})
+    note(f"{label}: removed again, and ready for a commit", code == 0 and not left and ("D  " in {line[:3] for line in out.splitlines()} or not remove and out != "") and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
+    note(f"{label}: the page says that Git shows changed files too", "M  " not in {line[:3] for line in out.splitlines()} or "`M` before" in look.after, out)
     shown = [line for line in status(repo, EACH) if line[1] != " " and line not in before]
     if build.PARTS[take.part].get("ignores"):  # Git shows what it ignored before, and the page warns the reader
         note(f"{label}: the page says that nothing keeps a .env out of Git now", "Git now shows `.env`" in look.after)
@@ -657,6 +741,11 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
         code, out = run(look, folder)
         note(f"{label}: the page stops the reader who still has the empty folder", code == 0 and out != "", out)
         there.rmdir()
+        other = folder / "web" / "API-Types"
+        other.mkdir()
+        code, out = run(look, folder)
+        note(f"{label}: the page stops the reader who has {other.name} in another case", code == 0 and out != "", out)
+        other.rmdir()
         note(f"{label}: without the folder, the page lets the reader go on", run(look, folder) == (0, ""))
     with (folder / ".gitignore").open("a", encoding="utf-8") as file:
         file.write("*.d.ts\npackage-lock.json\n")
@@ -674,7 +763,7 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
 
 def prepare(item: build.Edit, repo: Path) -> None:
     """The file of the reader that a page wants to change."""
-    before = f"## {item.under}\n| New thing | Goes in |\n|---|---|\n" if item.under else f"before\n{item.replace}\nafter\n" if item.replace else ""
+    before = f"## {item.under}\n| New thing | Goes in |\n|---|---|\n{item.replace}\n" if item.under else f"before\n{item.replace}\nafter\n" if item.replace else ""
     there = (repo / item.file).read_text(encoding="utf-8") if (repo / item.file).exists() else ""
     if before and not (item.under and f"## {item.under}\n" in there):  # in a set, another part may have brought the table
         (repo / item.file).parent.mkdir(parents=True, exist_ok=True)
@@ -693,7 +782,7 @@ def leave_out(label: str, take: build.Take, item: build.Do, remove: build.Do, re
     code, out = run(item.run, repo)
     note(f"{label}: the other files without that one, and no note that is not true", code == 0 and names(repo) == both, out)
     commit(repo)
-    plain = remove.run.replace("--index", f"--index --directory={folder[:-1]}").replace("--exclude=", f"--exclude={folder}") if folder else remove.run
+    plain = build.aimed(remove.run, folder[:-1]).replace("--exclude=", f"--exclude={folder}") if folder else remove.run
     kept = {folder + own[0], *re.findall(r"--exclude=(\S+)", plain)}
     code, out = run(plain, repo)
     note(f"{label}: removing it without --exclude stops and keeps the file of the reader", code != 0 and names(repo) == both, out)
@@ -711,7 +800,7 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set
             if isinstance(item, build.Edit) and not item.under:
                 edit(item, repo / folder)
             elif isinstance(item, build.Do) and item.run.startswith("git ") and not (section.key.startswith("shared") and "AGENTS.md" in item.run):
-                line = " ".join(f"{folder}/{word}" if word in files else word for word in item.run.replace("--index", f"--index --directory={folder}").split(" "))
+                line = " ".join(f"{folder}/{word}" if word in files else word for word in build.aimed(item.run, folder).split(" "))
                 code, out = run(line, repo)
                 sees = f"{folder}/{item.sees}" if item.sees else ""
                 note(f"{label} in {folder}: {line}", code == 0 and sees in out, out)
@@ -1149,6 +1238,8 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
         trouble += [f"not taken, but there: {extra}"] if extra else []
         if key == "all" and any(take.part == "api-types" for take in chosen):
             contract(label, folder, steps)
+        if key == "all" and any(take.part == "code-folders" for take in chosen):
+            use_folders(label, folder, steps)
         code, out = run(f"git read-tree --reset -u {placed}", folder)  # as it was when Git placed the files, so that Git can take them out again
         trouble += [out] if code else []
         for line in applies:
@@ -1191,7 +1282,7 @@ def run_workflow(folder: Path, steps: list[tuple[str, Path]]) -> tuple[str, str]
 
 def contract(label: str, folder: Path, steps: list[tuple[str, Path]]) -> None:
     """Change a field of the API: the check has to fail until the types are written again."""
-    path = folder / "api" / "health.py"
+    path = folder / "api" / "routers" / "health.py"
     before = path.read_text(encoding="utf-8")
     path.write_text(before.replace("status", "state"), encoding="utf-8")
     failed = run_workflow(folder, steps)
@@ -1208,6 +1299,97 @@ def contract(label: str, folder: Path, steps: list[tuple[str, Path]]) -> None:
     code, out = run("npm run write", folder / "web" / "api-types")
     failed = run_workflow(folder, steps)
     note(f"{label}: it passes when the types are written again", code == 0 and failed is None, f"{out} {failed}")
+
+
+# What a reader could write: one file in each folder of the part "code-folders", each used by the next.
+WORDS = "Written in the folder for other code"
+IN_FOLDERS = {
+    "vite": {
+        "src/lib/words.ts": f"export const words = '{WORDS}'\n",
+        "src/components/WordCard.tsx": "import { words } from '../lib/words'\n\nexport default function WordCard() {\n  return <p>{words}</p>\n}\n",
+        "src/pages/Words.tsx": "import WordCard from '../components/WordCard'\n\nexport default function Words() {\n  return <WordCard />\n}\n",
+        "src/App.tsx": "import Words from './pages/Words'\n\nexport default function App() {\n  return <Words />\n}\n",
+    },
+    "fastapi": {
+        "models/words.py": "from pydantic import BaseModel\n\n\nclass Words(BaseModel):\n    words: str\n",
+        "services/__init__.py": "from services.words import find\n",  # the reader changes a file of the part
+        "services/words.py": f'from models.words import Words\n\n\ndef find() -> Words:\n    return Words(words="{WORDS}")\n',
+        "routers/words.py": 'from fastapi import APIRouter\n\nfrom models.words import Words\nfrom services import find\n\nrouter = APIRouter()\n\n\n@router.get("/words")\ndef read() -> Words:\n    return find()\n',
+    },
+    "nextjs": {
+        "lib/words.ts": f'export const words = "{WORDS}";\n',
+        "components/word-card.tsx": 'import { words } from "../lib/words";\n\nexport function WordCard() {\n  return <p>{words}</p>;\n}\n',
+        "app/words/page.tsx": 'import { WordCard } from "../../components/word-card";\n\nexport default function Page() {\n  return <WordCard />;\n}\n',
+        "app/api/words/route.ts": 'import { words } from "../../../lib/words";\n\nexport function GET() {\n  return Response.json({ words });\n}\n',
+    },
+}
+
+
+def answer(url: str) -> tuple[int, str]:
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=60) as found:
+            return found.status, found.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as error:
+        return error.code, ""
+
+
+def use_folders(label: str, folder: Path, steps: list[tuple[str, Path]] = ()) -> None:
+    """Import one file from each folder of the part "code-folders", with the settings of the starter. No README.md gets an address."""
+    apps = {eco: folder / place for eco, place in {"nextjs": "", "vite": "web", "fastapi": "api"}.items() if (folder / place / ".parts" / "code-folders.toml").exists() and f'"{eco}"' in (folder / place / ".parts" / "code-folders.toml").read_text(encoding="utf-8")}
+    for eco, app in apps.items():
+        name, held = f"{label}, code-folders, {eco}", build.own_files(PATCHES["code-folders", eco])
+        for file, words in IN_FOLDERS[eco].items():
+            (app / file).parent.mkdir(exist_ok=True)
+            (app / file).write_text(words, encoding="utf-8")
+        note(f"{name}: a file in each folder", {Path(file).parent for file in held} <= {parent for file in IN_FOLDERS[eco] for parent in Path(file).parents})
+        shown = run("git status --short --untracked-files=all --ignored", app)[1]
+        note(f"{name}: Git ignores none of these files", not [file for file in IN_FOLDERS[eco] if f"!! {file}" in shown], shown)
+        if eco == "fastapi":
+            main = app / "main.py"
+            main.write_text(main.read_text(encoding="utf-8").replace("app = FastAPI()", "from routers import words\n\napp = FastAPI()\napp.include_router(words.router)"), encoding="utf-8")
+        else:
+            for line in ("npm run lint", "npm run build"):
+                code, out = run(line, app)
+                note(f"{name}: {line}", code == 0, out)
+        if eco == "vite":
+            built = "".join(path.read_text(encoding="utf-8", errors="replace") for path in (app / "dist").rglob("*") if path.suffix in (".js", ".css", ".html"))
+            note(f"{name}: the finished page has the words, and no README.md", WORDS in built and "Not here:" not in built and not list((app / "dist").rglob("*.md")))
+            continue
+        start, base = ("npx next start", "http://localhost:3000") if eco == "nextjs" else ("uv run fastapi dev", "http://127.0.0.1:8000")
+        running = Running()
+        try:
+            if not note(f"{name}: the address is free", wait_until_free(base)):
+                continue
+            running.start(start, app)
+            for path in ("/words", "/api/words") if eco == "nextjs" else ("/words",):
+                note(f"{name}: {path} answers", *ask(build.Ask(base + path, WORDS, ""), running))
+            places = ["/" + path for file in held for path in (file, Path(file).parent.as_posix(), file.removeprefix("app/"), Path(file.removeprefix("app/")).parent.as_posix())]
+            found = [path for path in dict.fromkeys(places) if answer(base + path)[0] != 404]
+            note(f"{name}: no folder and no README.md has an address", not found, str(found))
+        finally:
+            running.stop()
+            wait_until_free(base)
+    if steps:
+        failed = run_workflow(folder, [step for step in steps if "api-types" not in step[1].as_posix()])  # the API has a new address, so its types are old
+        note(f"{label}, code-folders: the checks pass with a file in each folder", failed is None, str(failed))
+
+
+def try_folders(name: str, components: list[build.Component]) -> None:
+    """The part "code-folders" alone: use its folders, then remove the part. The files of the reader stay and still work."""
+    takes = [take for take in build.offered(components) if take.part == "code-folders"]
+    project = walk(name, "code-folders alone", set(takes)) if takes else None
+    if not project:
+        return
+    label = f"{name}, code-folders alone"
+    use_folders(label, project)
+    commit(project)
+    for take in takes:
+        take_out(f"{label}, {take} used", project, take)
+        commit(project)
+        app, eco = project / take.folder, take.eco
+        note(f"{label}: the files of the reader stay", all((app / file).is_file() for file in IN_FOLDERS[eco]))
+        code, out = run('uv run python -c "import main"' if eco == "fastapi" else "npm run build", app)
+        note(f"{label}: the app works without the part, {eco}", code == 0, out)
 
 
 def try_first_tests() -> None:
@@ -1258,7 +1440,7 @@ def main() -> int:
         if "choices" in WHAT:
             groups = [(try_choices, name, components, *group) for group in choices(components)]
             first += [] if "kinds" in WHAT else groups[:1]
-            tasks += [*(groups if "kinds" in WHAT else groups[1:]), (try_later, name, components)]
+            tasks += [*(groups if "kinds" in WHAT else groups[1:]), (try_later, name, components), (try_folders, name, components)]
     if "choices" in WHAT:
         tasks += [(try_first_tests,), (try_workspaces,)]
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.

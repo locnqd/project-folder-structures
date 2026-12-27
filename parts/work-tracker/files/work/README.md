@@ -2,7 +2,7 @@
 
 One file for each piece of work. Work in hand and ideas are in `items/`, finished work is in `archive/`.
 
-**Who has an item?** Only the one named under "Who" works on it and changes its file, and only the person who gives out the work, or an agent that they ask to, writes that name.
+**Who has an item?** The person who gives out the work, or the one agent that they put in charge, writes the name under "Who" before the work begins. An agent whose name does not stand there does not start.
 
 ## Start an item
 Make a file in `items/` and name it after the work, such as `reset-password.md`:
@@ -33,3 +33,5 @@ Set its status to `done`, commit it, and move it, here with the file from above:
 ```shell
 git mv work/items/reset-password.md work/archive/reset-password.md
 ```
+
+Then commit.

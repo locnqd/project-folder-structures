@@ -12,7 +12,7 @@ index 0000000..bb20269
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..90c884b
+index 0000000..25cd63d
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,19 @@
@@ -31,7 +31,7 @@ index 0000000..90c884b
 +## Where new things go
 +| New thing | Goes in |
 +|---|---|
-+| Code | `FILL_ME_IN (the folder for code)` |
-+| Test | `FILL_ME_IN (the folder for tests)` |
++| Code | FILL_ME_IN (the folder or folders for code) |
++| Test | FILL_ME_IN (the folder or folders for tests) |
 +
-+Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.
++Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

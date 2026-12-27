@@ -35,10 +35,18 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/work-tracker.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/work-tracker.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/work-tracker.patch
 ```
 
 You see:
@@ -50,7 +58,7 @@ You see:
  create mode 100644 work/items/README.md
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -65,7 +73,7 @@ This prints nothing.
 In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| A piece of work, or an idea for later | `work/items/`, see `work/README.md` |
+| A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md` |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
@@ -95,6 +103,7 @@ Commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=work/README.md --exclude=.parts/work-tracker.toml ../template-draft/patches/work-tracker.patch
   ```
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.

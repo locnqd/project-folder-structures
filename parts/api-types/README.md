@@ -3,7 +3,7 @@
 
 `web/` gets its types from `api/`, and `ci` fails when they differ.
 
-It adds `api/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
+It adds `api/routers/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if they have `??`, but never `.env`.
-- `web/api-types/` must not exist. In the top folder of your project, `git ls-files --cached --others --directory -- web/api-types` prints nothing. If it prints something, this part cannot be added now. Nor does it fit a project with npm workspaces (`workspaces` in a `package.json`). Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
+- `web/api-types/` must not exist. In the top folder of your project, `git ls-files --cached --others --directory -- ":(icase)web/api-types"` prints nothing. If it prints something, this part cannot be added now. Nor does it fit a project with npm workspaces (`workspaces` in a `package.json`). Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. There is no file `api/routers.py`: Python would load it instead of our folder `api/routers/`. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
 
 ## 1. Go to the top folder of your project
 
@@ -35,23 +35,31 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/vite-fastapi/api-types.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/api-types.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/api-types.patch
 ```
 
 You see:
 
 ```text
  create mode 100644 .parts/api-types.toml
- create mode 100644 api/health.py
+ create mode 100644 api/routers/health.py
  create mode 100644 web/api-types/.gitignore
  create mode 100644 web/api-types/package.json
  create mode 100644 web/api-types/types.js
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -66,10 +74,10 @@ This prints nothing.
 In `api/main.py`, look for the line `app = FastAPI()`. Put this in its place:
 
 ```text
-from health import router
+from routers import health
 
 app = FastAPI()
-app.include_router(router)
+app.include_router(health.router)
 ```
 
 Does your line hold more? Keep that, and add only what is new here.
@@ -151,6 +159,7 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. This part is not for your project.
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command. But Git has to hold `web/api-types/`: take that folder out of your `.gitignore`.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.

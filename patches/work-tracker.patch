@@ -13,15 +13,15 @@ index 0000000..43068ce
 +]
 diff --git a/work/README.md b/work/README.md
 new file mode 100644
-index 0000000..f1e4e85
+index 0000000..89a6510
 --- /dev/null
 +++ b/work/README.md
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,37 @@
 +# Work
 +
 +One file for each piece of work. Work in hand and ideas are in `items/`, finished work is in `archive/`.
 +
-+**Who has an item?** Only the one named under "Who" works on it and changes its file, and only the person who gives out the work, or an agent that they ask to, writes that name.
++**Who has an item?** The person who gives out the work, or the one agent that they put in charge, writes the name under "Who" before the work begins. An agent whose name does not stand there does not start.
 +
 +## Start an item
 +Make a file in `items/` and name it after the work, such as `reset-password.md`:
@@ -52,6 +52,8 @@ index 0000000..f1e4e85
 +```shell
 +git mv work/items/reset-password.md work/archive/reset-password.md
 +```
++
++Then commit.
 diff --git a/work/archive/README.md b/work/archive/README.md
 new file mode 100644
 index 0000000..7c0e3e7
