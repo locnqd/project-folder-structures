@@ -688,7 +688,8 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
     data = KINDS[kind]
 
     def program(one: dict, eco: str, start: str, folder: str = "") -> Component:
-        ticked, *others = (here(one.get(key, []), eco or None, folder) for key in ("ticked", "listed", "after"))
+        writes = set(ECOSYSTEMS[eco][start].get("writes", [])) if start else set()  # a part that brings nothing more is not on the page
+        ticked, *others = ([take for take in here(one.get(key, []), eco or None, folder) if not (files := set(sources(*take.key))) or not files <= writes] for key in ("ticked", "listed", "after"))
         return Component(eco, start, folder, ticked, *others)
 
     if "components" not in data:
