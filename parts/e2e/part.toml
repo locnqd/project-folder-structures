@@ -47,7 +47,7 @@ silent = true
 [[steps]]
 say = "install [Playwright](https://playwright.dev), the tool that runs a browser:"
 run = "npm install --save-dev @playwright/test"
-sees = "added"
+after = "It ends without an error."
 
 [[steps]]
 say = "download the browser:"
