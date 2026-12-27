@@ -96,7 +96,7 @@ In `AGENTS.md`, add these rows at the end of the table under "Where new things g
 
 ```text
 | A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
-| What the sources show, and how sure it is | `findings.md` |
+| What you conclude, how sure it is and what shows it | `findings.md` |
 | The answer, when it changes | `README.md`. It must agree with `findings.md` |
 ```
 

@@ -272,7 +272,7 @@ class When(NamedTuple):
         return set(self.every) <= chosen and (not self.some or bool(set(self.some) & chosen)) and not set(self.none) & chosen
 
     def __str__(self) -> str:
-        wanted = listing(self.every, "and") or listing(self.some, "or")
+        wanted = ", and with ".join(filter(None, [listing(self.every, "and"), listing(self.some, "or")]))
         return "Only " + ", but ".join(filter(None, [f"with {wanted}" if wanted else "", f"without {listing(self.none, 'and')}" if self.none else ""])) + ": "
 
 
@@ -758,9 +758,14 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             elif not item.get("brought"):
                 tables = [other for other in takes if other.folder in ("", take.folder) and PARTS[other.part].get("commands")]
                 for other in tables:  # the page may be in the folder of the part, or at the top for all folders
-                    page = f"{other.folder}/{item['file']}".lstrip("/")
-                    words = replaced(item, take.folder if "in" in ECOSYSTEMS.get(take.eco, {}) else "") if item["replace"] else f"add {'these rows' if chr(10) in item['add'] else 'this row'} at the end of the table under \"{item['under']}\":"
-                    edits.append(Edit(page, f"in `{page}`, {words}", item["add"], item["under"], replace=item["replace"], when=When(every=(take, other))))
+                    page, where = f"{other.folder}/{item['file']}".lstrip("/"), f"at the end of the table under \"{item['under']}\":"
+                    words = replaced(item, take.folder if "in" in ECOSYSTEMS.get(take.eco, {}) else "") if item["replace"] else f"add {'these rows' if chr(10) in item['add'] else 'this row'} {where}"
+                    same = next((number for number, edit in enumerate(edits) if isinstance(edit, Edit) and (edit.file, edit.under, edit.replace, item["replace"]) == (page, item["under"], "", "")), None)
+                    if same is None:
+                        edits.append(Edit(page, f"in `{page}`, {words}", item["add"], item["under"], replace=item["replace"], when=When(every=(take, other))))
+                    else:  # one step for all rows of a table
+                        old = edits[same]
+                        edits[same] = old._replace(say=f"in `{page}`, add the rows for the parts that you took {where}", add=f"{old.add}\n{item['add']}", when=When(every=(other,), some=(*old.when.some, *[one for one in old.when.every if one != other], take)))
         if say(take, "fit_new"):
             edits.append(f"{When(every=(take,))}{say(take, 'fit_new')}")
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []

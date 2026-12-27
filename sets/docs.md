@@ -94,7 +94,7 @@ In `AGENTS.md`, add the rows for the parts that you took at the end of the table
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
 | Any other page of documentation | See `docs/README.md` |
 ```
 

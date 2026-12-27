@@ -242,6 +242,14 @@ def edit(item: build.Edit, folder: Path) -> bool:
     return done
 
 
+def rows_for(item: build.Edit, chosen: set[build.Take]) -> build.Edit:
+    """The page shows the rows of several parts in one step, and the reader adds those of the parts that he took."""
+    if not item.under or not item.add or item.replace:
+        return item
+    keep = {line for take in chosen for one in build.shared(take) if one["under"] == item.under and item.file in (one["file"], f"{take.folder}/{one['file']}") for line in one["add"].splitlines()}
+    return item._replace(add="\n".join(line for line in item.add.splitlines() if line in keep))
+
+
 def with_parts(item: build.Do, chosen: set[build.Take]) -> str:
     """The command with the names of these parts: the reader deletes some, and adds others at the end."""
     line = item.run
@@ -464,6 +472,32 @@ def try_docs() -> None:
             run("git reset -q --hard", repo)
 
 
+def try_arrangements() -> None:
+    """Each known arrangement alone, and all at once with the folders for documentation: no dead link, and AGENTS.md names only folders that are there."""
+    repo = own_project(new_folder("folders") / "project")
+    agents, check = build.Take("agents-file", "python"), build.Take("text-check", None)
+    each = [build.Take(part, None) for part in ("docs-user-diataxis", "docs-dev-diataxis", "operations-pages", "experiments", "data-folders", "reading-notes", "benchmark-folders", "skills-folder")]
+    run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
+    for some in [*[[take] for take in each], [*build.set_pages("docs")["docs"], build.Take("research-notes", None), *each]]:
+        wrong = []
+        for take in [agents, check, *some]:
+            code, out = run(f"{build.APPLY} {take.near}", repo)
+            wrong += [out] if code else []
+        rows = [line for take in some for item in build.shared(take) for line in item["add"].splitlines()]
+        if rows and not edit(build.Edit("AGENTS.md", "", "\n".join(rows), "Where new things go"), repo):
+            wrong.append("could not add rows to AGENTS.md")
+        for row in rows:
+            inside = re.search(r"in `(docs/[a-z]+)`", row)
+            for folder in re.findall(r"`((?:[a-z-]+/)+)`", row):
+                if not (repo / (inside[1] if inside else "") / folder).is_dir():
+                    wrong.append(f"{folder} is not there: {row}")
+        fill_blanks(repo)
+        code, out = run(build.say(check, "check"), repo)
+        wrong += [out] if code or "Nothing is wrong" not in out else []
+        note(f"arrangements, {'all at once' if len(some) > 1 else f'only {some[0]}'}: AGENTS.md right, no dead link", not wrong, str(wrong))
+        run("git reset -q --hard", repo)
+
+
 def try_notes() -> None:
     """AGENTS.md of research names only pages that are there, and a README.md that stays leads to none that are gone."""
     agents, notes, check = build.Take("agents-file", "research"), build.Take("research-notes", None), build.Take("text-check", None)
@@ -528,8 +562,8 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     same_commands(label, path, sections)
     steps, chosen = by_key(sections), set(takes)
     [fits, look, *_], [add] = steps["look"], steps["add"]
-    own = sorted(name for take in takes for name in build.own_files(PATCHES[take.key]))
-    wanted = {*own, *[f".parts/{take.part}.toml" for take in takes]}
+    wanted = {name for take in takes for name in files_of(take)}
+    own = sorted(name for name in wanted if "/.parts/" not in f"/{name}")
     home = new_folder(f"part {label}")
     repo = own_project(home / "project")
     before = names(repo)
@@ -1004,7 +1038,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             if isinstance(item, str) or not item.when.fits(chosen):
                 continue
             if isinstance(item, build.Edit):
-                note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
+                note(f"{label}: {item.file} can be changed as the page says", edit(rows_for(item, chosen), folder))
                 continue
             if isinstance(item, build.Ask):
                 asked.append(item.url)
@@ -1144,8 +1178,7 @@ def from_its_page(label: str, folder: Path, *takes: build.Take) -> None:
             if isinstance(item, build.Edit) and (item.add or item.drop):
                 skipped = bool(item.under) and not (folder / item.file).exists()  # as the page says
                 if not skipped and item.under and len(takes) > 1:
-                    keep = {line for take in takes if take in chosen for one in build.shared(take) if (one["file"], one["under"]) == (item.file, item.under) for line in one["add"].splitlines()}
-                    item = item._replace(add="\n".join(line for line in item.add.splitlines() if line in keep))
+                    item = rows_for(item, chosen)
                     skipped = not item.add
                 if not skipped:
                     note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
@@ -1587,7 +1620,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_notes,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

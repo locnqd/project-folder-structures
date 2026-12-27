@@ -1,0 +1,13 @@
+id = "docs-dev-diataxis"
+title = "Four folders for pages for people who change the project"
+what = "Four folders in `docs/dev/` for people who change your project: lessons, steps, facts and explanations, instead of one pile of pages. The method is [Diátaxis](https://diataxis.fr/)."
+place = "root"
+needs = ""
+check = ""
+named = "For people who change the project:"
+exists = "Keep your own page."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| For people who change the project: a lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/dev` |"

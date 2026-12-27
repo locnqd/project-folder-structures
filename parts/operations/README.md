@@ -94,7 +94,7 @@ This prints nothing.
 In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
@@ -150,7 +150,7 @@ git --git-dir=.git apply --index --reverse --exclude=docs/operations/run.md ../t
 
 This prints nothing.
 
-Take the row with `docs/operations/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row with `run.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

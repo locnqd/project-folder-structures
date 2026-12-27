@@ -42,11 +42,11 @@ my-project/
     docs/
         decisions/README.md       [ ] decisions
         dev/
-            README.md             [ ] docs-dev
+            README.md             [x] docs-dev
             releasing.md          [ ] changelog
         operations/run.md         [x] operations
         product/README.md         [ ] docs-product
-        user/README.md            [ ] docs-user
+        user/README.md            [x] docs-user
     web/
         .parts/                   notes on the parts you took
         api-types/
@@ -82,6 +82,8 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go.
 - [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
+- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
+- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
 - [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Installs packages.
 - [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code.
@@ -91,8 +93,6 @@ The parts with a tick are in the commands below. No part is required. If you tak
 After step 7 you can add these, each from its own page:
 
 - [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser. Installs packages.
-- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
@@ -201,7 +201,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 This prints nothing.
@@ -209,7 +209,7 @@ This prints nothing.
 This shows the files:
 
 ```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 You see:
@@ -221,6 +221,10 @@ You see:
  create mode 100644 .parts/ci.toml
  create mode 100644 .parts/operations.toml
  create mode 100644 docs/operations/run.md
+ create mode 100644 .parts/docs-user.toml
+ create mode 100644 docs/user/README.md
+ create mode 100644 .parts/docs-dev.toml
+ create mode 100644 docs/dev/README.md
  create mode 100644 .parts/api-types.toml
  create mode 100644 api/routers/health.py
  create mode 100644 web/api-types/.gitignore
@@ -294,7 +298,7 @@ You see:
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --index ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 This prints nothing.
@@ -333,10 +337,12 @@ Only with `agents-file`, but without `api-types`: delete the two rows with `web/
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `operations` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+Only with `agents-file`, and with `operations`, `docs-user` or `docs-dev`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
+| A page for people who use the project | `docs/user/`, see its README |
+| A page for people who change the project | `docs/dev/`, see its README |
 ```
 
 Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:

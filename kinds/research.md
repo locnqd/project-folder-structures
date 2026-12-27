@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/research.toml or ecosystems/, not this page. -->
 # Start new research
 
-You get a place for one question: the answer so far, what you found, and the sources that show it. Everything is plain text.
+You get a place for one question: the answer so far, what you found, and what shows it. Everything is plain text. You measure something yourself? Take `experiments` and `data-folders` too.
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
@@ -15,11 +15,12 @@ This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part 
 my-project/
     .github/workflows/text.yml  [x] text-check
     .parts/                     notes on the parts you took
-    docs/
-        decisions/README.md     [ ] decisions
-        dev/README.md           [ ] docs-dev
-        product/README.md       [ ] docs-product
-        user/README.md          [ ] docs-user
+    data/
+        processed/README.md     [ ] data-folders
+        raw/README.md           [ ] data-folders
+    docs/decisions/README.md    [ ] decisions
+    experiments/README.md       [ ] experiments
+    notes/README.md             [ ] reading-notes
     tests/check-text.sh         [x] text-check
     AGENTS.md                   [x] agents-file
     findings.md                 [x] research-notes
@@ -32,10 +33,10 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/research.md): One page that tells coding agents and new people your commands and where new things go.
 - [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from.
 - [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch.
-- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
-- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
+- [ ] [`experiments`](../parts/experiments/README.md): A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one: each has a folder with its day, as in [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424).
+- [ ] [`data-folders`](../parts/data-folders/README.md): Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/).
+- [ ] [`reading-notes`](../parts/reading-notes/README.md): A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes).
 
 ## Before you start
 
@@ -116,10 +117,10 @@ You see:
 - To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
 
   ```text
-  ../template-draft/patches/docs-user.patch
-  ../template-draft/patches/docs-dev.patch
-  ../template-draft/patches/docs-product.patch
   ../template-draft/patches/decisions.patch
+  ../template-draft/patches/experiments.patch
+  ../template-draft/patches/data-folders.patch
+  ../template-draft/patches/reading-notes.patch
   ```
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
@@ -134,7 +135,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `research-notes` or `docs-product`: some words only you know. This shows where they belong:
+Only with `agents-file` or `research-notes`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -144,39 +145,19 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
 
-Only with `research-notes` and `agents-file`: in `AGENTS.md`, add these rows at the end of the table under "Where new things go":
+Only with `agents-file`, and with `research-notes`, `decisions`, `experiments`, `data-folders` or `reading-notes`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
-| What the sources show, and how sure it is | `findings.md` |
+| What you conclude, how sure it is and what shows it | `findings.md` |
 | The answer, when it changes | `README.md`. It must agree with `findings.md` |
+| A choice that somebody will question later | `docs/decisions/`, see its README |
+| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` |
+| Data that several scripts or trials use | `data/raw/` as it came, never changed. `data/processed/` if a script made it |
+| What one source says, if one row in `sources.md` is not enough space | `notes/`, named after its number, such as `S1.md` |
 ```
 
 Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
-
-Only with `docs-user` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
-| A page for people who use the project | `docs/user/`, see its README |
-```
-
-Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
-| A page for people who change the project | `docs/dev/`, see its README |
-```
-
-Only with `docs-product` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
-| What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
-```
-
-Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
-| A choice that somebody will question later | `docs/decisions/`, see its README |
-```
 
 ## 6. Check the result
 

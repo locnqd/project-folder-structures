@@ -29,11 +29,11 @@ my-project/
     docs/
         decisions/README.md  [ ] decisions
         dev/
-            README.md        [ ] docs-dev
+            README.md        [x] docs-dev
             releasing.md     [ ] changelog
         operations/run.md    [x] operations
         product/README.md    [ ] docs-product
-        user/README.md       [ ] docs-user
+        user/README.md       [x] docs-user
     e2e/start.e2e.ts         [ ] e2e
     lib/README.md            [ ] code-folders
     public/
@@ -57,13 +57,13 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`ci`](../parts/ci/nextjs.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
 - [x] [`env-example`](../parts/env-example/README.md): `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
+- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
+- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
 - [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code.
 
 After step 7 you can add these, each from its own page:
 
 - [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser. Installs packages.
-- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
@@ -139,7 +139,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
 ```
 
 This prints nothing.
@@ -147,7 +147,7 @@ This prints nothing.
 This shows them, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
 ```
 
 You see:
@@ -164,6 +164,10 @@ You see:
  create mode 100644 .parts/env-example.toml
  create mode 100644 .parts/operations.toml
  create mode 100644 docs/operations/run.md
+ create mode 100644 .parts/docs-user.toml
+ create mode 100644 docs/user/README.md
+ create mode 100644 .parts/docs-dev.toml
+ create mode 100644 docs/dev/README.md
 ```
 
 - To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
@@ -177,7 +181,7 @@ You see:
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
+git --git-dir=.git apply --index ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
 ```
 
 This prints nothing.
@@ -202,10 +206,12 @@ Only with `env-example`: add this at the end of `.gitignore`:
 !.env.example
 ```
 
-Only with `operations` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+Only with `agents-file`, and with `operations`, `docs-user` or `docs-dev`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
+| A page for people who use the project | `docs/user/`, see its README |
+| A page for people who change the project | `docs/dev/`, see its README |
 ```
 
 Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":
