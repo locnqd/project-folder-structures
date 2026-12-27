@@ -72,6 +72,14 @@ git rev-parse --show-toplevel
 
 Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
 
+Look for a Rust project in the folders above. Cargo could change it:
+
+```shell
+cargo locate-project --workspace
+```
+
+Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project.
+
 Make a new folder, with the name of your project instead of `my-project`:
 
 ```shell
@@ -93,6 +101,12 @@ cargo init --lib
 ```
 
 You see `Creating`.
+
+Write `Cargo.lock`, the list of the exact packages that your project uses. The check on GitHub needs it:
+
+```shell
+cargo generate-lockfile
+```
 
 - For a program that people run as a command, write `--bin` instead of `--lib`. Then you get `src/main.rs`. Try it at the end with `cargo run`.
 
@@ -238,7 +252,6 @@ git commit -m "Start the project"
 - `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - `invalid package name`: Cargo names the code after your folder, and does not take this name. Start over with another one, such as `my-project`.
-- Cargo says `as member of workspace`: a folder above yours joins several Rust projects. Go to a folder outside it, and start over.
 - To start over, begin at step 1 with another name.
 
 To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
