@@ -1141,8 +1141,8 @@ def no_traces(label: str, folder: Path, take: build.Take) -> None:
 
 
 def table_of(page: Path) -> list[tuple[str, str, str]]:
-    """The commands in AGENTS.md: what for, in which folder, and the command."""
-    return re.findall(r"^\| ([^|]+) \|(?: `([^`|]+)/` \|)? `([^`]+)` \|$", page.read_text(encoding="utf-8").split("## Where")[0], re.M) if is_ours(page) else []
+    """The commands in AGENTS.md: what for, in which folder, and the command. For one member, the first."""
+    return re.findall(r"^\| ([^|]+) \|(?: `([^`|]+)/` \|)? `([^`]+)` \|$", page.read_text(encoding="utf-8").split("## Where")[0].replace("MEMBER_FOLDER", "packages/my-lib"), re.M) if is_ours(page) else []
 
 
 def still_works(label: str, folder: Path, **env: str) -> None:
@@ -1731,7 +1731,7 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
         ours = is_ours(page)
         note(f"{label}: our AGENTS.md only if it was chosen", ours == (take in chosen))
         for name, place, line in table_of(page):
-            where, line = (Path(take.folder) / place).as_posix(), line.replace("MEMBER_FOLDER", "packages/my-lib")
+            where = (Path(take.folder) / place).as_posix()
             if name == "Start":
                 note(f"{label}: AGENTS.md names the command that was started, in {where}: {line}", build.within("" if where == "." else where, line) in served, str(served))
             elif "_NAME" not in line:
