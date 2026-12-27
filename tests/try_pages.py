@@ -213,8 +213,9 @@ def commit(folder: Path) -> None:
 
 def copy_of(folder: Path, name: str) -> Path:
     """A fresh copy of what is saved, in a new folder."""
+    # Every local clone has --no-hardlinks: on Windows, linked files share "read-only", and Git stops when it changes under a clone.
     copy = new_folder(name)
-    git(f'clone -q "{folder.as_posix()}" .', copy)
+    git(f'clone -q --no-hardlinks "{folder.as_posix()}" .', copy)
     return copy
 
 
@@ -1180,7 +1181,7 @@ def without(label: str, finished: Path, *takes: build.Take) -> None:
     together, texts = len(takes) > 1, []
     label = f"{label}, only {'the texts, all together,' if together else takes[0]} removed"
     folder = new_folder(label) / "project"
-    git(f'clone -q "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
+    git(f'clone -q --no-hardlinks "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
     git(f"clone -q {build.SOURCE} {build.NEAR}", folder)
     for take in takes:
         name, before = f"{label}, {take}" if together else label, table_of(folder / "AGENTS.md")
@@ -1211,7 +1212,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     if reader == "our test" and "Do you keep" not in said:
         return  # the page promises nothing, and the test goes with its part
     folder = new_folder(label) / "project"
-    git(f'clone -q "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
+    git(f'clone -q --no-hardlinks "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
     git(f"clone -q {build.SOURCE} {build.NEAR}", folder)
     path = folder / place / name
     text = path.read_text(encoding="utf-8").replace('"../app/page"', '"@/app/page"') + f"{'#' if name.endswith('.py') else '//'} My own words\n"
@@ -1251,7 +1252,7 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
     """Remove a part that has steps in the workflow, and add it again. Meanwhile the reader ignores files such as those that it writes."""
     label = f"{label}, {take} removed and added again"
     folder = new_folder(label) / "project"
-    git(f'clone -q "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
+    git(f'clone -q --no-hardlinks "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
     git(f"clone -q {build.SOURCE} {build.NEAR}", folder)
     mine = {folder / "web" / "api-types" / name: "mine\n" for name in ("notes.txt", ".env.local")} if take.part == "api-types" else {}
     for path, words in mine.items():
@@ -1402,7 +1403,7 @@ def no_secrets(label: str, folder: Path, places: list[str]) -> None:
     held = [name for name in git("ls-files", folder).splitlines() if Path(name).name in SECRETS]
     note(f"{label}: no .env in the commit", not held, str(held))
     copy = new_folder(f"secrets {label}")
-    code, out = run(f'git clone -q "{folder.as_posix()}" .', copy, "")
+    code, out = run(f'git clone -q --no-hardlinks "{folder.as_posix()}" .', copy, "")
     note(f"{label}: a fresh copy can be made", code == 0, out)
     covered = [place for place in places if (copy / ".gitignore").exists() or (copy / place / ".gitignore").exists()]
     write_secrets(copy, covered)
