@@ -35,10 +35,10 @@ index 0000000..d64b785
 +]
 diff --git a/tests/check-text.sh b/tests/check-text.sh
 new file mode 100644
-index 0000000..a042007
+index 0000000..aa173d1
 --- /dev/null
 +++ b/tests/check-text.sh
-@@ -0,0 +1,192 @@
+@@ -0,0 +1,199 @@
 +# This looks into the Markdown files of this repository. It finds:
 +# - links that lead to no file in Git
 +# - skills (files named SKILL.md) that agents cannot load: the name is not that of the folder, or the description is missing
@@ -57,8 +57,15 @@ index 0000000..a042007
 +
 +function check_link(link,    path, rest, out) {
 +  sub(/^[ \t]+/, "", link)
-+  if (link ~ /^</) { sub(/^</, "", link); sub(/>.*/, "", link) }
-+  else sub(/[ \t].*/, "", link)
++  sub(/[ \t]+$/, "", link)
++  if (link ~ /^</) {
++    if (link !~ /^<[^<>]*>([ \t]+("[^"]*"|\047[^\047]*\047|\([^)]*\)))?$/) return
++    sub(/^</, "", link)
++    sub(/>.*/, "", link)
++  } else {
++    if (link !~ /^[^ \t<>]+([ \t]+("[^"]*"|\047[^\047]*\047|\([^)]*\)))?$/) return
++    sub(/[ \t].*/, "", link)
++  }
 +  rest = link
 +  sub(/[#?].*/, "", rest)
 +  if (rest == "" || rest ~ /^\// || rest ~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return

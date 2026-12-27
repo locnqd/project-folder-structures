@@ -16,8 +16,15 @@ function digit(text, place) { return index("0123456789abcdef", tolower(substr(te
 
 function check_link(link,    path, rest, out) {
   sub(/^[ \t]+/, "", link)
-  if (link ~ /^</) { sub(/^</, "", link); sub(/>.*/, "", link) }
-  else sub(/[ \t].*/, "", link)
+  sub(/[ \t]+$/, "", link)
+  if (link ~ /^</) {
+    if (link !~ /^<[^<>]*>([ \t]+("[^"]*"|\047[^\047]*\047|\([^)]*\)))?$/) return
+    sub(/^</, "", link)
+    sub(/>.*/, "", link)
+  } else {
+    if (link !~ /^[^ \t<>]+([ \t]+("[^"]*"|\047[^\047]*\047|\([^)]*\)))?$/) return
+    sub(/[ \t].*/, "", link)
+  }
   rest = link
   sub(/[#?].*/, "", rest)
   if (rest == "" || rest ~ /^\// || rest ~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return
