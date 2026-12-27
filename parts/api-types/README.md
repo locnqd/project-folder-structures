@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if they have `??`, but never `.env`.
-- If you have a `web/api-types/` folder that did not come from this part, or npm workspaces (`workspaces` in a `package.json`), this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. There is no file `api/routers.py`: Python would load it instead of our folder `api/routers/`. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
+- `web/api-types/` must not exist. In the top folder of your project, `git ls-files --cached --others --directory -- web/api-types` prints nothing. If it prints something, this part cannot be added now. Nor does it fit a project with npm workspaces (`workspaces` in a `package.json`). Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. There is no file `api/routers.py`: Python would load it instead of our folder `api/routers/`. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
 
 ## 1. Go to the top folder of your project
 
@@ -122,7 +122,7 @@ Install the tool that writes the types:
 npm --prefix web/api-types install
 ```
 
-You see `added` or `up to date`. The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`.
+You see `added`. The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`.
 
 Write the types:
 
@@ -177,7 +177,7 @@ Take out what the steps above wrote:
 git rm web/api-types/package-lock.json web/api-types/api.d.ts
 ```
 
-You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. You may delete that folder, but nothing else in `web/api-types/`: the rest is yours, and can stay when you add this part again. Does your own code or CI use the types? Change that, and `git add` it.
+You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. To add this part again, `web/api-types/` has to be gone first: delete `node_modules/` in it, move files of your own to another place, then delete the empty folder. Does your own code or CI use the types? Change that, and `git add` it.
 
 Take the rows with `web/api-types` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 

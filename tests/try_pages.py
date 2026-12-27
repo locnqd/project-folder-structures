@@ -253,7 +253,7 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
     code, out = run(line, folder)
-    good = (code != 0) == item.fails and (item.sees in out or bool(item.again) and item.again in out) and not (item.silent and out)
+    good = (code != 0) == item.fails and item.sees in out and not (item.silent and out)
     if item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
         good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
@@ -616,17 +616,28 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
         code, out = run("npm ci", folder / item.get("in", ""))
         note(f"{label}: npm ci", code == 0, out)
     take_out(label, folder, take, real=True)
-    said = " ".join(item.after for item in by_key(build.part_sections([take], PATCHES))["remove"] if isinstance(item, build.Do))
-    for before in re.findall(r"(.*?)[Dd]elete that folder", said):  # the last one that the page has named
-        gone = folder / re.findall(r"`([^` ]+/)`", before)[-1]
-        note(f"{label}: the folder that may go is there, and holds no file of the reader", gone.is_dir() and not [path for path in mine if gone in path.parents], str(gone))
-    note(f"{label}: files of the reader survive the removal", all(path.exists() for path in mine))
+    note(f"{label}: files of the reader survive the removal", all(path.exists() and path.read_text(encoding="utf-8") == words for path, words in mine.items()))
+    if mine:
+        [look] = re.findall(r"`(git ls-files [^`]*)` prints nothing", build.say(take, "needs"))
+        there, away = folder / "web" / "api-types", new_folder(f"moved {label}")
+        left = sorted(path.name for path in there.iterdir())
+        note(f"{label}: only the packages and the files of the reader are left", left == sorted(["node_modules", *[path.name for path in mine]]), str(left))
+        for name in left:
+            (there / name).rename(away / name)
+        for name in left:  # each of them alone stops the reader
+            (away / name).rename(there / name)
+            code, out = run(look, folder)
+            note(f"{label}: the page stops the reader who still has {name}", code == 0 and out != "", out)
+            (there / name).rename(away / name)
+        code, out = run(look, folder)
+        note(f"{label}: the page stops the reader who still has the empty folder", code == 0 and out != "", out)
+        there.rmdir()
+        note(f"{label}: without the folder, the page lets the reader go on", run(look, folder) == (0, ""))
     with (folder / ".gitignore").open("a", encoding="utf-8") as file:
         file.write("*.d.ts\npackage-lock.json\n")
     code, out = run('git add .gitignore; git commit -m "Remove a part"', folder)
     note(f"{label}: git commit", code == 0, out)
     from_its_page(label, folder, take)
-    note(f"{label}: files of the reader are as they were, and not in Git", all(path.exists() and path.read_text(encoding="utf-8") == words for path, words in mine.items()) and not {path.name for path in mine} & {Path(name).name for name in run("git ls-files", folder)[1].splitlines()})
     still_works(label, folder)
     copy = new_folder(f"changed {label}")
     run(f'git clone -q "{folder.as_posix()}" .', copy)

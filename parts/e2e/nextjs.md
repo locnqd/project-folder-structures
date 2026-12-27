@@ -94,7 +94,7 @@ Install [Playwright](https://playwright.dev), the tool that runs a browser:
 npm install --save-dev @playwright/test
 ```
 
-You see `added` or `up to date`.
+You see `added`.
 
 Download the browser:
 
