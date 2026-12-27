@@ -404,7 +404,7 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     sections = build.part_sections(takes, PATCHES)
     same_commands(label, path, sections)
     steps, chosen = by_key(sections), set(takes)
-    [look, _], [add] = steps["look"], steps["add"]
+    [fits, look, _], [add] = steps["look"], steps["add"]
     own = sorted(name for take in takes for name in build.own_files(PATCHES[take.key]))
     wanted = {*own, *[f".parts/{take.part}.toml" for take in takes]}
     home = new_folder(f"part {label}")
@@ -423,9 +423,9 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
             note(f"{label}: nothing written before step {section.title}", names(repo) == before)
             for folder in ("inside", "docs", ".github"):
                 (repo / folder).mkdir()
-                run(look.run.replace(build.NEAR, f"../{build.NEAR}"), repo / folder)
-                code, out = run(add.run.replace(build.NEAR, f"../{build.NEAR}"), repo / folder)
-                note(f"{label}: stops with an error inside {folder}/", code != 0 and "outside a repository" in out and not names(repo), out)
+                for item, word in ((fits, "look"), (add, "add")):
+                    code, out = run(item.run.replace(build.NEAR, f"../{build.NEAR}"), repo / folder)
+                    note(f"{label}: stops with an error inside {folder}/, {word}", code != 0 and "outside a repository" in out and not names(repo), out)
         for item in section.items:
             if isinstance(item, build.Do):
                 follow(label, item, repo, chosen)
@@ -466,6 +466,15 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
             note(f"{label}: a folder is a link, {state}: the page stops the reader", code != 0 and "is beyond a symbolic link" in out and any("`is beyond a symbolic link`" in item for item in steps["wrong"] if isinstance(item, str)), out)
             note(f"{label}: a folder is a link, {state}: nothing is written", there.read_text() == "mine\n" and [path for path in (home / "outside").rglob("*") if path.is_file()] == [there])
 
+    repo = own_project(home / "index")
+    (repo / own[-1]).parent.mkdir(parents=True, exist_ok=True)
+    (repo / own[-1]).write_text("mine\n")
+    commit(repo)
+    run(f"git update-index --skip-worktree {own[-1]}", repo)  # Git has the file, the folder does not, and "git status" is silent
+    (repo / own[-1]).unlink()
+    code, out = run(fits.run, repo)
+    note(f"{label}: a file that only Git has: the look stops the reader, and nothing is written", code != 0 and "already exists in index" in out and not names(repo) and not (repo / own[-1]).exists() and not (repo / ".parts").exists(), out)
+
     repo = own_project(home / "again")
     run(add.run, repo)
     commit(repo)
@@ -473,7 +482,7 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         repo = own_project(home / "taken")
         (repo / own[-1]).parent.mkdir(parents=True, exist_ok=True)
         (repo / own[-1]).write_text("mine\n")
-        code, out = run(look.run, repo)
+        code, out = run(fits.run, repo)
         note(f"{label}: with a file in the way the preview shows an error and writes nothing", code != 0 and "already exists in" in out and names(repo) == {own[-1]}, out)
         return
     [take] = takes
@@ -509,11 +518,10 @@ def at_top(take: build.Take, name: str) -> str:
     return name if not take.folder or f"or `{name}`" in many else f"{take.folder}/{name}"
 
 
-def take_out(label: str, repo: Path, take: build.Take, real: bool = False, used: bool = False) -> None:
+def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> None:
     """Remove a part from saved work, as its page says, also the files that the reader has changed.
 
     Only a real project has what the last step of the page has installed and written.
-    used: the code of the reader needs the files that the page lets stay.
     """
     section = by_key(build.part_sections([take], PATCHES))["remove"]
     remove, *undo, look = [item for item in section if isinstance(item, build.Do)]
@@ -553,12 +561,12 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False, used:
         if going or "If you changed it, run" not in words:
             code, out = run(f"git add {name}", repo)
             note(f"{label}, removed: git add {name}", code == 0, out)
-    for more in re.findall(r"`(git rm [^`]+)`", look.after) if not used else []:
+    for more in re.findall(r"`(git rm [^`]+)`", look.after):
         more = " ".join(["git rm", *[folder + name for name in more.split(" ")[2:]]])
         code, out = run(more, repo)
         note(f"{label}, removed: {more}", code == 0, out)
     code, out = run(look.run, repo)
-    left = files_of(take) & set(run("git ls-files", repo)[1].splitlines()) - ({name for name in files_of(take) if Path(name).name in build.PARTS[take.part].get("stay", [])} if used else set())
+    left = files_of(take) & set(run("git ls-files", repo)[1].splitlines()) - ({name for name in files_of(take) if Path(name).name in build.PARTS[take.part].get("stay", [])})
     note(f"{label}: removed again, and ready for a commit", code == 0 and not left and "D  " in {line[:3] for line in out.splitlines()} and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
     note(f"{label}: the page says that Git shows changed files too", "M  " not in {line[:3] for line in out.splitlines()} or "`M` before those that you changed" in look.after, out)
     shown = [line for line in status(repo, EACH) if line[1] != " " and line not in before]
@@ -1288,7 +1296,7 @@ def try_folders(name: str, components: list[build.Component]) -> None:
     use_folders(label, project)
     commit(project)
     for take in takes:
-        take_out(f"{label}, {take} used", project, take, used=True)
+        take_out(f"{label}, {take} used", project, take)
         commit(project)
         app, eco = project / take.folder, take.eco
         note(f"{label}: the files of the reader stay", all((app / file).is_file() for file in IN_FOLDERS[eco]))

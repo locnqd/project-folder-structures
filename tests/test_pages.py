@@ -117,10 +117,11 @@ class Pages(unittest.TestCase):
         self.assertNotIn("@/", PATCHES["code-folders", "nextjs"].decode())
 
     def test_the_look_sees_a_link(self):
-        """With --index, Git does not see that a folder is a link that it does not track, and overwrites files there."""
+        """With --index, Git does not see that a folder is a link that it does not track, and overwrites files there. Without it, a wrong folder looks right."""
         for path in [*ROOT.glob("kinds/*.md"), *ROOT.glob("sets/*.md"), *ROOT.glob("parts/*/*.md")]:
-            for line in re.findall(r"(?m)^ *git .*--check.*$", path.read_text(encoding="utf-8")):
-                self.assertNotIn("--index", line, path)
+            lines = [line.strip() for line in re.findall(r"(?m)^ *git .*--check .*$", path.read_text(encoding="utf-8"))]
+            self.assertEqual([line.replace("--index --check", "--check --summary") for line in lines[::2]], lines[1::2], path)
+            self.assertFalse([line for line in lines[1::2] if "--index" in line], path)
 
     def test_no_command_of_a_kind_goes_into_another_folder(self):
         """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""

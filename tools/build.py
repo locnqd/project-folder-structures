@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://github.com/nguyenquocduyloc/template-draft"
 NEAR = "../template-draft"  # where a reader has the collection, seen from the project
 APPLY = "git --git-dir=.git apply --index"  # both options together make Git stop outside the top folder
+FITS = f"{APPLY} --check"  # with --index: Git stops in a wrong folder, and at a file that only the index has
 LOOK = "git --git-dir=.git apply --check --summary"  # without --index: only then does Git see that a folder is a link that it does not track
 RUNS = f"{SOURCE}/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess"
 MADE = "<!-- Written by tools/build.py. Change {}, not this page. -->"
@@ -434,7 +435,7 @@ LINKED = "- `is beyond a symbolic link`: a folder of yours is a link to another 
 OUTSIDE = "- `'--index' outside a repository`: this is not the top folder of a Git repository."
 STOPS = "Stop if one does not show what the page says."
 ENDS = "If step [[look]] fails, leave out only this part. Stop if any other step does not show what the page says."
-STOP = "**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong)."
+STOP = "**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong)."
 CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write any name that is not taken yet, such as `{NEAR}-2`, here and in all later commands.")
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
@@ -476,14 +477,15 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         ]),
         Section("clone", "Download the parts next to your project", [CLONE]),
         Section("look", "See what will be added", [
-            Do(f"{LOOK} {near}", "This changes nothing:", prints=preview(takes, patches), takes=tuple(takes)),
+            Do(f"{FITS} {near}", "This looks whether the files fit, and changes nothing:", silent=True, takes=tuple(takes)),
+            Do(f"{LOOK} {near}", "This shows them, and changes nothing:", prints=preview(takes, patches), takes=tuple(takes)),
             STOP,
         ]),
         Section("add", "Add the files", [Do(f"{APPLY} {near}", silent=True, takes=tuple(takes))]),
     ]
     for number, item in enumerate(changes):
         if item["replace"] and item["under"]:
-            edit = Edit(item["file"], f"In `{item['file']}`, {replaced(item, one.folder if one else "")}", item["add"], item["under"], replace=item["replace"], after=f"No such row? Say the same in your own words. No `{item['file']}`? Skip this step.")
+            edit = Edit(item["file"], f"In `{item['file']}`, {replaced(item, one.folder if one else '')}", item["add"], item["under"], replace=item["replace"], after=f"No such row? Say the same in your own words. No `{item['file']}`? Skip this step.")
         elif item["replace"]:
             edit = Edit(item["file"], f"In `{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], after="Does your line hold more? Keep that, and add only what is new here.")
         elif item["under"]:
@@ -528,7 +530,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     kept = "".join(f" --exclude={name}" for name in [*changed, *used])
     stay = [name for name in changed if name not in out]
     stays = f" {listing(stay, 'and')} may hold your own words, so {'it stays' if len(stay) == 1 else 'they stay'}. To take {'it' if len(stay) == 1 else 'them'} out too, run `git rm {' '.join(stay)}`." if stay else ""
-    stays += f" {listing(used, 'and')} stay: your code may need them. If not, take them out with `git rm {' '.join(used)}`." if used else ""
+    stays += f" {listing(used, 'and')} stay. An empty one does no harm, and you may delete it." if used else ""
     also = ", and `M` before those that you changed" if undo else ""
     found.append(Section("remove", "Remove it again", [
         Do(f"{APPLY} --reverse{kept} {near}", "In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]].", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if parted else "", takes=tuple(takes)),
@@ -684,9 +686,10 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         names = " ".join([*([f"--directory={folder}"] if folder else []), *[take.near for take in ticked]])
         where = f"For {f'`{folder}`' if folder else 'the top folder'}:" if several else ""
         own = {"takes": tuple(ticked), "more": tuple(listed)}
-        look.append(Do(f"{LOOK} {names}", where or "This changes nothing:", prints=preview(ticked, patches), **own))
+        look.append(Do(f"{FITS} {names}", where or "This looks whether the files fit, and changes nothing:", silent=True, **own))
+        look.append(Do(f"{LOOK} {names}", "This shows the files:" if several else "This shows them, and changes nothing:", prints=preview(ticked, patches), **own))
         if listed:
-            look.append("\n".join(["- To add one, open its page to see what it needs. Then put a space and its name at the end:", "", *[f"  {line}" for line in text(*[take.near for take in listed])[:-1]]]))
+            look.append("\n".join(["- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:", "", *[f"  {line}" for line in text(*[take.near for take in listed])[:-1]]]))
         add.append(Do(f"{APPLY} {names}", where, silent=True, **own))
     names = [(take.folder, name) for take in takes for name in own_files(patches[take.key])]
     if len(names) != len(set(names)):
