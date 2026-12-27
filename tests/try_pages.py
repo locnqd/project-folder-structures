@@ -1441,7 +1441,7 @@ def second_member(label: str, folder: Path, lines: list[str]) -> None:
     copy = new_folder(f"copy {label}, a second member")
     run(f'git clone -q "{folder.as_posix()}" .', copy)
     for line in build.ECOSYSTEMS["uv-workspace"]["ci"]["run"]:
-        code, out = run(line, copy, "bash")  # as on GitHub
+        code, out = run(line, copy, BASH)  # as on GitHub
         both = "pytest" not in line or all(f"{member}/tests/test_package.py" in out.replace("\\", "/") for member in ("packages/my-lib", take.folder))
         note(f"{label}: a second member, in a fresh copy: {line}", code == 0 and both, out)
     commands = build.ECOSYSTEMS["uv-workspace"]["commands"]
