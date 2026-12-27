@@ -888,17 +888,15 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
         for take in ignoring for path, _ in sources(*take.key).values()
     ]
-    for part in programs:  # an ignore file of the starter that does not know files with secrets
+    for part in programs:  # an ignore file of the starter that does not know files with secrets, or lets the reader's list for all projects take the lock file
         lacks = ECOSYSTEMS[part.eco][part.start].get("ignore_lacks", [])
         if lacks:
             name = f"{part.folder}/.gitignore" if part.folder else ".gitignore"
             ignores.append(Edit(name, f"add this at the end of `{name}`:" if ignoring else f"Add this at the end of `{name}`:", "\n".join(lacks), when=When(none=ignoring)))
-    # Starters that write a .gitignore to which the page adds nothing. Many people have lock files in an ignore file for all their projects.
-    locks = [] if ignoring or several else [ECOSYSTEMS[part.eco]["lock"] for part in programs if ".gitignore" in ECOSYSTEMS[part.eco][part.start].get("writes", []) and not ECOSYSTEMS[part.eco][part.start].get("ignore_lacks")]
     found.append(Section("save", "Save your first commit", [
         *ignores,
         Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`."),
-        Do("git add --all", "Choose them all:", after=" ".join(f"If you have a `{name}` that was not in the list, Git ignores it in all your projects. Add the line `!/{name}` at the end of `.gitignore`, and repeat this command." for name in locks)),
+        Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),
     ]))
     trouble = [

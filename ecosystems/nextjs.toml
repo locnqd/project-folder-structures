@@ -47,6 +47,7 @@ run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWith
 [app]
 writes = [".gitignore", "package.json", "app/layout.tsx", "app/page.tsx", "app/...", "public/", "..."]
 ignored = [".env", ".env.*"] # the .gitignore of the starter covers these
+ignore_lacks = ["!/package-lock.json"] # many people have it in an ignore file for all their projects
 names = "Use only small letters, digits and `-`."
 start = [
     { say = "The [official starter](https://nextjs.org/docs/app/api-reference/cli/create-next-app) of Next.js writes the project and installs its packages:", run = "npx --yes create-next-app@latest . --yes --ts --app --no-src-dir --eslint --tailwind --use-npm --no-agents-md --disable-git", sees = "Success!", after = "Do not run the commands that it names." },

@@ -48,6 +48,9 @@ start = [
     { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
 ]
 
+# Many people have lock files in an ignore file for all their projects.
+ignore_lacks = ["!/uv.lock"]
+
 # Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them. early: the page says it before the first command.
 [[package.ways]]
 early = true

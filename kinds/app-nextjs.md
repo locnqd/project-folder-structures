@@ -275,6 +275,12 @@ Your project is ready.
 
 ## 7. Save your first commit
 
+Add this at the end of `.gitignore`:
+
+```text
+!/package-lock.json
+```
+
 A commit is a state that you can go back to. This lists its files:
 
 ```shell
@@ -288,8 +294,6 @@ Choose them all:
 ```shell
 git add --all
 ```
-
-If you have a `package-lock.json` that was not in the list, Git ignores it in all your projects. Add the line `!/package-lock.json` at the end of `.gitignore`, and repeat this command.
 
 Save them:
 

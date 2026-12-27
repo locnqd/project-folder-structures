@@ -1489,11 +1489,6 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 note(f"{label}: Git shows no .env before the commit", not shown, str(shown))
             if not follow(label, item, folder, chosen, line):
                 return None
-            for keep, lock in re.findall(r"`(!/([^`]+))` at the end of `.gitignore`, and repeat this command", item.after):
-                if (folder / lock).exists() and lock not in git("ls-files", folder).splitlines():  # only then, as the page says
-                    with (folder / ".gitignore").open("a", encoding="utf-8") as file:
-                        file.write(f"{keep}\n")
-                    works(f"{label}: {line}, with {keep}", line, folder)
             if line.startswith("mkdir "):
                 note(f"{label}: stops if the folder exists", run(line, folder)[0] != 0)
             if line.startswith("cd "):
