@@ -717,10 +717,10 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         if going or "If you changed it, run" not in words:
             code, out = run(f"git add {name}", repo)
             note(f"{label}, removed: git add {name}", code == 0, out)
-    for more in re.findall(r"`(git rm [^`]+)`", look.after):
-        more = " ".join(["git rm", *[folder + name for name in more.split(" ")[2:]]])
-        code, out = run(more, repo)
-        note(f"{label}, removed: {more}", code == 0, out)
+    note(f"{label}, removed: the page prints no command for files that may be the reader's", "git rm" not in look.after, look.after)
+    for names in re.findall(r"((?:`[^`]+`(?:, | and )?)+) may hold your own words", look.after):  # the reader needs none of them
+        code, out = run(" ".join(["git rm", *[folder + name for name in re.findall(r"`([^`]+)`", names)]]), repo)
+        note(f"{label}, removed: {names} was there to delete", code == 0, out)
     code, out = run(look.run, repo)
     left = files_of(take) & set(run("git ls-files", repo)[1].splitlines()) - ({name for name in files_of(take) if Path(name).name in build.PARTS[take.part].get("stay", [])})
     note(f"{label}: removed again, and ready for a commit", code == 0 and not left and "D  " in {line[:3] for line in out.splitlines()} and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
