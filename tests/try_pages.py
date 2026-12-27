@@ -464,32 +464,37 @@ def try_docs() -> None:
 
 def try_notes() -> None:
     """AGENTS.md of research names only pages that are there, and a README.md that stays leads to none that are gone."""
-    repo = own_project(new_folder("notes") / "project")
     agents, notes, check = build.Take("agents-file", "research"), build.Take("research-notes", None), build.Take("text-check", None)
-    row, words = build.shared(notes)[0], '"Where it comes from"'
-    run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
-    run("git rm -q README.md", repo)
+    row, own = build.shared(notes)[0], "# My question\n\nMy answer so far. See [what I found](findings.md).\n"
+    for name in ("our README.md", "a README.md of the reader"):
+        repo = own_project(new_folder("notes") / "project")
+        front, page, leave = repo / "README.md", repo / "AGENTS.md", "" if name.startswith("our") else "--exclude=README.md --exclude=.parts/research-notes.toml "
 
-    def right(name: str) -> None:
-        fill_blanks(repo)
-        run("git add --all", repo)
-        code, out = run(build.say(check, "check"), repo)
-        lost = [page for page in re.findall(r"`([a-z]+\.md)`", (repo / "AGENTS.md").read_text(encoding="utf-8")) if not (repo / page).exists()]
-        note(f"research, {name}: no dead link, and AGENTS.md names no page that is not there", code == 0 and not lost, f"{lost} {out}")
+        def right(when: str) -> None:
+            fill_blanks(repo)
+            run("git add --all", repo)
+            code, out = run(build.say(check, "check"), repo)
+            lost = [file for file in re.findall(r"`([a-z]+\.md)`", page.read_text(encoding="utf-8")) if not (repo / file).exists()]
+            note(f"research with {name}, {when}: no dead link, and AGENTS.md names no page that is not there", code == 0 and not lost, f"{lost} {out}")
 
-    code, out = run(f"{build.APPLY} {agents.near} {check.near}", repo)
-    note("research without its notes can be added", code == 0, out)
-    right("without its notes")
-    code, out = run(f"{build.APPLY} {notes.near}", repo)
-    note("research, its notes can be added", code == 0 and edit(build.Edit("AGENTS.md", "", row["add"], row["under"]), repo), out)
-    right("with its notes")
-    run('git commit -qm "Add notes"', repo)
-    code, out = run(f"{build.APPLY} --reverse --exclude=README.md {notes.near}", repo)
-    page, front = repo / "AGENTS.md", repo / "README.md"
-    page.write_text("".join(line for line in page.read_text(encoding="utf-8").splitlines(keepends=True) if "findings.md" not in line), encoding="utf-8")
-    front.write_text(front.read_text(encoding="utf-8").partition("## Where it comes from")[0], encoding="utf-8")
-    note("research, its notes can be removed, and the page says what to delete from README.md", code == 0 and words in build.say(notes, "gone"), out)
-    right("its notes removed, README.md kept")
+        run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
+        if not leave:
+            run("git rm -q README.md", repo)
+        code, out = run(f"{build.APPLY} {agents.near} {check.near}", repo)
+        note(f"research with {name}, without its notes: can be added", code == 0, out)
+        right("without its notes")
+        code, out = run(f"{build.APPLY} {leave}{notes.near}", repo)
+        note(f"research with {name}: its notes can be added", code == 0 and edit(build.Edit("AGENTS.md", "", row["add"], row["under"]), repo), out)
+        if leave:
+            front.write_text(own, encoding="utf-8")  # with a link, as the page says
+        right("with its notes")
+        run('git commit -qm "Add notes"', repo)
+        code, out = run(f"{build.APPLY} --reverse {leave or '--exclude=README.md '}{notes.near}", repo)
+        page.write_text("".join(line for line in page.read_text(encoding="utf-8").splitlines(keepends=True) if "findings.md" not in line), encoding="utf-8")
+        gone = re.findall(r"`([a-z]+\.md)`", build.say(notes, "gone").partition("links to ")[2].partition(",")[0])  # the links that the page names
+        front.write_text(re.sub(rf"\[([^]]*)\]\(({'|'.join(map(re.escape, gone))})\)", r"\1", front.read_text(encoding="utf-8")), encoding="utf-8")
+        note(f"research with {name}: its notes can be removed", code == 0 and gone == ["findings.md", "sources.md"] and front.exists(), out)
+        right("its notes removed")
 
 
 def try_ignored() -> None:

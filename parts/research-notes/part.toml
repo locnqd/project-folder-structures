@@ -6,7 +6,7 @@ needs = ""
 check = ""
 exists = "Keep your own page. If it is `README.md`, add the question, the answer so far and a link to `findings.md`."
 named = "findings.md"
-gone = "If it stays, delete the lines under \"Where it comes from\", because those pages are gone, and run `git add README.md`."
+gone = "If it stays, take out its links to `findings.md` and `sources.md`, wherever they stand, and keep your own text. Then run `git add README.md`."
 
 [[shared]]
 file = "AGENTS.md"
