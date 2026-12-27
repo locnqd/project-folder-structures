@@ -12,6 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- A line with `!` in this `.gitignore` can bring back a file that you ignore on purpose. To keep it ignored, put your rule after that line and run `git add .gitignore`.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
 - Your project has no `.gitignore` in its folder. `cargo new` writes one for a new project outside a Git repository, but none inside a repository. Is it a member of a Cargo workspace? Then add this part in the top folder of the workspace, where Cargo writes `target/`.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
@@ -101,7 +102,7 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own `.gitignore`. Add the lines that it does not have yet.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own `.gitignore`. Add the lines that it does not have yet. A line with `!` can bring back a file that you ignore on purpose: to keep it ignored, put your rule after that line. Then run `git add .gitignore`.
 - `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.

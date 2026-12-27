@@ -63,7 +63,7 @@ after = "It ends without an error. If the browser is there already, this prints 
 say = "run the test. It starts the app and stops it again:"
 run = "npx playwright test"
 sees = "passed"
-last = "at the end, without `failed`" # Playwright prints "1 failed" and "1 passed" below each other
+last = "at the end, without `failed` or `error`" # Playwright prints "1 passed" below "1 failed", and above "1 error was not a part of any test"
 
 [[steps]]
 say = "choose the two files that the installation changed:"

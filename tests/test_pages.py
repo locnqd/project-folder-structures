@@ -226,7 +226,7 @@ class Pages(unittest.TestCase):
         steps = [step for part in build.PARTS.values() for step in part.get("steps", [])]
         for item in [*tools, *steps]:
             if "passed" in (item.get("passed"), item.get("sees")):
-                self.assertIn("without `failed`", item.get("last", ""), item)
+                self.assertIn("without `failed` or `error`", item.get("last", ""), item)
 
     def test_another_way_is_named_before_the_command_that_it_changes(self):
         """Most starters stop in a folder that has a project already, so a reader in order would learn of it too late."""

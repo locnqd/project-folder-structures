@@ -292,7 +292,26 @@ def with_parts(item: build.Do, chosen: set[build.Take]) -> str:
 def says(out: str, sees: str, last: str) -> bool:
     """Whether a reader finds the words of the page where it says, such as "in the last line, without `failed`"."""
     seen = out.rstrip().rpartition("\n")[2] if "in the last line" in last else out.rstrip().rpartition("\n\n")[2] if "at the end" in last else out
-    return sees in seen and not [word for word in re.findall(r"`([^`]+)`", last) if word in seen]
+    # A whole word, also as "2 errors": `1 xfailed` of pytest is no failure, and `example.com/FAILover` of Go is a name.
+    return sees in seen and not [word for word in re.findall(r"`([^`]+)`", last) if re.search(rf"(?<![\w/.-]){re.escape(word)}s?(?![\w/.-])", seen)]
+
+
+def try_words() -> None:
+    """The words of the pages for tests that passed, beside what the tools print: whether each run ended well."""
+    [browser] = [item["last"] for item in build.PARTS["e2e"]["steps"] if item.get("sees") == "passed"]
+    tools = {eco: data["test_tool"] for eco, data in build.ECOSYSTEMS.items() if "test_tool" in data}
+    for label, sees, last, out, good in [
+        ("pytest, 1 xfailed", "passed", tools["python"]["last"], "..\n===== 1 passed, 1 xfailed in 0.01s =====", True),
+        ("pytest, 1 failed", "passed", tools["python"]["last"], "F.\n===== 1 failed, 1 passed in 0.01s =====", False),
+        ("pytest, 2 errors", "passed", tools["python"]["last"], "..\n===== 1 passed, 2 errors in 0.01s =====", False),
+        ("Vitest, an error outside every test", "passed", tools["typescript"]["last"], "x\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n     Errors  1 error\n   Duration  119ms", False),
+        ("Go, a package FAILover", "ok", tools["go"]["last"], "ok  \texample.com/x/FAILover\t0.467s\nok  \texample.com/x/ok\t0.472s", True),
+        ("Go, one package fails", "ok", tools["go"]["last"], "ok  \texample.com/x/ok\t0.472s\nPASS\nFAIL\texample.com/x/m\t0.472s\nFAIL", False),
+        ("Playwright", "passed", browser, "  ok 1 a.spec.ts:1:1 › error\n\n  1 passed (168ms)", True),
+        ("Playwright, 1 failed", "passed", browser, "x\n\n  1 failed\n    a.spec.ts:2:36 › b ───\n  1 passed (190ms)", False),
+        ("Playwright, an error outside every test", "passed", browser, "x\n\n  1 passed (190ms)\n  1 error was not a part of any test, see above for details", False),
+    ]:
+        note(f"the words of the page, {label}", says(out, sees, last) == good, out)
 
 
 def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], line: str = "") -> bool:
@@ -592,6 +611,43 @@ def try_ignored() -> None:
         known = re.search(r"`(ignored by [^`]*)`", " ".join(item for item in steps["wrong"] if isinstance(item, str)))
         note(f"ignored {name}: {choose.run} fails with words that the page explains", code != 0 and known is not None and known[1] in out, out)
         note(f"ignored {name}: as it was, and not in the next commit", (repo / name).read_text() == "mine\n" and name not in git("ls-files", repo).splitlines())
+
+
+def try_own_ignores() -> None:
+    """The reader ignores a file on purpose that the part `gitignore` brings back. The page says so, and how it stays ignored."""
+    for eco in build.ecosystems_of("gitignore"):
+        take = build.Take("gitignore", eco)
+        steps, lines = by_key(build.part_sections([take], PATCHES)), build.added(PATCHES[take.key], ".gitignore")
+        names = [line.strip("!/") for line in lines if line.startswith("!")]
+        for place in (".git/info/exclude", ".gitignore"):
+            label = f"gitignore {eco}, own rules in {place}"
+            repo = own_project(new_folder(f"own ignores {eco} {Path(place).name}") / "project")
+            write(repo / place, "".join(f"{name}\n" for name in names))
+            if place == ".gitignore":
+                commit(repo)
+            for name in names:
+                write(repo / name, "mine\n")
+            note(f"{label}: may start", may_start(repo) and not any(name in git("status --short --untracked-files=all", repo) for name in names))
+            works(f"{label}: {steps['clone'][-1].run}", steps["clone"][-1].run, repo)
+            [add], told = steps["add"], steps["before"]
+            if place == ".gitignore":
+                code, out = run(add.run, repo)
+                note(f"{label}: stops at the file of the reader", code != 0 and "already exists" in out, out)
+                told = steps["wrong"]
+                with (repo / ".gitignore").open("a", encoding="utf-8") as file:
+                    file.write("".join(f"{line}\n" for line in lines))
+            else:
+                works(f"{label}: {add.run}", add.run, repo)
+            shown = git("status --short --untracked-files=all", repo).splitlines()
+            note(f"{label}: the lines bring these files back", {f"?? {name}" for name in names} <= {*shown}, str(shown))
+            words = " ".join(item for item in told if isinstance(item, str))
+            if "ignore on purpose" in words and "put your rule after that line" in words:  # as the page says
+                with (repo / ".gitignore").open("a", encoding="utf-8") as file:
+                    file.write("".join(f"{name}\n" for name in names))
+            for line in re.findall(r"run `(git add \.gitignore)`", words):
+                works(f"{label}: {line}", line, repo)
+            shown = git("status --short --untracked-files=all", repo).splitlines()
+            note(f"{label}: they stay ignored, and the next commit has the rule", not [line for line in shown if line[3:] in names] and [line[1] for line in shown if line[3:] == ".gitignore"] == [" "], str(shown))
 
 
 def try_part(label: str, path: str, takes: list[build.Take]) -> None:
@@ -2175,7 +2231,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_only, f"{take} {take.eco or ''}".strip(), take) for take in [build.Take(*key) for key, patch in PATCHES.items() if patch]]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]

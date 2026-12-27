@@ -51,7 +51,7 @@ start = [
 # Many people have lock files in an ignore file for all their projects.
 ignore_lacks = ["!/uv.lock"]
 
-# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them. early: the page says it before the first command.
+# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them. early: the page says it before the first command. Ways with the same "say" are one sentence on the page.
 [[package.ways]]
 early = true
 say = "The next command makes a library, code that other people use in theirs. For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`."
@@ -60,8 +60,13 @@ try = ["uv run my-project"]
 
 [[package.ways]]
 early = true
-say = "For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty."
+say = "For no `README.md`, use `--lib --no-readme` for a library or `--package --no-readme` for a program. Otherwise uv writes an empty `README.md`."
 swap = ["--lib", "--lib --no-readme"]
+
+[[package.ways]]
+early = true
+say = "For no `README.md`, use `--lib --no-readme` for a library or `--package --no-readme` for a program. Otherwise uv writes an empty `README.md`."
+swap = ["--lib", "--package --no-readme"]
 
 # A member of a uv workspace. The top folder tests and builds all members, so there is no check of its own.
 [member]

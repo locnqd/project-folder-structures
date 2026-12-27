@@ -146,7 +146,7 @@ Run the test. It starts the app and stops it again:
 npx playwright test
 ```
 
-You see `passed` at the end, without `failed`.
+You see `passed` at the end, without `failed` or `error`.
 
 Choose the two files that the installation changed:
 

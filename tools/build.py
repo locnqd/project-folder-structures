@@ -794,7 +794,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             unsaid = [words for words in [*way.get("swap", []), *way.get("also", []), *way.get("first_line", []), *way.get("write", []), *way.get("try", [])] if words not in way["say"]]
             if unsaid:
                 raise Wrong(f"ecosystems/{part.eco}.toml: a way does not say {unsaid}")
-        create += [way["say"] for way in data.get("ways", []) if way.get("early")]
+        create += dict.fromkeys(way["say"] for way in data.get("ways", []) if way.get("early"))
         for item in data["start"]:
             when = item.get("when")
             if (item.get("git") and several) or (when == "tests" and not tools):

@@ -95,7 +95,7 @@ cd my-project
 
 The next command makes a library, code that other people use in theirs. For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`.
 
-For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty.
+For no `README.md`, use `--lib --no-readme` for a library or `--package --no-readme` for a program. Otherwise uv writes an empty `README.md`.
 
 uv writes the project and makes it a Git repository. `--author-from none` keeps your email address out, and `--no-workspace` keeps it apart from other projects:
 
