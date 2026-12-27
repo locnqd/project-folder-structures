@@ -932,6 +932,8 @@ def locks_kept(label: str, folder: Path) -> None:
     """Git holds each lock file, although the reader ignores them in all projects."""
     there = {path.relative_to(folder).as_posix() for name in LOCKS for path in folder.rglob(name) if not {"node_modules", ".venv", ".next"} & set(path.relative_to(folder).parts)}
     lost = there - set(git("ls-files", folder).splitlines())
+    if (folder / "go.mod").exists() and run("git check-ignore --no-index go.sum", folder, "")[0] != 1:  # Go writes it with the first package of others
+        lost.add("go.sum")
     note(f"{label}: the lock files are saved, also if the reader ignores them in all projects", not lost, str(lost))
 
 
