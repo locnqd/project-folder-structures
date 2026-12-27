@@ -12,7 +12,7 @@ index 0000000..d6cb89d
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..23cc91f
+index 0000000..58b050a
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,21 @@
@@ -36,4 +36,4 @@ index 0000000..23cc91f
 +| Test | `tests/NAME.test.ts` |
 +| Runnable example | `examples/EXAMPLE_NAME.ts` |
 +
-+Create a folder when its first file arrives. A folder with only a `README.md` waits for its first file, and the README says what goes in. When a command or a place changes, change it here in the same commit.
++Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.
