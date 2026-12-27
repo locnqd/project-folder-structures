@@ -22,6 +22,8 @@ The parts with a tick are in the commands below. No part is required. If you tak
 After step 7 you can add these, each from its own page:
 
 - [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser
+- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute

@@ -23,4 +23,4 @@ FILL_ME_IN (how the reader sees that it worked)
 
 FILL_ME_IN (the words of the most common error, what they mean and what to do)
 
-All other pages are in the [list](index.md).
+All other pages are in the [list](README.md).

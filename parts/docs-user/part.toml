@@ -1,0 +1,13 @@
+id = "docs-user"
+title = "Pages for users"
+what = "Pages for people who use your project: a list, a first page that leads to a first result, and a table that says where a new page goes."
+place = "root"
+needs = ""
+check = ""
+named = "docs/user/"
+exists = "Keep your own page. Copy only what it lacks."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| A page for people who use the project | `docs/user/`, see its README |"

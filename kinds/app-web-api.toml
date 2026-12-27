@@ -3,7 +3,7 @@ what = "You get one Git repository for an app that you put online as two parts: 
 choose = "An app that keeps running, and you put **two** parts online, each on its own: a web page and an API"
 ecosystem = "vite-fastapi"
 ticked = ["agents-file", "ci", "operations", "api-types", "gitignore"]
-after = ["e2e", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+after = ["e2e", "docs-user", "docs-dev", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
 later_title = "Add a third part later"
 later = """
 A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing moves.

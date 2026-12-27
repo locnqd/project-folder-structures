@@ -433,6 +433,23 @@ def try_text() -> None:
         note(f"text-check, line ends of {ends}: whoever deletes the script is rid of the check", (before, len(workflow_steps(repo))) == (1, 0))
 
 
+
+def try_docs() -> None:
+    """The frame for documentation in every combination of its parts: no link leads nowhere, and each folder that a page names as there is there."""
+    repo = own_project(new_folder("docs") / "project")
+    takes = [*build.set_pages("docs")["docs"], build.Take("text-check", None)]
+    run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
+    for size in range(1, len(takes)):
+        for some in combinations(takes[:-1], size):
+            code, out = run(f"{build.APPLY} {' '.join(take.near for take in [*some, takes[-1]])}", repo)
+            wrong = [out] if code else []
+            fill_blanks(repo)
+            code, out = run(build.say(takes[-1], "check"), repo)
+            wrong += [out] if code or "Nothing is wrong" not in out else []
+            note(f"docs, only {' and '.join(take.part for take in some)}: no dead link", not wrong, str(wrong))
+            run("git reset -q --hard", repo)
+
+
 def try_ignored() -> None:
     """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
     for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
@@ -861,14 +878,16 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         third_part(label, folder, other["later"])
     for take in other.get("after", []):
         from_its_page(label, folder, take)
-    for take in other.get("more", []):  # parts that the page of the kind does not name
-        from_its_page(label, folder, take)
+    more = [take for take in other.get("more", []) if not (folder / ".parts" / f"{take.part}.toml").exists()]
+    if "more" in other:  # the check of links, and the frame for documentation
+        from_its_page(label, folder, build.Take("text-check", None))
+        from_its_page(label, folder, *build.set_pages("docs")["docs"])
     if "more" in other:
         before_commit(f"{label}, and more", folder, components, chosen, served)
         line = build.say(build.Take("text-check", None), "check")
         note(f"{label}: AGENTS.md names the check of links", line in [found for _, _, found in table_of(folder / "AGENTS.md")])
         still_works(f"{label}, and more", folder)
-        for take in other["more"]:
+        for take in more:
             take_out(label, folder, take, real=True)
             code, out = run('git commit -m "Remove a part"', folder)
             note(f"{label}: {take} removed again", code == 0, out)
@@ -905,12 +924,16 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     return folder
 
 
-def from_its_page(label: str, folder: Path, take: build.Take) -> None:
-    """Add a part to the finished project, as the page of the part says. The page of the kind says that this works."""
-    label, chosen = f"{label}, then {take}", {take}
+def from_its_page(label: str, folder: Path, *takes: build.Take) -> None:
+    """Add a part to the finished project, as the page of the part says. The page of the kind says that this works.
+
+    With several parts, follow the page of their set, and leave out those that the project has already.
+    """
+    chosen = {take for take in takes if not (folder / ".parts" / f"{take.part}.toml").exists()} if len(takes) > 1 else {*takes}
+    label = f"{label}, then {' and '.join(str(take) for take in takes if take in chosen)}"
     note(f"{label}: starts from saved work", may_start(folder))
     place, near, loose = folder, build.NEAR, status(folder, EACH)
-    for section in build.part_sections([take], PATCHES):
+    for section in build.part_sections([*takes], PATCHES):
         if not section.step:
             continue
         if section.key == "clone":  # the clones for earlier parts are still there, so take another name, as the page says
@@ -933,7 +956,11 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
                     note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
             if not isinstance(item, build.Do) or skipped:
                 continue
-            follow(label, item, place, chosen, with_parts(item, chosen).replace(build.NEAR, near))
+            line = with_parts(item, chosen).replace(build.NEAR, near)
+            if line.startswith("git add ") and len(takes) > 1:  # without a file that was left out
+                gone = {name for take in takes if take not in chosen for name in files_of(take)}
+                line = " ".join(word for word in line.split(" ") if word not in gone)
+            follow(label, item, place, chosen, line)
             place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
             if "FILL_ME_IN" in item.run:
                 fill_blanks(folder)
@@ -1070,8 +1097,8 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     }
     if len([part for part in components if part.start]) > 1:
         found["all but .gitignore"] = (every - having("ignores"), {})
-    if name.startswith("package-"):
-        found["with the parts for text"] = (ticked, {"more": [build.Take("docs-pages", None), build.Take("text-check", None)]})
+    if name.startswith("package-") or name == "app-web-api":
+        found["with documentation"] = (ticked, {"more": [*build.set_pages("docs")["docs"], build.Take("text-check", None)]})
     programs = [part for part in components if part.start]
     if not programs:  # no part of it has tests, so these would be the same ways again
         found = {way: found[way] for way in ("as printed", "all parts", "no part at all", "all but AGENTS.md")}
@@ -1275,7 +1302,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,), (try_docs,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

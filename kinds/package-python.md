@@ -15,6 +15,8 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`first-test`](../parts/first-test/python.md): A small test that passes at once. It loads your code. Files: `tests/test_package.py`.
 - [x] [`ci`](../parts/ci/python.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`example`](../parts/example/python.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. Files: `examples/quickstart.py`, `tests/test_examples.py`.
+- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for people who use your project: a list, a first page that leads to a first result, and a table that says where a new page goes. Files: `docs/user/README.md`, `docs/user/getting-started.md`.
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people and agents who change your project: an overview of how it fits together, and a table that says where a new page goes. Files: `docs/dev/README.md`, `docs/dev/overview.md`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
 - [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. Files: `CHANGELOG.md`, `docs/releasing.md`.
 - [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. Files: `CONTRIBUTING.md`.
@@ -104,6 +106,8 @@ You see:
 - To add one, open its page to see what it needs. Then put a space and its name at the end:
 
   ```text
+  ../template-draft/patches/docs-user.patch
+  ../template-draft/patches/docs-dev.patch
   ../template-draft/patches/decisions.patch
   ../template-draft/patches/changelog.patch
   ../template-draft/patches/contributing.patch
@@ -123,7 +127,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `changelog`, `contributing` or `security-policy`: some words only you know. This shows where they belong:
+Only with `agents-file`, `docs-user`, `docs-dev`, `changelog`, `contributing` or `security-policy`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -134,6 +138,18 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
+
+Only with `docs-user` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| A page for people who use the project | `docs/user/`, see its README |
+```
+
+Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| A page for people who change the project | `docs/dev/`, see its README |
+```
 
 Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 

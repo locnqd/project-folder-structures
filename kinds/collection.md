@@ -15,6 +15,8 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`collection-readme`](../parts/collection-readme/README.md): The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. Files: `README.md`.
 - [x] [`first-skill`](../parts/first-skill/README.md): A small skill that works, as a pattern for yours: it rewrites a text in plain words. Files: `skills/plain-words/SKILL.md`.
 - [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
+- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for people who use your project: a list, a first page that leads to a first result, and a table that says where a new page goes. Files: `docs/user/README.md`, `docs/user/getting-started.md`.
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people and agents who change your project: an overview of how it fits together, and a table that says where a new page goes. Files: `docs/dev/README.md`, `docs/dev/overview.md`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. Files: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/idea.yml`.
 
@@ -89,6 +91,8 @@ You see:
 - To add one, open its page to see what it needs. Then put a space and its name at the end:
 
   ```text
+  ../template-draft/patches/docs-user.patch
+  ../template-draft/patches/docs-dev.patch
   ../template-draft/patches/decisions.patch
   ../template-draft/patches/issue-forms.patch
   ```
@@ -105,7 +109,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Only with `agents-file` or `collection-readme`: some words only you know. This shows where they belong:
+Only with `agents-file`, `collection-readme`, `docs-user` or `docs-dev`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -118,6 +122,18 @@ Only with `agents-file`, but without `text-check`: delete the row with `check-te
 Only with `collection-readme`, but without `first-skill`: delete the row with `plain-words` from `README.md`.
 
 Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
+
+Only with `docs-user` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| A page for people who use the project | `docs/user/`, see its README |
+```
+
+Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| A page for people who change the project | `docs/dev/`, see its README |
+```
 
 Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 

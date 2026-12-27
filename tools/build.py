@@ -445,7 +445,13 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     own = [name for take in takes for name in own_files(patches[take.key])]
     alone = one and PARTS[one.part]["place"] == "package" and "together" not in ECOSYSTEMS.get(one.eco, {})
     parted = one and len(own) > 1 and not PARTS[one.part].get("whole")  # it makes sense to take only some of its files
-    changes = [item for take in takes for item in shared(take)]
+    changes: list[dict] = []
+    for item in [item for take in takes for item in shared(take)]:
+        same = next((other for other in changes if not one and item["under"] and (other["file"], other["under"]) == (item["file"], item["under"])), None)
+        if same:  # one step for all rows of a table
+            same["add"] += "\n" + item["add"]
+        else:
+            changes.append(item)
     blank = [name for take in takes for name in blanks(patches[take.key])]
     fits = []
     for take in [take for take in takes if say(take, "fit")]:
@@ -471,6 +477,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         Section("clone", "Download the parts next to your project", [CLONE]),
         Section("look", "See what will be added", [
             Do(f"{APPLY} --check --summary {near}", "This changes nothing:", prints=preview(takes, patches), takes=tuple(takes)),
+            *([] if one else ["No part is required. To leave one out, delete its name here and in step [[add]], and skip what is for it below."]),
             f"{STOP} If a folder of yours is a link, the files land where it leads.",
         ]),
         Section("add", "Add the files", [Do(f"{APPLY} {near}", silent=True, takes=tuple(takes))]),
@@ -487,7 +494,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         found.append(Section("blanks", "Fill in the blanks" if blank else "Make it fit your project", [
             *fits,
             *([Do(f"git grep FILL_ME_IN -- {' '.join(blank)}", "This shows where your own words belong:", after=BLANKS)] if blank else []),
-            Do(f"git add {' '.join(changed)}", "Then choose your changes, without a file that you left out:" if parted else "Then choose your changes for the next commit:"),
+            Do(f"git add {' '.join(changed)}", "Then choose your changes, without a file that you left out:" if parted or not one else "Then choose your changes for the next commit:"),
         ]))
     if finish:
         found.append(Section("finish", "Install what it needs", list(finish)))

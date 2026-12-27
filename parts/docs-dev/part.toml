@@ -1,0 +1,13 @@
+id = "docs-dev"
+title = "Pages for people who change the project"
+what = "Pages for people and agents who change your project: an overview of how it fits together, and a table that says where a new page goes."
+place = "root"
+needs = ""
+check = ""
+named = "docs/dev/"
+exists = "Keep your own page. Copy only what it lacks."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| A page for people who change the project | `docs/dev/`, see its README |"
