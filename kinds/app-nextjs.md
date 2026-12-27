@@ -15,40 +15,45 @@ This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part 
 my-project/
     .github/
         ISSUE_TEMPLATE/
-            bug.yml          [ ] issue-forms
-            config.yml       [ ] issue-forms
-            idea.yml         [ ] issue-forms
-        workflows/check.yml  [x] ci
-    .parts/                  notes on the parts you took
+            bug.yml            [ ] issue-forms
+            config.yml         [ ] issue-forms
+            idea.yml           [ ] issue-forms
+        workflows/check.yml    [x] ci
+    .parts/                    notes on the parts you took
     app/
-        api/README.md        [ ] code-folders
+        api/README.md          [ ] code-folders
         layout.tsx
         page.tsx
         ...
-    components/README.md     [ ] code-folders
+    components/README.md       [ ] code-folders
     docs/
-        decisions/README.md  [ ] decisions
+        decisions/README.md    [ ] decisions
         dev/
-            README.md        [x] docs-dev
-            releasing.md     [ ] changelog
-        operations/run.md    [x] operations
-        product/README.md    [ ] docs-product
-        user/README.md       [x] docs-user
-    e2e/start.e2e.ts         [ ] e2e
-    lib/README.md            [ ] code-folders
+            README.md          [x] docs-dev
+            releasing.md       [ ] changelog
+        operations/run.md      [x] operations
+        product/README.md      [ ] docs-product
+        user/README.md         [x] docs-user
+    e2e/start.e2e.ts           [ ] e2e
+    lib/README.md              [ ] code-folders
     public/
-    tests/page.test.tsx      [x] first-test
-    .env.example             [x] env-example
-    .gitignore               changed by [x] env-example
-    AGENTS.md                [x] agents-file
-    CHANGELOG.md             [ ] changelog
-    CONTRIBUTING.md          [ ] contributing
+    tests/
+        integration/README.md  [ ] tests-by-kind
+        unit/README.md         [ ] tests-by-kind
+        page.test.tsx          [x] first-test
+    .env.example               [x] env-example
+    .gitignore                 changed by [x] env-example
+    AGENTS.md                  [x] agents-file
+    CHANGELOG.md               [ ] changelog
+    CONTRIBUTING.md            [ ] contributing
     package.json
-    playwright.config.ts     [ ] e2e
-    SECURITY.md              [ ] security-policy
-    vitest.config.mts        [x] first-test
+    playwright.config.ts       [ ] e2e
+    SECURITY.md                [ ] security-policy
+    vitest.config.mts          [x] first-test
     ...
 ```
+
+Not in the tree: `code-by-feature`. Each comes in the place of `code-folders`, as the list says.
 
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
@@ -60,9 +65,16 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
 - [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
 - [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code.
+- [ ] [`code-by-feature`](../parts/code-by-feature/nextjs.md): One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code.
+
+**These are different ways to arrange the same code. Take one of them, or none:**
+
+- [`code-folders`](../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
+- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
 
 After step 7 you can add these, each from its own page:
 
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/nextjs.md): Folders for your tests
 - [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser. Installs packages.
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
@@ -174,6 +186,7 @@ You see:
 
   ```text
   ../template-draft/patches/nextjs/code-folders.patch
+  ../template-draft/patches/nextjs/code-by-feature.patch
   ```
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
@@ -221,6 +234,16 @@ Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in th
 | API route | `app/api/FOLDER_NAME/route.ts` |
 | Component, a piece of a page | `components/` |
 | Other code | `lib/` |
+```
+
+Only with `code-by-feature` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":
+
+```text
+| Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
+| Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
+| Component, code or test of one feature | `features/FEATURE_NAME/` |
+| Test across several features | `tests/` |
+| Code for several features | `shared/`, once a second feature needs it |
 ```
 
 ## 6. Check the result

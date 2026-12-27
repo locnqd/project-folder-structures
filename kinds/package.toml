@@ -3,3 +3,4 @@ what = "You get a project whose code other people can install and import, or run
 choose = "A library or a command-line tool"
 ticked = ["agents-file", "first-test", "ci", "example", "gitignore"]
 listed = ["docs-user", "docs-dev", "docs-product", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+after = ["tests-by-kind"]

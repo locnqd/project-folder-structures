@@ -32,7 +32,15 @@ my-project/
         services/
             __init__.py           [ ] code-folders
             README.md             [ ] code-folders
-        tests/test_main.py        [x] first-test
+        tests/
+            integration/
+                __init__.py       [ ] tests-by-kind
+                README.md         [ ] tests-by-kind
+            unit/
+                __init__.py       [ ] tests-by-kind
+                README.md         [ ] tests-by-kind
+            __init__.py           [ ] tests-by-kind
+            test_main.py          [x] first-test
         .env.example              [x] env-example
         conftest.py               [x] first-test
         main.py                   changed by [x] api-types
@@ -77,6 +85,8 @@ my-project/
     SECURITY.md                   [ ] security-policy
 ```
 
+Not in the tree: `code-by-feature` and `code-ports-adapters`. Each comes in the place of `code-folders`, as the list says.
+
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
 - [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go.
@@ -89,6 +99,14 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
 - [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code.
+- [ ] [`code-by-feature`](../parts/code-by-feature/README.md) in `web` and in `api`: One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code.
+- [ ] [`code-ports-adapters`](../parts/code-ports-adapters/README.md) in `api`: For FastAPI: the rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code.
+
+**These are different ways to arrange the same code. Take one of them, or none:**
+
+- [`code-folders`](../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
+- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
+- [`code-ports-adapters`](../parts/code-ports-adapters/README.md) is for a FastAPI app whose database or outside services may be exchanged.
 
 After step 7 you can add these, each from its own page:
 
@@ -99,6 +117,7 @@ After step 7 you can add these, each from its own page:
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
 - [ ] [`security-policy`](../parts/security-policy/README.md): Security policy
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Issue forms
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/fastapi.md) in `api`: Folders for your tests
 
 ## Before you start
 
@@ -259,6 +278,7 @@ You see:
 
   ```text
   ../template-draft/patches/vite/code-folders.patch
+  ../template-draft/patches/vite/code-by-feature.patch
   ```
 
 For `api`:
@@ -289,6 +309,8 @@ You see:
 
   ```text
   ../template-draft/patches/fastapi/code-folders.patch
+  ../template-draft/patches/fastapi/code-by-feature.patch
+  ../template-draft/patches/fastapi/code-ports-adapters.patch
   ```
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
@@ -369,6 +391,13 @@ Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these r
 | Other code of the web page | `web/src/lib/` |
 ```
 
+Only with `code-by-feature` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+
+```text
+| Page, component, other code or test of one feature | `web/src/features/FEATURE_NAME/` |
+| Code for several features | `web/src/shared/`, once a second feature needs it |
+```
+
 Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
 
 ```text
@@ -383,6 +412,22 @@ Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these r
 | API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
 | The work behind a route | `api/services/TOPIC.py` |
 | The fields of your data | `api/models/TOPIC.py` |
+```
+
+Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+
+```text
+| API route, code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
+| Test across several features | `api/tests/` |
+| Code for several features | `api/shared/`, once a second feature needs it |
+```
+
+Only with `code-ports-adapters` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+
+```text
+| Rule of the app | `api/core/`, which never imports from `api/adapters/` |
+| What the rules need from outside | `api/ports/`, without the code that does it |
+| API route, or code for one database or service | `api/adapters/`, and `api/main.py` connects it |
 ```
 
 Only with `api-types`: install the tool that writes the types:

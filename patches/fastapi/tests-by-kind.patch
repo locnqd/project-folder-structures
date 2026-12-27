@@ -1,0 +1,47 @@
+diff --git a/.parts/tests-by-kind.toml b/.parts/tests-by-kind.toml
+new file mode 100644
+index 0000000..49cd7ae
+--- /dev/null
++++ b/.parts/tests-by-kind.toml
+@@ -0,0 +1,10 @@
++part = "tests-by-kind"
++ecosystem = "fastapi"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "tests/__init__.py",
++    "tests/integration/README.md",
++    "tests/integration/__init__.py",
++    "tests/unit/README.md",
++    "tests/unit/__init__.py",
++]
+diff --git a/tests/__init__.py b/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/integration/README.md b/tests/integration/README.md
+new file mode 100644
+index 0000000..8a38bee
+--- /dev/null
++++ b/tests/integration/README.md
+@@ -0,0 +1,5 @@
++# Integration tests
++
++- **Here:** tests of several pieces together, or of your code with a database or another service.
++- **Not here:** what a test of one piece alone can show. It goes in `tests/unit/`.
++- **Name:** what works together, such as `test_checkout.py`.
+diff --git a/tests/integration/__init__.py b/tests/integration/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/unit/README.md b/tests/unit/README.md
+new file mode 100644
+index 0000000..3f850d9
+--- /dev/null
++++ b/tests/unit/README.md
+@@ -0,0 +1,5 @@
++# Unit tests
++
++- **Here:** tests of one piece of code alone, without a network or a database. They are fast. Run only them with `uv run pytest tests/unit`.
++- **Not here:** tests of several pieces together. They go in `tests/integration/`. If you have a folder `features/`, a test of one feature goes there.
++- **Name:** the piece, such as `test_prices.py`.
+diff --git a/tests/unit/__init__.py b/tests/unit/__init__.py
+new file mode 100644
+index 0000000..e69de29

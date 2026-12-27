@@ -1,0 +1,35 @@
+diff --git a/.parts/tests-by-kind.toml b/.parts/tests-by-kind.toml
+new file mode 100644
+index 0000000..4a04160
+--- /dev/null
++++ b/.parts/tests-by-kind.toml
+@@ -0,0 +1,7 @@
++part = "tests-by-kind"
++ecosystem = "typescript"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "tests/integration/README.md",
++    "tests/unit/README.md",
++]
+diff --git a/tests/integration/README.md b/tests/integration/README.md
+new file mode 100644
+index 0000000..f0ac6d7
+--- /dev/null
++++ b/tests/integration/README.md
+@@ -0,0 +1,5 @@
++# Integration tests
++
++- **Here:** tests of several pieces together, or of your code with a database or another service.
++- **Not here:** what a test of one piece alone can show. It goes in `tests/unit/`.
++- **Name:** what works together, such as `checkout.test.ts`.
+diff --git a/tests/unit/README.md b/tests/unit/README.md
+new file mode 100644
+index 0000000..1213316
+--- /dev/null
++++ b/tests/unit/README.md
+@@ -0,0 +1,5 @@
++# Unit tests
++
++- **Here:** tests of one piece of code alone, without a network or a database. They are fast. Run only them with `npx vitest run tests/unit`.
++- **Not here:** tests of several pieces together. They go in `tests/integration/`.
++- **Name:** the piece, such as `prices.test.ts`.

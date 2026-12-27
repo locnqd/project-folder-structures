@@ -2,5 +2,5 @@ title = "Start a new <<name>> app"
 what = "You get an app that keeps running and that you put online as one part: the web page and what it needs from a server are one program."
 choose = "An app that keeps running, and you put **one** part online"
 ticked = ["agents-file", "first-test", "ci", "env-example", "operations", "docs-user", "docs-dev"]
-listed = ["code-folders"]
-after = ["e2e", "docs-product", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+listed = ["code-folders", "code-by-feature"]
+after = ["tests-by-kind", "e2e", "docs-product", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]

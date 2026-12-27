@@ -32,6 +32,13 @@ my-project/
         __init__.py
         py.typed
     tests/
+        integration/
+            __init__.py      [ ] tests-by-kind
+            README.md        [ ] tests-by-kind
+        unit/
+            __init__.py      [ ] tests-by-kind
+            README.md        [ ] tests-by-kind
+        __init__.py          [ ] tests-by-kind
         test_examples.py     [x] example
         test_package.py      [x] first-test
     .gitignore
@@ -59,6 +66,10 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change.
 - [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next.
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know.
+
+After step 7 you can add these, each from its own page:
+
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/python.md): Folders for your tests
 
 ## Before you start
 

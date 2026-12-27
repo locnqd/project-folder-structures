@@ -110,7 +110,24 @@ class Pages(unittest.TestCase):
                         self.assertIn(f"\n+{item['replace']}\n", PATCHES["agents-file", whole].decode())
                         self.assertIn(alone["replace"], build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1])
         text = (ROOT / "kinds/app-web-api.md").read_text(encoding="utf-8")
-        self.assertEqual(text.count("`agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 2)
+        for part, places in {"code-folders": ("web", "api"), "code-by-feature": ("web", "api"), "code-ports-adapters": ("api",)}.items():
+            for place in places:
+                self.assertEqual(text.count(f"Only with `{part}` in `{place}` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 1)
+
+    def test_ways_to_arrange_the_code_name_each_other(self):
+        """Nobody finds out only later that there was another way, or that one is enough. No kind ticks one."""
+        ways = [part for part in build.PARTS if build.PARTS[part].get("one_of") == "code"]
+        self.assertGreater(len(ways), 2)
+        for part in ways:
+            for eco in build.ecosystems_of(part):
+                text = (ROOT / build.page_name(part, eco)).read_text(encoding="utf-8")
+                self.assertIn("Take one of them, or none:", text)
+                for other in ways:
+                    self.assertEqual(f"is for {build.PARTS[other]['suits']}." in text, eco in build.ecosystems_of(other), f"{part}, {eco}: {other}")
+        for name, components in build.pages_of_all().items():
+            self.assertFalse({take.part for part in components for take in part.ticked} & set(ways), name)
+            text = (ROOT / f"kinds/{name}.md").read_text(encoding="utf-8")
+            self.assertEqual(text.count("Take one of them, or none:"), int(bool({take.part for take in build.offered(components)} & set(ways))), name)
 
     def test_code_folders_pages_speak_only_of_their_own_ecosystem(self):
         for eco, forbidden in {
@@ -125,13 +142,15 @@ class Pages(unittest.TestCase):
     def test_a_project_alone_gets_its_own_paths(self):
         """web/ and api/ are folders of a project with several programs. Only the last section speaks of them."""
         for eco, folder in (("vite", "web"), ("fastapi", "api")):
-            alone, several = (ROOT / f"parts/code-folders/{eco}.md").read_text(encoding="utf-8").split("## Several projects in one repository")
-            self.assertNotIn(f"`{folder}/", alone)
-            self.assertIn(f"write `{folder}/` before each file or folder in them", several)
+            for part in [part for part in build.PARTS if eco in build.ecosystems_of(part) and [item for item in build.shared(build.Take(part, eco)) if item["under"]]]:
+                alone, several = (ROOT / build.page_name(part, eco)).read_text(encoding="utf-8").split("## Several projects in one repository")
+                self.assertNotIn(f"`{folder}/", alone, part)
+                self.assertIn(f"write `{folder}/` before each file or folder in them", several, part)
 
     def test_no_folder_needs_a_setting_of_another_part(self):
         """Only the part "first-test" teaches Vitest the short way @/ of Next.js."""
-        self.assertNotIn("@/", PATCHES["code-folders", "nextjs"].decode())
+        for part in ("code-folders", "code-by-feature"):
+            self.assertNotIn("@/", PATCHES[part, "nextjs"].decode())
 
     def test_the_look_sees_a_link(self):
         """With --index, Git does not see that a folder is a link that it does not track, and overwrites files there. Without it, a wrong folder looks right."""
@@ -162,14 +181,25 @@ class Pages(unittest.TestCase):
             self.assertIn("Ctrl and C", "".join(item for item in items[serves[-1]:] if isinstance(item, str)), name)
 
     def test_the_tree_has_every_file_with_the_box_of_its_part(self):
+        """Of several ways to arrange the code, the tree shows one, and the page says so."""
         for name, components in build.pages_of_all().items():
             text = (ROOT / "kinds" / f"{name}.md").read_text(encoding="utf-8")
             lines = text.split("```text\n", 1)[1].split("```", 1)[0].splitlines()
+            paths, above = {}, []
+            for line in lines[1:]:
+                path, _, sign = line.strip().partition("  ")
+                depth = (len(line) - len(line.lstrip())) // 4 - 1
+                above = [*above[:depth], path]
+                paths["".join(above)] = sign.strip()
             ticked = {take for part in components for take in part.ticked}
-            for take in [*build.offered(components), *build.added_after(components)]:
-                for file in build.own_files(PATCHES[take.key]):
-                    box = f"[{'x' if take in ticked else ' '}] {take.part}"
-                    self.assertTrue([line for line in lines if line.endswith(f"  {box}") and line.split("  [")[0].strip().endswith(file.rpartition("/")[2])], f"{name}: {file}")
+            takes = [*build.offered(components), *build.added_after(components)]
+            for take in takes:
+                box, hidden = f"[{'x' if take in ticked else ' '}] {take.part}", take not in build.in_place_of(takes)
+                self.assertEqual(any(box in sign for sign in paths.values()), not hidden, f"{name}: {take}")
+                for file in [] if hidden else build.own_files(PATCHES[take.key]):
+                    file = f"{take.folder}/{file}".lstrip("/")
+                    self.assertTrue([path for path, sign in paths.items() if sign == box and (path == file or (path.endswith("/") and file.startswith(path)))], f"{name}: {file}")
+            self.assertEqual("Not in the tree: " in text, any(take not in build.in_place_of(takes) for take in takes), name)
 
     def test_a_folder_with_one_thing_shares_its_line(self):
         lines = build.tree({"a/b/one.md": "[x] one", "c/two.md": "", "c/...": "", "d/": "", ".top": ""})

@@ -3,6 +3,11 @@
 
 Folders with a short `README.md` each, which says what belongs there. They hold no code.
 
+**These are different ways to arrange the same code. Take one of them, or none:**
+
+- [`code-by-feature`](../../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
+- `code-folders` is for a small app, or one that follows the examples of its framework.
+
 It adds `app/api/README.md`, `components/README.md` and `lib/README.md`. [Read the files first](../../patches/nextjs/code-folders.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.

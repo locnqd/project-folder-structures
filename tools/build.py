@@ -495,7 +495,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     changed = list(dict.fromkeys([*[item.file for item in fits], *blank]))
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
     finish = [step for take in takes for step in steps_of(take, alone=True)]
-    tools = [name for take in takes if "<<test_tool_ready>>" in PARTS[take.part].get("needs", "") for name in manifests(take.eco)]
+    tools = [name for take in takes if "<<test_tool_ready>>" in str(PARTS[take.part].get("needs", "")) for name in manifests(take.eco)]
     place = ""
     for step in finish:
         place = "" if step.run == "cd .." else step.run[3:] + "/" if step.run.startswith("cd ") else place
@@ -594,11 +594,19 @@ def blanks(patch: bytes) -> list[str]:
     return [name for name in own_files(patch) if b"FILL_ME_IN" in re.split(rb"(?m)^diff --git ", patch.split(f"diff --git a/{name} ".encode(), 1)[1])[0]]
 
 
+def one_of(part: str, others: Iterable[str], up: str) -> list[str]:
+    """Parts that do the same in different ways, such as ways to arrange the code: for whom each one is."""
+    same = [other for other in others if PARTS[other].get("one_of") == PARTS[part].get("one_of", part)]
+    lines = [f"- {f'`{other}`' if other == part and up == '../../' else f'[`{other}`]({up}parts/{other}/README.md)'} is for {PARTS[other]['suits']}." for other in same]
+    return ["**These are different ways to arrange the same code. Take one of them, or none:**", "", *lines, ""] if len(same) > 1 else []
+
+
 def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> bytes:
     one = len(takes) == 1
     up = "../../" if one else "../"
     top = [
         MADE.format("part.toml" if one else "the file in sets/ that ends in .toml"), f"# {title}", "", what, "",
+        *(one_of(takes[0].part, [part for part in PARTS if takes[0].eco in ecosystems_of(part)], up) if one else []),
         *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
           ["It adds these parts:", "", *[f"- [`{take.part}`]({up}{page_name(*take.key)}): {listing(own_files(patches[take.key]), 'and')}" for take in takes]]), "",
         f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.", "",
@@ -609,9 +617,9 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
     return render(top, part_sections(takes, patches), [" ".join([*root, *note, FREE.format(up)]), ""])
 
 
-def choice_page(title: str, what: str, pages: dict[str, str], up: str) -> bytes:
+def choice_page(title: str, what: str, pages: dict[str, str], up: str, more: list[str] = []) -> bytes:
     """The way to the page for one ecosystem."""
-    lines = [MADE.format("the .toml file"), f"# {title}", "", what, "", "Choose what you use:", "", *[f"- [{ECOSYSTEMS[eco]['name']}]({page})" for eco, page in pages.items()], ""]
+    lines = [MADE.format("the .toml file"), f"# {title}", "", what, "", *more, "Choose what you use:", "", *[f"- [{ECOSYSTEMS[eco]['name']}]({page})" for eco, page in pages.items()], ""]
     return "\n".join([*lines, FREE.format(up), ""]).encode()
 
 
@@ -825,9 +833,18 @@ def written_by(take: Take) -> list[str]:
     return [name for item in asked(*take.key, "steps") if item.get("alone") and item["run"].startswith("git add ") for name in item["run"].split()[2:]]
 
 
+def in_place_of(takes: Iterable[Take], *instead: Take) -> list[Take]:
+    """Of parts that do the same in different ways, a reader takes one for each folder: these, or else the first."""
+    found: dict = {}
+    for take in [*instead, *takes]:
+        group = PARTS[take.part].get("one_of")
+        found.setdefault((take.folder, group) if group else take, take)
+    return list(found.values())
+
+
 def places(components: list[Component], patches: Patches) -> list[Place]:
-    """All that comes out if somebody takes every part of the page."""
-    takes = [*offered(components), *added_after(components)]
+    """All that comes out if somebody takes every part of the page, and one of those that do the same."""
+    takes = in_place_of([*offered(components), *added_after(components)])
 
     def at(folder: str, name: str) -> str:
         return f"{folder}/{name}" if folder else name
@@ -898,7 +915,7 @@ def touches(part: str) -> str:
     return " ".join(filter(None, [
         f"Changes {listing(files, 'and')}." if files else "",
         "Installs packages." if installs(part) else "",
-        "Installs a test tool, if you have none." if "<<test_tool_ready>>" in PARTS[part].get("needs", "") else "",
+        "Installs a test tool, if you have none." if "<<test_tool_ready>>" in str(PARTS[part].get("needs", "")) else "",
     ]))
 
 
@@ -920,6 +937,8 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
         return found
 
     after = added_after(components)
+    other = list(dict.fromkeys(take.part for take in takes if take not in in_place_of(takes)))
+    shown = [part for part in dict.fromkeys(take.part for take in in_place_of(takes)) if PARTS[part].get("one_of") in {PARTS[name]["one_of"] for name in other}]
     before = list(dict.fromkeys(line for eco in ecos for line in ECOSYSTEMS[eco]["before"]))
     top = [
         MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
@@ -928,9 +947,11 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
             "**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
             "## Choose your parts", "", " ".join(["This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add.", *(["No box: the official starter writes it. `...`: more of its files."] if ecos else [])]), "",
             *text(*tree_to_choose(components, sections, patches)),
+            *([f"Not in the tree: {listing(other, 'and')}. Each comes in the place of {listing(shown, 'and')}, as the list says.", ""] if other else []),
             f"The parts with a tick are in the commands below. No part is required. If you take none, {none}", "",
             *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed], " "), "",
-            *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}): {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
+            *[line for part in {PARTS[take.part].get("one_of"): take.part for take in takes if "one_of" in PARTS[take.part]}.values() for line in one_of(part, dict.fromkeys(take.part for take in takes), "../")],
+            *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
         "## Before you start", "", GIT, *[f"- {line}" for line in before], "",
     ]
@@ -996,7 +1017,7 @@ def targets() -> dict[str, bytes]:
         language = f" ({ECOSYSTEMS[eco]['name']})" if eco else ""
         made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", PARTS[part]["what"], [Take(part, eco)], patches)
         if len(ecosystems_of(part)) > 1:
-            made[f"parts/{part}/README.md"] = choice_page(f"Add `{part}` to your project", PARTS[part]["what"], {eco: f"{eco}.md" for eco in ecosystems_of(part)}, "../../")
+            made[f"parts/{part}/README.md"] = choice_page(f"Add `{part}` to your project", PARTS[part]["what"], {eco: f"{eco}.md" for eco in ecosystems_of(part)}, "../../", one_of(part, PARTS, "../../"))
     for kind in KINDS:
         for name, components in pages_of(kind).items():
             made[f"kinds/{name}.md"] = kind_page(name, components, patches)

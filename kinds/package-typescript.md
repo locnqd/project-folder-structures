@@ -15,30 +15,32 @@ This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part 
 my-project/
     .github/
         ISSUE_TEMPLATE/
-            bug.yml          [ ] issue-forms
-            config.yml       [ ] issue-forms
-            idea.yml         [ ] issue-forms
-        workflows/check.yml  [x] ci
-    .parts/                  notes on the parts you took
+            bug.yml            [ ] issue-forms
+            config.yml         [ ] issue-forms
+            idea.yml           [ ] issue-forms
+        workflows/check.yml    [x] ci
+    .parts/                    notes on the parts you took
     docs/
-        decisions/README.md  [ ] decisions
+        decisions/README.md    [ ] decisions
         dev/
-            README.md        [ ] docs-dev
-            releasing.md     [ ] changelog
-        product/README.md    [ ] docs-product
-        user/README.md       [ ] docs-user
-    examples/quickstart.ts   [x] example
+            README.md          [ ] docs-dev
+            releasing.md       [ ] changelog
+        product/README.md      [ ] docs-product
+        user/README.md         [ ] docs-user
+    examples/quickstart.ts     [x] example
     src/index.ts
     tests/
-        examples.test.ts     [x] example
-        package.test.ts      [x] first-test
-    .gitignore               [x] gitignore
-    AGENTS.md                [x] agents-file
-    CHANGELOG.md             [ ] changelog
-    CONTRIBUTING.md          [ ] contributing
+        integration/README.md  [ ] tests-by-kind
+        unit/README.md         [ ] tests-by-kind
+        examples.test.ts       [x] example
+        package.test.ts        [x] first-test
+    .gitignore                 [x] gitignore
+    AGENTS.md                  [x] agents-file
+    CHANGELOG.md               [ ] changelog
+    CONTRIBUTING.md            [ ] contributing
     package-lock.json
     package.json
-    SECURITY.md              [ ] security-policy
+    SECURITY.md                [ ] security-policy
     tsconfig.json
     tsdown.config.ts
 ```
@@ -58,6 +60,10 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change.
 - [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next.
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know.
+
+After step 7 you can add these, each from its own page:
+
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/typescript.md): Folders for your tests
 
 ## Before you start
 
