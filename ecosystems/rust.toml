@@ -20,12 +20,12 @@ tests = "`src/`, at the end of the file with the code. `tests/NAME.rs` for a tes
 examples = "`examples/EXAMPLE_NAME.rs`. Run it with `cargo run --example EXAMPLE_NAME`"
 
 [first_test]
-needs = "Your project has a `Cargo.toml` with a line `[package]` and without a line `autotests = false`, and your code is in `src/`."
+needs = "Your project has a `Cargo.toml` with a line `[package]` and without a line `autotests = false`, and your code is in `src/`. Does that file also have a line `[workspace]`? Then write `--package NAME` after `cargo test` on this page, with the name from below `[package]`. Without it, Cargo may choose another package."
 checks = "It checks that your package builds."
 
 # Cargo builds the examples with the tests, and runs none: https://doc.rust-lang.org/cargo/reference/cargo-targets.html#examples
 [example]
-needs = "Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`."
+needs = "Your project has a `Cargo.toml` with a line `[package]` and without a line `autoexamples = false`, your code is in `src/`, and no example is called `quickstart` yet. Does that file also have a line `[workspace]`? Then write `--package NAME` after `cargo run` on this page, with the name from below `[package]`. Without it, Cargo may choose another package."
 tested = "`cargo test` builds it but does not run it, so you see when it no longer fits your code."
 check = "cargo run --example quickstart"
 sees = "It works"
