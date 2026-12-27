@@ -139,7 +139,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `.env.example` may hold your own words, so it stays. Delete it only if you do not need it. Then commit.
+You see `D`, for deleted, before each other file. `.env.example` may hold your own words, so it stays. If you do not need it, delete it and run `git add .env.example`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 

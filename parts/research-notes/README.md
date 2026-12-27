@@ -144,7 +144,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `README.md` may hold your own words, so it stays. Delete it only if you do not need it. If it stays, take out its links to `findings.md` and `sources.md`, wherever they stand, and keep your own text. Then run `git add README.md`. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add README.md`. If you keep it, take out its links to `findings.md` and `sources.md`, wherever they stand, and keep your own text. Then run `git add README.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
