@@ -632,6 +632,11 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
         code, out = run(look, folder)
         note(f"{label}: the page stops the reader who still has the empty folder", code == 0 and out != "", out)
         there.rmdir()
+        other = folder / "web" / "API-Types"
+        other.mkdir()
+        code, out = run(look, folder)
+        note(f"{label}: the page stops the reader who has {other.name} in another case", code == 0 and out != "", out)
+        other.rmdir()
         note(f"{label}: without the folder, the page lets the reader go on", run(look, folder) == (0, ""))
     with (folder / ".gitignore").open("a", encoding="utf-8") as file:
         file.write("*.d.ts\npackage-lock.json\n")
