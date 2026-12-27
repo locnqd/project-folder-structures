@@ -1,18 +1,18 @@
 # About this collection
 
-**Goal:** give a project a folder frame that is already well arranged, so that an agent works in it easily and anybody finds things at a glance.
+**Goal:** a template with a folder frame that is already well arranged: the arrangement makes sense, an agent works in it easily, and anybody finds and sees what is there.
 
 This file is for work on the collection itself. The `AGENTS.md` that a project gets is the part `parts/agents-file/`.
 
 ## Judge every change by the goal
 1. **The frame is the point.** What people write in it, code or text, is theirs. We do not teach them how to write their program.
-2. **Easy to find.** A folder's name says what is in it. Things that are used together lie together. A new file has one obvious place, and `AGENTS.md` or a table in the folder names it.
+2. **Easy to find.** A folder's name says what is in it, and a new file has an obvious place.
 3. **Nothing is required.** A part may be ticked beforehand, and everybody can leave it out. What remains still works.
 4. **No empty folders.** A folder comes with its first real file, never with a placeholder.
 5. **Helper tools are welcome, the frame works without them.** To add parts, Git alone is enough.
-6. **For everybody.** No arrangement that fits only one person, company or agent program.
+6. **For everybody.** The frame does not depend on one person's habits or one agent program. A part that needs one service, such as GitHub, says so and can be left out.
 
-Does a part, a file or a sentence serve none of this? Leave it out.
+Does a new part, file or sentence serve none of this? Do not add it.
 
 ## Where things are
 | Thing | Place |
@@ -20,8 +20,8 @@ Does a part, a file or a sentence serve none of this? Leave it out.
 | A whole kind of project | `kinds/` |
 | A single part and its files | `parts/PART_NAME/` |
 | Several parts for one purpose | `sets/` |
-| What differs for each language | `ecosystems/` |
+| What differs for each language | `ecosystems/`, and `parts/PART_NAME/files-LANGUAGE/` for code |
 | The program that writes the pages and patches | `tools/build.py` |
-| The trials that run the printed commands | `tests/` |
+| Tests of the page writer, and trials of the printed commands and workflows | `tests/` |
 
-Pages in `kinds/`, `parts/` and `sets/` and all of `patches/` are generated: change their source, then run `python3 tools/build.py`. All commands stand under "Change this collection" in the `README.md`.
+The `.md` pages in `kinds/` and `sets/` and directly in `parts/PART_NAME/`, all of `patches/` and the lists in `README.md` are generated: change their source, then run `python3 tools/build.py`. All commands stand under "Change this collection" in the `README.md`.
