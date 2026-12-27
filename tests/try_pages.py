@@ -1452,7 +1452,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         chosen = chosen | set(other["after"])
         before_commit(f"{label}, and more", folder, components, chosen, served)
     code, out = git("ls-files", folder)
-    if inside == "" and not way.endswith(" alone"):  # the tree shows one of the ways to arrange the code
+    if inside == "" and (way == "code-folders alone" or not way.endswith(" alone")):  # of the ways to arrange the code, the tree shows this one
         like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/"))], other, way.startswith("way "))  # the tree is of the day before
     for take in [*build.offered(components), *build.added_after(components)]:
         there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
