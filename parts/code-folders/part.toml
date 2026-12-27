@@ -3,6 +3,7 @@ title = "Folders for your code"
 what = "Folders with a short `README.md` each, which says what belongs there. They hold no code."
 place = "package"
 check = ""
+stay = ["__init__.py"]
 gone = "Your own files in these folders stay."
 
 [needs]
@@ -15,26 +16,26 @@ fastapi = "Your code is in `main.py`, where the official starter put it, and you
 #   the rest: services/ and models/ are usual in public projects.
 # - Next.js: "Project structure" keeps components/ and lib/ beside app/, and "Route Handlers" has app/api/.
 # - Vite and React name no folders: pages/, components/ and lib/ are usual in public projects.
-# Each row takes the place of a row that the part "agents-file" has.
+# Each row takes the place of a row that the part "agents-file" has. The pages of a whole project put web/ or api/ before each path.
 [[shared]]
 only = "vite"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Code | `web/src/` |"
+replace = "| Code | `src/` |"
 add = """
-| Page | `web/src/pages/PAGE_NAME.tsx` |
-| Component, a piece of a page | `web/src/components/COMPONENT_NAME.tsx` |
-| Other code of the web page | `web/src/lib/` |"""
+| Page | `src/pages/PAGE_NAME.tsx` |
+| Component, a piece of a page | `src/components/COMPONENT_NAME.tsx` |
+| Other code of the web page | `src/lib/` |"""
 
 [[shared]]
 only = "fastapi"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Code | `api/main.py` |"
+replace = "| Code | `main.py` |"
 add = """
-| API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
-| The work behind a route | `api/services/TOPIC.py` |
-| The fields of your data | `api/models/TOPIC.py` |"""
+| API route | `routers/TOPIC.py`, and `main.py` adds it |
+| The work behind a route | `services/TOPIC.py` |
+| The fields of your data | `models/TOPIC.py` |"""
 
 [[shared]]
 only = "nextjs"

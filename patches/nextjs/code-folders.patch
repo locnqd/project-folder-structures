@@ -25,7 +25,7 @@ index 0000000..dae0e6d
 +- **Name:** the folder is the address, in small letters. The file is always `route.ts`.
 diff --git a/components/README.md b/components/README.md
 new file mode 100644
-index 0000000..51d1fad
+index 0000000..0452fd4
 --- /dev/null
 +++ b/components/README.md
 @@ -0,0 +1,5 @@
@@ -33,10 +33,10 @@ index 0000000..51d1fad
 +
 +- **Here:** the pieces that pages are made of, such as a button, a form or a menu.
 +- **Not here:** a whole page is `app/FOLDER_NAME/page.tsx`. Code that draws nothing goes in `lib/`.
-+- **Name:** the component, in small letters, such as `user-card.tsx`. Import it from `@/components/user-card`.
++- **Name:** the component, in small letters, such as `user-card.tsx`. `app/page.tsx` imports it from `../components/user-card`.
 diff --git a/lib/README.md b/lib/README.md
 new file mode 100644
-index 0000000..0b1c286
+index 0000000..21f1fa5
 --- /dev/null
 +++ b/lib/README.md
 @@ -0,0 +1,5 @@
@@ -44,4 +44,4 @@ index 0000000..0b1c286
 +
 +- **Here:** code that draws nothing, such as a calculation, reading the database or formatting a date.
 +- **Not here:** components go in `components/`, and what answers at an address goes in `app/`.
-+- **Name:** what the file is about, in small letters, such as `dates.ts`. Import it from `@/lib/dates`.
++- **Name:** what the file is about, in small letters, such as `dates.ts`. `app/page.tsx` imports it from `../lib/dates`.

@@ -86,11 +86,12 @@ class Pages(unittest.TestCase):
         """The row stands in the AGENTS.md of the part "agents-file", and all pages name that file at the top."""
         for part in build.PARTS:
             for eco in build.ecosystems_of(part):
-                for item in build.shared(build.Take(part, eco)):
+                folder = build.inside(eco) if "in" in build.ECOSYSTEMS.get(eco, {}) else ""
+                for item, alone in zip(build.shared(build.Take(part, eco, folder)), build.shared(build.Take(part, eco))):
                     if item["under"] and item["replace"]:
                         whole = build.ECOSYSTEMS[eco].get("in", eco)
                         self.assertIn(f"\n+{item['replace']}\n", PATCHES["agents-file", whole].decode())
-                        self.assertIn(item["replace"], build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1])
+                        self.assertIn(alone["replace"], build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1])
         text = (ROOT / "kinds/app-web-api.md").read_text(encoding="utf-8")
         self.assertEqual(text.count("`agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 2)
 
@@ -103,6 +104,23 @@ class Pages(unittest.TestCase):
             page = (ROOT / f"parts/code-folders/{eco}.md").read_text(encoding="utf-8")
             for word in forbidden:
                 self.assertNotIn(word, page, f"{eco}.md mentions {word}")
+
+    def test_a_project_alone_gets_its_own_paths(self):
+        """web/ and api/ are folders of a project with several programs. Only the last section speaks of them."""
+        for eco, folder in (("vite", "web"), ("fastapi", "api")):
+            alone, several = (ROOT / f"parts/code-folders/{eco}.md").read_text(encoding="utf-8").split("## Several projects in one repository")
+            self.assertNotIn(f"`{folder}/", alone)
+            self.assertIn(f"write `{folder}/` before each file or folder in them", several)
+
+    def test_no_folder_needs_a_setting_of_another_part(self):
+        """Only the part "first-test" teaches Vitest the short way @/ of Next.js."""
+        self.assertNotIn("@/", PATCHES["code-folders", "nextjs"].decode())
+
+    def test_the_look_sees_a_link(self):
+        """With --index, Git does not see that a folder is a link that it does not track, and overwrites files there."""
+        for path in [*ROOT.glob("kinds/*.md"), *ROOT.glob("sets/*.md"), *ROOT.glob("parts/*/*.md")]:
+            for line in re.findall(r"(?m)^ *git .*--check.*$", path.read_text(encoding="utf-8")):
+                self.assertNotIn("--index", line, path)
 
     def test_no_command_of_a_kind_goes_into_another_folder(self):
         """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""

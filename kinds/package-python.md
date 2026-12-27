@@ -84,7 +84,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/python/agents-file.patch ../template-draft/patches/python/first-test.patch ../template-draft/patches/python/ci.patch ../template-draft/patches/python/example.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/python/agents-file.patch ../template-draft/patches/python/first-test.patch ../template-draft/patches/python/ci.patch ../template-draft/patches/python/example.patch
 ```
 
 You see:
@@ -185,7 +185,7 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists in index`: you did this step before.
+- `already exists`: you did step 4 before.
 - `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - To start over, begin at step 1 with another name.

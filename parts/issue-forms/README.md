@@ -38,7 +38,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/issue-forms.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/issue-forms.patch
 ```
 
 You see:
@@ -50,7 +50,7 @@ You see:
  create mode 100644 .parts/issue-forms.toml
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -79,6 +79,7 @@ Commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=.github/ISSUE_TEMPLATE/bug.yml --exclude=.parts/issue-forms.toml ../template-draft/patches/issue-forms.patch
   ```
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
