@@ -14,7 +14,7 @@ my-project/
     examples/quickstart.py       example
     src/my_project/
         __init__.py
-        py.typed
+        py.typed                 in a library
     tests/
         test_examples.py         example
         test_package.py          first-test
@@ -23,7 +23,7 @@ my-project/
     AGENTS.md                    agents-file
     pyproject.toml
     README.md
-    uv.lock
+    uv.lock                      once a package is installed
 ```
 <!-- end of tree -->
 
@@ -57,7 +57,7 @@ No part is required. Each page shows all folders first, and you leave out what y
 
 ## Parts
 
-Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. Each part also puts a small note into `.parts/`.
+Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A part with files of its own also puts a small note into `.parts/`, if you take all of them.
 
 <!-- parts: written by tools/build.py -->
 ### Code and tests
@@ -73,7 +73,7 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` | Changes `.gitignore`. |
 | [`example`](parts/example/README.md) | A small example for the people who use your code. | By language, such as<br>`example_test.go` | Installs a test tool, if you have none. |
 | [`first-test`](parts/first-test/README.md) | A small test that passes at once. | By language, such as<br>`conftest.py`<br>`tests/test_main.py` | Installs a test tool, if you have none. |
-| [`gitignore`](parts/gitignore/README.md) | Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |  |
+| [`gitignore`](parts/gitignore/README.md) | Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |  |
 | [`scripts-folder`](parts/scripts-folder/README.md) | `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it. | `scripts/README.md` | Changes `AGENTS.md`. |
 | [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. | `tests/integration/README.md`<br>`tests/unit/README.md` | Changes `AGENTS.md`. |
 | [`workspace-folders`](parts/workspace-folders/README.md) | `packages/` for code that others use and `apps/` for programs, each with a short `README.md` that says what belongs there. | `apps/README.md`<br>`packages/README.md` | Changes `AGENTS.md`. |

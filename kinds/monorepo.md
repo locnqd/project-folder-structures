@@ -50,7 +50,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/uv-workspace.md): One page that tells coding agents and new people your commands and where new things go.
 - [x] [`workspace-folders`](../parts/workspace-folders/README.md): `packages/` for code that others use and `apps/` for programs, each with a short `README.md` that says what belongs there.
 - [x] [`ci`](../parts/ci/uv-workspace.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
-- [x] [`gitignore`](../parts/gitignore/uv-workspace.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+- [x] [`gitignore`](../parts/gitignore/uv-workspace.md): Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 - [x] [`first-test`](../parts/first-test/python.md) in `packages/my-lib`: A small test that passes at once.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
@@ -232,7 +232,7 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` in `packages/my-lib` and `example` in `packages/my-lib`: delete the rows "Test" and "Test one member" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` in `packages/my-lib` and `example` in `packages/my-lib`: delete the two rows "Test" and "Test one member" from `AGENTS.md`.
 
 Only with `agents-file`, but without `workspace-folders`: delete the two rows with `of the workspace` from `AGENTS.md`.
 

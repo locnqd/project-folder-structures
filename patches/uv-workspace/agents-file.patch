@@ -12,7 +12,7 @@ index 0000000..099f6fa
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..c087459
+index 0000000..c57e3fa
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,30 @@
@@ -41,7 +41,7 @@ index 0000000..c087459
 +| New thing | Goes in |
 +|---|---|
 +| Code | `src/` in the folder of its member, never at the top |
-+| Test | `tests/` in the folder of its member, never at the top |
++| Test, if no other row fits | `tests/` in the folder of its member, never at the top |
 +| A package of the workspace that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
 +| A program of the workspace that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |
 +

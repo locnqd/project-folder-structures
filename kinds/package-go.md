@@ -31,7 +31,7 @@ my-project/
     example_test.go          [x] example
     first_test.go            [x] first-test
     go.mod
-    main.go
+    main.go                  in a program
     SECURITY.md              [ ] security-policy
 ```
 
@@ -41,7 +41,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`first-test`](../parts/first-test/go.md): A small test that passes at once.
 - [x] [`ci`](../parts/ci/go.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
 - [x] [`example`](../parts/example/go.md): A small example for the people who use your code.
-- [x] [`gitignore`](../parts/gitignore/go.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+- [x] [`gitignore`](../parts/gitignore/go.md): Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
 - [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do.
@@ -115,7 +115,6 @@ func main() {
 - This makes a program. Start it with `go run .`.
 - For a library, code that other people import, make the file `myproject.go` instead, with only the line `package myproject`. Choose your own name: small letters, no `-`.
 - To change the module path later, run `go mod edit -module github.com/YOUR_NAME/my-project`, and change the `import` lines in your code that begin with the old path.
-- `go build` puts the finished program into the folder of your project. Add its name to `.gitignore`.
 
 ## 2. Download the parts next to your project
 
@@ -191,7 +190,7 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` and `example`: delete the row "Test" from `AGENTS.md`.
 
 Only with `first-test`: in `first_test.go`, replace `package main` with the `package` line of your Go files. A program has it already.
 
@@ -225,6 +224,8 @@ go vet ./...
 ```
 
 It ends without an error.
+
+`go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or make that file.
 
 Your project is ready.
 

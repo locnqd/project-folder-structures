@@ -102,13 +102,11 @@ In `AGENTS.md`, put these rows in the place of the row "Code" in the table under
 ```text
 | Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
 | Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
-| Component or code of one feature | `features/FEATURE_NAME/` |
-| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
-| Test across features | `tests/` |
+| Component, other code or test of one feature | `features/FEATURE_NAME/` |
 | Code for several features | `shared/`, once a second feature needs it |
 ```
 
-No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.
+A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.
 
 Then run:
 
@@ -163,7 +161,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/nextjs/code
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-In `AGENTS.md`, put this row in the place of the rows from step 5. If you changed it, run `git add AGENTS.md`.
+In `AGENTS.md`, put this row in the place of the rows from step 5. A row that you worded yourself stays as you wrote it: then only take out the rows from that step. If you changed it, run `git add AGENTS.md`.
 
 ```text
 | Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own |

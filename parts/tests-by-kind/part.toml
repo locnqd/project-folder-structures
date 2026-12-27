@@ -22,34 +22,34 @@ fastapi = "This part needs [`first-test`](../first-test/fastapi.md): with it, py
 only = "python"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Test | `tests/test_MODULE_NAME.py` |"
+replace = "| Test, if no other row fits | `tests/test_MODULE_NAME.py` |"
 add = """
-| Test of one piece of code alone | `tests/unit/test_MODULE_NAME.py` |
-| Test of several pieces together, or with a database | `tests/integration/test_MODULE_NAME.py` |"""
+| Test of one piece of code alone, if no other row fits | `tests/unit/test_MODULE_NAME.py` |
+| Test of several pieces together, or with a database, if no other row fits | `tests/integration/test_MODULE_NAME.py` |"""
 
 [[shared]]
 only = "typescript"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Test | `tests/NAME.test.ts` |"
+replace = "| Test, if no other row fits | `tests/NAME.test.ts` |"
 add = """
-| Test of one piece of code alone | `tests/unit/NAME.test.ts` |
-| Test of several pieces together, or with a database | `tests/integration/NAME.test.ts` |"""
+| Test of one piece of code alone, if no other row fits | `tests/unit/NAME.test.ts` |
+| Test of several pieces together, or with a database, if no other row fits | `tests/integration/NAME.test.ts` |"""
 
 [[shared]]
 only = "nextjs"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Test | `tests/NAME.test.tsx` |"
+replace = "| Test, if no other row fits | `tests/NAME.test.tsx` |"
 add = """
-| Test of one piece of code alone | `tests/unit/NAME.test.tsx` |
-| Test of several pieces together, or with a database | `tests/integration/NAME.test.tsx` |"""
+| Test of one piece of code alone, if no other row fits | `tests/unit/NAME.test.tsx` |
+| Test of several pieces together, or with a database, if no other row fits | `tests/integration/NAME.test.tsx` |"""
 
 [[shared]]
 only = "fastapi"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Test | `tests/test_NAME.py` |"
+replace = "| Test, if no other row fits | `tests/test_NAME.py` |"
 add = """
-| Test of one piece of code alone | `tests/unit/test_NAME.py` |
-| Test of several pieces together, or with a database | `tests/integration/test_NAME.py` |"""
+| Test of one piece of code alone, if no other row fits | `tests/unit/test_NAME.py` |
+| Test of several pieces together, or with a database, if no other row fits | `tests/integration/test_NAME.py` |"""
