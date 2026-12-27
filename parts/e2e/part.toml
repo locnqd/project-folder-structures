@@ -11,6 +11,10 @@ fit_file = "playwright.config.ts"
 check = ""
 exists = "You already have such a test, so you do not need this part."
 
+[needed]
+nextjs = "**Do you keep a test in `e2e/`?** It needs the tool, its settings and the rows in `AGENTS.md`. Then go on with `git status` right after the next command."
+vite-fastapi = "**Do you keep a test in `web/e2e/`?** It needs the tool, its settings and the rows in `AGENTS.md`. Then go on with `git status` right after the next command."
+
 [[shared]]
 only = "nextjs"
 file = "AGENTS.md"

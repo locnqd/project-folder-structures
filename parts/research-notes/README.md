@@ -171,6 +171,8 @@ git --git-dir=.git apply --index --reverse --exclude=README.md ../template-draft
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 Take the rows "A source, as soon as you have read it" and "What you conclude, how sure it is and what shows it" and "The answer, when it changes" with `findings.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
@@ -179,13 +181,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add README.md`. If you keep it, take out its links to `findings.md` and `sources.md`, wherever they stand, and keep your own text. Then run `git add README.md`. Then commit.
-
-**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, without a file that you left out, and go on after the first command:
-
-```shell
-git add findings.md sources.md .parts/research-notes.toml
-```
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. `README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add README.md`. Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays. Then commit.
 
 ## Several projects in one repository
 
