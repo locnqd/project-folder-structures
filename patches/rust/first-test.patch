@@ -1,0 +1,23 @@
+diff --git a/.parts/first-test.toml b/.parts/first-test.toml
+new file mode 100644
+index 0000000..4878550
+--- /dev/null
++++ b/.parts/first-test.toml
+@@ -0,0 +1,6 @@
++part = "first-test"
++ecosystem = "rust"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "tests/first.rs",
++]
+diff --git a/tests/first.rs b/tests/first.rs
+new file mode 100644
+index 0000000..1b6d2db
+--- /dev/null
++++ b/tests/first.rs
+@@ -0,0 +1,5 @@
++//! Tests in this folder use your code from outside, as other people do. Tests of a single piece stand in `src/`, beside the code.
++
++// First test: it passes when your code compiles. Write your own check into it.
++#[test]
++fn first() {}

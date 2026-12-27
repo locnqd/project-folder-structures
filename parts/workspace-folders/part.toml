@@ -1,0 +1,17 @@
+id = "workspace-folders"
+group = "code"
+title = "Folders for the members of a workspace"
+what = "`packages/` for code that others use and `apps/` for programs, each with a short `README.md` that says what belongs there. For a uv workspace: one repository with several Python packages or programs that share code."
+place = "root"
+needs = "Your top folder has a `pyproject.toml` with a line `[project]` or `[tool.uv.workspace]`. No such file? Run `uv init --bare --no-workspace` there, then `git add pyproject.toml`, and commit it before step 1."
+check = ""
+named = "of the workspace"
+exists = "Keep your own page. Copy only the lines that it lacks."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+brought = true # new projects have these rows in their AGENTS.md
+add = """
+| A package of the workspace that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
+| A program of the workspace that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |"""

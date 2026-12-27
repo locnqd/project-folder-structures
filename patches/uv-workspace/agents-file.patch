@@ -1,0 +1,48 @@
+diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
+new file mode 100644
+index 0000000..099f6fa
+--- /dev/null
++++ b/.parts/agents-file.toml
+@@ -0,0 +1,6 @@
++part = "agents-file"
++ecosystem = "uv-workspace"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "AGENTS.md",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..1974c61
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,30 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `uv sync --all-packages` |
++| Test | `uv run --all-packages pytest --import-mode=importlib .` |
++| Test one member | `uv --directory MEMBER_FOLDER run pytest` |
++| Start the program of one member | `uv --directory MEMBER_FOLDER run COMMAND_NAME` |
++| Install a package for one member | `uv --directory MEMBER_FOLDER add PACKAGE_NAME` |
++| Build | `uv build --all-packages` |
++
++## Members
++| Folder | What it is | Members that it uses |
++|---|---|---|
++| FILL_ME_IN (such as `packages/my-lib/`) | FILL_ME_IN (one sentence) | FILL_ME_IN (their names, or none) |
++
++A member is a package or a program with its own folder and its own `pyproject.toml`. If a program has a command of its own, that file names it under `[project.scripts]`. All share one `uv.lock`, at the top. When you add one, run `uv lock`, and add its row here.
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | `src/` in the folder of its member |
++| Test, if no other row fits | `tests/` in the folder of its member |
++| A package of the workspace that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
++| A program of the workspace that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |
++
++Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

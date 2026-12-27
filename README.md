@@ -34,10 +34,13 @@ my-project/
 |---|---|
 | An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
 | An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
-| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [TypeScript](kinds/package-typescript.md) |
+| **Several** packages or programs that share code | [Python with uv](kinds/monorepo.md) |
+| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
 | The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
 <!-- end of kinds -->
+
+**First question: one project, or several that share code?** If two or more packages or programs need the same code of yours, take **Several packages or programs that share code**. All else is one project, also an app with a web page and an API.
 
 **For an app, one question: how many parts do you deploy on their own?** To deploy is to put online. The files tell you:
 
@@ -45,6 +48,12 @@ my-project/
 - **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your server code is Python.
 
 No part is required. Each page shows all folders first, and you leave out what you do not want.
+
+**Something else?** Begin with the tool or guide of its makers. Then add [single parts](#parts):
+
+- **A game:** the editor of your engine makes the project. For the folders, see the guide of [Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) or [Unity](https://unity.com/how-to/organizing-your-project). These fit afterwards: `docs-product`, `decisions`, `docs-dev`, `issue-forms`.
+- **An app for phones or computers:** use the starter of [Flutter](https://docs.flutter.dev/reference/create-new-app), [Expo](https://docs.expo.dev/get-started/create-a-project/), [Android Studio](https://developer.android.com/studio/projects/create-project) or [Xcode](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app). These fit afterwards: `docs-user`, `docs-product`, `decisions`, `issue-forms`.
+- **Infrastructure, such as servers described in files:** follow the guide of [Terraform](https://developer.hashicorp.com/terraform/language/style) or [OpenTofu](https://opentofu.org/docs/language/modules/develop/structure/). These fit afterwards: `docs-dev`, `decisions`, `operations-pages`, `agent-limits`.
 
 ## Parts
 
@@ -67,6 +76,7 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`gitignore`](parts/gitignore/README.md) | Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |  |
 | [`scripts-folder`](parts/scripts-folder/README.md) | `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it. | `scripts/README.md` | Changes `AGENTS.md`. |
 | [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. | `tests/integration/README.md`<br>`tests/unit/README.md` | Changes `AGENTS.md`. |
+| [`workspace-folders`](parts/workspace-folders/README.md) | `packages/` for code that others use and `apps/` for programs, each with a short `README.md` that says what belongs there. | `apps/README.md`<br>`packages/README.md` | Changes `AGENTS.md`. |
 
 ### Documentation
 
@@ -191,5 +201,5 @@ To offer a folder `docs/meetings/` in the same way:
 1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
 2. In the new `README.md`, say in a few lines what belongs in the folder.
 3. In the new `part.toml`, write your own words and `meetings` in place of `decisions`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents` or `community`.
-4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/app.toml` or `kinds/app-web-api.toml`.
+4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml` or `kinds/app-web-api.toml`.
 5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.

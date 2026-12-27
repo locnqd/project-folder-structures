@@ -1,0 +1,27 @@
+title = "Start a new monorepo"
+what = "You get one Git repository for several Python packages or programs that share code. Each has its own folder, and uv, the tool that installs Python and packages, keeps them together. uv calls this a workspace, and each package or program in it a member."
+choose = "**Several** packages or programs that share code"
+link = "Python with uv"
+ecosystem = "uv-workspace"
+start = "workspace"
+ticked = ["agents-file", "workspace-folders", "ci", "gitignore"]
+listed = ["docs-user", "docs-dev", "docs-product", "decisions"]
+after = ["contributing", "security-policy", "issue-forms", "agent-limits"]
+later_title = "Add a second member later"
+later = """
+Nothing moves. Each new member is a step of its own: begin from saved work, in the top folder. This example is a program in `apps/my-app` that uses `my-lib`:
+
+- Make it: `uv init --package --author-from none apps/my-app`. For a package that others use, write `--lib` instead of `--package`, and `packages/` instead of `apps/`. Write your folder in all later commands. No other member may have that name, nor your project.
+- If it uses another member: `uv --directory apps/my-app add my-lib`.
+- If it gets tests: `uv --directory apps/my-app add --dev pytest`.
+- If it is a program, start it: `uv --directory apps/my-app run my-app`. The last word is its name under `[project.scripts]` in its `pyproject.toml`.
+- Only with `agents-file`: add its row to the table "Members" in `AGENTS.md`.
+- Run `uv lock`, which writes the new member into `uv.lock`. Then save everything as in step 7.
+- Only now add parts to it, such as [`first-test`](../parts/first-test/python.md). "Several projects in one repository" on that page says how its commands change. Write `apps/my-app` where it says `packages/ui`."""
+
+[[components]]
+folder = "packages/my-lib"
+ecosystem = "python"
+start = "member"
+ticked = ["first-test"]
+listed = ["example"]

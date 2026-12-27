@@ -1,0 +1,50 @@
+# Several Python packages or programs in one repository, which uv calls a workspace. Each one is a member, and starts as python.toml says.
+# The commands are uv's own: https://docs.astral.sh/uv/concepts/projects/workspaces/
+name = "Python workspace with uv"
+before = ["`uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
+lock = "uv.lock"
+trouble = ["`import file mismatch`: two members have a test file with the same name. Run the tests with `--import-mode=importlib`, as the page says."]
+
+# importlib: without it, pytest stops when two members have a test file with the same name.
+# The dot: without it, `testpaths` in the top pyproject.toml hides the tests of the members.
+# A member is its folder, wherever that is: so each command for one member begins with `uv --directory`.
+[commands]
+install = "uv sync --all-packages"
+test = "uv run --all-packages pytest --import-mode=importlib ."
+test_one = "uv --directory MEMBER_FOLDER run pytest"
+run_one = "uv --directory MEMBER_FOLDER run COMMAND_NAME"
+add_one = "uv --directory MEMBER_FOLDER add PACKAGE_NAME"
+build = "uv build --all-packages"
+
+[places]
+code = "`src/` in the folder of its member"
+tests = "`tests/` in the folder of its member"
+
+# A table in AGENTS.md that only a project of several members has.
+[members]
+table = """
+| Folder | What it is | Members that it uses |
+|---|---|---|
+| FILL_ME_IN (such as `packages/my-lib/`) | FILL_ME_IN (one sentence) | FILL_ME_IN (their names, or none) |
+
+A member is a package or a program with its own folder and its own `pyproject.toml`. If a program has a command of its own, that file names it under `[project.scripts]`. All share one `uv.lock`, at the top. When you add one, run `uv lock`, and add its row here."""
+
+[test_tool]
+name = "pytest"
+manifest = "pyproject.toml"
+passed = "passed" # the word to look for when all tests pass
+last = "in the last line, without `failed` or `error`" # pytest prints "1 failed, 1 passed" too
+add = "uv add --dev pytest"
+
+# pytest ends with 5 when there is no test yet. Why pipx: see python.toml.
+[ci]
+setup = ["- run: pipx install uv"]
+run = ["uv sync --locked --all-packages", "uv run --all-packages pytest --import-mode=importlib . || test $? -eq 5  # 5: there is no test yet", "uv build --all-packages"]
+
+# The top folder of the kind "monorepo". The members come after it.
+[workspace]
+writes = ["pyproject.toml", "uv.lock"]
+only = { "uv.lock" = "once a package is installed" }
+start = [
+    { say = "Make the top folder a uv project. It holds no code, only the list of its members. `--no-workspace` keeps it apart from other projects:", run = "uv init --bare --no-workspace", sees = "Initialized project" },
+]

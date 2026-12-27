@@ -1,0 +1,38 @@
+diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
+new file mode 100644
+index 0000000..f25cfac
+--- /dev/null
++++ b/.parts/agents-file.toml
+@@ -0,0 +1,6 @@
++part = "agents-file"
++ecosystem = "rust"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "AGENTS.md",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..cac0014
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,20 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `cargo fetch` |
++| Test | `cargo test` |
++| Check | `cargo clippy --all-targets -- --deny warnings` |
++| Build | `cargo build` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | `src/` |
++| Test, if no other row fits | `src/`, at the end of the file with the code. `tests/NAME.rs` for a test that uses your code from outside, as other people do |
++| Runnable example | `examples/EXAMPLE_NAME.rs`. Run it with `cargo run --example EXAMPLE_NAME` |
++
++Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

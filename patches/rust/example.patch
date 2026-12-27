@@ -1,0 +1,23 @@
+diff --git a/.parts/example.toml b/.parts/example.toml
+new file mode 100644
+index 0000000..0ff7c15
+--- /dev/null
++++ b/.parts/example.toml
+@@ -0,0 +1,6 @@
++part = "example"
++ecosystem = "rust"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "examples/quickstart.rs",
++]
+diff --git a/examples/quickstart.rs b/examples/quickstart.rs
+new file mode 100644
+index 0000000..0ca596b
+--- /dev/null
++++ b/examples/quickstart.rs
+@@ -0,0 +1,5 @@
++//! A placeholder: show here how to use your package. Run it with `cargo run --example quickstart`.
++
++fn main() {
++    println!("It works");
++}
