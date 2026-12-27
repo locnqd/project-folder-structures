@@ -6,6 +6,7 @@ Keeps files such as build results and settings with passwords out of Git, also f
 Choose what you use:
 
 - [Go](go.md)
+- [Rust](rust.md)
 - [TypeScript](typescript.md)
 - [Python workspace with uv](uv-workspace.md)
 - [Vite and FastAPI](vite-fastapi.md)
