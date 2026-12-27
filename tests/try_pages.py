@@ -71,9 +71,10 @@ def end(program: subprocess.Popen) -> None:
     program.wait(30)
 
 
-def run(line: str, cwd: Path, shell: str = SHELL, **env: str) -> tuple[int, str]:
+def run(line: str, cwd: Path, shell: str = SHELL, in_order: bool = False, **env: str) -> tuple[int, str]:
+    """The exit code and what a terminal shows: first all output, then all messages, or both in the order in which they came."""
     with PORTS if "playwright test" in line else SYSTEM if "--with-deps" in line else nullcontext():
-        program = subprocess.Popen(calling(line, shell), cwd=cwd, env=ENV | env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **OWN_GROUP)
+        program = subprocess.Popen(calling(line, shell), cwd=cwd, env=ENV | env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT if in_order else subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **OWN_GROUP)
         limit = 900 if "--with-deps" in line else 300  # apt has downloaded for longer than 300 seconds. If it is stopped, its lock stays and fails the next trials
         try:
             out, errors = program.communicate(timeout=limit)
@@ -81,7 +82,7 @@ def run(line: str, cwd: Path, shell: str = SHELL, **env: str) -> tuple[int, str]
             end(program)
             said = b"\n".join(filter(None, (late.output, late.stderr))).decode("utf-8", "replace")
             return 124, f"no end after {limit} seconds: {line}\n{said[-3000:]}"
-    return program.returncode, (out + errors).strip("\r\n")
+    return program.returncode, (out + (errors or "")).strip("\r\n")
 
 
 class Running:
@@ -265,7 +266,7 @@ def with_parts(item: build.Do, chosen: set[build.Take]) -> str:
 def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], line: str = "") -> bool:
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
-    code, out = run(line, folder)
+    code, out = run(line, folder, in_order=item.last)
     good = (code != 0) == item.fails and item.sees in (out.rstrip().rpartition("\n")[2] if item.last else out) and not (item.silent and out)
     if item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
@@ -935,7 +936,7 @@ def try_rust_example() -> None:
     for words, passes in {text: True, text.replace("println!", "panic!"): True, text.replace("println!", "no_such_name!"): False}.items():
         page.write_text(words, encoding="utf-8")
         code, out = run("cargo test", repo)
-        note(f"rust example: the tests {'pass' if passes else 'fail'} with {words.split('    ')[1].split('(')[0]}", (code == 0) == passes and "It works" not in out, out)
+        note(f"rust example: the tests {'pass' if passes else 'fail'} with {words.split('    ')[1].split('(')[0]}", (code == 0) == passes and "panicked" not in out, out)
         code, out = run("cargo build --all-targets", repo)
         note("rust example: the check without tests sees the same", (code == 0) == passes, out)
 
