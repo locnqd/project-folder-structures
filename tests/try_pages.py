@@ -252,7 +252,7 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
     code, out = run(line, folder)
-    good = (code != 0) == item.fails and item.sees in out and not (item.silent and out)
+    good = (code != 0) == item.fails and (item.sees in out or bool(item.again) and item.again in out) and not (item.silent and out)
     if item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
         good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
@@ -601,11 +601,14 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
         path.write_text(words, encoding="utf-8")
     if mine:
         note(f"{label}: Git shows one file of the reader, and ignores the other", status(folder) == ["?? web/api-types/notes.txt"], str(status(folder)))
-        (folder / "web" / "api-types" / "node_modules" / "tool").mkdir(parents=True)
+    for item in build.asked(*take.key, "checks"):  # the reader has worked with it, so its packages are there
+        code, out = run("npm ci", folder / item.get("in", ""))
+        note(f"{label}: npm ci", code == 0, out)
     take_out(label, folder, take, real=True)
     said = " ".join(item.after for item in by_key(build.part_sections([take], PATCHES))["remove"] if isinstance(item, build.Do))
     for before in re.findall(r"(.*?)[Dd]elete that folder", said):  # the last one that the page has named
-        shutil.rmtree(folder / re.findall(r"`([^` ]+/)`", before)[-1])
+        gone = folder / re.findall(r"`([^` ]+/)`", before)[-1]
+        note(f"{label}: the folder that may go is there, and holds no file of the reader", gone.is_dir() and not [path for path in mine if gone in path.parents], str(gone))
     note(f"{label}: files of the reader survive the removal", all(path.exists() for path in mine))
     with (folder / ".gitignore").open("a", encoding="utf-8") as file:
         file.write("*.d.ts\npackage-lock.json\n")

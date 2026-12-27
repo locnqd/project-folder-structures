@@ -261,6 +261,7 @@ class Do(NamedTuple):
     run: str
     say: str = ""
     sees: str = ""  # words that it prints
+    again: str = ""  # or these, when an earlier run has left something
     files: tuple[str, ...] = ()  # git status names these too, besides the files of the parts
     prints: tuple[str, ...] = ()  # all lines that it prints
     silent: bool = False
@@ -325,7 +326,7 @@ def lines_of(item: str | Do | Edit | Ask) -> list[str]:
     lines += shell(item.run)
     if item.prints:
         lines += ["You see:", "", *text(*item.prints)]
-    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`." if item.sees and not item.fails else "", item.after]))
+    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`{f' or `{item.again}`' if item.again else ''}." if item.sees and not item.fails else "", item.after]))
     lines += [seen, ""] if seen else []
     return [f"  {line}" if line else "" for line in lines] if item.indent else lines
 
@@ -370,7 +371,7 @@ def shared(take: Take) -> list[dict]:
 def steps_of(take: Take, alone: bool) -> list[Do]:
     """What the reader runs after the files are there. A page for a whole project leaves out what its last step does."""
     return [
-        Do(item["run"], upper(item["say"]) if alone else item["say"], item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=When() if alone else When(every=(take,)))
+        Do(item["run"], upper(item["say"]) if alone else item["say"], item.get("sees", ""), item.get("again", ""), silent=item.get("silent", False), after=item.get("after", ""), when=When() if alone else When(every=(take,)))
         for item in asked(*take.key, "steps") if alone or not item.get("alone")
     ]
 
