@@ -62,6 +62,6 @@ swap = ["--lib", "--lib --no-readme"]
 writes = [".python-version", "README.md", "pyproject.toml", "src/my_lib/__init__.py", "src/my_lib/py.typed"]
 at_top = true
 start = [
-    { say = "Make the first member, a package called `my-lib`. uv adds it to the list in `pyproject.toml`. `--author-from none` keeps your email address out. For another name, which must not be that of your project, write it instead of `my-lib` in all later commands:", run = "uv init --lib --author-from none <<folder>>", sees = "as member of workspace" },
+    { say = "Make the first member, a package called `my-lib`. uv adds it to the list in `pyproject.toml`. `--author-from none` keeps your email address out. The member and your project must have different names, and uv treats `my_lib` and `my-lib` alike. For another name, write it instead of `my-lib` here and in all later commands:", run = "uv init --lib --author-from none <<folder>>", sees = "as member of workspace" },
     { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
 ]

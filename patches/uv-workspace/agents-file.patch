@@ -12,7 +12,7 @@ index 0000000..099f6fa
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..55c8573
+index 0000000..0e00191
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,30 @@
@@ -35,7 +35,7 @@ index 0000000..55c8573
 +|---|---|---|
 +| FILL_ME_IN (such as `packages/my-lib/`) | FILL_ME_IN (one sentence) | FILL_ME_IN (their names, or none) |
 +
-+A member is a package or a program with its own folder and its own `pyproject.toml`, which has the name of its command under `[project.scripts]`. All share one `uv.lock`, at the top. When you add one, run `uv lock`, and add its row here.
++A member is a package or a program with its own folder and its own `pyproject.toml`. For a program, that file has the name of its command under `[project.scripts]`. All share one `uv.lock`, at the top. When you add one, run `uv lock`, and add its row here.
 +
 +## Where new things go
 +| New thing | Goes in |

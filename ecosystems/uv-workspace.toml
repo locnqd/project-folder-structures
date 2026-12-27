@@ -27,7 +27,7 @@ table = """
 |---|---|---|
 | FILL_ME_IN (such as `packages/my-lib/`) | FILL_ME_IN (one sentence) | FILL_ME_IN (their names, or none) |
 
-A member is a package or a program with its own folder and its own `pyproject.toml`, which has the name of its command under `[project.scripts]`. All share one `uv.lock`, at the top. When you add one, run `uv lock`, and add its row here."""
+A member is a package or a program with its own folder and its own `pyproject.toml`. For a program, that file has the name of its command under `[project.scripts]`. All share one `uv.lock`, at the top. When you add one, run `uv lock`, and add its row here."""
 
 [test_tool]
 name = "pytest"

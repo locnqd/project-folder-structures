@@ -653,7 +653,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
-            *([f"- **An `AGENTS.md` in the top folder:** if its row \"Test\" is for all projects, take it and \"Test one member\" out only with the last test of all, not of `{path}`."] if has(one, "tests") and path == "packages/ui" else []),
+            *([f"- **An `AGENTS.md` in the top folder:** if its row \"Test\" is for all projects, take it and \"Test one member\" out only with the last test of all, not of `{path}`. Run `git add` for each `AGENTS.md` that you changed."] if has(one, "tests") and path == "packages/ui" else []),
             "For example, the first command of step [[look]] when you leave out a file:" if len(own) > 1 else "For example:",
             Do(aimed(FITS if len(own) > 1 else APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
         ], step=False))

@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
-- Your top folder has a `pyproject.toml` with a line `[project]` or `[tool.uv.workspace]`. No such file? Run `uv init --bare --no-workspace` there.
+- Your top folder has a `pyproject.toml` with a line `[project]` or `[tool.uv.workspace]`. No such file? Run `uv init --bare --no-workspace` there, then `git add pyproject.toml`, and commit it before step 1.
 
 ## 1. Go to the top folder of your project
 

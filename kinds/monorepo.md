@@ -110,7 +110,7 @@ uv init --bare --no-workspace
 
 You see `Initialized project`.
 
-Make the first member, a package called `my-lib`. uv adds it to the list in `pyproject.toml`. `--author-from none` keeps your email address out. For another name, which must not be that of your project, write it instead of `my-lib` in all later commands:
+Make the first member, a package called `my-lib`. uv adds it to the list in `pyproject.toml`. `--author-from none` keeps your email address out. The member and your project must have different names, and uv treats `my_lib` and `my-lib` alike. For another name, write it instead of `my-lib` here and in all later commands:
 
 ```shell
 uv init --lib --author-from none packages/my-lib
