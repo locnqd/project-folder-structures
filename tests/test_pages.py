@@ -151,6 +151,15 @@ class Pages(unittest.TestCase):
         for patch in PATCHES.values():
             self.assertNotRegex(patch.decode(), r"(?m)^\+.*\b[0-9a-f]{40}\b")
 
+    def test_before_you_start_names_lock_files_that_install_steps_change(self):
+        """A loose lock file must be committed first if a step on the page rewrites and stages it."""
+        for eco, wanted in (("nextjs", "package-lock.json"), ("vite-fastapi", "web/package-lock.json")):
+            before = build.part_sections([build.Take("e2e", eco)], PATCHES)[0].items[1]
+            self.assertIn(f"`{wanted}`", before)
+        for eco, wanted in (("nextjs", "package-lock.json"), ("vite", "package-lock.json"), ("fastapi", "uv.lock")):
+            before = build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items[1]
+            self.assertIn(f"`{wanted}`", before)
+
 
 if __name__ == "__main__":
     unittest.main()

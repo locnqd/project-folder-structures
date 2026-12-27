@@ -113,7 +113,7 @@ def values(eco: str) -> dict[str, str]:
 
 def manifests(eco: str) -> list[str]:
     """The files that change when a test tool is added."""
-    return [f"{folder}/{one['test_tool']['manifest']}".lstrip("/") for folder, one in programs_of(eco).items()]
+    return [f"{folder}/{name}".lstrip("/") for folder, one in programs_of(eco).items() for name in (one["test_tool"]["manifest"], one["lock"])]
 
 
 def fill(text: str, eco: str | None, where: str) -> str:
@@ -453,8 +453,8 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     tools = [name for take in takes if "<<test_tool_ready>>" in PARTS[take.part].get("needs", "") for name in manifests(take.eco)]
     place = ""
     for step in finish:
-        place = step.run[3:] + "/" if step.run.startswith("cd ") else place
-        tools += [f"{place}package.json"] if step.run.startswith("npm install --save-dev ") else []
+        place = "" if step.run == "cd .." else step.run[3:] + "/" if step.run.startswith("cd ") else place
+        tools += [f"{place}package.json", f"{place}package-lock.json"] if step.run.startswith("npm install --save-dev ") else []
     touched = list(dict.fromkeys([*[item["file"] for item in changes], *tools]))  # files of the reader that this page changes
     found = [
         Section("before", "Before you start", [

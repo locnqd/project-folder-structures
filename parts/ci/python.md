@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` if it has `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` and `uv.lock` if they have `??`, but never `.env`.
 - Your project is on GitHub, and Git holds `uv.lock`. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder. Without tests, the check still passes.
 
 ## 1. Go to the top folder of your project

@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` if it has `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` and `package-lock.json` if they have `??`, but never `.env`.
 - The start page of your app is in `app/page.tsx`, not in `src/app/`, and is not an `async` function. If Vitest is missing, run `npm install --save-dev vitest @types/node@latest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
