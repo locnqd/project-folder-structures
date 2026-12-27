@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
-- Your project has a `Cargo.toml` with a line `[package]` and without a line `autotests = false`, and your code is in `src/`.
+- Your project has a `Cargo.toml` with a line `[package]` and without a line `autotests = false`, and your code is in `src/`. Does that file also have a line `[workspace]`? Then write `--package NAME` after `cargo test` on this page, with the name from below `[package]`. Without it, Cargo may choose another package.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
