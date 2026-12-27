@@ -996,7 +996,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     section = by_key(build.part_sections([take], PATCHES))["remove"]
     *undo, look = [item for item in section if isinstance(item, build.Do)]
     remove = undo.pop(0) if PATCHES[take.key] else None  # a part without files is only words in a file of the reader
-    said = " ".join(item for item in section if isinstance(item, str))
+    said = " ".join(item for item in section if isinstance(item, str) and item != build.say(take, "needed"))  # that is for a reader who keeps something
     before = status(repo, EACH)
     folder = f"{take.folder}/" if take.folder else ""
     if remove:
