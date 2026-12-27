@@ -61,5 +61,5 @@ FILL_ME_IN (a role or a team, how to reach it, and who to ask if nobody answers)
 | What you learned | Write it |
 |---|---|
 | A command on this page changed | Here, in the same change that changed it |
-| How to fix one kind of failure | A new page in this folder. Link it here, under a new heading "Failures" |
-| Why the app went down (an outage) | A new page in this folder, named `YYYY-MM-DD-short-name.md` |
+| How to fix one kind of failure | A new page in `runbooks/` if you have that folder, or else beside this page. Link it here, under a new heading "Failures" |
+| Why the app went down (an outage) | A new page in `postmortems/` if you have that folder, or else beside this page, named `YYYY-MM-DD-short-name.md` |

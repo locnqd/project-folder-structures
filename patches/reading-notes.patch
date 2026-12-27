@@ -1,0 +1,22 @@
+diff --git a/.parts/reading-notes.toml b/.parts/reading-notes.toml
+new file mode 100644
+index 0000000..9f95242
+--- /dev/null
++++ b/.parts/reading-notes.toml
+@@ -0,0 +1,5 @@
++part = "reading-notes"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "notes/README.md",
++]
+diff --git a/notes/README.md b/notes/README.md
+new file mode 100644
+index 0000000..13b25c8
+--- /dev/null
++++ b/notes/README.md
+@@ -0,0 +1,5 @@
++# Notes on sources
++
++One file for each source that you read in depth: what it says, with the page or section, and exact words in quotation marks.
++
++Name it after the number of the source in `sources.md`, such as `S1.md`. The number never changes. What you conclude from several sources belongs in `findings.md`, and a source with one point needs only its row in `sources.md`.

@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `first-skill` to your project
+# Add `experiments` to your project
 
-A small skill that works, as a pattern for yours: it rewrites a text in plain words.
+A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one. After [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424).
 
-It adds `skills/plain-words/SKILL.md`. [Read the files first](../../patches/first-skill.patch): lines with `+` land in your project.
+It adds `experiments/README.md`. [Read the files first](../../patches/experiments.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -12,8 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `README.md` if it has `??`, but never `.env`.
-- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+- You want to answer a question with a trial. To compare systems again and again with the same tasks, take `benchmark-folders`.
 
 ## 1. Go to the top folder of your project
 
@@ -38,14 +38,14 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/first-skill.patch
+git --git-dir=.git apply --index --check --summary ../template-draft/patches/experiments.patch
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/first-skill.toml
- create mode 100644 skills/plain-words/SKILL.md
+ create mode 100644 .parts/experiments.toml
+ create mode 100644 experiments/README.md
 ```
 
 **Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
@@ -53,25 +53,25 @@ You see:
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/first-skill.patch
+git --git-dir=.git apply --index ../template-draft/patches/experiments.patch
 ```
 
 This prints nothing.
 
-## 5. Add to `README.md`
+## 5. Add to `AGENTS.md`
 
-In `README.md`, add this row at the end of the table under "What is in it":
+In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text so that a new reader understands it the first time |
+| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` |
 ```
 
-No such table? Say the same in your own words. No `README.md`? Skip this step.
+No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
 
 Then run:
 
 ```shell
-git add README.md
+git add AGENTS.md
 ```
 
 ## 6. Check the result
@@ -80,13 +80,13 @@ git add README.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `README.md` if you changed it.
+You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
 
 Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already have a skill with that name. Keep your own.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own page.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
@@ -96,12 +96,12 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/first-skill.patch
+git --git-dir=.git apply --index --reverse ../template-draft/patches/experiments.patch
 ```
 
 This prints nothing.
 
-Take the row with `plain-words` out of `README.md`. If you changed it, run `git add README.md`.
+Take the row with `experiments/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
@@ -113,16 +113,4 @@ You see `D`, for deleted, before each file, and `M` before those that you change
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
-## Several projects in one repository
-
-Is your project in a folder such as `packages/ui`?
-
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
-
-For example:
-
-```shell
-git --git-dir=.git apply --index --directory=packages/ui ../template-draft/patches/first-skill.patch
-```
-
-`.parts/first-skill.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/experiments.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

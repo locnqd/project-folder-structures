@@ -441,10 +441,11 @@ BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your 
 def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     """How to add one part to a project, or several at once."""
     one = takes[0] if len(takes) == 1 else None
-    near = " ".join(take.near for take in takes)
+    into = one and PARTS[one.part].get("into")  # the page puts it into this folder, and the reader may choose another
+    near = (f"--directory={into} " if into else "") + " ".join(take.near for take in takes)
     own = [name for take in takes for name in own_files(patches[take.key])]
     alone = one and PARTS[one.part]["place"] == "package" and "together" not in ECOSYSTEMS.get(one.eco, {})
-    parted = one and len(own) > 1 and not PARTS[one.part].get("whole")  # it makes sense to take only some of its files
+    parted = one and len(own) > 1 and not into and not PARTS[one.part].get("whole")  # it makes sense to take only some of its files
     changes: list[dict] = []
     for item in [item for take in takes for item in shared(take)]:
         same = next((other for other in changes if not one and item["under"] and (other["file"], other["under"]) == (item["file"], item["under"])), None)
@@ -557,7 +558,7 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
     up = "../../" if one else "../"
     top = [
         MADE.format("part.toml" if one else "the file in sets/ that ends in .toml"), f"# {title}", "", what, "",
-        *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
+        *([f"It adds {listing([f'{takes[0].folder}/{name}'.lstrip('/') for name in own_files(patches[takes[0].key])], 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
           ["It adds these parts:", "", *[f"- [`{take.part}`]({up}{page_name(*take.key)}): {listing(own_files(patches[take.key]), 'and')}" for take in takes]]), "",
         f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.", "",
         f"**Coding agents:** run these commands as they are. {ENDS if len(takes) == 1 else STOPS} Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.", "",
@@ -714,9 +715,14 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,))))
             elif not item.get("brought"):
                 tables = [other for other in takes if other.folder == take.folder and PARTS[other.part].get("commands")]
-                edits += [Edit(file + item["file"], f"in `{file}{item['file']}`, add this row at the end of the table under \"{item['under']}\":", item["add"], item["under"], when=When(every=(take, other))) for other in tables]
-            elif item["file"] != "AGENTS.md":  # another part brings the row, and whoever leaves out this one deletes it
-                edits += [Edit(file + item["file"], f"delete the row with `{PARTS[take.part]['named']}` from `{file}{item['file']}`.", drop=(item["add"],), when=When(every=(other,), none=(take,))) for other in takes if file + item["file"] in own_files(patches[other.key])]
+                for other in tables:
+                    where = f"at the end of the table under \"{item['under']}\":"
+                    same = next((number for number, edit in enumerate(edits) if isinstance(edit, Edit) and (edit.file, edit.under) == (file + item["file"], item["under"])), None)
+                    if same is None:
+                        edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, add this row {where}", item["add"], item["under"], when=When(every=(take, other))))
+                    else:  # one step for all rows of a table
+                        old = edits[same]
+                        edits[same] = old._replace(say=f"in `{old.file}`, add the rows for the parts that you took {where}", add=f"{old.add}\n{item['add']}", when=When(every=(other,), some=(*old.when.some, *[one for one in old.when.every if one != other], take)))
         if say(take, "fit_new"):
             edits.append(f"{When(every=(take,))}{say(take, 'fit_new')}")
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []
@@ -833,7 +839,7 @@ def targets() -> dict[str, bytes]:
     made = {patch_name(*key): patch for key, patch in patches.items()}
     for part, eco in patches:
         language = f" ({ECOSYSTEMS[eco]['name']})" if eco else ""
-        made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", PARTS[part]["what"], [Take(part, eco)], patches)
+        made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", PARTS[part]["what"], [Take(part, eco, PARTS[part].get("into", ""))], patches)
         if len(ecosystems_of(part)) > 1:
             made[f"parts/{part}/README.md"] = choice_page(f"Add `{part}` to your project", PARTS[part]["what"], {eco: f"{eco}.md" for eco in ecosystems_of(part)}, "../../")
     for kind in KINDS:

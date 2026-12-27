@@ -168,27 +168,12 @@ Only with `agents-file`, but without `first-test` and `example`: delete the two 
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `docs-user` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+Only with `agents-file`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
-```
-
-Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
 | A page for people who change the project | `docs/dev/`, see its README |
-```
-
-Only with `docs-product` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
 | What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |
-```
-
-Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 

@@ -1,0 +1,25 @@
+diff --git a/.parts/experiments.toml b/.parts/experiments.toml
+new file mode 100644
+index 0000000..7a85c31
+--- /dev/null
++++ b/.parts/experiments.toml
+@@ -0,0 +1,5 @@
++part = "experiments"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "experiments/README.md",
++]
+diff --git a/experiments/README.md b/experiments/README.md
+new file mode 100644
+index 0000000..010bad8
+--- /dev/null
++++ b/experiments/README.md
+@@ -0,0 +1,8 @@
++# Experiments
++
++What you measure or try yourself, to answer a question. Each trial has a folder with a short name, such as `battery-life/`:
++
++- `README.md`: the question, the day, the machine and versions, the command, and what came out
++- `results/`: what the trial wrote. If you repeat it, one folder for each run, such as `results/2030-01-31/`
++
++Data that several trials use belongs in `data/`, and what others wrote belongs with your sources.
