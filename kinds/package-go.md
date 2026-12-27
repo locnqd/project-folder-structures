@@ -149,11 +149,11 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
 
-Only with `first-test`: write the first line of your code into the first line of its test. A program has it already: `package main`.
+Only with `first-test`: in `first_test.go`, replace `package main` with the `package` line of your Go files. A program has it already.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `example`: write the first line of your code into the first line of its test. A program has it already: `package main`.
+Only with `example`: in `example_test.go`, replace `package main` with the `package` line of your Go files. A program has it already.
 
 Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 

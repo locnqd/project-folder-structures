@@ -23,8 +23,7 @@ needs = "Your Go files are in the top folder of your project, beside `go.mod`."
 [test_tool]
 name = "go test"
 manifest = "go.mod"
-fit = "write the first line of your own Go files into the first line. A program has it already: `package main`."
-fit_new = "write the first line of your code into the first line of its test. A program has it already: `package main`."
+fit = "replace `package main` with the `package` line of your Go files. A program has it already."
 passed = "ok" # the word to look for when all tests pass
 
 # "stable" is the newest Go.

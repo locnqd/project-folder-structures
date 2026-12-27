@@ -61,7 +61,7 @@ This prints nothing.
 
 ## 5. Make it fit your project
 
-In `first_test.go`, write the first line of your own Go files into the first line. A program has it already: `package main`.
+In `first_test.go`, replace `package main` with the `package` line of your Go files. A program has it already.
 
 Then choose your changes for the next commit:
 

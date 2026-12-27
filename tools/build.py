@@ -100,7 +100,7 @@ def values(eco: str) -> dict[str, str]:
         **data["places"], "passed": data["test_tool"]["passed"],
         "importable": data.get("first_test", {}).get("needs", f"Your project has its code in {data['places']['code']}."),
         "example_needs": data.get("example", {}).get("needs") or f"Your project has its code in {data['places']['code']}. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.",
-        **{f"test_{key}": data["test_tool"].get(key, "") for key in ("fit", "fit_new")},
+        "test_fit": data["test_tool"].get("fit", ""),
     }
     return {
         **next(iter(programs.values()))["commands"],  # of the first program: examples of a command
@@ -698,7 +698,9 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 tables = [other for other in takes if other.folder == take.folder and PARTS[other.part].get("commands")]
                 edits += [Edit(file + item["file"], f"in `{file}{item['file']}`, add this row at the end of the table under \"{item['under']}\":", item["add"], item["under"], when=When(every=(take, other))) for other in tables]
         if say(take, "fit_new"):
-            edits.append(f"{When(every=(take,))}{say(take, 'fit_new')}")
+            name = f"{file}{next(name for name in own_files(patches[take.key]) if name.endswith(say(take, 'fit_file')))}"
+            words = say(take, "fit_new")
+            edits.append(f"{When(every=(take,))}{words if name in words else f'in `{name}`, {words}'}")
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []
         for owner, folder in dict.fromkeys((row.owner, row.folder) for row in rows):  # whoever leaves out the owner deletes its rows
             drop = tuple(row.line for row in rows if (row.owner, row.folder) == (owner, folder))
