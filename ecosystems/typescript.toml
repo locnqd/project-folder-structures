@@ -33,7 +33,9 @@ run = ["npm ci", "npx --no -- tsc --noEmit --skipLibCheck --allowImportingTsExte
 # How a project of this kind starts. The page has made a new empty folder and gone into it.
 # when = "tests" or "no tests": only for a reader who takes a part with tests, or none of them.
 # sees: words that the command prints. silent: it prints nothing. git = true: it makes the Git repository.
+# writes: what the tree on the page shows of its files. "x/": a folder without its files. "...": there are more files beside these.
 [package]
+writes = ["package.json", "package-lock.json", "tsconfig.json", "tsdown.config.ts", "src/index.ts"]
 start = [
     { say = "The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, writes the project:", run = "npx --yes create-tsdown@latest . --template minimal", sees = "Done!", after = "It also names commands to run next. Skip those." },
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },

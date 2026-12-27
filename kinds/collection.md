@@ -5,21 +5,43 @@ You get a place for many small things of one sort, from which people take single
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add.
+
+```text
+my-project/
+    .github/
+        ISSUE_TEMPLATE/
+            bug.yml          [ ] issue-forms
+            config.yml       [ ] issue-forms
+            idea.yml         [ ] issue-forms
+        workflows/text.yml   [x] text-check
+    .parts/                  notes on the parts you took
+    docs/
+        decisions/README.md  [ ] decisions
+        dev/README.md        [ ] docs-dev
+        product/README.md    [ ] docs-product
+        user/README.md       [ ] docs-user
+    skills/README.md         [x] skills-folder
+    tests/check-text.sh      [x] text-check
+    AGENTS.md                [x] agents-file
+    README.md                [x] collection-readme
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, stop after step 1: you have an empty Git repository.
 
-- [x] [`agents-file`](../parts/agents-file/collection.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`collection-readme`](../parts/collection-readme/README.md): The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. Files: `README.md`.
-- [x] [`skills-folder`](../parts/skills-folder/README.md): The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification). Files: `skills/README.md`.
-- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
-- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/user/README.md`.
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/dev/README.md`.
-- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds. Files: `docs/product/README.md`.
-- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
-- [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. Files: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/idea.yml`.
+- [x] [`agents-file`](../parts/agents-file/collection.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`collection-readme`](../parts/collection-readme/README.md): The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one.
+- [x] [`skills-folder`](../parts/skills-folder/README.md): The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification).
+- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch.
+- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
+- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds.
+- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
+- [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know.
 
 ## Before you start
 

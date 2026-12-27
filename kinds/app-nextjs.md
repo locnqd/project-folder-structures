@@ -5,22 +5,63 @@ You get an app that keeps running and that you put online as one part: the web p
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: the official starter writes it. `...`: more of its files.
+
+```text
+my-project/
+    .github/
+        ISSUE_TEMPLATE/
+            bug.yml          [ ] issue-forms
+            config.yml       [ ] issue-forms
+            idea.yml         [ ] issue-forms
+        workflows/check.yml  [x] ci
+    .parts/                  notes on the parts you took
+    app/
+        api/README.md        [ ] code-folders
+        layout.tsx
+        page.tsx
+        ...
+    components/README.md     [ ] code-folders
+    docs/
+        decisions/README.md  [ ] decisions
+        dev/
+            README.md        [ ] docs-dev
+            releasing.md     [ ] changelog
+        operations/run.md    [x] operations
+        product/README.md    [ ] docs-product
+        user/README.md       [ ] docs-user
+    e2e/start.e2e.ts         [ ] e2e
+    lib/README.md            [ ] code-folders
+    public/
+    tests/page.test.tsx      [x] first-test
+    .env.example             [x] env-example
+    .gitignore               changed by [x] env-example
+    AGENTS.md                [x] agents-file
+    CHANGELOG.md             [ ] changelog
+    CONTRIBUTING.md          [ ] contributing
+    package.json
+    playwright.config.ts     [ ] e2e
+    SECURITY.md              [ ] security-policy
+    vitest.config.mts        [x] first-test
+    ...
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
-- [x] [`agents-file`](../parts/agents-file/nextjs.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`first-test`](../parts/first-test/nextjs.md): A small test that passes at once. It loads your code. Files: `tests/page.test.tsx`, `vitest.config.mts`.
-- [x] [`ci`](../parts/ci/nextjs.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
-- [x] [`env-example`](../parts/env-example/README.md): `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `.env.example`.
-- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
-- [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `app/api/README.md`, `components/README.md`, `lib/README.md`.
+- [x] [`agents-file`](../parts/agents-file/nextjs.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`first-test`](../parts/first-test/nextjs.md): A small test that passes at once. It loads your code.
+- [x] [`ci`](../parts/ci/nextjs.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
+- [x] [`env-example`](../parts/env-example/README.md): `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
+- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
+- [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code.
 
 After step 7 you can add these, each from its own page:
 
-- [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser
+- [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser. Installs packages.
 - [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for

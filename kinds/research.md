@@ -5,19 +5,37 @@ You get a place for one question: the answer so far, what you found, and the sou
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add.
+
+```text
+my-project/
+    .github/workflows/text.yml  [x] text-check
+    .parts/                     notes on the parts you took
+    docs/
+        decisions/README.md     [ ] decisions
+        dev/README.md           [ ] docs-dev
+        product/README.md       [ ] docs-product
+        user/README.md          [ ] docs-user
+    tests/check-text.sh         [x] text-check
+    AGENTS.md                   [x] agents-file
+    findings.md                 [x] research-notes
+    README.md                   [x] research-notes
+    sources.md                  [x] research-notes
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, stop after step 1: you have an empty Git repository.
 
-- [x] [`agents-file`](../parts/agents-file/research.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from. Files: `README.md`, `findings.md`, `sources.md`.
-- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
-- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/user/README.md`.
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/dev/README.md`.
-- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds. Files: `docs/product/README.md`.
-- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
+- [x] [`agents-file`](../parts/agents-file/research.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from.
+- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch.
+- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
+- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds.
+- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
 
 ## Before you start
 

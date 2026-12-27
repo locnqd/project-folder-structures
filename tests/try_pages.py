@@ -25,6 +25,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import combinations
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -508,7 +509,7 @@ def try_ignored() -> None:
         (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text("mine\n")
         note(f"ignored {name}: may start", may_start(repo))
-        run(steps["clone"][0].run, repo)
+        run(steps["clone"][-1].run, repo)
         [add] = steps["add"]
         if name in build.own_files(PATCHES[part, None]):
             add = add._replace(run=add.run.replace("--index", f"--index --exclude={name}"))
@@ -632,6 +633,80 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
             leave_out(f"{label} in {folder or 'the top folder'}", take, item, remove, own_project(home / f"leave-{key}"), own, folder)
     if "many" in steps:
         in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
+
+
+class Raw(BaseHTTPRequestHandler):
+    """Gives out single files of the commit under test, as GitHub does for `main`.
+
+    Below /cut/ it breaks off between two files of a patch, and below /page/ it answers with a web page, as a login in between does.
+    """
+
+    def do_GET(self) -> None:
+        how, name = re.fullmatch(r"/(cut/|page/|)(.*)", self.path).groups()
+        found = subprocess.run(["git", "cat-file", "blob", f"HEAD:{name}"], cwd=ROOT, capture_output=True)
+        data = b"<html>Please log in</html>\n" if how == "page/" else found.stdout
+        self.send_response(200 if how == "page/" or not found.returncode else 404)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data[: data.index(b"diff --git", 1)] if how == "cut/" else data)
+
+    def log_message(self, *_: object) -> None:
+        pass
+
+
+def try_only() -> None:
+    """Take each part without the collection: one file, as its page says, which then serves for all later commands."""
+    with ThreadingHTTPServer(("127.0.0.1", 0), Raw) as server:  # any free port
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            for part, eco in PATCHES:
+                only_part(build.Take(part, eco), f"http://127.0.0.1:{server.server_port}")
+        finally:
+            server.shutdown()
+
+
+def only_part(take: build.Take, address: str) -> None:
+    label = f"only {take} {take.eco or ''}".strip()
+    home = new_folder(label)
+    repo, steps = own_project(home / "project"), by_key(build.part_sections([take], PATCHES))
+    make, get = steps["only"]
+    file, parent = build.single(*take.key), repo / build.single(*take.key).rpartition("/")[0]
+    note(f"{label}: the page says what to write later, and where to run this", f"write `{file}` instead of `{take.near}`" in get.after and all("`mkdir` and `curl`" in " ".join(filter(lambda item: isinstance(item, str), steps[key])) for key in ["many"] if key in steps))
+    line = get.run.replace(build.RAW, address)
+    follow(label, make, repo, {take})
+    if os.name == "nt" and "On Windows, write `curl.exe`" in get.say:
+        if SHELL == "powershell":
+            code, out = run(line, repo)
+            note(f"{label}: without that change, Windows PowerShell shows an error and writes nothing", code != 0 and out != "" and not list(parent.iterdir()), out)
+        line = line.replace("curl ", "curl.exe ", 1)
+    here = lambda item: item._replace(run=item.run.replace(take.near, file))  # noqa: E731
+    [fits, look, *_], [add] = steps["look"], steps["add"]
+    for what, bad in {"missing": line.replace("/patches/", "/none/"), "cut off": line.replace(address, f"{address}/cut")}.items():
+        code, out = run(bad, repo)
+        note(f"{label}: a download that is {what} ends with an error, and the project is as it was", code != 0 and "curl:" in out and not names(repo) and may_start(repo), out)
+    run(line.replace(address, f"{address}/page"), repo)
+    code, out = run(here(fits).run, repo)
+    note(f"{label}: a web page instead of the part is refused, in words that the page explains", code != 0 and "No valid patches in input" in out and "`No valid patches in input`" in " ".join(item for item in steps["wrong"] if isinstance(item, str)) and may_start(repo), out)
+    shutil.rmtree(parent)  # as the page says after an error
+    follow(label, make, repo, {take})
+    note(f"{label}: {line}", run(line, repo) == (0, ""))
+    kept, code = Path(repo / file).read_bytes(), run(make.run, repo)[0]
+    note(f"{label}: a second time stops before the download, and the file stays", code != 0 and (repo / file).read_bytes() == kept)
+    for item in (fits, look, add):
+        follow(label, here(item), repo, {take})
+    wanted = {*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"}
+    note(f"{label}: all files are there, and nothing of the collection", names(repo) == wanted and {path.name for path in home.iterdir()} == {"project", parent.name}, str(names(repo)))
+    commit(repo)
+    remove = [item for item in steps["remove"] if isinstance(item, build.Do)][0]
+    follow(label, here(remove), repo, {take})
+    kept = set(re.findall(r"--exclude=(\S+)", remove.run))
+    left = set(run("git ls-files", repo)[1].splitlines()) & wanted
+    note(f"{label}: the same file removes the part", left == kept, str(left))
+    for item in [item for item in steps.get("many", []) if isinstance(item, build.Do)]:
+        repo, folder = own_project(home / "several"), build.inside(take.eco)
+        out_of = set(re.findall(r"--exclude=(\S+)", item.run))
+        follow(label, here(item), repo, {take})
+        note(f"{label}: the example for {folder}/ works with it too", names(repo) == {f"{folder}/{name}" for name in wanted} - out_of, str(names(repo)))
 
 
 def at_top(take: build.Take, name: str) -> str:
@@ -861,6 +936,17 @@ def files_of(take: build.Take) -> set[str]:
     return {f"{take.folder}/{name}" if take.folder else name for name, _ in build.placed(PATCHES[take.key])}
 
 
+def like_the_tree(label: str, components: list[build.Component], chosen: set[build.Take], files: list[str]) -> None:
+    """The tree on the page says what comes out: each line is there, and nothing else is."""
+    shown = [place for place in build.places(components, PATCHES) if not place.by or chosen & set(place.by)]
+    if not chosen:  # uv writes this file with the first package, and the starter of a Python package installs none
+        shown = [place for place in shown if place.name != "uv.lock"]
+        files = [file for file in files if file != "uv.lock"]
+    empty = [place.name for place in shown if not any(place.holds(file) for file in files)]
+    unsaid = [file for file in files if not any(place.holds(file) for place in shown)]
+    note(f"{label}: the project looks like the tree on the page", not empty and not unsaid, f"only on the page: {empty}, only in the project: {unsaid}")
+
+
 def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None, inside: str = "") -> Path | None:
     running = Running()
     try:
@@ -998,6 +1084,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         chosen = chosen | set(other["after"])
         before_commit(f"{label}, and more", folder, components, chosen, served)
     code, out = run("git ls-files", folder)
+    if way in ("as printed", "all parts", "no tests", "no part at all"):
+        like_the_tree(label, components, chosen, out.splitlines())
     for take in [*build.offered(components), *build.added_after(components)]:
         there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
@@ -1499,7 +1587,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,), (try_docs,), (try_notes,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_notes,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

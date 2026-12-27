@@ -5,24 +5,92 @@ You get one Git repository for an app that you put online as two parts: a web pa
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: the official starter writes it. `...`: more of its files.
+
+```text
+my-project/
+    .github/
+        ISSUE_TEMPLATE/
+            bug.yml               [ ] issue-forms
+            config.yml            [ ] issue-forms
+            idea.yml              [ ] issue-forms
+        workflows/check.yml       [x] ci
+    .parts/                       notes on the parts you took
+    api/
+        .parts/                   notes on the parts you took
+        models/
+            __init__.py           [ ] code-folders
+            README.md             [ ] code-folders
+        routers/
+            __init__.py           [ ] code-folders
+            health.py             [x] api-types
+            README.md             [ ] code-folders
+        services/
+            __init__.py           [ ] code-folders
+            README.md             [ ] code-folders
+        tests/test_main.py        [x] first-test
+        .env.example              [x] env-example
+        conftest.py               [x] first-test
+        main.py                   changed by [x] api-types
+        pyproject.toml
+        README.md
+        uv.lock
+    docs/
+        decisions/README.md       [ ] decisions
+        dev/
+            README.md             [ ] docs-dev
+            releasing.md          [ ] changelog
+        operations/run.md         [x] operations
+        product/README.md         [ ] docs-product
+        user/README.md            [ ] docs-user
+    web/
+        .parts/                   notes on the parts you took
+        api-types/
+            .gitignore            [x] api-types
+            api.d.ts              [x] api-types
+            package-lock.json     [x] api-types
+            package.json          [x] api-types
+            types.js              [x] api-types
+        e2e/start.e2e.ts          [ ] e2e
+        public/
+        src/
+            assets/
+            components/README.md  [ ] code-folders
+            lib/README.md         [ ] code-folders
+            pages/README.md       [ ] code-folders
+            App.test.tsx          [x] first-test
+            App.tsx
+            ...
+        index.html
+        package.json
+        playwright.config.ts      [ ] e2e
+        vite.config.ts            changed by [x] api-types
+        ...
+    .gitignore                    [x] gitignore
+    AGENTS.md                     [x] agents-file
+    CHANGELOG.md                  [ ] changelog
+    CONTRIBUTING.md               [ ] contributing
+    SECURITY.md                   [ ] security-policy
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
-- [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
-- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
-- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Files: `api/routers/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json`, `web/api-types/types.js`.
-- [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
-- [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
-- [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
-- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `web/src/components/README.md`, `web/src/lib/README.md`, `web/src/pages/README.md`, `api/models/README.md`, `api/models/__init__.py`, `api/routers/README.md`, `api/routers/__init__.py`, `api/services/README.md`, `api/services/__init__.py`.
+- [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
+- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
+- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Installs packages.
+- [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+- [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code.
+- [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
+- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code.
 
 After step 7 you can add these, each from its own page:
 
-- [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser
+- [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser. Installs packages.
 - [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for

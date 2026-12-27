@@ -27,11 +27,33 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
+Do you want only this part? Skip this step, and [download one file](#only-this-part).
+
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+
+## Only this part?
+
+Skip step 2. Make a new folder:
+
+```shell
+mkdir ../template-draft-python-agents-file
+```
+
+**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
+
+Download one file into it. On Windows, write `curl.exe` instead of `curl`:
+
+```shell
+curl -fsSL -o ../template-draft-python-agents-file/agents-file.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/python/agents-file.patch
+```
+
+This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
+
+In all later commands, write `../template-draft-python-agents-file/agents-file.patch` instead of `../template-draft/patches/python/agents-file.patch`. Keep the file: you need it to remove this part.
 
 ## 3. See what will be added
 
@@ -97,13 +119,14 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own `AGENTS.md`. Copy only the table rows that it does not have yet.
+- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
 git --git-dir=.git apply --index --reverse --exclude=AGENTS.md ../template-draft/patches/python/agents-file.patch
@@ -123,7 +146,7 @@ You see `D`, for deleted, before each other file. `AGENTS.md` may hold your own 
 
 Is your project in a folder such as `packages/ui`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
+- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
 
 For example:
 

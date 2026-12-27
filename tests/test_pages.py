@@ -143,7 +143,7 @@ class Pages(unittest.TestCase):
         """The page of the kind only names it: no command, no blank and no row of it."""
         text = page({"ticked": ["gitignore", "agents-file"], "after": ["changelog"]}, "trial-typescript")
         self.well_formed(text)
-        self.assertEqual(text.count("changelog"), 2, "its name and its page")
+        self.assertEqual(text.split("```", 2)[2].count("changelog"), 2, "its name and its page, below the tree")
 
     def test_every_program_that_starts_is_asked_and_stopped(self):
         for name, components in {**build.pages_of("app"), **build.pages_of("app-web-api")}.items():
@@ -153,6 +153,31 @@ class Pages(unittest.TestCase):
             for place in serves:
                 self.assertIsInstance(items[place + 1], build.Ask, name)
             self.assertIn("Ctrl and C", "".join(item for item in items[serves[-1]:] if isinstance(item, str)), name)
+
+    def test_the_tree_has_every_file_with_the_box_of_its_part(self):
+        for name, components in build.pages_of_all().items():
+            text = (ROOT / "kinds" / f"{name}.md").read_text(encoding="utf-8")
+            lines = text.split("```text\n", 1)[1].split("```", 1)[0].splitlines()
+            ticked = {take for part in components for take in part.ticked}
+            for take in [*build.offered(components), *build.added_after(components)]:
+                for file in build.own_files(PATCHES[take.key]):
+                    box = f"[{'x' if take in ticked else ' '}] {take.part}"
+                    self.assertTrue([line for line in lines if line.endswith(f"  {box}") and line.split("  [")[0].strip().endswith(file.rpartition("/")[2])], f"{name}: {file}")
+
+    def test_a_folder_with_one_thing_shares_its_line(self):
+        lines = build.tree({"a/b/one.md": "[x] one", "c/two.md": "", "c/...": "", "d/": "", ".top": ""})
+        self.assertEqual(lines, ["my-project/", "    a/b/one.md  [x] one", "    c/", "        two.md", "        ...", "    d/", "    .top"])
+
+    def test_what_the_tree_holds_back(self):
+        for name, file, held in (("a/", "a/b/c", True), ("...", "x", True), ("...", "new/x", False), ("a/...", "a/x", True), ("a/...", "a/b/x", False), ("a/x", "a/x", True), ("a/x", "a/xy", False)):
+            self.assertEqual(build.Place(name).holds(file), held, (name, file))
+
+    def test_a_wrong_name_is_an_error(self):
+        for where, data in ((build.KINDS, {"ticked": ["no-such-part"]}), (build.KINDS, {"components": [{"ecosystem": "vite", "after": ["no-such-part"]}]}), (build.SETS, {"parts": ["ci", "no-such-part"]})):
+            with mock.patch.dict(where, {"trial": data}), self.assertRaisesRegex(build.Wrong, "trial.toml.*no-such-part"):
+                build.check_names()
+        with mock.patch.dict(build.KINDS, {"trial": KIND}), self.assertRaisesRegex(build.Wrong, "trial.toml gets no page"):
+            build.check_names()
 
     def test_two_parts_with_the_same_file(self):
         programs = [{"ecosystem": eco, "start": "trial", "folder": eco, "ticked": ["ci"], "listed": []} for eco in ("python", "typescript")]
