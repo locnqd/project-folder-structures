@@ -1172,7 +1172,7 @@ def contract(label: str, folder: Path, steps: list[tuple[str, Path]]) -> None:
     note(f"{label}: it passes when the types are written again", code == 0 and failed is None, f"{out} {failed}")
 
 
-# What a reader could write: one file in each folder of the part "code-folders", each used by the next. {} is the folder of the app.
+# What a reader could write: one file in each folder of the part "code-folders", each used by the next.
 WORDS = "Written in the folder for other code"
 IN_FOLDERS = {
     "vite": {
