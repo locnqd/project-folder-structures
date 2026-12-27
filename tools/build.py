@@ -49,7 +49,8 @@ PARTS = {path.parent.name: load(path) for path in sorted((ROOT / "parts").glob("
 CHANGED = "then `git status --short`, and `git add` each file it made or changed, but no folder."
 
 
-NAMES = {"install": "Install", "start": "Start", "run": "Run a file", "test": "Test", "check": "Check", "build": "Build"}
+NAMES = {"install": "Install", "start": "Start", "run": "Run a file", "test": "Test", "check": "Check", "build": "Build",
+         "test_one": "Test one member", "run_one": "Start the program of one member", "add_one": "Install a package for one member"}
 PLACES = {"code": "Code", "tests": "Test, if no other row fits", "examples": "Runnable example"}
 
 
@@ -92,7 +93,7 @@ def rows_of(eco: str) -> list[Row]:
     found = []
     for folder, one in programs_of(eco).items():
         place = f" `{folder}/` |" if folder else ""
-        found += [Row("Commands", f"| {NAMES[key]} |{place} `{line}` |", "tests" if key == "test" else "", folder) for key, line in one["commands"].items()]
+        found += [Row("Commands", f"| {NAMES[key]} |{place} `{line}` |", "tests" if key.startswith("test") else "", folder) for key, line in one["commands"].items()]
         found += [Row("Where new things go", f"| {PLACES[key]} | {words.replace('`', f'`{folder}/', 1) if folder else words} |", "", folder) for key, words in one["places"].items()]
     return found + [Row(item["under"], line, part) for part in PARTS for item in asked(part, eco, "shared") if item.get("brought") for line in item["add"].strip().splitlines()]
 
@@ -119,6 +120,7 @@ def values(eco: str) -> dict[str, str]:
     several = "together" in data
     tables = {
         "command_table": "\n".join([*(["| To | In | Run |", "|---|---|---|"] if several else ["| To | Run |", "|---|---|"]), *[row.line for row in rows if row.under == "Commands"]]),
+        "members": f"\n\n## Members\n{data['members']['table'].strip()}" if "members" in data else "",
         "place_rows": "\n".join(row.line for row in rows if row.under != "Commands"),
     }
     if "only" in data:  # we know no tools of this language
@@ -319,7 +321,7 @@ class Do(NamedTuple):
     more: tuple[Take, ...] = ()  # ... or adds one of these
     indent: bool = False
     serves: bool = False  # it runs until the reader stops it
-    last: bool = False  # "sees" stands in the last line
+    last: str = ""  # where "sees" has to stand, such as "in the last line"
 
 
 class Ask(NamedTuple):
@@ -374,7 +376,7 @@ def lines_of(item: str | Do | Edit | Ask) -> list[str]:
     lines += shell(item.run)
     if item.prints:
         lines += ["You see:", "", *text(*item.prints)]
-    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`{' in the last line' if item.last else ''}." if item.sees and not item.fails else "", item.after]))
+    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`{f' {item.last}' if item.last else ''}." if item.sees and not item.fails else "", item.after]))
     lines += [seen, ""] if seen else []
     return [f"  {line}" if line else "" for line in lines] if item.indent else lines
 
@@ -451,9 +453,9 @@ def replaced(item: dict, folder: str) -> str:
     return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the row \"{item['replace'].split('|')[1].strip()}\"{where} in the table under \"{item['under']}\":"
 
 
-def ends_with_it(eco: str | None) -> bool:
-    """Whether the words for tests that passed count only in the last line."""
-    return ECOSYSTEMS.get(eco, {}).get("test_tool", {}).get("last", False)
+def ends_with_it(eco: str | None) -> str:
+    """Where the words for tests that passed have to stand, if they do not count everywhere."""
+    return ECOSYSTEMS.get(eco, {}).get("test_tool", {}).get("last", "")
 
 
 def undo_of(take: Take) -> list[str | Do]:
@@ -607,7 +609,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     also = (f", and `A` or `M` before {listing(list(dict.fromkeys(always + perhaps)), 'and')} if you changed it" if changes else "") + (". The files from step [[finish]] are in the list too" if finish else "")
     found.append(Section("check", "Check the result", [
         Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}."),
-        *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.", last=has(take, "tests") and ends_with_it(take.eco)) for take in takes if say(take, "check")],
+        *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.", last=ends_with_it(take.eco) if has(take, "tests") else "") for take in takes if say(take, "check")],
         "Commit only these files.",
     ]))
     taken = "- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. "
@@ -647,10 +649,11 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         path = inside(one.eco)
         found.append(Section("many", "Several projects in one repository", [
             f"Is your project in a folder such as `{path}`?",
-            f"- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory={path}` after `apply`, and `{path}/` before each file of your project, but not before the `.patch` file{' or `AGENTS.md`' if path != 'packages/ui' else ''}."
+            f"- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory={path}` after `apply`, and `{path}/` before each file of your project, but not before the `.patch` file{' or `AGENTS.md`' if path != 'packages/ui' else ', nor before a file in the top folder, such as the lock file of a workspace'}."
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
+            *([f"- **An `AGENTS.md` in the top folder:** if its row \"Test\" is for all projects, take it and \"Test one member\" out only with the last test of all, not of `{path}`. Run `git add` for each `AGENTS.md` that you changed."] if has(one, "tests") and path == "packages/ui" else []),
             "For example, the first command of step [[look]] when you leave out a file:" if len(own) > 1 else "For example:",
             Do(aimed(FITS if len(own) > 1 else APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
         ], step=False))
@@ -723,7 +726,7 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
 
     if "components" not in data:
         return {f"{kind}-{eco}": [program(data, eco, kind)] for eco in ECOSYSTEMS if kind in ECOSYSTEMS[eco]}
-    return {kind: [program(data, data.get("ecosystem", ""), ""), *[program(one, one["ecosystem"], one["start"], one["folder"]) for one in data["components"]]]}
+    return {kind: [program(data, data.get("ecosystem", ""), data.get("start", "")), *[program(one, one["ecosystem"], one["start"], one["folder"]) for one in data["components"]]]}
 
 
 def pages_of_all() -> dict[str, list[Component]]:
@@ -772,8 +775,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     names = [ECOSYSTEMS[part.eco][part.start]["names"] for part in programs if "names" in ECOSYSTEMS[part.eco][part.start]]
 
     def those(folder: str, *keys: str) -> tuple[Take, ...]:
-        """The parts that need something in this folder. One at the top, such as "ci", needs it in every folder."""
-        return tuple(take for take in takes if take.folder in ("", folder) and any(has(take, key) for key in keys))
+        """The parts that need something in this folder. One at the top, such as "ci", needs it in every folder, and the commands at the top reach every folder."""
+        return tuple(take for take in takes if (not folder or take.folder in ("", folder)) and any(has(take, key) for key in keys))
 
     create: list = [
         Do("git rev-parse --show-toplevel", "Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:",
@@ -804,9 +807,9 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             line = item["run"].replace("<<folder>>", part.folder) if "<<folder>>" in item["run"] else within(part.folder, item["run"])
             create.append(Do(line, words, item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=only))
         create += [f"- {note}" for note in [*[way["say"] for way in data.get("ways", []) if not way.get("early")], *data.get("notes", [])]]
-        final = data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ECOSYSTEMS[part.eco]["commands"].get("check", "")))
+        final = "" if data.get("at_top") else data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ECOSYSTEMS[part.eco]["commands"].get("check", "")))
         where = f" `{part.folder}`" if part.folder else " it"
-        found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests), last=ends_with_it(part.eco))] if tests else []
+        found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests), last=ends_with_it(part.eco))] if tests and not data.get("at_top") else []
         verb = "build" if final == ECOSYSTEMS[part.eco]["commands"].get("build") else "check"
         if final:
             found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
@@ -866,7 +869,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []
         for owner, folder in dict.fromkeys((row.owner, row.folder) for row in rows):  # whoever leaves out the owner deletes its rows
             drop = tuple(row.line for row in rows if (row.owner, row.folder) == (owner, folder))
-            which = f"\"Test\"{f' of `{folder}/`' if folder else ''}" if owner == "tests" else f"with `{PARTS[owner]['named']}`"
+            tests = " and ".join(dict.fromkeys(f'"{line.split("|")[1].strip()}"' for line in drop))
+            which = f"{tests}{f' of `{folder}/`' if folder else ''}" if owner == "tests" else f"with `{PARTS[owner]['named']}`"
             owners = those(folder or take.folder, "tests") if owner == "tests" else tuple(other for other in takes if other.part == owner)
             lead = next((ECOSYSTEMS[part.eco][part.start].get("tests_row", "") for part in programs if part.eco == take.eco), "") if owner == "tests" else ""
             edits.append(Edit(f"{file}AGENTS.md", f"{lead}delete the {'row' if len(drop) == 1 else 'two rows' if len(drop) == 2 else 'rows'} {which} from `{file}AGENTS.md`.", drop=drop, when=When(every=(take,), none=owners)))
@@ -1106,7 +1110,7 @@ def front_page(patches: Patches) -> bytes:
     """README.md with its lists renewed."""
     page = (ROOT / "README.md").read_text(encoding="utf-8")
     kinds = ["| People get | Open |", "|---|---|"]
-    for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1]):  # those without a program last
+    for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1] and "start" not in item[1]):  # those without a program last
         kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
     parts = []
     for group, title in GROUPS.items():

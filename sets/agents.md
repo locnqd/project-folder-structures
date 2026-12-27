@@ -14,6 +14,7 @@ Choose what you use:
 - [Research, only text](agents-research.md)
 - [Rust](agents-rust.md)
 - [TypeScript](agents-typescript.md)
+- [Python workspace with uv](agents-uv-workspace.md)
 - [Vite and FastAPI](agents-vite-fastapi.md)
 - [Another language](agents-other.md)
 

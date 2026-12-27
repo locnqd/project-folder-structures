@@ -174,7 +174,7 @@ You see `D`, for deleted, before each file that you removed, and `M` before thos
 
 Is your project in a folder such as `packages/ui`?
 
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
+- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file, nor before a file in the top folder, such as the lock file of a workspace.
 
 For example, the first command of step 3 when you leave out a file:
 

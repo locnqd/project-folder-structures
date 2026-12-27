@@ -36,7 +36,7 @@ exists = "Keep your own file. You do not need this part."
 name = "cargo test"
 manifest = "Cargo.toml"
 passed = "test result: ok" # the words to look for when all tests pass
-last = true # Cargo prints them for each file with tests, so also before a failure
+last = "in the last line" # Cargo prints them for each file with tests, so also before a failure
 
 # Cargo's own documentation gets the newest Rust in this way. GitHub's computers have rustup.
 # --workspace: without it, Cargo tests only the package at the top and leaves out other members, without a word.

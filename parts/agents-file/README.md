@@ -12,6 +12,7 @@ Choose what you use:
 - [Research, only text](research.md)
 - [Rust](rust.md)
 - [TypeScript](typescript.md)
+- [Python workspace with uv](uv-workspace.md)
 - [Vite and FastAPI](vite-fastapi.md)
 - [Another language](other.md)
 
