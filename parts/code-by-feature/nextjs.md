@@ -106,7 +106,7 @@ In `AGENTS.md`, put these rows in the place of the row "Code" in the table under
 | Code for several features | `shared/`, once a second feature needs it |
 ```
 
-Is there also a row "Test"? Change its first word to `Test, if no other row fits`. A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.
+A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. Is there also a row "Test"? Change its first word to `Test, if no other row fits`. No `AGENTS.md`? Skip this step.
 
 Then run:
 
