@@ -14,13 +14,21 @@ function wrong(what) { print file ":" number ": " what; problems++ }
 
 function digit(text, place) { return index("0123456789abcdef", tolower(substr(text, place, 1))) - 1 }
 
-function check_link(link,    path, rest) {
+function check_link(link,    path, rest, out) {
   sub(/^[ \t]+/, "", link)
   if (link ~ /^</) { sub(/^</, "", link); sub(/>.*/, "", link) }
   else sub(/[ \t].*/, "", link)
   rest = link
   sub(/[#?].*/, "", rest)
   if (rest == "" || rest ~ /^\// || rest ~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return
+  if (index(rest, "\\")) {
+    out = ""
+    while (match(rest, /\\[][!"#$%&()*+,.\/:;<=>?@\\^_`{|}~\047-]/)) {
+      out = out substr(rest, 1, RSTART - 1) substr(rest, RSTART + 1, 1)
+      rest = substr(rest, RSTART + 2)
+    }
+    rest = out rest
+  }
   path = file
   sub(/[^\/]*$/, "", path)  # the folder of the page
   path = "/" path
@@ -34,33 +42,102 @@ function check_link(link,    path, rest) {
   if (!(path in known)) wrong("the link " link " leads to no file in Git. Is the file new? Run git add first")
 }
 
-function check_page(    line, text, link, fence, mark, size, list, empty, code) {
+function strip_code(s,    out, rest, i, k, pos, j, n) {
+  if (!index(s, "`")) return s
+  out = ""
+  while ((i = index(s, "`")) > 0) {
+    out = out substr(s, 1, i - 1)
+    k = 1
+    while (substr(s, i + k, 1) == "`") k++
+    rest = substr(s, i + k)
+    pos = 0
+    j = 1
+    while (j <= length(rest)) {
+      if (substr(rest, j, 1) == "`") {
+        n = 1
+        while (substr(rest, j + n, 1) == "`") n++
+        if (n == k) { pos = j; break }
+        j += n
+      } else {
+        n = index(substr(rest, j), "`")
+        if (!n) break
+        j += n - 1
+      }
+    }
+    if (pos) s = substr(rest, pos + k)
+    else { out = out substr(s, i, k); s = rest }
+  }
+  return out s
+}
+
+function update_depth(s, depth,    i, c, n) {
+  if (!index(s, "[") && !index(s, "]")) return depth
+  n = length(s)
+  for (i = 1; i <= n; i++) {
+    c = substr(s, i, 1)
+    if (c == "\\") { i++; continue }
+    if (c == "[") depth++
+    else if (c == "]" && depth > 0) depth--
+  }
+  return depth
+}
+
+function escaped_end(s,    n, bs) {
+  n = length(s)
+  bs = 0
+  while (n - bs > 0 && substr(s, n - bs, 1) == "\\") bs++
+  return bs % 2
+}
+
+function check_page(    line, body, text, before, link, fence, mark, size, list, empty, code, comment, depth, pos, end) {
   number = 0
   empty = 1
   while ((getline line < file) > 0) {
     number++
     sub(/\r$/, "", line)
-    text = line
-    sub(/^[ \t>]+/, "", text)
+    if (comment) {
+      pos = index(line, "-->")
+      if (!pos) continue
+      line = substr(line, pos + 3)
+      comment = 0
+    }
+    body = line
+    sub(/^([ \t]*> ?)+/, "", body)
+    text = body
+    sub(/^[ \t]+/, "", text)
     if (!fence && text ~ /^([-*+]|[0-9]+[.)])[ \t]/) { list = 1; sub(/^[^ \t]+[ \t]+/, "", text) }
-    else if (line ~ /^[^ \t]/) list = 0
+    else if (body ~ /^[^ \t]/) list = 0
     # Examples of code are no links: between ``` or ~~~, or four spaces in after an empty line, but not in a list
     if (text ~ /^(```|~~~)/) {
       size = 3
       while (substr(text, size + 1, 1) == substr(text, 1, 1)) size++
-      if (!fence && (text ~ /^~/ || substr(text, size + 1) !~ /`/)) { fence = size; mark = substr(text, 1, 1); continue }
+      if (!fence && (text ~ /^~/ || substr(text, size + 1) !~ /`/)) { fence = size; mark = substr(text, 1, 1); depth = 0; continue }
       if (fence && substr(text, 1, 1) == mark && size >= fence && substr(text, size + 1) ~ /^[ \t]*$/) { fence = 0; continue }
     }
     if (fence) continue
-    code = !list && (empty || code) && line ~ /^(    |\t)/
-    empty = line ~ /^[ \t]*$/
+    code = !list && (empty || code) && body ~ /^(    |\t)/
+    empty = body ~ /^[ \t]*$/
+    if (empty) depth = 0
     if (code) continue
-    gsub(/``([^`]|`[^`])*``|`[^`]*`|<!--.*-->/, "", line)
-    if (line ~ /^ *\[[^]^][^]]*\]:[ \t]*[^ \t]/) { sub(/^ *\[[^]]*\]:/, "", line); check_link(line) }
-    else while (match(line, /\]\([^()]*(\([^()]*\)[^()]*)*\)/)) {
-      link = substr(line, RSTART + 2, RLENGTH - 3)
-      line = substr(line, RSTART + RLENGTH)
-      check_link(link)
+    line = strip_code(body)
+    while ((pos = index(line, "<!--")) > 0) {
+      end = index(substr(line, pos + 4), "-->")
+      if (end) line = substr(line, 1, pos - 1) substr(line, pos + 6 + end)
+      else { line = substr(line, 1, pos - 1); comment = 1; break }
+    }
+    if (line ~ /^ ? ? ?\[[^]^][^]]*\]:[ \t]*(<[^<>]*>|[^ \t<>]+)([ \t]+("[^"]*"|\047[^\047]*\047|\([^)]*\)))?[ \t]*$/) { sub(/^ *\[[^]]*\]:/, "", line); check_link(line); depth = 0 }
+    else {
+      while (match(line, /\]\([^()]*(\([^()]*\)[^()]*)*\)/)) {
+        before = substr(line, 1, RSTART - 1)
+        link = substr(line, RSTART + 2, RLENGTH - 3)
+        line = substr(line, RSTART + RLENGTH)
+        depth = update_depth(before, depth)
+        if (!escaped_end(before) && depth > 0) {
+          depth--
+          check_link(link)
+        }
+      }
+      depth = update_depth(line, depth)
     }
   }
   close(file)
@@ -96,6 +173,7 @@ function check_skill(    line, folder, name, about, ended) {
 }
 
 {
+  sub(/\r$/, "")
   names[NR] = $0
   path = "/" $0 "/"
   do known[path] = 1; while (sub(/[^\/]+\/$/, "", path))
@@ -103,7 +181,7 @@ function check_skill(    line, folder, name, about, ended) {
 END {
   for (n = 1; n <= NR; n++) {
     file = names[n]
-    if (file !~ /\.(md|markdown)$/) continue
+    if (tolower(file) !~ /\.(md|markdown)$/) continue
     pages++
     check_page()
     if (file ~ /(^|\/)SKILL\.md$/) check_skill()

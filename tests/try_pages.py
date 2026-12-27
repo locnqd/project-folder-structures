@@ -379,8 +379,8 @@ def try_text() -> None:
     """The check of the part "text-check": what it finds, what it lets pass, and both kinds of line ends."""
     pages = {
         "docs/a.md": ["[b](b.md) [b](./b.md#part 'title') [up](../README.md) [folder](../docs/) [web](https://example.invalid/x.md) [here](#part) [mail](mailto:a@example.invalid)"],
-        "docs/b.md": ["`[no](x.md)` ``[no](`x.md)``", "```", "[no](x.md)", "```", "- ~~~~", "  ~~~", "  [no](x.md)", "  ~~~~", "", "Text and `[Title](URL)`:", "", "    [Title](URL)", "", "    [Title](URL)", "", "1. One:", "", "   ```", "   [Title](URL)", "   ```", "", "\t[b](b.md)", "", "<!-- [no](x.md) -->", "[site](/x.md)"],
-        "README.md": ["[space](a%20b/%C3%BC%20(1).md) [space](<a b/\u00fc (1).md>) ![b][b]", "", "[b]: docs/b.md", "[^1]: a note"],
+        "docs/b.md": ["`[no](x.md)` ``[no](`x.md)`` ``` ``[no](x.md)`` ```", "```", "[no](x.md)", "```", "- ~~~~", "  ~~~", "  [no](x.md)", "  ~~~~", "", "Text and `[Title](URL)`:", "", "    [Title](URL)", "", "    [Title](URL)", "", "1. One:", "", "   ```", "   [Title](URL)", "   ```", "", "\t[b](b.md)", "", "> Quote:", ">", ">     [no](x.md)", "", "<!-- [no](x.md) -->", "<!--", "[no](x.md)", "-->", "[Note]: This is not a link.", "Write \\[no](x.md) or [no\\](x.md) and (0, 1](2, 3).", "[site](/x.md)"],
+        "README.md": ["[space](a%20b/%C3%BC%20(1).md) [space](<a b/\u00fc (1).md>) [esc](a%20b/%C3%BC%20\\(1\\).md) [![b](docs/b.md)](docs/b.md) ![b][b]", "", "[b]: docs/b.md", "[^1]: a note"],
         "a b/\u00fc (1).md": ["text"],
         "skills/good/SKILL.md": ["---", "name: good", "description: >", "  Says: this.", "---"],
         "skills/below/SKILL.md": ["---", "name: below", "description:", "  Says this.", "---"],
@@ -396,6 +396,9 @@ def try_text() -> None:
         "docs/i.md": (["one line", "    [i](i.png)"], "docs/i.md:2: the link i.png"),
         "docs/j.md": (["[j](../../docs/b.md)", "[j](../docs/./b.md)"], "docs/j.md:1: the link ../../docs/b.md"),
         "docs/g.md": (["[good](b.md) and [g](g%20g.md)"], "docs/g.md:1: the link g%20g.md"),
+        "docs/k.md": (["<!-- a --> [k](k.md) <!-- b -->"], "docs/k.md:1: the link k.md"),
+        "docs/l.md": (["See [wrapped", "label](l.md)."], "docs/l.md:2: the link l.md"),
+        "docs/M.MD": (["[m](m.md)"], "docs/M.MD:1: the link m.md"),
         "skills/other/SKILL.md": (["---", "name: another", "description: Text.", "---"], "skills/other/SKILL.md:1: the name another"),
         "skills/empty/SKILL.md": (["---", "name: empty", "description:", "---"], "skills/empty/SKILL.md:1: the description is missing"),
         "skills/colon/SKILL.md": (["---", "name: colon", "description: Use when: always", "---"], "skills/colon/SKILL.md:3: put the description in quotes"),
