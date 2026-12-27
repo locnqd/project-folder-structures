@@ -678,21 +678,21 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     code, out = run(remove.run, repo)
     note(f"{label}: a changed file is not removed", (code == 0) == (own[0] in kept) and names(repo) == (kept if own[0] in kept else wanted) and (repo / own[0]).read_text() == "mine\n", out)
 
-    mine = next((name for name in own if name not in kept), f".parts/{takes[0].part}.toml")
-    if len(takes) == 1:  # the reader has changed a file and saved it. Then the page alone has to lead to a commit without the part
-        repo = own_project(home / "changed")
-        run(add.run, repo)
-        (repo / mine).write_text("mine\n")
-        commit(repo)
-        code, out = run(remove.run, repo)
-        note(f"{label}: a file that was changed and saved stops the removal", code != 0 and "error" in out, out)
-        for item in [item for item in steps["remove"] if isinstance(item, build.Do) and item.say.startswith(build.REFUSED)]:
-            for name in item.run.split(" ")[2:]:
-                (repo / name).unlink()
-            follow(f"{label}, deleted by hand", item, repo, {take})
-        run('git commit -m "Remove a part"', repo)
-        left = set(run("git ls-files", repo)[1].splitlines()) & wanted - kept
-        note(f"{label}: deleted by hand, and gone from Git", not left, str(left))
+    mine = next((name for name in own if name not in kept), f".parts/{take.part}.toml")
+    # The reader has changed a file and saved it. Then the page alone has to lead to a commit without the part
+    repo = own_project(home / "changed")
+    run(add.run, repo)
+    (repo / mine).write_text("mine\n")
+    commit(repo)
+    code, out = run(remove.run, repo)
+    note(f"{label}: a file that was changed and saved stops the removal", code != 0 and "error" in out, out)
+    for item in [item for item in steps["remove"] if isinstance(item, build.Do) and item.say.startswith(build.REFUSED)]:
+        for name in item.run.split(" ")[2:]:
+            (repo / name).unlink()
+        follow(f"{label}, deleted by hand", item, repo, {take})
+    run('git commit -m "Remove a part"', repo)
+    left = set(run("git ls-files", repo)[1].splitlines()) & wanted - kept
+    note(f"{label}: deleted by hand, and gone from Git", not left, str(left))
 
     commit(home / "project")  # with the reader's own words, and all that the page asked for
     page = home / "project" / "AGENTS.md"
