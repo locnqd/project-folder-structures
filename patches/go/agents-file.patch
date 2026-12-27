@@ -12,7 +12,7 @@ index 0000000..c41b651
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..d95d93c
+index 0000000..b109ce2
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,19 @@
@@ -30,8 +30,8 @@ index 0000000..d95d93c
 +## Where new things go
 +| New thing | Goes in |
 +|---|---|
-+| Code | The top folder, or `FOLDER_NAME/` for a package of its own |
++| Code | The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import |
 +| Test | `FILE_NAME_test.go`, beside the code |
-+| Runnable example | `example_test.go`, as a function `ExampleNAME` |
++| Runnable example | `example_test.go`, as `func Example()` or `func Example_name()` |
 +
 +Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.

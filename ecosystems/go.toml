@@ -11,9 +11,9 @@ test = "go test ./..."
 check = "go vet ./..."
 
 [places]
-code = "The top folder, or `FOLDER_NAME/` for a package of its own"
+code = "The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import"
 tests = "`FILE_NAME_test.go`, beside the code"
-examples = "`example_test.go`, as a function `ExampleNAME`"
+examples = "`example_test.go`, as `func Example()` or `func Example_name()`"
 
 # The new project starts as a program, so the files of the parts begin with "package main".
 [first_test]
