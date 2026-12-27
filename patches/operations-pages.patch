@@ -23,12 +23,12 @@ index 0000000..9af34e4
 +Steps that help next time belong in `runbooks/`. Name a page `YYYY-MM-DD-short-name.md`, with the day of the outage.
 diff --git a/docs/operations/runbooks/README.md b/docs/operations/runbooks/README.md
 new file mode 100644
-index 0000000..9ed366d
+index 0000000..fb9bea2
 --- /dev/null
 +++ b/docs/operations/runbooks/README.md
 @@ -0,0 +1,5 @@
 +# Runbooks
 +
-+The steps for one job or one known failure, for whoever keeps the app running, also at night. Write what to run and what should then be seen.
++The steps for one job or one known failure, for whoever runs the app, even at 3 a.m. Write what to run and what you expect to see.
 +
 +What happened in one outage belongs in `postmortems/`. Name a page after the job or what is seen, such as `restore-backup.md` or `disk-full.md`.

@@ -15,9 +15,9 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from. Files: `README.md`, `findings.md`, `sources.md`.
 - [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
-- [ ] [`experiments`](../parts/experiments/README.md): A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one. After [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424). Files: `experiments/README.md`.
-- [ ] [`data-folders`](../parts/data-folders/README.md): Two folders that keep data as it came apart from data that a script made from it, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/). Files: `data/processed/README.md`, `data/raw/README.md`.
-- [ ] [`reading-notes`](../parts/reading-notes/README.md): A folder with one file for each source that you read in depth, when its row in `sources.md` gets too small. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes). Files: `notes/README.md`.
+- [ ] [`experiments`](../parts/experiments/README.md): A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one: each has a folder with its day, as in [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424). Files: `experiments/README.md`.
+- [ ] [`data-folders`](../parts/data-folders/README.md): Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/). Files: `data/processed/README.md`, `data/raw/README.md`.
+- [ ] [`reading-notes`](../parts/reading-notes/README.md): A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes). Files: `notes/README.md`.
 
 ## Before you start
 
@@ -126,7 +126,7 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
 
-Only with `agents-file`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `research-notes`, `decisions`, `experiments`, `data-folders` or `reading-notes`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
@@ -135,7 +135,7 @@ Only with `agents-file`: in `AGENTS.md`, add the rows for the parts that you too
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 | Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` |
 | Data that several scripts or trials use | `data/raw/` as it came, never changed. `data/processed/` if a script made it |
-| What one source says, if its row in `sources.md` gets too small | `notes/`, named after its number, such as `S1.md` |
+| What one source says, if one row in `sources.md` is not enough space | `notes/`, named after its number, such as `S1.md` |
 ```
 
 Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.

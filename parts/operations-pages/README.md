@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `operations-pages` to your project
 
-Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. They replace one page that holds everything. See [runbooks at AWS](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_ready_to_support_use_runbooks.html) and [postmortems at Google](https://sre.google/sre-book/postmortem-culture/).
+Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. They replace one page that holds everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/).
 
 It adds `docs/operations/postmortems/README.md` and `docs/operations/runbooks/README.md`. [Read the files first](../../patches/operations-pages.patch): lines with `+` land in your project.
 

@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `experiments` to your project
 
-A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one. After [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424).
+A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one: each has a folder with its day, as in [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424).
 
 It adds `experiments/README.md`. [Read the files first](../../patches/experiments.patch): lines with `+` land in your project.
 

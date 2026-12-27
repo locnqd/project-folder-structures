@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
-- The comparison is what people get from you: the same tasks, again and again, for each system. To answer one question with a trial, take `experiments`.
+- Use this when your project's product is a comparison of systems on fixed tasks, which others can repeat. To answer one question with a trial, take `experiments`.
 
 ## 1. Go to the top folder of your project
 
@@ -73,7 +73,7 @@ This prints nothing.
 In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| A task, a system to compare, or the result of a run | `tasks/`, `systems/` or `results/` |
+| A task, a system to compare, or the result of a benchmark run | `tasks/`, `systems/` or `results/` |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.

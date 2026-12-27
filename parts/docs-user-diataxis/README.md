@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `docs-diataxis` to your project
+# Add `docs-user-diataxis` to your project
 
-Four folders, for lessons, steps, facts and explanations, instead of one pile of pages. The method is [Diátaxis](https://diataxis.fr/).
+Four folders in `docs/user/` for people who use your project: lessons, steps, facts and explanations, instead of one pile of pages. The method is [Diátaxis](https://diataxis.fr/).
 
-It adds `docs/user/explanation/README.md`, `docs/user/how-to/README.md`, `docs/user/reference/README.md` and `docs/user/tutorials/README.md`. [Read the files first](../../patches/docs-diataxis.patch): lines with `+` land in your project.
+It adds `docs/user/explanation/README.md`, `docs/user/how-to/README.md`, `docs/user/reference/README.md` and `docs/user/tutorials/README.md`. [Read the files first](../../patches/docs-user-diataxis.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -13,7 +13,6 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
-- You know who the pages are for. This page puts the folders into `docs/user/`, for people who use your project. For people who change it, write `docs/dev` instead of `docs/user` in each command and in the row for `AGENTS.md`. For both, repeat steps 3 to 6.
 
 ## 1. Go to the top folder of your project
 
@@ -38,7 +37,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --directory=docs/user ../template-draft/patches/docs-diataxis.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/docs-user-diataxis.patch
 ```
 
 This prints nothing.
@@ -46,13 +45,13 @@ This prints nothing.
 This shows them, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --check --summary --directory=docs/user ../template-draft/patches/docs-diataxis.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/docs-user-diataxis.patch
 ```
 
 You see:
 
 ```text
- create mode 100644 docs/user/.parts/docs-diataxis.toml
+ create mode 100644 .parts/docs-user-diataxis.toml
  create mode 100644 docs/user/explanation/README.md
  create mode 100644 docs/user/how-to/README.md
  create mode 100644 docs/user/reference/README.md
@@ -64,7 +63,7 @@ You see:
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index --directory=docs/user ../template-draft/patches/docs-diataxis.patch
+git --git-dir=.git apply --index ../template-draft/patches/docs-user-diataxis.patch
 ```
 
 This prints nothing.
@@ -74,7 +73,7 @@ This prints nothing.
 In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| A lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/user` |
+| For people who use the project: a lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/user` |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
@@ -98,6 +97,12 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own page.
+
+  To take the other files of this part, leave out that file and the note in `.parts/`, for example:
+
+  ```shell
+  git --git-dir=.git apply --index --exclude=docs/user/explanation/README.md --exclude=.parts/docs-user-diataxis.toml ../template-draft/patches/docs-user-diataxis.patch
+  ```
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
@@ -108,12 +113,12 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse --directory=docs/user ../template-draft/patches/docs-diataxis.patch
+git --git-dir=.git apply --index --reverse ../template-draft/patches/docs-user-diataxis.patch
 ```
 
-This prints nothing.
+This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the row with `tutorials/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row with `For people who use the project:` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
@@ -125,4 +130,4 @@ You see `D`, for deleted, before each file, and `M` before those that you change
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
-Several projects in one repository? Add this part once, at the top. `.parts/docs-diataxis.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/docs-user-diataxis.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

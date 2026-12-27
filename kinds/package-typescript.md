@@ -176,7 +176,7 @@ Only with `agents-file`, but without `first-test` and `example`: delete the two 
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `decisions`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who use the project | `docs/user/`, see its README |

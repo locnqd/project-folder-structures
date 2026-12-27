@@ -72,7 +72,7 @@ This prints nothing.
 In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.

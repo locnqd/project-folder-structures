@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `data-folders` to your project
 
-Two folders that keep data as it came apart from data that a script made from it, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/).
+Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/).
 
 It adds `data/processed/README.md` and `data/raw/README.md`. [Read the files first](../../patches/data-folders.patch): lines with `+` land in your project.
 

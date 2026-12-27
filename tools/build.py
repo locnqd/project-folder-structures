@@ -266,7 +266,7 @@ class When(NamedTuple):
         return set(self.every) <= chosen and (not self.some or bool(set(self.some) & chosen)) and not set(self.none) & chosen
 
     def __str__(self) -> str:
-        wanted = listing(self.every, "and") or listing(self.some, "or")
+        wanted = ", and with ".join(filter(None, [listing(self.every, "and"), listing(self.some, "or")]))
         return "Only " + ", but ".join(filter(None, [f"with {wanted}" if wanted else "", f"without {listing(self.none, 'and')}" if self.none else ""])) + ": "
 
 
@@ -460,11 +460,10 @@ def aimed(line: str, folder: str) -> str:
 def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     """How to add one part to a project, or several at once."""
     one = takes[0] if len(takes) == 1 else None
-    into = one and PARTS[one.part].get("into")  # the page puts it into this folder, and the reader may choose another
-    near = (f"--directory={into} " if into else "") + " ".join(take.near for take in takes)
+    near = " ".join(take.near for take in takes)
     own = [name for take in takes for name in own_files(patches[take.key])]
     alone = one and PARTS[one.part]["place"] == "package" and "together" not in ECOSYSTEMS.get(one.eco, {})
-    parted = one and len(own) > 1 and not into and not PARTS[one.part].get("whole")  # it makes sense to take only some of its files
+    parted = one and len(own) > 1 and not PARTS[one.part].get("whole")  # it makes sense to take only some of its files
     changes: list[dict] = []
     for item in [item for take in takes for item in shared(take)]:
         same = next((other for other in changes if not one and item["under"] and (other["file"], other["under"]) == (item["file"], item["under"])), None)
@@ -583,7 +582,7 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
     up = "../../" if one else "../"
     top = [
         MADE.format("part.toml" if one else "the file in sets/ that ends in .toml"), f"# {title}", "", what, "",
-        *([f"It adds {listing([f'{takes[0].folder}/{name}'.lstrip('/') for name in own_files(patches[takes[0].key])], 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
+        *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
           ["It adds these parts:", "", *[f"- [`{take.part}`]({up}{page_name(*take.key)}): {listing(own_files(patches[take.key]), 'and')}" for take in takes]]), "",
         f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.", "",
         f"**Coding agents:** run these commands as they are. {ENDS if len(takes) == 1 else STOPS} Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.", "",
@@ -866,7 +865,7 @@ def targets() -> dict[str, bytes]:
     made = {patch_name(*key): patch for key, patch in patches.items()}
     for part, eco in patches:
         language = f" ({ECOSYSTEMS[eco]['name']})" if eco else ""
-        made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", PARTS[part]["what"], [Take(part, eco, PARTS[part].get("into", ""))], patches)
+        made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", PARTS[part]["what"], [Take(part, eco)], patches)
         if len(ecosystems_of(part)) > 1:
             made[f"parts/{part}/README.md"] = choice_page(f"Add `{part}` to your project", PARTS[part]["what"], {eco: f"{eco}.md" for eco in ecosystems_of(part)}, "../../")
     for kind in KINDS:

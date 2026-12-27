@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `reading-notes` to your project
 
-A folder with one file for each source that you read in depth, when its row in `sources.md` gets too small. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes).
+A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes).
 
 It adds `notes/README.md`. [Read the files first](../../patches/reading-notes.patch): lines with `+` land in your project.
 
@@ -72,7 +72,7 @@ This prints nothing.
 In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| What one source says, if its row in `sources.md` gets too small | `notes/`, named after its number, such as `S1.md` |
+| What one source says, if one row in `sources.md` is not enough space | `notes/`, named after its number, such as `S1.md` |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.

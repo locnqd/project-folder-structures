@@ -82,6 +82,13 @@ class Pages(unittest.TestCase):
         rows = [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and "npm run write" in item.drop[-1]]
         self.assertEqual([item.when for item in rows], [build.When(every=(agents,), none=(types,))])
 
+    def test_a_step_names_all_that_it_needs(self):
+        """The rows of several parts stand in one step. Whoever took none of them has to see that it is not for him."""
+        agents, first, second = build.Take("agents-file", None), build.Take("docs-user", None), build.Take("docs-dev", None)
+        self.assertEqual(str(build.When(every=(agents,), some=(first, second))), "Only with `agents-file`, and with `docs-user` or `docs-dev`: ")
+        self.assertEqual(str(build.When(some=(first, second), none=(agents,))), "Only with `docs-user` or `docs-dev`, but without `agents-file`: ")
+        self.assertEqual(str(build.When(every=(agents, first))), "Only with `agents-file` and `docs-user`: ")
+
     def test_every_row_and_step_of_a_part_goes_with_it(self):
         """Its page names a word, and that word finds all of its rows and steps, but none of another part."""
         for part, data in build.PARTS.items():

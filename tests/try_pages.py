@@ -475,14 +475,14 @@ def try_arrangements() -> None:
     """Each known arrangement alone, and all at once with the folders for documentation: no dead link, and AGENTS.md names only folders that are there."""
     repo = own_project(new_folder("folders") / "project")
     agents, check = build.Take("agents-file", "python"), build.Take("text-check", None)
-    each = [build.Take("docs-diataxis", None, folder) for folder in ("docs/user", "docs/dev")] + [build.Take(part, None) for part in ("operations-pages", "experiments", "data-folders", "reading-notes", "benchmark-folders", "skills-folder")]
+    each = [build.Take(part, None) for part in ("docs-user-diataxis", "docs-dev-diataxis", "operations-pages", "experiments", "data-folders", "reading-notes", "benchmark-folders", "skills-folder")]
     run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
     for some in [*[[take] for take in each], [*build.set_pages("docs")["docs"], build.Take("research-notes", None), *each]]:
         wrong = []
         for take in [agents, check, *some]:
-            code, out = run(f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}", repo)
+            code, out = run(f"{build.APPLY} {take.near}", repo)
             wrong += [out] if code else []
-        rows = [line.replace("`docs/user`", f"`{take.folder}`") for take in some for item in build.shared(take) for line in item["add"].splitlines()]  # as the page of docs-diataxis says
+        rows = [line for take in some for item in build.shared(take) for line in item["add"].splitlines()]
         if rows and not edit(build.Edit("AGENTS.md", "", "\n".join(rows), "Where new things go"), repo):
             wrong.append("could not add rows to AGENTS.md")
         for row in rows:
@@ -684,7 +684,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     said = " ".join(item for item in section if isinstance(item, str))
     before = status(repo, EACH)
     folder = f"{take.folder}/" if take.folder else ""
-    line = build.aimed(remove.run, take.folder).replace("--exclude=", f"--exclude={folder}") if folder and "--directory=" not in remove.run else remove.run
+    line = build.aimed(remove.run, take.folder).replace("--exclude=", f"--exclude={folder}") if folder else remove.run
     follow(f"{label}, removed", remove, repo, {take}, line)
     for item in [item for item in build.shared(take) if item["replace"]]:  # by hand, as the page says
         path = repo / (at_top(take, item["file"]) if item["under"] else folder + item["file"])
@@ -1533,7 +1533,7 @@ def main() -> int:
         tasks.append((try_shell,))
     if "parts" in WHAT:
         tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,)]
-        tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco, build.PARTS[part].get("into", ""))]) for part, eco in PATCHES]
+        tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
         if "kinds" in WHAT:
