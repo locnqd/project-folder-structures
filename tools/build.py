@@ -381,20 +381,27 @@ def inside(eco: str | None) -> str:
     return next((folder for folder, other in whole.get("together", {}).items() if other == eco), "packages/ui")
 
 
+def replaced(item: dict, eco: str | None) -> str:
+    """What a page calls the row of AGENTS.md whose place a part takes."""
+    where = f" of `{inside(eco)}/`" if "in" in ECOSYSTEMS.get(eco, {}) else ""
+    return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the row \"{item['replace'].split('|')[1].strip()}\"{where}:"
+
+
 def undo_of(take: Take) -> list[str | Do]:
     """What the reader does to remove a part, after Git has taken out its files. All of it goes into one commit."""
-    word, rows = PARTS[take.part].get("named"), [line for item in shared(take) if item["under"] for line in item["add"].splitlines()]
+    word, rows = PARTS[take.part].get("named"), [line for item in shared(take) if item["under"] and not item["replace"] for line in item["add"].splitlines()]
     if [line for line in rows if not word or word not in line]:
         raise Wrong(f"parts/{take.part}/part.toml: `named` is the word that stands in each of its rows")
     changed = "If you changed it, run `git add AGENTS.md`."
     named = f"Take the row{'s' if len(rows) > 1 else ''} with `{word}` out of `AGENTS.md`. {changed}"
     which = f"In the top folder, take only the rows \"Test\" of `{inside(take.eco)}/`" if take.eco and "in" in ECOSYSTEMS[take.eco] else "Take its rows \"Test\""
     tests = f"Was this the last test that `{say(take, 'check')}` runs? {which} out of `AGENTS.md`. {changed}"
-    lines = {item["file"]: f"[[shared{number}]]" for number, item in enumerate(shared(take)) if item["replace"]}
+    lines = {item["file"]: f"[[shared{number}]]" for number, item in enumerate(shared(take)) if item["replace"] and not item["under"]}
+    back = [f"In `{item['file']}`, put this row in the place of the rows from step [[shared{number}]]. If you changed it, run `git add {item['file']}`.\n\n```text\n{item['replace']}\n```" for number, item in enumerate(shared(take)) if item["replace"] and item["under"]]
     return [
         *([Do(f"git add {' '.join(lines)}", f"In {listing(list(lines), 'and')}, change back what you did in step{'s' if len(lines) > 1 else ''} {' and '.join(lines.values())}. Then run:")] if lines else []),
         *[Do(item["run"], item["say"], item.get("sees", ""), after=item.get("after", "")) for item in asked(*take.key, "undo")],
-        *([named] if rows else []), *([tests] if PARTS[take.part].get("tests") else []),
+        *([named] if rows else []), *back, *([tests] if PARTS[take.part].get("tests") else []),
     ]
 
 
@@ -464,7 +471,9 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         Section("add", "Add the files", [Do(f"{APPLY} {near}", silent=True, takes=tuple(takes))]),
     ]
     for number, item in enumerate(changes):
-        if item["replace"]:
+        if item["replace"] and item["under"]:
+            edit = Edit(item["file"], f"In `{item['file']}`, {replaced(item, one.eco if one else None)}", item["add"], item["under"], replace=item["replace"], after=f"No such row? Say the same in your own words. No `{item['file']}`? Skip this step.")
+        elif item["replace"]:
             edit = Edit(item["file"], f"In `{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], after="Does your line hold more? Keep that, and add only what is new here.")
         elif item["under"]:
             edit = Edit(item["file"], f"In `{item['file']}`, add {'these rows' if chr(10) in item['add'] else 'this row'} at the end of the table under \"{item['under']}\":", item["add"], item["under"], after=f"No such table? Say the same in your own words. No `{item['file']}`? Skip this step.")
@@ -681,13 +690,16 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 above = tuple(other for other in ignoring if other.folder in ("", take.folder) and set(item["add"].splitlines()) <= set(added(patches[other.key], ".gitignore")))
                 edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`{', or create the file' if above else ''}:", item["add"], when=When(every=(take,), none=above)))
                 continue
-            if item["replace"]:
+            if item["replace"] and not item["under"]:
                 edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, replace the line `{item['replace'].strip()}` with:", item["add"], replace=item["replace"], when=When(every=(take,))))
             elif not item["under"]:
                 edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,))))
             elif not item.get("brought"):
-                tables = [other for other in takes if other.folder == take.folder and PARTS[other.part].get("commands")]
-                edits += [Edit(file + item["file"], f"in `{file}{item['file']}`, add this row at the end of the table under \"{item['under']}\":", item["add"], item["under"], when=When(every=(take, other))) for other in tables]
+                tables = [other for other in takes if other.folder in ("", take.folder) and PARTS[other.part].get("commands")]
+                for other in tables:  # the page may be in the folder of the part, or at the top for all folders
+                    page = f"{other.folder}/{item['file']}".lstrip("/")
+                    words = replaced(item, take.eco) if item["replace"] else f"add this row at the end of the table under \"{item['under']}\":"
+                    edits.append(Edit(page, f"in `{page}`, {words}", item["add"], item["under"], replace=item["replace"], when=When(every=(take, other))))
         if say(take, "fit_new"):
             edits.append(f"{When(every=(take,))}{say(take, 'fit_new')}")
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []

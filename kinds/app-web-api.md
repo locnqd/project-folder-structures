@@ -18,6 +18,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
+- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `web/src/components/README.md`, `web/src/lib/README.md`, `web/src/pages/README.md`, `api/models/README.md`, `api/models/__init__.py`, `api/routers/README.md`, `api/routers/__init__.py`, `api/services/README.md`, `api/services/__init__.py`.
 
 After step 7 you can add these, each from its own page:
 
@@ -124,7 +125,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take. Skip a command that has no name left.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Skip a command that has no name left.
 
 For the top folder:
 
@@ -163,6 +164,12 @@ You see:
  create mode 100644 web/src/App.test.tsx
 ```
 
+- To add one, open its page to see what it needs. Then put a space and its name at the end:
+
+  ```text
+  ../template-draft/patches/vite/code-folders.patch
+  ```
+
 For `api`:
 
 ```shell
@@ -178,6 +185,12 @@ You see:
  create mode 100644 api/.env.example
  create mode 100644 api/.parts/env-example.toml
 ```
+
+- To add one, open its page to see what it needs. Then put a space and its name at the end:
+
+  ```text
+  ../template-draft/patches/fastapi/code-folders.patch
+  ```
 
 **Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
@@ -241,12 +254,28 @@ Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [reac
   server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
 ```
 
+Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+
+```text
+| Page | `web/src/pages/PAGE_NAME.tsx` |
+| Component, a piece of a page | `web/src/components/COMPONENT_NAME.tsx` |
+| Other code of the web page | `web/src/lib/` |
+```
+
 Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
 
 ```text
 .env
 .env.*
 !.env.example
+```
+
+Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+
+```text
+| API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
+| The work behind a route | `api/services/TOPIC.py` |
+| The fields of your data | `api/models/TOPIC.py` |
 ```
 
 Only with `api-types`: install the tool that writes the types:

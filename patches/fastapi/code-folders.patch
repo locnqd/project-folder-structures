@@ -1,0 +1,59 @@
+diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
+new file mode 100644
+index 0000000..ec64a3f
+--- /dev/null
++++ b/.parts/code-folders.toml
+@@ -0,0 +1,11 @@
++part = "code-folders"
++ecosystem = "fastapi"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "models/README.md",
++    "models/__init__.py",
++    "routers/README.md",
++    "routers/__init__.py",
++    "services/README.md",
++    "services/__init__.py",
++]
+diff --git a/models/README.md b/models/README.md
+new file mode 100644
+index 0000000..8e47204
+--- /dev/null
++++ b/models/README.md
+@@ -0,0 +1,5 @@
++# Models
++
++- **Here:** classes that say which fields your data has, such as what a request sends or what a table holds.
++- **Not here:** functions that do something with the data. They go in `services/`.
++- **Name:** the topic, in small letters, such as `users.py`. Import it with `from models import users`.
+diff --git a/models/__init__.py b/models/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/routers/README.md b/routers/README.md
+new file mode 100644
+index 0000000..f3e920c
+--- /dev/null
++++ b/routers/README.md
+@@ -0,0 +1,5 @@
++# Routers
++
++- **Here:** the addresses of the API, one file for each topic. `main.py` adds each file with `app.include_router`.
++- **Not here:** the work behind an address. It goes in `services/`.
++- **Name:** the topic, in small letters, such as `users.py`. Import it with `from routers import users`.
+diff --git a/routers/__init__.py b/routers/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/services/README.md b/services/README.md
+new file mode 100644
+index 0000000..3014e47
+--- /dev/null
++++ b/services/README.md
+@@ -0,0 +1,5 @@
++# Services
++
++- **Here:** the work behind the addresses, such as a calculation, or a question to the database or to another program.
++- **Not here:** addresses go in `routers/`, and the shape of your data in `models/`.
++- **Name:** the topic, in small letters, such as `users.py`. Import it with `from services import users`.
+diff --git a/services/__init__.py b/services/__init__.py
+new file mode 100644
+index 0000000..e69de29

@@ -1,0 +1,47 @@
+diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
+new file mode 100644
+index 0000000..46c9364
+--- /dev/null
++++ b/.parts/code-folders.toml
+@@ -0,0 +1,8 @@
++part = "code-folders"
++ecosystem = "vite"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "src/components/README.md",
++    "src/lib/README.md",
++    "src/pages/README.md",
++]
+diff --git a/src/components/README.md b/src/components/README.md
+new file mode 100644
+index 0000000..672e1d3
+--- /dev/null
++++ b/src/components/README.md
+@@ -0,0 +1,5 @@
++# Components
++
++- **Here:** the pieces that pages are made of, such as a button or a menu.
++- **Not here:** a whole page goes in `src/pages/`, and code that draws nothing in `src/lib/`.
++- **Name:** the component, with a capital letter, such as `UserCard.tsx`.
+diff --git a/src/lib/README.md b/src/lib/README.md
+new file mode 100644
+index 0000000..d206819
+--- /dev/null
++++ b/src/lib/README.md
+@@ -0,0 +1,5 @@
++# Other code
++
++- **Here:** code that draws nothing, such as a function that asks the API or writes a date.
++- **Not here:** what a person sees. It goes in `src/components/` or `src/pages/`.
++- **Name:** what the file is about, in small letters, such as `dates.ts`.
+diff --git a/src/pages/README.md b/src/pages/README.md
+new file mode 100644
+index 0000000..7a36ead
+--- /dev/null
++++ b/src/pages/README.md
+@@ -0,0 +1,5 @@
++# Pages
++
++- **Here:** one file for each page that a person can open. `src/App.tsx` says which one to show.
++- **Not here:** the pieces that a page is made of. They go in `src/components/`.
++- **Name:** the page, with a capital letter, such as `Settings.tsx`.

@@ -1,0 +1,47 @@
+diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
+new file mode 100644
+index 0000000..b64c815
+--- /dev/null
++++ b/.parts/code-folders.toml
+@@ -0,0 +1,8 @@
++part = "code-folders"
++ecosystem = "nextjs"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "app/api/README.md",
++    "components/README.md",
++    "lib/README.md",
++]
+diff --git a/app/api/README.md b/app/api/README.md
+new file mode 100644
+index 0000000..3df02c3
+--- /dev/null
++++ b/app/api/README.md
+@@ -0,0 +1,5 @@
++# API routes
++
++- **Here:** one folder for each address that answers with data. `app/api/users/route.ts` answers at `/api/users`.
++- **Not here:** pages go beside this folder, in `app/FOLDER_NAME/page.tsx`. Code that several routes use goes in `lib/`.
++- **Name:** the folder is the address, in small letters. The file is always `route.ts`.
+diff --git a/components/README.md b/components/README.md
+new file mode 100644
+index 0000000..fe2cc09
+--- /dev/null
++++ b/components/README.md
+@@ -0,0 +1,5 @@
++# Components
++
++- **Here:** the pieces that pages are made of, such as a button or a menu.
++- **Not here:** a whole page is `app/FOLDER_NAME/page.tsx`. Code that draws nothing goes in `lib/`.
++- **Name:** the component, in small letters, such as `user-card.tsx`. Import it from `@/components/user-card`.
+diff --git a/lib/README.md b/lib/README.md
+new file mode 100644
+index 0000000..0583ab4
+--- /dev/null
++++ b/lib/README.md
+@@ -0,0 +1,5 @@
++# Other code
++
++- **Here:** code that draws nothing, such as a function that reads the database or writes a date.
++- **Not here:** components go in `components/`, and what answers at an address goes in `app/`.
++- **Name:** what the file is about, in small letters, such as `dates.ts`. Import it from `@/lib/dates`.

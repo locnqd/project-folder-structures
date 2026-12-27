@@ -1,0 +1,45 @@
+id = "code-folders"
+title = "Folders for your code"
+what = "Folders with a short `README.md` each, which says what belongs there. They hold no code."
+place = "package"
+needs = "Your code is where the official starter put it. If you moved it, such as to `src/app/` in Next.js, this part does not fit."
+check = ""
+ignored = "But if it is in a folder of this part, take the line that hides it, such as `lib/`, out of your `.gitignore`."
+gone = "Your own files in these folders stay."
+
+# Where the names come from:
+# - FastAPI: "Bigger Applications" in its tutorial has routers/ and an empty __init__.py in each folder. It has no name for
+#   the rest: services/ and models/ are usual in public projects.
+# - Next.js: "Project structure" keeps components/ and lib/ beside app/, and "Route Handlers" has app/api/.
+# - Vite and React name no folders: pages/, components/ and lib/ are usual in public projects.
+# Each row takes the place of a row that the part "agents-file" has.
+[[shared]]
+only = "vite"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `web/src/` |"
+add = """
+| Page | `web/src/pages/PAGE_NAME.tsx` |
+| Component, a piece of a page | `web/src/components/COMPONENT_NAME.tsx` |
+| Other code of the web page | `web/src/lib/` |"""
+
+[[shared]]
+only = "fastapi"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `api/main.py` |"
+add = """
+| API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
+| The work behind a route | `api/services/TOPIC.py` |
+| The fields of your data | `api/models/TOPIC.py` |"""
+
+[[shared]]
+only = "nextjs"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own |"
+add = """
+| Page | `app/FOLDER_NAME/page.tsx` |
+| API route | `app/api/FOLDER_NAME/route.ts` |
+| Component, a piece of a page | `components/` |
+| Other code | `lib/` |"""

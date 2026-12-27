@@ -82,6 +82,18 @@ class Pages(unittest.TestCase):
                     lines = [line for item in build.asked(other, eco, "shared") if item.get("under") for line in item["add"].splitlines()] + [str(item) for item in build.asked(other, eco, "checks")]
                     self.assertNotIn(data["named"], "".join(lines))
 
+    def test_a_row_that_takes_the_place_of_another(self):
+        """The row stands in the AGENTS.md of the part "agents-file", and all pages name that file at the top."""
+        for part in build.PARTS:
+            for eco in build.ecosystems_of(part):
+                for item in build.shared(build.Take(part, eco)):
+                    if item["under"] and item["replace"]:
+                        whole = build.ECOSYSTEMS[eco].get("in", eco)
+                        self.assertIn(f"\n+{item['replace']}\n", PATCHES["agents-file", whole].decode())
+                        self.assertIn(item["replace"], build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1])
+        text = (ROOT / "kinds/app-web-api.md").read_text(encoding="utf-8")
+        self.assertEqual(text.count("`agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 2)
+
     def test_no_command_of_a_kind_goes_into_another_folder(self):
         """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""
         for name, components in build.pages_of_all().items():
