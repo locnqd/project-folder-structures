@@ -408,7 +408,7 @@ def try_contributing() -> None:
     note(f"CONTRIBUTING.md: {add} takes the files of the list", code == 0 and set(git("diff --cached --name-only", repo)[1].splitlines()) == listed, out)
 
 
-def try_text() -> None:
+def try_text(ends: str, new: bytes) -> None:
     """The check of the part "text-check": what it finds, what it lets pass, and both kinds of line ends."""
     pages = {
         "docs/a.md": ["[b](b.md) [b](./b.md#part 'title') [up](../README.md) [folder](../docs/) [web](https://example.invalid/x.md) [here](#part) [mail](mailto:a@example.invalid) [site](/x.md) [forge](../../issues/x.md)"],
@@ -438,25 +438,24 @@ def try_text() -> None:
     }
     line = build.say(build.Take("text-check", None), "check")
     script = build.sources("text-check")["tests/check-text.sh"][0].read_bytes()
-    for ends, new in {"Unix": b"\n", "Windows": b"\r\n"}.items():
-        repo = own_project(new_folder(f"text {ends}") / "project")
-        write(repo / "tests" / "check-text.sh", script.replace(b"\n", new))
-        for name, lines in pages.items():
-            write(repo / name, new.join(text.encode() for text in [*lines, ""]))
-        git("add --all", repo)
-        code, out = run(line, repo)
-        note(f"text-check, line ends of {ends}: good links and skills pass", code == 0 and "Nothing is wrong" in out, out)
-        for name, (lines, _) in wrong.items():
-            write(repo / name, new.join(text.encode() for text in [*lines, ""]))
-        git("add --all", repo)
-        code, out = run(line, repo)
-        found = [text for text in out.splitlines() if re.match(r"\S+:\d+: ", text)]
-        note(f"text-check, line ends of {ends}: finds each fault once, and nothing else", code != 0 and len(found) == len(wrong) and all(any(text.startswith(start) for text in found) for _, start in wrong.values()), out)
+    repo = own_project(new_folder(f"text {ends}") / "project")
+    write(repo / "tests" / "check-text.sh", script.replace(b"\n", new))
+    for name, lines in pages.items():
+        write(repo / name, new.join(text.encode() for text in [*lines, ""]))
+    git("add --all", repo)
+    code, out = run(line, repo)
+    note(f"text-check, line ends of {ends}: good links and skills pass", code == 0 and "Nothing is wrong" in out, out)
+    for name, (lines, _) in wrong.items():
+        write(repo / name, new.join(text.encode() for text in [*lines, ""]))
+    git("add --all", repo)
+    code, out = run(line, repo)
+    found = [text for text in out.splitlines() if re.match(r"\S+:\d+: ", text)]
+    note(f"text-check, line ends of {ends}: finds each fault once, and nothing else", code != 0 and len(found) == len(wrong) and all(any(text.startswith(start) for text in found) for _, start in wrong.values()), out)
 
-        write(repo / ".github" / "workflows" / "text.yml", build.sources("text-check")[".github/workflows/text.yml"][0].read_bytes())
-        before = len(workflow_steps(repo))
-        (repo / "tests" / "check-text.sh").unlink()
-        note(f"text-check, line ends of {ends}: whoever deletes the script is rid of the check", (before, len(workflow_steps(repo))) == (1, 0))
+    write(repo / ".github" / "workflows" / "text.yml", build.sources("text-check")[".github/workflows/text.yml"][0].read_bytes())
+    before = len(workflow_steps(repo))
+    (repo / "tests" / "check-text.sh").unlink()
+    note(f"text-check, line ends of {ends}: whoever deletes the script is rid of the check", (before, len(workflow_steps(repo))) == (1, 0))
 
 
 def try_docs() -> None:
@@ -736,19 +735,17 @@ class Raw(BaseHTTPRequestHandler):
         pass
 
 
-def try_only() -> None:
-    """Take each part without the collection: one file, as its page says, which then serves for all later commands."""
+def try_only(name: str, take: build.Take) -> None:
+    """Take a part without the collection: one file, as its page says, which then serves for all later commands."""
     with ThreadingHTTPServer(("127.0.0.1", 0), Raw) as server:  # any free port
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            for part, eco in [key for key, patch in PATCHES.items() if patch]:
-                only_part(build.Take(part, eco), f"http://127.0.0.1:{server.server_port}")
+            only_part(f"only {name}", take, f"http://127.0.0.1:{server.server_port}")
         finally:
             server.shutdown()
 
 
-def only_part(take: build.Take, address: str) -> None:
-    label = f"only {take} {take.eco or ''}".strip()
+def only_part(label: str, take: build.Take, address: str) -> None:
     home = new_folder(label)
     repo, steps = own_project(home / "project"), by_key(build.part_sections([take], PATCHES))
     make, get = steps["only"]
@@ -969,7 +966,7 @@ def without(label: str, finished: Path, *takes: build.Take) -> None:
     Parts of text get one full round together: with all parts in the list, this removes those that are only text.
     """
     together, texts = len(takes) > 1, []
-    label = f"{label}, only {'all texts' if together else takes[0]} removed"
+    label = f"{label}, only {'the texts, all together,' if together else takes[0]} removed"
     folder = new_folder(label) / "project"
     git(f'clone -q "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
     git(f"clone -q {build.SOURCE} {build.NEAR}", folder)
@@ -1826,8 +1823,9 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
+        tasks += [(try_only, f"{take} {take.eco or ''}".strip(), take) for take in [build.Take(*key) for key, patch in PATCHES.items() if patch]]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
         if "kinds" in WHAT:
