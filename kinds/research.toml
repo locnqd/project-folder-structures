@@ -1,10 +1,10 @@
 title = "Start new research"
-what = "You get a place for one question: the answer so far, what you found, and the sources that show it. Everything is plain text."
+what = "You get a place for one question: the answer so far, what you found, and what shows it. Everything is plain text. You measure something yourself? Take `experiments` and `data-folders` too."
 choose = "The **answer** to a question, with the sources that show it"
 link = "Research"
 ecosystem = "research"
 ticked = ["agents-file", "research-notes", "text-check"]
-listed = ["docs-user", "docs-dev", "docs-product", "decisions"]
+listed = ["decisions", "experiments", "data-folders", "reading-notes"]
 components = []
 later_title = "Add a second question later"
 later = "Make a folder for it, such as `studies/battery-life/`, with its own `README.md`, `findings.md` and `sources.md`. The first question stays where it is."

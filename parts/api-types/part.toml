@@ -1,9 +1,11 @@
 id = "api-types"
+group = "code"
 title = "Types of the API"
 what = "`web/` gets its types from `api/`, and `ci` fails when they differ."
 place = "root"
 named = "web/api-types"
 whole = true
+needed = "**Do you want to keep a file of this part?** Then keep the whole part: its files need each other."
 needs = "`web/api-types/` must not exist. In the top folder of your project, `git ls-files --cached --others --directory -- \":(icase)web/api-types\"` prints nothing. If it prints something, this part cannot be added now. Nor does it fit a project with npm workspaces (`workspaces` in a `package.json`). Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. There is no file `api/routers.py`: Python would load it instead of our folder `api/routers/`. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there."
 check = ""
 ignored = "But Git has to hold `web/api-types/`: take that folder out of your `.gitignore`."

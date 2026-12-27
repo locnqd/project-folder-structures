@@ -1,4 +1,5 @@
 id = "collection-readme"
+group = "research"
 title = "Front page of a collection"
 what = "The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one."
 place = "root"

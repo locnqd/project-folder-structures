@@ -1,0 +1,14 @@
+id = "data-folders"
+group = "research"
+title = "Raw and processed data"
+what = "Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/)."
+place = "root"
+needs = ""
+check = ""
+named = "data/raw/"
+exists = "Keep your own page."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| Data that several scripts or trials use | `data/raw/` as it came, never changed. `data/processed/` if a script made it |"

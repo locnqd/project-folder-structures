@@ -1,4 +1,5 @@
 id = "docs-map"
+group = "docs"
 title = "Map of the documentation"
 what = "One page that says which folder in `docs/` a page goes in, by who reads it. It is right with any of the folders, or none."
 place = "root"

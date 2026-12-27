@@ -1,0 +1,34 @@
+diff --git a/.parts/data-folders.toml b/.parts/data-folders.toml
+new file mode 100644
+index 0000000..b614f70
+--- /dev/null
++++ b/.parts/data-folders.toml
+@@ -0,0 +1,6 @@
++part = "data-folders"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "data/processed/README.md",
++    "data/raw/README.md",
++]
+diff --git a/data/processed/README.md b/data/processed/README.md
+new file mode 100644
+index 0000000..e050fab
+--- /dev/null
++++ b/data/processed/README.md
+@@ -0,0 +1,5 @@
++# Processed data
++
++Data that a script made from `data/raw/`. Never change it by hand: change the script and run it again.
++
++Name a file after what it holds, such as `rain-by-month.csv`, and write here which script makes it. What the script makes quickly can stay out of Git.
+diff --git a/data/raw/README.md b/data/raw/README.md
+new file mode 100644
+index 0000000..5217fec
+--- /dev/null
++++ b/data/raw/README.md
+@@ -0,0 +1,5 @@
++# Raw data
++
++Data as it came. Never change a file here: whatever you clean or combine goes into `data/processed/`.
++
++Name a file after its source and the day you got it, such as `city-weather-2030-01-31.csv`. Keep large files and data about people out of Git: name them in `.gitignore`, and write here where to get them.

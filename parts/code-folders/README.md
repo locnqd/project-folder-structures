@@ -1,7 +1,13 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `code-folders` to your project
 
-Folders with a short `README.md` each, which says what belongs there. They hold no code.
+Folders for your code, each with a short `README.md` that says what belongs there. They hold no code.
+
+**These are different ways to arrange the same code. Take one of them, or none:**
+
+- [`code-by-feature`](../../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
+- `code-folders` is for a small app, or one that follows the examples of its framework.
+- [`code-ports-adapters`](../../parts/code-ports-adapters/README.md) is for a FastAPI app whose database or outside services may be exchanged.
 
 Choose what you use:
 

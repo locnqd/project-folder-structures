@@ -5,26 +5,73 @@ You get an app that keeps running and that you put online as one part: the web p
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. After a folder, the box counts for all in it. No box: step 1 makes it. `...`: more files.
+
+```text
+my-project/
+    .github/
+        ISSUE_TEMPLATE/        [ ] issue-forms
+        workflows/check.yml    [x] ci
+    .parts/                    notes on the parts you took
+    app/
+        api/README.md          [ ] code-folders
+        layout.tsx
+        page.tsx
+        ...
+    components/README.md       [ ] code-folders
+    docs/
+        decisions/README.md    [ ] decisions
+        dev/
+            README.md          [x] docs-dev
+            releasing.md       [ ] changelog
+        operations/run.md      [x] operations
+        product/README.md      [ ] docs-product
+        user/README.md         [x] docs-user
+    e2e/start.e2e.ts           [ ] e2e
+    lib/README.md              [ ] code-folders
+    public/
+    tests/
+        integration/README.md  [ ] tests-by-kind
+        unit/README.md         [ ] tests-by-kind
+        page.test.tsx          [x] first-test
+    .env.example               [x] env-example
+    .gitignore                 changed by [x] env-example
+    AGENTS.md                  [x] agents-file
+    CHANGELOG.md               [ ] changelog
+    CONTRIBUTING.md            [ ] contributing
+    package.json
+    playwright.config.ts       [ ] e2e
+    SECURITY.md                [ ] security-policy
+    vitest.config.mts          [x] first-test
+    ...
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
-- [x] [`agents-file`](../parts/agents-file/nextjs.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`first-test`](../parts/first-test/nextjs.md): A small test that passes at once. It loads your code. Files: `tests/page.test.tsx`, `vitest.config.mts`.
-- [x] [`ci`](../parts/ci/nextjs.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
-- [x] [`env-example`](../parts/env-example/README.md): `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `.env.example`.
-- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
-- [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `app/api/README.md`, `components/README.md`, `lib/README.md`.
+- [x] [`agents-file`](../parts/agents-file/nextjs.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`first-test`](../parts/first-test/nextjs.md): A small test that passes at once.
+- [x] [`ci`](../parts/ci/nextjs.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
+- [x] [`env-example`](../parts/env-example/README.md): `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
+- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
+- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
+- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
 
-After step 7 you can add these, each from its own page:
+**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows `code-folders`. The other comes in its place.
 
-- [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser
-- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
+- [ ] [`code-folders`](../parts/code-folders/nextjs.md): for a small app, or one that follows the examples of its framework.
+- [ ] [`code-by-feature`](../parts/code-by-feature/nextjs.md): for an app where most changes stay inside one feature, such as billing or login.
+
+After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
+
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/nextjs.md): Folders for your tests
+- [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser. Installs packages.
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
+- [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
 - [ ] [`security-policy`](../parts/security-policy/README.md): Security policy
@@ -98,7 +145,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
 ```
 
 This prints nothing.
@@ -106,7 +153,7 @@ This prints nothing.
 This shows them, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
 ```
 
 You see:
@@ -123,12 +170,17 @@ You see:
  create mode 100644 .parts/env-example.toml
  create mode 100644 .parts/operations.toml
  create mode 100644 docs/operations/run.md
+ create mode 100644 .parts/docs-user.toml
+ create mode 100644 docs/user/README.md
+ create mode 100644 .parts/docs-dev.toml
+ create mode 100644 docs/dev/README.md
 ```
 
 - To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
 
   ```text
   ../template-draft/patches/nextjs/code-folders.patch
+  ../template-draft/patches/nextjs/code-by-feature.patch
   ```
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
@@ -136,7 +188,7 @@ You see:
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
+git --git-dir=.git apply --index ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
 ```
 
 This prints nothing.
@@ -151,7 +203,7 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test`: delete the two rows "Test" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test`: delete the row "Test" from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
@@ -161,19 +213,30 @@ Only with `env-example`: add this at the end of `.gitignore`:
 !.env.example
 ```
 
-Only with `operations` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+Only with `agents-file`, and with `operations`, `docs-user` or `docs-dev`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
+| A page for people who use the project | `docs/user/`, see its README |
+| A page for people who change the project | `docs/dev/`, see its README |
 ```
 
-Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":
+Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" in the table under "Where new things go":
 
 ```text
 | Page | `app/FOLDER_NAME/page.tsx` |
 | API route | `app/api/FOLDER_NAME/route.ts` |
 | Component, a piece of a page | `components/` |
 | Other code | `lib/` |
+```
+
+Only with `code-by-feature` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" in the table under "Where new things go":
+
+```text
+| Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
+| Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
+| Component, other code or test of one feature | `features/FEATURE_NAME/` |
+| Code for several features | `shared/`, once a second feature needs it |
 ```
 
 ## 6. Check the result

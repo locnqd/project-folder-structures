@@ -5,24 +5,64 @@ You get a project whose code other people can install and import, or run as a co
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. After a folder, the box counts for all in it. No box: step 1 makes it.
+
+```text
+my-project/
+    .github/
+        ISSUE_TEMPLATE/        [ ] issue-forms
+        workflows/check.yml    [x] ci
+    .parts/                    notes on the parts you took
+    docs/
+        decisions/README.md    [ ] decisions
+        dev/
+            README.md          [ ] docs-dev
+            releasing.md       [ ] changelog
+        product/README.md      [ ] docs-product
+        user/README.md         [ ] docs-user
+    examples/quickstart.py     [x] example
+    src/my_project/
+        __init__.py
+        py.typed               in a library
+    tests/
+        integration/README.md  [ ] tests-by-kind
+        unit/README.md         [ ] tests-by-kind
+        test_examples.py       [x] example
+        test_package.py        [x] first-test
+    .gitignore
+    .python-version
+    AGENTS.md                  [x] agents-file
+    CHANGELOG.md               [ ] changelog
+    CONTRIBUTING.md            [ ] contributing
+    pyproject.toml
+    README.md                  not with --no-readme
+    SECURITY.md                [ ] security-policy
+    uv.lock                    once a package is installed
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
-- [x] [`agents-file`](../parts/agents-file/python.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`first-test`](../parts/first-test/python.md): A small test that passes at once. It loads your code. Files: `tests/test_package.py`.
-- [x] [`ci`](../parts/ci/python.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
-- [x] [`example`](../parts/example/python.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. Files: `examples/quickstart.py`, `tests/test_examples.py`.
-- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/user/README.md`.
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/dev/README.md`.
-- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds. Files: `docs/product/README.md`.
-- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
-- [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release. Nothing is published by itself. Files: `CHANGELOG.md`, `docs/dev/releasing.md`.
-- [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. Files: `CONTRIBUTING.md`.
-- [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next. Files: `SECURITY.md`.
-- [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. Files: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/idea.yml`.
+- [x] [`agents-file`](../parts/agents-file/python.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`first-test`](../parts/first-test/python.md): A small test that passes at once.
+- [x] [`ci`](../parts/ci/python.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
+- [x] [`example`](../parts/example/python.md): A small example for the people who use your code.
+- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
+- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do.
+- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
+- [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release.
+- [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change.
+- [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next.
+- [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know.
+
+After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
+
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/python.md): Folders for your tests
+- [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
 
 ## Before you start
 
@@ -145,31 +185,16 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` and `example`: delete the row "Test" from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `docs-user` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `decisions`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
-```
-
-Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
 | A page for people who change the project | `docs/dev/`, see its README |
-```
-
-Only with `docs-product` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
-```
-
-Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
-
-```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 

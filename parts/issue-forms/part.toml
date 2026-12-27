@@ -1,4 +1,5 @@
 id = "issue-forms"
+group = "community"
 title = "Issue forms"
 what = "Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know."
 place = "root"

@@ -27,11 +27,33 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
+Do you want only this part? Skip this step, and [download one file](#only-this-part).
+
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+
+## Only this part?
+
+Skip step 2. Make a new folder:
+
+```shell
+mkdir ../template-draft-security-policy
+```
+
+**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
+
+Download one file into it. On Windows, write `curl.exe` instead of `curl`:
+
+```shell
+curl -fsSL -o ../template-draft-security-policy/security-policy.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/security-policy.patch
+```
+
+This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
+
+In all later commands, write `../template-draft-security-policy/security-policy.patch` instead of `../template-draft/patches/security-policy.patch`. Keep the file: you need it to remove this part.
 
 ## 3. See what will be added
 
@@ -95,13 +117,14 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/security-policy.patch) and copy what you miss.
+- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
 git --git-dir=.git apply --index --reverse --exclude=SECURITY.md ../template-draft/patches/security-policy.patch
@@ -109,12 +132,12 @@ git --git-dir=.git apply --index --reverse --exclude=SECURITY.md ../template-dra
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `SECURITY.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add SECURITY.md`. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed. `SECURITY.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add SECURITY.md`. Then commit.
 
 Several projects in one repository? Add this part once, at the top. `.parts/security-policy.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

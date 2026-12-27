@@ -1,0 +1,35 @@
+diff --git a/.parts/code-by-feature.toml b/.parts/code-by-feature.toml
+new file mode 100644
+index 0000000..375312d
+--- /dev/null
++++ b/.parts/code-by-feature.toml
+@@ -0,0 +1,7 @@
++part = "code-by-feature"
++ecosystem = "nextjs"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "features/README.md",
++    "shared/README.md",
++]
+diff --git a/features/README.md b/features/README.md
+new file mode 100644
+index 0000000..e9327aa
+--- /dev/null
++++ b/features/README.md
+@@ -0,0 +1,6 @@
++# Features
++
++- **Here:** one folder for each thing that the app does, such as `billing/`, with its components, other code and tests.
++- **Not here:** addresses. `app/FOLDER_NAME/page.tsx` stays short and shows a component from here, and `app/api/FOLDER_NAME/route.ts` calls code from here. Code moves to `shared/` once a second feature needs it.
++- **Tests:** a test of one feature lies in that feature, whatever it touches. `tests/` is for tests across features.
++- **Name:** the feature, in small letters. `app/page.tsx` imports from `../features/billing/` and the name of the file.
+diff --git a/shared/README.md b/shared/README.md
+new file mode 100644
+index 0000000..8a38ca0
+--- /dev/null
++++ b/shared/README.md
+@@ -0,0 +1,4 @@
++# Shared code
++
++- **Here:** what two or more features use, such as a button or a function that formats a date.
++- **Not here:** code that only one feature uses. It stays in `features/FEATURE_NAME/`.

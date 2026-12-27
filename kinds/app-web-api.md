@@ -5,32 +5,99 @@ You get one Git repository for an app that you put online as two parts: a web pa
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. After a folder, the box counts for all in it. No box: step 1 makes it. `...`: more files.
+
+```text
+my-project/
+    .github/
+        ISSUE_TEMPLATE/            [ ] issue-forms
+        workflows/check.yml        [x] ci
+    .parts/                        notes on the parts you took
+    api/
+        .parts/                    notes on the parts you took
+        models/                    [ ] code-folders
+        routers/
+            __init__.py            [ ] code-folders
+            health.py              [x] api-types
+            README.md              [ ] code-folders
+        services/                  [ ] code-folders
+        tests/
+            integration/README.md  [ ] tests-by-kind
+            unit/README.md         [ ] tests-by-kind
+            test_main.py           [x] first-test
+        .env.example               [x] env-example
+        .gitignore                 step 5, only with `env-example`, but without `gitignore`
+        conftest.py                [x] first-test
+        main.py                    changed by [x] api-types
+        pyproject.toml
+        README.md
+        uv.lock
+    docs/
+        decisions/README.md        [ ] decisions
+        dev/
+            README.md              [x] docs-dev
+            releasing.md           [ ] changelog
+        operations/run.md          [x] operations
+        product/README.md          [ ] docs-product
+        user/README.md             [x] docs-user
+    web/
+        .parts/                    notes on the parts you took
+        api-types/                 [x] api-types
+        e2e/start.e2e.ts           [ ] e2e
+        public/
+        src/
+            assets/
+            components/README.md   [ ] code-folders
+            lib/README.md          [ ] code-folders
+            pages/README.md        [ ] code-folders
+            App.test.tsx           [x] first-test
+            App.tsx
+            ...
+        index.html
+        package.json
+        playwright.config.ts       [ ] e2e
+        vite.config.ts             changed by [x] api-types
+        ...
+    .gitignore                     [x] gitignore
+    AGENTS.md                      [x] agents-file
+    CHANGELOG.md                   [ ] changelog
+    CONTRIBUTING.md                [ ] contributing
+    SECURITY.md                    [ ] security-policy
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
-- [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
-- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
-- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Files: `api/routers/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json`, `web/api-types/types.js`.
-- [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
-- [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
-- [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
-- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `web/src/components/README.md`, `web/src/lib/README.md`, `web/src/pages/README.md`, `api/models/README.md`, `api/models/__init__.py`, `api/routers/README.md`, `api/routers/__init__.py`, `api/services/README.md`, `api/services/__init__.py`.
+- [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
+- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
+- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
+- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
+- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Installs packages.
+- [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+- [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once.
+- [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
 
-After step 7 you can add these, each from its own page:
+**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows `code-folders`. The others come in its place. Choose for `web` and for `api` on their own.
 
-- [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser
-- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
+- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: for a small app, or one that follows the examples of its framework.
+- [ ] [`code-by-feature`](../parts/code-by-feature/README.md) in `web` and in `api`: for an app where most changes stay inside one feature, such as billing or login.
+- [ ] [`code-ports-adapters`](../parts/code-ports-adapters/README.md) in `api`: for a FastAPI app whose database or outside services may be exchanged.
+
+After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
+
+- [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser. Installs packages.
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
+- [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
 - [ ] [`security-policy`](../parts/security-policy/README.md): Security policy
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Issue forms
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/fastapi.md) in `api`: Folders for your tests
 
 ## Before you start
 
@@ -133,7 +200,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 This prints nothing.
@@ -141,7 +208,7 @@ This prints nothing.
 This shows the files:
 
 ```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 You see:
@@ -153,6 +220,10 @@ You see:
  create mode 100644 .parts/ci.toml
  create mode 100644 .parts/operations.toml
  create mode 100644 docs/operations/run.md
+ create mode 100644 .parts/docs-user.toml
+ create mode 100644 docs/user/README.md
+ create mode 100644 .parts/docs-dev.toml
+ create mode 100644 docs/dev/README.md
  create mode 100644 .parts/api-types.toml
  create mode 100644 api/routers/health.py
  create mode 100644 web/api-types/.gitignore
@@ -187,6 +258,7 @@ You see:
 
   ```text
   ../template-draft/patches/vite/code-folders.patch
+  ../template-draft/patches/vite/code-by-feature.patch
   ```
 
 For `api`:
@@ -217,6 +289,8 @@ You see:
 
   ```text
   ../template-draft/patches/fastapi/code-folders.patch
+  ../template-draft/patches/fastapi/code-by-feature.patch
+  ../template-draft/patches/fastapi/code-ports-adapters.patch
   ```
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
@@ -226,7 +300,7 @@ You see:
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --index ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 This prints nothing.
@@ -257,18 +331,20 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` in `web`: delete the two rows "Test" of `web/` from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` in `web`: delete the row "Test" of `web/` from `AGENTS.md`.
 
-Only with `agents-file`, but without `first-test` in `api`: delete the two rows "Test" of `api/` from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` in `api`: delete the row "Test" of `api/` from `AGENTS.md`.
 
 Only with `agents-file`, but without `api-types`: delete the two rows with `web/api-types` from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `operations` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+Only with `agents-file`, and with `operations`, `docs-user` or `docs-dev`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
+| A page for people who use the project | `docs/user/`, see its README |
+| A page for people who change the project | `docs/dev/`, see its README |
 ```
 
 Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
@@ -287,12 +363,19 @@ Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [reac
   server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
 ```
 
-Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/` in the table under "Where new things go":
 
 ```text
 | Page | `web/src/pages/PAGE_NAME.tsx` |
 | Component, a piece of a page | `web/src/components/COMPONENT_NAME.tsx` |
 | Other code of the web page | `web/src/lib/` |
+```
+
+Only with `code-by-feature` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/` in the table under "Where new things go":
+
+```text
+| Page, component, other code or test of one feature | `web/src/features/FEATURE_NAME/` |
+| Code for several features | `web/src/shared/`, once a second feature needs it |
 ```
 
 Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
@@ -303,12 +386,27 @@ Only with `env-example` in `api`, but without `gitignore`: add this at the end o
 !.env.example
 ```
 
-Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
 | API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
 | The work behind a route | `api/services/TOPIC.py` |
 | The fields of your data | `api/models/TOPIC.py` |
+```
+
+Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
+
+```text
+| API route, other code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
+| Code for several features | `api/shared/`, once a second feature needs it |
+```
+
+Only with `code-ports-adapters` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
+
+```text
+| Rule of the app | `api/core/`, which never imports from `api/adapters/` |
+| What the rules need from outside | `api/ports/`, without the code that does it |
+| API route, or code for one database or service | `api/adapters/`, and `api/main.py` connects it |
 ```
 
 Only with `api-types`: install the tool that writes the types:

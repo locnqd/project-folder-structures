@@ -1,0 +1,74 @@
+diff --git a/.parts/work-tracker.toml b/.parts/work-tracker.toml
+new file mode 100644
+index 0000000..43068ce
+--- /dev/null
++++ b/.parts/work-tracker.toml
+@@ -0,0 +1,7 @@
++part = "work-tracker"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "work/README.md",
++    "work/archive/README.md",
++    "work/items/README.md",
++]
+diff --git a/work/README.md b/work/README.md
+new file mode 100644
+index 0000000..df30d05
+--- /dev/null
++++ b/work/README.md
+@@ -0,0 +1,37 @@
++# Work
++
++One file for each piece of work. Work in hand and ideas are in `items/`, finished work is in `archive/`.
++
++**Who has an item?** The person who gives out the work, or the one agent that they put in charge, writes the name under "Who" before the work begins. An agent whose name does not stand there does not start. Choose a name that no other running session has, for example with the branch.
++
++## Start an item
++Make a file in `items/` and name it after the work, such as `reset-password.md`:
++
++```markdown
++# Let people reset their password
++- **Goal:** somebody who forgot the password gets back in without our help.
++- **Done when:** the link in the e-mail works once, and a test shows it.
++- **Status:** doing
++- **Who:** claude, branch `reset-password`
++- **Next step:** write the text of the e-mail.
++```
++
++The status is one of these: `idea`, `to do`, `doing`, `waiting`, `done`. An idea that nobody works on yet is an item too. It needs only a name, a goal and the status `idea`.
++
++Change the status and the next step when you stop, so that somebody else can go on.
++
++## See all items
++In the top folder of the project:
++
++```shell
++git grep --untracked Status: -- work/items
++```
++
++## Finish an item
++Set its status to `done`, commit it, and move it, here with the file from above:
++
++```shell
++git mv work/items/reset-password.md work/archive/reset-password.md
++```
++
++Then commit.
+diff --git a/work/archive/README.md b/work/archive/README.md
+new file mode 100644
+index 0000000..7c0e3e7
+--- /dev/null
++++ b/work/archive/README.md
+@@ -0,0 +1,3 @@
++# Archive
++
++Finished items, moved here from `items/` with `git mv`. [How to move one](../README.md#finish-an-item).
+diff --git a/work/items/README.md b/work/items/README.md
+new file mode 100644
+index 0000000..3d398ff
+--- /dev/null
++++ b/work/items/README.md
+@@ -0,0 +1,3 @@
++# Items
++
++One file for each piece of work that is not finished, also for an idea. [How to write one](../README.md).

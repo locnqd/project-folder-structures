@@ -1,4 +1,5 @@
 id = "docs-user"
+group = "docs"
 title = "Pages for users"
 what = "A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it."
 place = "root"

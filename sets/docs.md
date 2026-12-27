@@ -73,7 +73,7 @@ You see:
  create mode 100644 docs/README.md
 ```
 
-No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below.
+No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below. Skip a command that then has nothing left to do: `git apply` without a name, or `git add` of a file that you do not have.
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
@@ -94,7 +94,7 @@ In `AGENTS.md`, add the rows for the parts that you took at the end of the table
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
-| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
 | Any other page of documentation | See `docs/README.md` |
 ```
 
@@ -134,11 +134,11 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 6. Then open its page from the list above.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 6, and begin again at step 3. Leave out its row for `AGENTS.md` too, if it has one. Then open its page from the list above.
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
 
 ## Remove it again
 

@@ -1,0 +1,14 @@
+id = "benchmark-folders"
+group = "research"
+title = "Folders for a benchmark"
+what = "Three folders for a comparison that others can repeat: the tasks, the systems that are compared, and the results. A result can then no longer hide in the task that it belongs to. [MLPerf](https://github.com/mlcommons/inference/blob/master/tools/submission/submission_structure.md) keeps systems and results apart in the same way."
+place = "root"
+needs = "Use this when your project's product is a comparison of systems on fixed tasks, which others can repeat. To answer one question with a trial, take `experiments`."
+check = ""
+named = "systems/"
+exists = "Keep your own page."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| A task, a system to compare, or the result of a benchmark run | `tasks/`, `systems/` or `results/` |"

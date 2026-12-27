@@ -1,0 +1,14 @@
+id = "docs-user-diataxis"
+group = "docs"
+title = "Four folders for pages for users"
+what = "Four folders in `docs/user/` for people who use your project: lessons, steps, facts and explanations, instead of one pile of pages. The method is [Diátaxis](https://diataxis.fr/)."
+place = "root"
+needs = ""
+check = ""
+named = "For people who use the project:"
+exists = "Keep your own page."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| For people who use the project: a lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/user` |"

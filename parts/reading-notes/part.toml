@@ -1,0 +1,14 @@
+id = "reading-notes"
+group = "research"
+title = "Notes on sources"
+what = "A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes)."
+place = "package"
+needs = "Your sources have numbers in `sources.md`, as in the part `research-notes`."
+check = ""
+named = "notes/"
+exists = "Keep your own page."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| What one source says, if one row in `sources.md` is not enough space | `notes/`, named after its number, such as `S1.md` |"

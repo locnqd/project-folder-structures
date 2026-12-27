@@ -1,10 +1,11 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `gitignore` to your project
 
-Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 
 Choose what you use:
 
+- [Go](go.md)
 - [TypeScript](typescript.md)
 - [Vite and FastAPI](vite-fastapi.md)
 

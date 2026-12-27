@@ -1,0 +1,14 @@
+id = "experiments"
+group = "research"
+title = "Experiments"
+what = "A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one: each has a folder with its day, as in [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424)."
+place = "root"
+needs = "You want to answer a question with a trial. To compare systems again and again with the same tasks, take `benchmark-folders`."
+check = ""
+named = "experiments/"
+exists = "Keep your own page."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` |"

@@ -42,7 +42,9 @@ run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWith
 
 # How a project of this kind starts. The page has made a new empty folder and gone into it.
 # Each choice is in the command, because the starter remembers the answers that somebody gave before.
+# writes: what the tree on the page shows of its files. "x/": a folder without its files. "...": there are more files beside these.
 [app]
+writes = [".gitignore", "package.json", "app/layout.tsx", "app/page.tsx", "app/...", "public/", "..."]
 ignored = [".env", ".env.*"] # the .gitignore of the starter covers these
 names = "Use only small letters, digits and `-`."
 start = [
@@ -50,4 +52,4 @@ start = [
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
     { when = "tests", say = "install Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest @types/node@latest", sees = "added" },
 ]
-started = "Next.js also writes a block for coding agents into `AGENTS.md`, or makes that file. Keep the block: it comes back at each start. Its documentation says [how to turn that off](https://nextjs.org/docs/app/guides/ai-agents)."
+finally = "Next.js also writes a block for coding agents into `AGENTS.md`, or makes that file. Keep the block: it comes back at each start. Its documentation says [how to turn that off](https://nextjs.org/docs/app/guides/ai-agents)."

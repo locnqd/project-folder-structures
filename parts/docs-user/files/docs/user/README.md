@@ -7,4 +7,4 @@
 | Look something up | `reference/`, such as `reference/settings.md` |
 | Understand why it is so | `explanation/`, such as `explanation/two-accounts.md` |
 
-One page does one of these jobs. Name it after what the reader looks for, in small letters with hyphens. Create a folder when its first page comes.
+One page does one of these jobs. Name it after what the reader looks for, in small letters with hyphens. If a folder is not there yet, create it with its first page.

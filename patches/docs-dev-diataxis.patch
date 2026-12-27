@@ -1,0 +1,58 @@
+diff --git a/.parts/docs-dev-diataxis.toml b/.parts/docs-dev-diataxis.toml
+new file mode 100644
+index 0000000..33d7537
+--- /dev/null
++++ b/.parts/docs-dev-diataxis.toml
+@@ -0,0 +1,8 @@
++part = "docs-dev-diataxis"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "docs/dev/explanation/README.md",
++    "docs/dev/how-to/README.md",
++    "docs/dev/reference/README.md",
++    "docs/dev/tutorials/README.md",
++]
+diff --git a/docs/dev/explanation/README.md b/docs/dev/explanation/README.md
+new file mode 100644
+index 0000000..77f74ac
+--- /dev/null
++++ b/docs/dev/explanation/README.md
+@@ -0,0 +1,5 @@
++# Explanation
++
++How the project works now, and how its parts belong together.
++
++Why you chose one way over another belongs in a decision record. Name a page after its subject, such as `how-it-fits-together.md`.
+diff --git a/docs/dev/how-to/README.md b/docs/dev/how-to/README.md
+new file mode 100644
+index 0000000..c664928
+--- /dev/null
++++ b/docs/dev/how-to/README.md
+@@ -0,0 +1,5 @@
++# How-to guides
++
++The steps to one goal, for somebody who has changed the project before.
++
++Lists of all options belong in `reference/`, and steps for the people who keep an app running in a runbook. Name a page after the goal, such as `update-packages.md`.
+diff --git a/docs/dev/reference/README.md b/docs/dev/reference/README.md
+new file mode 100644
+index 0000000..747ab02
+--- /dev/null
++++ b/docs/dev/reference/README.md
+@@ -0,0 +1,5 @@
++# Reference
++
++Facts that you look up while you change the project, such as fields, formats and the words you use, complete and exact.
++
++Steps belong in `how-to/`, and reasons in `explanation/`. Name a page after what it describes, such as `words-we-use.md`.
+diff --git a/docs/dev/tutorials/README.md b/docs/dev/tutorials/README.md
+new file mode 100644
+index 0000000..b31789b
+--- /dev/null
++++ b/docs/dev/tutorials/README.md
+@@ -0,0 +1,5 @@
++# Tutorials
++
++Lessons for somebody who changes the project for the first time. Each one leads from the first step to a result that is sure to work.
++
++Somebody who knows the code and wants to get one thing done needs a page in `how-to/`. Name a page after what the learner makes, such as `first-change.md`.

@@ -1,10 +1,17 @@
 id = "first-test"
+group = "code"
 title = "First test"
 what = "A small test that passes at once. It loads your code."
 place = "package"
 needs = "<<importable>> <<test_tool_ready>>"
+fit = "<<test_fit>>"
+fit_new = "<<test_fit>>"
 tests = true
 check = "<<test>>"
 sees = "<<passed>>"
 exists = "You do not need this part."
 shared = []
+
+[needed]
+fastapi = "**Do you keep `tests/test_main.py`, changed or not?** Then do not remove this part: the test needs its `conftest.py`. **Do you keep only tests of your own?** They need that file to import `main`: write `--exclude=conftest.py` after `--index`."
+nextjs = "**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part. **Do you keep only tests of your own?** `vitest.config.mts` lets them import with `@/`. If they do, write `--exclude=vitest.config.mts` after `--index`."

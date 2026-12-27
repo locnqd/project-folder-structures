@@ -1,14 +1,19 @@
 id = "e2e"
+group = "code"
 title = "Test in a browser"
 what = "A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e."
 place = "root"
 named = "playwright"
 whole = true
-needs = "If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too."
+needs = "<<in_folders>> If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too."
 fit = "check that the command that starts the app and its address are yours."
 fit_file = "playwright.config.ts"
 check = ""
 exists = "You already have such a test, so you do not need this part."
+
+[needed]
+nextjs = "**Do you keep `e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs its tool and settings. **Do you keep only tests of your own?** They need the tool and its settings, and the rows in `AGENTS.md`, if you have them, stay too: go on with `git status` right after the next command."
+vite-fastapi = "**Do you keep `web/e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs its tool and settings. **Do you keep only tests of your own?** They need the tool and its settings, and the rows in `AGENTS.md`, if you have them, stay too: go on with `git status` right after the next command."
 
 [[shared]]
 only = "nextjs"

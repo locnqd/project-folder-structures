@@ -1,0 +1,6 @@
+title = "Prepare a project for several coding agents"
+what = """
+Every agent finds your commands, your limits, the work in hand and earlier decisions in the same places.
+
+Optional: [workcharter](https://github.com/nguyenquocduyloc/workcharter) has skills, instructions that an agent loads when it needs them, for planning and reviewing."""
+parts = ["agents-file", "agent-limits", "work-tracker", "decisions"]

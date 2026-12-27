@@ -1,12 +1,13 @@
 id = "operations"
+group = "docs"
 title = "How to run the app"
 what = "One page for the person who runs your app: start, stop, read the logs, go back and ask for help."
 place = "package"
 needs = "You have an app that somebody keeps running, such as a website or a service."
 check = ""
-named = "docs/operations/"
+named = "run.md"
 
 [[shared]]
 file = "AGENTS.md"
 under = "Where new things go"
-add = "| How to run the app, failures and outages | `docs/operations/`, see `run.md` |"
+add = "| What somebody needs to keep the app running | `docs/operations/`, see `run.md` |"

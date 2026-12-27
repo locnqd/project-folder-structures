@@ -1,4 +1,5 @@
 id = "env-example"
+group = "code"
 title = "Example of the settings file"
 what = "`.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`."
 place = "package"
