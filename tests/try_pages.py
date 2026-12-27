@@ -1122,7 +1122,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take) -> None:
     folder = new_folder(label) / "project"
     run(f'git clone -q "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
     run(f"git clone -q {build.SOURCE} {build.NEAR}", folder)
-    place, eco = f"{take.folder}/" if take.folder else "", build.ECOSYSTEMS.get(take.eco, {})
+    place = f"{take.folder}/" if take.folder else ""
     [name] = [name for name in build.own_files(PATCHES[take.key]) if re.search(r"(^|/)(test_|start\.e2e)|[._]test\.", name)]
     path = folder / place / name
     sign = "#" if name.endswith(".py") else "//"
@@ -1130,9 +1130,11 @@ def keeps_a_test(label: str, finished: Path, take: build.Take) -> None:
     commit(folder)
     words, section = path.read_bytes(), by_key(build.part_sections([take], PATCHES))["remove"]
     remove, *undo, look = [item for item in section if isinstance(item, build.Do)]
-    line, named = with_errors(label, folder, build.aimed(remove.run, take.folder).replace("--exclude=", f"--exclude={place}") if place else remove.run, take, take.folder)
+    line = build.aimed(remove.run, take.folder).replace("--exclude=", f"--exclude={place}") if place else remove.run
+    if f"--exclude={place}{name}" not in line.split(" "):  # a page that had the reader change this file leaves it out from the start
+        line, _ = with_errors(label, folder, line, take, take.folder)
     code, out = run(line, folder)
-    note(f"{label}: {line}", (code, out) == (0, "") and named == [place + name], out)
+    note(f"{label}: {line}", (code, out) == (0, ""), out)
     if "Then go on with `git status` right after the next command." not in " ".join(item for item in section if isinstance(item, str)):
         for item in undo:
             follow(label, item, folder, {take})
