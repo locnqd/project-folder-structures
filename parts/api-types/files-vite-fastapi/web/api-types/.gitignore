@@ -1,3 +1,4 @@
+node_modules/
 # Git has to hold these two, whatever your other ignore files say.
 !api.d.ts
 !package-lock.json

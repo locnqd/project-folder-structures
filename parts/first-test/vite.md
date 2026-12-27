@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` if it has `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` and `package-lock.json` if they have `??`, but never `.env`.
 - Your app is React with TypeScript, and `src/App.tsx` exports it as default. If Vitest is missing, run `npm install --save-dev vitest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
@@ -36,10 +36,18 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/vite/first-test.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/vite/first-test.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/vite/first-test.patch
 ```
 
 You see:
@@ -49,7 +57,7 @@ You see:
  create mode 100644 src/App.test.tsx
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -80,6 +88,7 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You do not need this part.
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
@@ -93,7 +102,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/vite/first-
 
 This prints nothing.
 
-Was this the last test that `npx vitest run` runs? In the top folder, take only the rows "Test" of `web/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `npx vitest run` runs? Take its rows "Test" out of `AGENTS.md`. With several projects in one repository, only those of `web/`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
@@ -109,13 +118,13 @@ You see `D`, for deleted, before each file, and `M` before those that you change
 
 Is your project in a folder such as `web`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=web` after `--index`, and `web/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=web` after `apply`, and `web/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
 - **Other commands**, such as `npx vitest run`: run them in `web`.
 
 For example:
 
 ```shell
-git --git-dir=.git apply --index --directory=web ../template-draft/patches/vite/first-test.patch
+git --git-dir=.git apply --directory=web --index ../template-draft/patches/vite/first-test.patch
 ```
 
 `.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
