@@ -92,7 +92,7 @@ class Pages(unittest.TestCase):
         """The page of the kind only names it: no command, no blank and no row of it."""
         text = page({"ticked": ["gitignore", "agents-file"], "after": ["changelog"]}, "trial-typescript")
         self.well_formed(text)
-        self.assertEqual(text.count("changelog"), 2, "its name and its page")
+        self.assertEqual(text.split("```", 2)[2].count("changelog"), 2, "its name and its page, below the tree")
 
     def test_every_program_that_starts_is_asked_and_stopped(self):
         for name, components in {**build.pages_of("app"), **build.pages_of("app-web-api")}.items():

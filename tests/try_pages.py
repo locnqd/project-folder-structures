@@ -761,6 +761,9 @@ def files_of(take: build.Take) -> set[str]:
 def like_the_tree(label: str, components: list[build.Component], chosen: set[build.Take], files: list[str]) -> None:
     """The tree on the page says what comes out: each line is there, and nothing else is."""
     shown = [place for place in build.places(components, PATCHES) if not place.by or chosen & set(place.by)]
+    if not chosen:  # uv writes this file with the first package, and the starter of a Python package installs none
+        shown = [place for place in shown if place.name != "uv.lock"]
+        files = [file for file in files if file != "uv.lock"]
     empty = [place.name for place in shown if not any(place.holds(file) for file in files)]
     unsaid = [file for file in files if not any(place.holds(file) for place in shown)]
     note(f"{label}: the project looks like the tree on the page", not empty and not unsaid, f"only on the page: {empty}, only in the project: {unsaid}")
