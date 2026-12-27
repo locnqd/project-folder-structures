@@ -9,7 +9,7 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 
 ## Choose your parts
 
-This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: the official starter writes it. `...`: more of its files.
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: step 1 makes it.
 
 ```text
 my-project/
@@ -55,7 +55,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/typescript.md): One page that tells coding agents and new people your commands and where new things go.
 - [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once. It loads your code.
 - [x] [`ci`](../parts/ci/typescript.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
-- [x] [`example`](../parts/example/typescript.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it.
+- [x] [`example`](../parts/example/typescript.md): A small example for the people who use your code. Your tests run it, so you see when it no longer works.
 - [x] [`gitignore`](../parts/gitignore/typescript.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.

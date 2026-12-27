@@ -120,7 +120,13 @@ def values(eco: str) -> dict[str, str]:
     }
     if "only" in data:  # we know no tools of this language
         return {**tables, "fit_example": FIT_EXAMPLE}
-    known = {} if several else {**data["places"], "passed": data["test_tool"]["passed"], "importable": data.get("first_test", {}).get("needs", f"Your project has its code in {data['places']['code']}.")}
+    known = {} if several else {
+        **data["places"], "passed": data["test_tool"]["passed"],
+        "importable": data.get("first_test", {}).get("needs", f"Your project has its code in {data['places']['code']}."),
+        "example_needs": data.get("example", {}).get("needs") or f"Your project has its code in {data['places']['code']}. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.",
+        "example_exists": data.get("example", {}).get("exists") or "Keep your own file. Take the other one, so that your examples are tested too.",
+        "test_fit": data["test_tool"].get("fit", ""),
+    }
     return {
         **next(iter(programs.values()))["commands"],  # of the first program: examples of a command
         **known, "fit_example": FIT_EXAMPLE, "name": data["name"], "lock": "` and `".join(f"{folder}/{one['lock']}".lstrip("/") for folder, one in programs.items()),
@@ -135,8 +141,8 @@ def values(eco: str) -> dict[str, str]:
 
 
 def manifests(eco: str) -> list[str]:
-    """The files that change when a test tool is added."""
-    return [f"{folder}/{name}".lstrip("/") for folder, one in programs_of(eco).items() for name in (one["test_tool"]["manifest"], one["lock"])]
+    """The files that change when a test tool is added. None in a language that brings its own."""
+    return [f"{folder}/{name}".lstrip("/") for folder, one in programs_of(eco).items() if "add" in one["test_tool"] for name in (one["test_tool"]["manifest"], one["lock"])]
 
 
 def fill(text: str, eco: str | None, where: str) -> str:
@@ -749,7 +755,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         data = ECOSYSTEMS[part.eco][part.start]
         tools, tests = those(part.folder, "tests", "test_tool"), those(part.folder, "tests")
         for way in data.get("ways", []):
-            unsaid = [words for words in [*way.get("swap", []), *way.get("also", []), *way.get("first_line", []), *way.get("try", [])] if words not in way["say"]]
+            unsaid = [words for words in [*way.get("swap", []), *way.get("also", []), *way.get("first_line", []), *way.get("write", []), *way.get("try", [])] if words not in way["say"]]
             if unsaid:
                 raise Wrong(f"ecosystems/{part.eco}.toml: a way does not say {unsaid}")
         for item in data["start"]:
@@ -758,14 +764,18 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 continue
             words = item["say"] if tools or not when else item["say"][0].upper() + item["say"][1:]
             only = When(some=tools) if when == "tests" else When(none=tools) if when else When()
+            if "file" in item:  # a starter that writes no code
+                create.append(Edit(f"{part.folder}/{item['file']}" if part.folder else item["file"], words, item["add"].strip(), after=item.get("after", ""), when=only))
+                continue
             line = item["run"].replace("<<folder>>", part.folder) if "<<folder>>" in item["run"] else within(part.folder, item["run"])
             create.append(Do(line, words, item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=only))
         create += [f"- {note}" for note in [*[way["say"] for way in data.get("ways", [])], *data.get("notes", [])]]
-        final = data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ""))
+        final = data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ECOSYSTEMS[part.eco]["commands"].get("check", "")))
         where = f" `{part.folder}`" if part.folder else " it"
         found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests))] if tests else []
+        verb = "build" if final == ECOSYSTEMS[part.eco]["commands"].get("build") else "check"
         if final:
-            found.append(Do(within(part.folder, final), f"build{where}:" if tests else f"Build{where}:", after="It ends without an error.", when=When(none=tests)))
+            found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
         check += found
     check += start_steps([part for part in reversed(programs) if "answer" in ECOSYSTEMS[part.eco]], takes, several)
     if not programs:
@@ -815,7 +825,9 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                         old = edits[same]
                         edits[same] = old._replace(say=f"in `{page}`, add the rows for the parts that you took {where}", add=f"{old.add}\n{item['add']}", when=When(every=(other,), some=(*old.when.some, *[one for one in old.when.every if one != other], take)))
         if say(take, "fit_new"):
-            edits.append(f"{When(every=(take,))}{say(take, 'fit_new')}")
+            name = f"{file}{next(name for name in own_files(patches[take.key]) if name.endswith(say(take, 'fit_file')))}"
+            words = say(take, "fit_new")
+            edits.append(f"{When(every=(take,))}{words if name in words else f'in `{name}`, {words}'}")
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []
         for owner, folder in dict.fromkeys((row.owner, row.folder) for row in rows):  # whoever leaves out the owner deletes its rows
             drop = tuple(row.line for row in rows if (row.owner, row.folder) == (owner, folder))
@@ -987,7 +999,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
         "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",
         *([
             "**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
-            "## Choose your parts", "", " ".join(["This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add.", *(["No box: the official starter writes it. `...`: more of its files."] if ecos else [])]), "",
+            "## Choose your parts", "", " ".join(["This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add.", *([f"No box: step [[create]] makes it.{' `...`: more files.' if '...' in str(tree_to_choose(components, sections, patches)) else ''}"] if ecos else [])]), "",
             *text(*tree_to_choose(components, sections, patches)),
             *([f"Not in the tree: {listing(other, 'and')}. Each comes in the place of {listing(shown, 'and')}, as the list says.", ""] if other else []),
             f"The parts with a tick are in the commands below. No part is required. If you take none, {none}", "",

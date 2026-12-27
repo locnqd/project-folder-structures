@@ -20,7 +20,7 @@ examples = "`examples/EXAMPLE_NAME.py`"
 [first_test]
 needs = "Your package is in `src/PACKAGE_NAME/` with an `__init__.py`, and `uv run pytest` can import it, as after `uv init --lib` or `uv init --package`."
 
-# "add" may be left out, for a language that brings its own tool.
+# "add" may be left out, for a language that brings its own tool. "fit" says what the reader changes in a new test.
 [test_tool]
 name = "pytest"
 manifest = "pyproject.toml"

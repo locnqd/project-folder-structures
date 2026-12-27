@@ -1,0 +1,65 @@
+# Everything that the pages need to know about Go. Only names of tools, no version numbers.
+name = "Go"
+before = ["`go version` shows a version number. Missing? [Install Go](https://go.dev/doc/install)."]
+lock = "go.mod`, and if there is one, `go.sum" # Go writes go.sum only when the project uses code of others
+trouble = ["A message names `go.work`: a folder above yours joins several Go projects with that file. Go to a folder outside it, and start over."]
+
+# Shown in AGENTS.md and on the pages. No "build": in a program it writes a file into the project that does not belong in Git.
+[commands]
+install = "go mod download"
+test = "go test ./..."
+check = "go vet ./..."
+
+[places]
+code = "The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import"
+tests = "`FILE_NAME_test.go`, beside the code"
+examples = "`example_test.go`, as `func Example()` or `func Example_name()`"
+
+# The new project starts as a program, so the files of the parts begin with "package main".
+[first_test]
+needs = "Your Go files are in the top folder of your project, beside `go.mod`."
+
+# Go brings its test tool, so there is no "add".
+[test_tool]
+name = "go test"
+manifest = "go.mod"
+fit = "replace `package main` with the `package` line of your Go files. A program has it already."
+passed = "ok" # the word to look for when all tests pass
+
+# "stable" is the newest Go.
+[ci]
+setup = ["- uses: actions/setup-go@v7", "  with:", "    go-version: stable"]
+run = ["go vet ./...", "go test ./..."]
+
+[example]
+needs = "Your Go files are in the top folder of your project, beside `go.mod`."
+exists = "Keep your own file. Copy the `Example` function if you want it."
+
+[package]
+writes = ["go.mod", "main.go"]
+start = [
+    { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
+    { say = "Give your code its module path, the name under which Go finds it. If it will be on GitHub, write `github.com/YOUR_NAME/my-project`. Not sure yet? Keep `example.com`:", run = "go mod init example.com/my-project", sees = "creating new go.mod" },
+    { say = "Go writes no code for you. Make the file `main.go` with a text editor, and put this into it:", file = "main.go", add = """
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("It works")
+}""" },
+]
+notes = ["`go build` puts the finished program into the folder of your project. Add its name to `.gitignore`."]
+
+# Another way to do it. The trials follow swap, also, write, first_line and try, and "say" must name each of them.
+[[package.ways]]
+say = "This makes a program. Start it with `go run .`."
+try = ["go run ."]
+
+[[package.ways]]
+say = "For a library, code that other people import, make the file `myproject.go` instead, with only the line `package myproject`. Choose your own name: small letters, no `-`."
+write = ["myproject.go", "package myproject"]
+
+[[package.ways]]
+say = "To change the module path later, run `go mod edit -module github.com/YOUR_NAME/my-project`, and change the `import` lines in your code that begin with the old path."
+also = ["go mod edit -module github.com/YOUR_NAME/my-project"]

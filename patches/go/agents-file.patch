@@ -1,0 +1,37 @@
+diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
+new file mode 100644
+index 0000000..c41b651
+--- /dev/null
++++ b/.parts/agents-file.toml
+@@ -0,0 +1,6 @@
++part = "agents-file"
++ecosystem = "go"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "AGENTS.md",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..54e7fb7
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,19 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `go mod download` |
++| Test | `go test ./...` |
++| Check | `go vet ./...` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import |
++| Test | `FILE_NAME_test.go`, beside the code |
++| Runnable example | `example_test.go`, as `func Example()` or `func Example_name()` |
++
++Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

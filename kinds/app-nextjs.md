@@ -9,7 +9,7 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 
 ## Choose your parts
 
-This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: the official starter writes it. `...`: more of its files.
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: step 1 makes it. `...`: more files.
 
 ```text
 my-project/

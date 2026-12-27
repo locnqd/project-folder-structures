@@ -1113,6 +1113,7 @@ def no_secrets(label: str, folder: Path, places: list[str]) -> None:
 ABOVE = {  # a project of somebody else in the folder above
     "pyproject.toml": '[project]\nname = "above"\nversion = "0"\nrequires-python = ">=3.11"\n',
     "package.json": '{"name": "above", "version": "0.0.0", "private": true}\n',
+    "go.mod": "module above\n",
 }
 
 
@@ -1136,6 +1137,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             if isinstance(item, str) or not item.when.fits(chosen):
                 continue
             if isinstance(item, build.Edit):
+                if section.key == "create" and "write" in other:
+                    written, item = item, item._replace(file=other["write"][0], add=other["write"][1])
                 note(f"{label}: {item.file} can be changed as the page says", edit(rows_for(item, chosen), folder))
                 continue
             if isinstance(item, build.Ask):
@@ -1187,6 +1190,11 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             if "first_line" in other:
                 path = folder / other["first_line"][0]
                 path.write_text(other["first_line"][1] + "\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+        if section.key == "blanks" and "write" in other:  # the tests of the parts begin with the line of the code beside them
+            for path in [folder / file for take in chosen for file in build.own_files(PATCHES[take.key])]:
+                first, *rest = path.read_text(encoding="utf-8").splitlines(keepends=True)
+                if first.strip() == written.add.splitlines()[0]:
+                    path.write_text(other["write"][1] + "\n" + "".join(rest), encoding="utf-8")
         if section.key == "check":
             for line in other.get("try", []):
                 code, out = run(line, folder)
@@ -1353,11 +1361,10 @@ def try_later(name: str, components: list[build.Component]) -> None:
         if not take.eco or not {"tests", "test_tool"} & set(build.PARTS[take.part]):
             continue
         programs = build.ECOSYSTEMS[take.eco].get("together", {take.folder: take.eco})
-        if any("add" not in build.ECOSYSTEMS[eco]["test_tool"] for eco in programs.values()):
-            continue
         label = f"{name}, {take} later"
         for place, eco in programs.items():
-            add_tool(label, take, eco, project / place, project)
+            if "add" in build.ECOSYSTEMS[eco]["test_tool"]:
+                add_tool(label, take, eco, project / place, project)
         for line in (f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}", 'git commit -q -m "Add a part"'):
             code, out = run(line, project)
             note(f"{label}: {line}", code == 0, out)
@@ -1431,7 +1438,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
     for part in programs if len(programs) == 1 else []:
         tasks += [(name, f"way {number}", ticked, way) for number, way in enumerate(build.ECOSYSTEMS[part.eco][part.start].get("ways", []), 1)]
-    above = "package.json" if all("answer" in build.ECOSYSTEMS[part.eco] for part in programs) and len(programs) == 1 else "pyproject.toml"
+    above = build.ECOSYSTEMS[programs[0].eco]["test_tool"]["manifest"] if len(programs) == 1 else "pyproject.toml"
     return [*tasks, (name, "below another project", ticked, {}, above)]
 
 
@@ -1479,6 +1486,8 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
     label = f"{name}, started for {' and '.join(need) or 'no tests'}"
     folder = new_folder(f"choices {label} {next(iter(sets))}")
     for item in build.kind_sections(components, PATCHES)[0].items:
+        if isinstance(item, build.Edit) and item.when.fits(reader):
+            edit(item, folder)
         if isinstance(item, build.Do) and item.when.fits(reader):
             if not follow(label, item, folder, set()):
                 return
@@ -1772,6 +1781,7 @@ def try_first_tests() -> None:
         "python, --package": ("python", ["uv init --package --name Another-Name"], {}),
         "python, another import name": ("python", ["uv init --lib --name Another-Name"], {"pyproject.toml": other_name}),
         "typescript, no exports": ("typescript", ["npm init --yes", "npm pkg set type=module"], {"src/index.ts": "export type Only = string;\n"}),
+        "go, doc comment first": ("go", ["go mod init example.com/other"], {"main.go": "// Package main.\npackage main\n\nfunc main() {}\n"}),
     }
     for label, (eco, start, more) in starts.items():
         data = build.ECOSYSTEMS[eco]
@@ -1788,7 +1798,7 @@ def try_first_tests() -> None:
         for name, (path, _) in build.sources("first-test", eco).items():
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
             (folder / name).write_bytes(path.read_bytes())
-        for line in (data["test_tool"]["add"], data["commands"]["test"]):
+        for line in filter(None, (data["test_tool"].get("add"), data["commands"]["test"])):
             code, out = run(line, folder)
             note(f"first-test {label}: {line}", code == 0 and (line != data["commands"]["test"] or data["test_tool"]["passed"] in out), out)
 

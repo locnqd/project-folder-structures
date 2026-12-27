@@ -1,10 +1,11 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `example` to your project
 
-A small example program, and a test that runs every program directly in `examples/`, but none in folders below it.
+A small example for the people who use your code. Your tests run it, so you see when it no longer works.
 
 Choose what you use:
 
+- [Go](go.md)
 - [Python](python.md)
 - [TypeScript](typescript.md)
 

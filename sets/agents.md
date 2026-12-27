@@ -8,6 +8,7 @@ Optional: [workcharter](https://github.com/nguyenquocduyloc/workcharter) has ski
 Choose what you use:
 
 - [Collection of skills, only text](agents-collection.md)
+- [Go](agents-go.md)
 - [Next.js](agents-nextjs.md)
 - [Python](agents-python.md)
 - [Research, only text](agents-research.md)

@@ -34,7 +34,7 @@ my-project/
 |---|---|
 | An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
 | An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
-| A library or a command-line tool | [Python](kinds/package-python.md), [TypeScript](kinds/package-typescript.md) |
+| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [TypeScript](kinds/package-typescript.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
 | The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
 <!-- end of kinds -->
@@ -74,9 +74,9 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`docs-user-diataxis`](parts/docs-user-diataxis/README.md) | Four folders in `docs/user/` for people who use your project: lessons, steps, facts and explanations, instead of one pile of pages. The method is [Diátaxis](https://diataxis.fr/). | `docs/user/explanation/README.md`<br>`docs/user/how-to/README.md`<br>`docs/user/reference/README.md`<br>`docs/user/tutorials/README.md` | Changes `AGENTS.md`. |
 | [`e2e`](parts/e2e/README.md) | A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e. | Next.js:<br>`e2e/start.e2e.ts`<br>`playwright.config.ts`<br>Vite and FastAPI:<br>`web/e2e/start.e2e.ts`<br>`web/playwright.config.ts` | Changes `AGENTS.md`. Installs packages. |
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` | Changes `.gitignore`. |
-| [`example`](parts/example/README.md) | A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. | Python:<br>`examples/quickstart.py`<br>`tests/test_examples.py`<br>TypeScript:<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` | Installs a test tool, if you have none. |
+| [`example`](parts/example/README.md) | A small example for the people who use your code. Your tests run it, so you see when it no longer works. | Go:<br>`example_test.go`<br>Python:<br>`examples/quickstart.py`<br>`tests/test_examples.py`<br>TypeScript:<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` | Installs a test tool, if you have none. |
 | [`experiments`](parts/experiments/README.md) | A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one: each has a folder with its day, as in [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424). | `experiments/README.md` | Changes `AGENTS.md`. |
-| [`first-test`](parts/first-test/README.md) | A small test that passes at once. It loads your code. | FastAPI:<br>`conftest.py`<br>`tests/test_main.py`<br>Next.js:<br>`tests/page.test.tsx`<br>`vitest.config.mts`<br>Python:<br>`tests/test_package.py`<br>TypeScript:<br>`tests/package.test.ts`<br>Vite with React:<br>`src/App.test.tsx` | Installs a test tool, if you have none. |
+| [`first-test`](parts/first-test/README.md) | A small test that passes at once. It loads your code. | FastAPI:<br>`conftest.py`<br>`tests/test_main.py`<br>Go:<br>`first_test.go`<br>Next.js:<br>`tests/page.test.tsx`<br>`vitest.config.mts`<br>Python:<br>`tests/test_package.py`<br>TypeScript:<br>`tests/package.test.ts`<br>Vite with React:<br>`src/App.test.tsx` | Installs a test tool, if you have none. |
 | [`gitignore`](parts/gitignore/README.md) | Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |  |
 | [`issue-forms`](parts/issue-forms/README.md) | Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. | `.github/ISSUE_TEMPLATE/bug.yml`<br>`.github/ISSUE_TEMPLATE/config.yml`<br>`.github/ISSUE_TEMPLATE/idea.yml` |  |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` | Changes `AGENTS.md`. |
@@ -149,7 +149,7 @@ You need Python 3.11 or newer.
 | To | Do |
 |---|---|
 | Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py` |
-| Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test` and `example`, then run `python3 tools/build.py` |
+| Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test`, `example` and, if the starter writes no `.gitignore`, `gitignore`. `git add` them, then run `python3 tools/build.py` |
 | Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app` |
 | Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
 | Check the workflows | Install [actionlint](https://github.com/rhysd/actionlint), then run `python3 tests/try_workflows.py` |

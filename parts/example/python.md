@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `example` to your project (Python)
 
-A small example program, and a test that runs every program directly in `examples/`, but none in folders below it.
+A small example for the people who use your code. Your tests run it, so you see when it no longer works.
 
 It adds `examples/quickstart.py` and `tests/test_examples.py`. [Read the files first](../../patches/python/example.patch): lines with `+` land in your project.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` and `uv.lock` if they have `??`, but never `.env`.
-- Your project has its code in `src/PACKAGE_NAME/`. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder. The test runs the examples that you already have too: make sure that none of them sends or deletes something.
+- Your project has its code in `src/PACKAGE_NAME/`. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
