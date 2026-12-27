@@ -25,7 +25,7 @@ my-project/
         product/README.md    [ ] docs-product
         user/README.md       [ ] docs-user
     examples/quickstart.rs   [x] example
-    src/lib.rs
+    src/lib.rs               in a library
     tests/
         examples.rs          [x] example
         first.rs             [x] first-test

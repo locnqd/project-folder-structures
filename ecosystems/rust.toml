@@ -35,6 +35,7 @@ run = ["cargo clippy --all-targets --locked -- --deny warnings", "cargo test --l
 
 [package]
 writes = [".gitignore", "Cargo.lock", "Cargo.toml", "src/lib.rs"]
+only = { "src/lib.rs" = "in a library" }
 first = { say = "Look for a Rust project in the folders above. Cargo could change it:", run = "cargo locate-project --workspace", sees = "or any parent directory", fails = true, after = "Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project." }
 start = [
     { say = "Cargo writes the project and makes it a Git repository. It takes the name from the folder:", run = "cargo init --lib", sees = "Creating" },
