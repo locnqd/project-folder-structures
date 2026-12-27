@@ -387,7 +387,7 @@ def try_ignored() -> None:
         (repo / name).parent.mkdir(exist_ok=True)
         (repo / name).write_text("mine\n")
         note(f"ignored {name}: may start", may_start(repo))
-        run(steps["clone"][0].run, repo)
+        run(steps["clone"][-1].run, repo)
         [add] = steps["add"]
         if name in build.own_files(PATCHES[part, None]):
             add = add._replace(run=add.run.replace("--index", f"--index --exclude={name}"))
