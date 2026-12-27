@@ -219,7 +219,9 @@ def edit(item: build.Edit, folder: Path) -> bool:
     """Do by hand what the page says."""
     path = folder / item.file
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    if not item.add and not item.drop:
+    if "did you make a program?" in item.say and not (folder / "src/main.rs").exists():
+        done = bool(lines)
+    elif not item.add and not item.drop:
         done = bool(lines)
         lines = lines[:-1]  # any change will do
     elif item.drop:
@@ -264,7 +266,7 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
     code, out = run(line, folder)
-    good = (code != 0) == item.fails and item.sees in out and not (item.silent and out)
+    good = (code != 0) == item.fails and item.sees in (out.rstrip().rpartition("\n")[2] if item.last else out) and not (item.silent and out)
     if item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
         good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
@@ -910,6 +912,34 @@ def try_older_rows() -> None:
         note(f"{take} {take.eco}, with an older AGENTS.md: one place for a test of a feature", item["add"] in text and "| Test |" not in text and "| Test, if no other row fits |" in text, text)
 
 
+def rust_only(label: str, folder: Path) -> None:
+    """What the page says about Cargo.lock, and about the row "Test": it stays exactly when there is a test."""
+    hidden = new_folder(f"ignored everywhere {label}") / "ignore"
+    hidden.write_text("Cargo.lock\n")
+    code, out = run(f'git -c "core.excludesFile={hidden.as_posix()}" check-ignore --no-index Cargo.lock', folder)
+    note(f"{label}: Cargo.lock is saved, also if the reader ignores it in all projects", code == 1, out)
+    if is_ours(folder / "AGENTS.md"):
+        tests = [path for path in [*folder.glob("src/*.rs"), *folder.glob("tests/*.rs")] if "#[test]" in path.read_text(encoding="utf-8")]
+        rows = [line for line in (folder / "AGENTS.md").read_text(encoding="utf-8").splitlines() if line.startswith("| Test | `")]
+        note(f"{label}: AGENTS.md has the row Test exactly if there is a test", bool(tests) == bool(rows), f"{tests} {rows}")
+
+
+def try_rust_example() -> None:
+    """The page says that the tests build the example and do not run it."""
+    repo = own_project(new_folder("rust example") / "project")
+    run("cargo init --lib --vcs none --name example", repo)
+    for path, _ in build.sources("example", "rust").values():
+        (repo / "examples").mkdir()
+        page = repo / "examples" / path.name
+        text = path.read_text(encoding="utf-8")
+    for words, passes in {text: True, text.replace("println!", "panic!"): True, text.replace("println!", "no_such_name!"): False}.items():
+        page.write_text(words, encoding="utf-8")
+        code, out = run("cargo test", repo)
+        note(f"rust example: the tests {'pass' if passes else 'fail'} with {words.split('    ')[1].split('(')[0]}", (code == 0) == passes and "It works" not in out, out)
+        code, out = run("cargo build --all-targets", repo)
+        note("rust example: the check without tests sees the same", (code == 0) == passes, out)
+
+
 def try_cargo_workspace() -> None:
     """A package at the top and a member below it. The check has to see a test that fails in the member, and Git no build results."""
     repo = own_project(new_folder("cargo workspace") / "project")
@@ -1039,7 +1069,8 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             follow(f"{label}, removed", item if real else item._replace(sees=""), repo, {take}, line)
     for words in re.findall(r"[^?]*out of `[^`]+`.*?`git add [^`]+`\.", said):  # word by word: the place, the rows, and when to run the command
         last = "Was this the last test that `" in said
-        if last and [part for part in build.PARTS if build.PARTS[part].get("tests") and (repo / folder / ".parts" / f"{part}.toml").exists()]:
+        own = repo / folder / "src" / "lib.rs"  # Cargo gives a library a test of its own
+        if last and (own.exists() and "#[test]" in own.read_text(encoding="utf-8") or [part for part in build.PARTS if build.has(build.Take(part, take.eco), "tests") and (repo / folder / ".parts" / f"{part}.toml").exists()]):
             continue
         name = at_top(take, "AGENTS.md")
         if "the lines that you added" in words:
@@ -1152,7 +1183,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     if reader == "a test of their own":
         if not re.search("only tests of your own", said) and stay:  # the test of the part runs the reader's own files
             [ending] = re.findall(r"the test needs a `?(.+?)`? file directly in `examples/`", said) or [".md"]
-            (folder / place / f"examples/mine{ending}").write_text("fn main() {}\n" if ending == ".rs" else 'export const mine = "mine";\n', encoding="utf-8")
+            (folder / place / f"examples/mine{ending}").write_text('export const mine = "mine";\n', encoding="utf-8")
             [gone] = re.findall(r"you may delete `([^`]+)` and `git add` it", said)
             (folder / place / gone).unlink()
         else:
@@ -1468,6 +1499,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if "after" in other:
         chosen = chosen | set(other["after"])
         before_commit(f"{label}, and more", folder, components, chosen, served)
+    if (folder / "Cargo.toml").exists():
+        rust_only(label, folder)
     code, out = run("git ls-files", folder)
     if inside == "" and (way == "code-folders alone" or not way.endswith(" alone")):  # of the ways to arrange the code, the tree shows this one
         like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/"))], other, way.startswith("way "))  # the tree is of the day before
@@ -1484,10 +1517,10 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         LATER.append((another_computer, label, finished))
         LATER.extend((once_more, label, finished, take) for take in takes if build.asked(*take.key, "checks"))
         LATER.extend((without, label, finished, take) for take in takes)
-        LATER.extend((keeps_a_test, label, finished, take, reader) for take in takes if take.part in ("first-test", "example", "e2e") for reader in ("our test", "our test after an edit", "a test of their own"))
+        LATER.extend((keeps_a_test, label, finished, take, reader) for take in takes if take.part in ("first-test", "example", "e2e") and (take.part == "e2e" or build.has(take, "tests")) for reader in ("our test", "our test after an edit", "a test of their own"))
 
         def late(take: build.Take) -> int:  # the page with the commands and the checks last: they have to fit what is left
-            return 1 if any(build.PARTS[take.part].get(key) for key in ("commands", "test_tool")) and not build.PARTS[take.part].get("tests") else 0
+            return 1 if any(build.PARTS[take.part].get(key) for key in ("commands", "test_tool")) and not build.has(take, "tests") else 0
 
         for number, take in enumerate(takes := sorted(takes, key=late)):
             if late(take) and not late(takes[number - 1]):
@@ -1604,7 +1637,7 @@ def try_later(name: str, components: list[build.Component]) -> None:
     run(f"git clone -q {build.SOURCE} {build.NEAR}", project)
     start = run("git rev-parse HEAD", project)[1].strip()
     for take in [*build.offered(components), *build.added_after(components)]:
-        if not take.eco or not {"tests", "test_tool"} & set(build.PARTS[take.part]):
+        if not take.eco or not (build.has(take, "tests") or build.has(take, "test_tool")):
             continue
         programs = build.ECOSYSTEMS[take.eco].get("together", {take.folder: take.eco})
         label = f"{name}, {take} later"
@@ -1664,7 +1697,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     after = build.added_after(components)
 
     def having(*keys: str) -> set[build.Take]:
-        return {take for take in every if any(build.PARTS[take.part].get(key) for key in keys)}
+        return {take for take in every if any(build.has(take, key) for key in keys)}
 
     found = {
         "as printed": (ticked, {"later": ["uv init --no-workspace --author-from none worker", "uv --directory worker sync"]} if name == "app-web-api" else {}),
@@ -1683,7 +1716,9 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
         found = {way: found[way] for way in ("as printed", "all parts", "no part at all", "all but AGENTS.md")}
     tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
     for part in programs if len(programs) == 1 else []:
-        tasks += [(name, f"way {number}", ticked, way) for number, way in enumerate(build.ECOSYSTEMS[part.eco][part.start].get("ways", []), 1)]
+        ways = list(enumerate(build.ECOSYSTEMS[part.eco][part.start].get("ways", []), 1))
+        tasks += [(name, f"way {number}", ticked, way) for number, way in ways]
+        tasks += [(name, f"way {number} without tests", ticked - having("tests", "test_tool"), way) for number, way in ways if "makes" in way]
     above = build.ECOSYSTEMS[programs[0].eco]["test_tool"]["manifest"] if len(programs) == 1 else "pyproject.toml"
     return [*tasks, (name, "below another project", ticked, {}, above)]
 
@@ -1705,7 +1740,7 @@ def choices(components: list[build.Component]) -> list[tuple[set[build.Take], di
     started as the page says for one of its choices, so nothing is there that only another choice installs.
     """
     takes = [*build.offered(components), *build.added_after(components)]
-    need = [take for take in build.offered(components) if {"tests", "test_tool"} & set(build.PARTS[take.part])]
+    need = [take for take in build.offered(components) if (build.has(take, "tests") or build.has(take, "test_tool"))]
     every = set(build.in_place_of(takes))
     sets = {"none": set(), "all": every, **{f"only {take}": {take} for take in takes}, **{f"all but {take}": every - {take} for take in takes if take in every}}
     others = [take for take in takes if take not in every]
@@ -1728,7 +1763,7 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
     Then what the part itself says to run, and what the part "ci" would run on GitHub.
     """
     takes = [*build.offered(components), *build.added_after(components)]
-    need = [str(take) for take in takes if take in reader and {"tests", "test_tool"} & set(build.PARTS[take.part])]
+    need = [str(take) for take in takes if take in reader and (build.has(take, "tests") or build.has(take, "test_tool"))]
     label = f"{name}, started for {' and '.join(need) or 'no tests'}"
     folder = new_folder(f"choices {label} {next(iter(sets))}")
     for item in build.kind_sections(components, PATCHES)[0].items:
@@ -2057,7 +2092,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

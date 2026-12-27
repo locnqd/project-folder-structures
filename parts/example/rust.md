@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `example` to your project (Rust)
 
-A small example for the people who use your code. Your tests run it, so you see when it no longer works.
+A small example for the people who use your code. `cargo test` builds it but does not run it, so you see when it no longer fits your code.
 
-It adds `examples/quickstart.rs` and `tests/examples.rs`. [Read the files first](../../patches/rust/example.patch): lines with `+` land in your project.
+It adds `examples/quickstart.rs`. [Read the files first](../../patches/rust/example.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
-- Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.
+- Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -77,7 +77,6 @@ You see:
 ```text
  create mode 100644 .parts/example.toml
  create mode 100644 examples/quickstart.rs
- create mode 100644 tests/examples.rs
 ```
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
@@ -101,34 +100,16 @@ You see a single `A`, for added, before each file from step 3.
 Then run:
 
 ```shell
-cargo test
+cargo run --example quickstart
 ```
 
-You see `test result: ok`.
+You see `It works`.
 
 Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Take the other one, so that your examples are tested too.
-
-  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
-
-  ```shell
-  git --git-dir=.git apply --index --check --exclude=examples/quickstart.rs --exclude=.parts/example.toml ../template-draft/patches/rust/example.patch
-  ```
-
-  This prints nothing. Then:
-
-  ```shell
-  git --git-dir=.git apply --check --summary --exclude=examples/quickstart.rs --exclude=.parts/example.toml ../template-draft/patches/rust/example.patch
-  ```
-
-  You see only the other files. Stop if you see `error`. Then add them:
-
-  ```shell
-  git --git-dir=.git apply --index --exclude=examples/quickstart.rs --exclude=.parts/example.toml ../template-draft/patches/rust/example.patch
-  ```
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. You do not need this part.
 - `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
@@ -136,39 +117,33 @@ Commit only these files.
 
 ## Remove it again
 
-**Do you keep `tests/examples.rs`, changed or not?** Then do not remove this part: the test needs a `.rs` file directly in `examples/`. Once you have one of your own there, you may delete `examples/quickstart.rs` and `git add` it.
-
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/rust/example.patch
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+This prints nothing.
 
 **If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
-
-Was this the last test that `cargo test` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
-
-Then:
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
+You see `D`, for deleted, before each file that you removed. Then commit.
 
 ## Several projects in one repository
 
 Is your project in a folder such as `packages/ui`?
 
 - **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
-- **Other commands**, such as `cargo test`: run them in `packages/ui`.
+- **Other commands**, such as `cargo run --example quickstart`: run them in `packages/ui`.
 
-For example, the first command of step 3 when you leave out a file:
+For example:
 
 ```shell
-git --git-dir=.git apply --directory=packages/ui --index --check --exclude=packages/ui/examples/quickstart.rs --exclude=packages/ui/.parts/example.toml ../template-draft/patches/rust/example.patch
+git --git-dir=.git apply --directory=packages/ui --index ../template-draft/patches/rust/example.patch
 ```
 
 `.parts/example.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

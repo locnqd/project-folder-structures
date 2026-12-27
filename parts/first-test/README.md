@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `first-test` to your project
 
-A small test that passes at once. It loads your code.
+A small test that passes at once.
 
 Choose what you use:
 
