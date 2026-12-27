@@ -13,5 +13,5 @@ exists = "You do not need this part."
 shared = []
 
 [needed]
-fastapi = "**Do you keep a test?** It needs `conftest.py` to import `main`. Then write `--exclude=conftest.py` after `--index`."
-nextjs = "**Do you keep a test?** It needs `vitest.config.mts` to import with `@/`. Then write `--exclude=vitest.config.mts` after `--index`."
+fastapi = "**Do you keep `tests/test_main.py`, changed or not?** Then do not remove this part: the test needs its `conftest.py`. **Do you keep only tests of your own?** They need that file to import `main`: write `--exclude=conftest.py` after `--index`."
+nextjs = "**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part: the test needs its `vitest.config.mts`. **Do you keep only tests of your own?** They need that file to import with `@/`: write `--exclude=vitest.config.mts` after `--index`."

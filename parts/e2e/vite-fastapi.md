@@ -181,7 +181,7 @@ Commit only these files.
 
 ## Remove it again
 
-**Do you keep a test in `web/e2e/`?** It needs the tool, its settings and the rows in `AGENTS.md`. Then go on with `git status` right after the next command.
+**Do you keep `web/e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs all of it. **Do you keep only tests of your own?** They need the tool, its settings and the rows in `AGENTS.md`: go on with `git status` right after the next command.
 
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 

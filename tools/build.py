@@ -537,7 +537,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     touched = list(dict.fromkeys([*[item["file"] for item in changes], *tools]))  # files of the reader that this page changes
     found = [
         Section("before", "Before you start", [
-            GIT, SAVED.format(f", and {listing(touched, 'and')} if {'it has' if len(touched) == 1 else 'they have'} `??`" if touched else ""), *needs,
+            GIT, *[f"- {say(take, 'first')}" for take in takes if say(take, "first")], SAVED.format(f", and {listing(touched, 'and')} if {'it has' if len(touched) == 1 else 'they have'} `??`" if touched else ""), *needs,
             *(["- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository)."] if alone else []),
         ], step=False),
         Section("top", "Go to the top folder of your project", [

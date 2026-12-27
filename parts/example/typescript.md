@@ -136,7 +136,7 @@ Commit only these files.
 
 ## Remove it again
 
-**Do you keep `tests/examples.test.ts`?** It needs a file in `examples/`. If there is only ours, write `--exclude=examples/quickstart.ts` after `--index`.
+**Do you keep `tests/examples.test.ts`, changed or not?** Then do not remove this part: the test needs a `.ts` file directly in `examples/`. Once you have one of your own there, you may delete `examples/quickstart.ts` and `git add` it.
 
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 

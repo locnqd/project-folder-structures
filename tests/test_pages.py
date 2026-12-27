@@ -289,6 +289,12 @@ class Pages(unittest.TestCase):
                 found = re.search(r"branch -D|--force|reset --hard|git clean|checkout --|rm -r|[Dd]elete the (files|folder)", path.read_text(encoding="utf-8"))
                 self.assertIsNone(found, path)
 
+    def test_a_function_that_a_page_names_is_in_the_file(self):
+        for eco, data in build.ECOSYSTEMS.items():
+            for name in re.findall(r"function `(\w+)`|`(\w+)` function", data.get("example", {}).get("exists", "")):
+                files = "".join(path.read_text(encoding="utf-8") for path, *_ in build.sources("example", eco).values())
+                self.assertIn(f" {''.join(name)}(", files, eco)
+
     def test_the_checks_run_once_per_change(self):
         """Private repositories pay for the minutes: a push counts only on the main branch."""
         for eco in build.ecosystems_of("ci"):
