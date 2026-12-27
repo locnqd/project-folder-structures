@@ -321,7 +321,7 @@ class Do(NamedTuple):
     more: tuple[Take, ...] = ()  # ... or adds one of these
     indent: bool = False
     serves: bool = False  # it runs until the reader stops it
-    last: str = ""  # where "sees" has to stand, such as "in the last line"
+    last: str = ""  # where "sees" has to stand, such as "in the last line", and the words that must not
 
 
 class Ask(NamedTuple):
@@ -436,7 +436,7 @@ def shared(take: Take) -> list[dict]:
 def steps_of(take: Take, alone: bool) -> list[Do]:
     """What the reader runs after the files are there. A page for a whole project leaves out what its last step does."""
     return [
-        Do(item["run"], upper(item["say"]) if alone else item["say"], item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=When() if alone else When(every=(take,)))
+        Do(item["run"], upper(item["say"]) if alone else item["say"], item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=When() if alone else When(every=(take,)), last=item.get("last", ""))
         for item in asked(*take.key, "steps") if alone or not item.get("alone")
     ]
 
@@ -794,7 +794,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             unsaid = [words for words in [*way.get("swap", []), *way.get("also", []), *way.get("first_line", []), *way.get("write", []), *way.get("try", [])] if words not in way["say"]]
             if unsaid:
                 raise Wrong(f"ecosystems/{part.eco}.toml: a way does not say {unsaid}")
-        create += [way["say"] for way in data.get("ways", []) if way.get("early")]
+        create += dict.fromkeys(way["say"] for way in data.get("ways", []) if way.get("early"))
         for item in data["start"]:
             when = item.get("when")
             if (item.get("git") and several) or (when == "tests" and not tools):
@@ -888,7 +888,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
         for take in ignoring for path, _ in sources(*take.key).values()
     ]
-    for part in programs:  # an ignore file of the starter that does not know files with secrets
+    for part in programs:  # an ignore file of the starter that does not know files with secrets, or lets the reader's list for all projects take the lock file
         lacks = ECOSYSTEMS[part.eco][part.start].get("ignore_lacks", [])
         if lacks:
             name = f"{part.folder}/.gitignore" if part.folder else ".gitignore"

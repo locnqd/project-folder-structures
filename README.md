@@ -1,6 +1,6 @@
 # template-draft
 
-Starting structures for projects. Take a whole kind of project or a single part. To add a part, you paste a few commands, and the files are yours.
+Folders for your project, already well arranged, so that you, other people and coding agents find things quickly. Take the whole frame for one kind of project, or a single part. To add a part, you paste a few commands, and the files are yours.
 
 **This is a draft.** It will change.
 

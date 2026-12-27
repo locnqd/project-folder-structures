@@ -93,6 +93,10 @@ Go into it, and stay there:
 cd my-project
 ```
 
+The next command makes a library, code that other people use in theirs. For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`.
+
+For no `README.md`, use `--lib --no-readme` for a library or `--package --no-readme` for a program. Otherwise uv writes an empty `README.md`.
+
 uv writes the project and makes it a Git repository. `--author-from none` keeps your email address out, and `--no-workspace` keeps it apart from other projects:
 
 ```shell
@@ -108,9 +112,6 @@ uv add --dev pytest
 ```
 
 You see `+ pytest`.
-
-- For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`.
-- For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty.
 
 ## 2. Download the parts next to your project
 
@@ -206,7 +207,7 @@ Only with `first-test` or `example`: run the tests:
 uv run pytest
 ```
 
-You see `passed`.
+You see `passed` in the last line, without `failed` or `error`.
 
 Only without `first-test` and `example`: build it:
 
@@ -219,6 +220,12 @@ It ends without an error.
 Your project is ready.
 
 ## 7. Save your first commit
+
+Add this at the end of `.gitignore`:
+
+```text
+!/uv.lock
+```
 
 A commit is a state that you can go back to. This lists its files:
 

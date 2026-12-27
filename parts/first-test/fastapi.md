@@ -104,7 +104,7 @@ Then run:
 uv run pytest
 ```
 
-You see `passed`.
+You see `passed` in the last line, without `failed` or `error`.
 
 Commit only these files.
 

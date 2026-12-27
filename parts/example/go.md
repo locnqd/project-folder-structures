@@ -113,7 +113,7 @@ Then run:
 go test ./...
 ```
 
-You see `ok`.
+You see `ok` without `FAIL`.
 
 Commit only these files.
 

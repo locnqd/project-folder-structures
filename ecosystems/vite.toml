@@ -32,6 +32,7 @@ needs = "Your app is React with TypeScript, and `src/App.tsx` exports it as defa
 name = "Vitest"
 manifest = "package.json"
 passed = "passed" # the word to look for when all tests pass
+last = "at the end, without `failed` or `error`" # Vitest prints "1 failed | 1 passed" too
 add = "npm install --save-dev vitest"
 
 [ci]

@@ -25,6 +25,7 @@ name = "go test"
 manifest = "go.mod"
 fit = "replace `package main` with the `package` line of your Go files. A program has it already."
 passed = "ok" # the word to look for when all tests pass
+last = "without `FAIL`" # Go prints a line for each package, so one can be "ok" beside another that fails
 
 # "stable" is the newest Go.
 [ci]

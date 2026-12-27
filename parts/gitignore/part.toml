@@ -5,7 +5,8 @@ what = "Keeps files such as build results and settings with passwords out of Git
 place = "package"
 check = ""
 ignores = true
-exists = "Keep your own `.gitignore`. Add the lines that it does not have yet."
+first = "A line with `!` in this `.gitignore` can bring back a file that you ignore on purpose. To keep just that file ignored, write its path relative to this `.gitignore`, starting with `/`, after that line. Then run `git add .gitignore`."
+exists = "Keep your own `.gitignore`. Add the lines that it does not have yet. A line with `!` can bring back a file that you ignore on purpose: to keep just that file ignored, write its path relative to this `.gitignore`, starting with `/`, after that line. Then run `git add .gitignore`."
 gone = "Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own."
 shared = []
 

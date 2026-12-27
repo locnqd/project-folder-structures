@@ -247,7 +247,7 @@ Only with `first-test`: run the tests:
 npx vitest run
 ```
 
-You see `passed`.
+You see `passed` at the end, without `failed` or `error`.
 
 Only without `first-test`: build it:
 
@@ -274,6 +274,12 @@ Next.js also writes a block for coding agents into `AGENTS.md`, or makes that fi
 Your project is ready.
 
 ## 7. Save your first commit
+
+Add this at the end of `.gitignore`:
+
+```text
+!/package-lock.json
+```
 
 A commit is a state that you can go back to. This lists its files:
 

@@ -27,6 +27,7 @@ needs = "Your FastAPI app is called `app`, in `main.py`, and Python can load tha
 name = "pytest"
 manifest = "pyproject.toml"
 passed = "passed" # the word to look for when all tests pass
+last = "in the last line, without `failed` or `error`" # pytest prints "1 failed, 1 passed" too
 add = "uv add --dev pytest"
 
 # pytest ends with 5 when there is no test yet. Why pipx: see python.toml.

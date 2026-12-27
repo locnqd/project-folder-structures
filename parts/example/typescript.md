@@ -104,7 +104,7 @@ Then run:
 npx vitest run
 ```
 
-You see `passed`.
+You see `passed` at the end, without `failed` or `error`.
 
 Commit only these files.
 
