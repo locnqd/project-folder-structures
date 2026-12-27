@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` and `package.json` if they have `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md`, `package.json` and `package-lock.json` if they have `??`, but never `.env`.
 - If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
 
 ## 1. Go to the top folder of your project
@@ -27,6 +27,8 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
+Do you want only this part? Skip this step, and [download one file](#only-this-part).
+
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
@@ -35,20 +37,38 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## Only this part?
 
-Then download this one file instead of the folder. In Windows PowerShell, write `curl.exe` instead of `curl`. If you have `../template-draft-nextjs-e2e.patch` already, write another name, because this command replaces it:
+Skip step 2. Make a new folder:
 
 ```shell
-curl -fsSL -o ../template-draft-nextjs-e2e.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/nextjs/e2e.patch
+mkdir ../template-draft-nextjs-e2e
 ```
 
-This prints nothing. If you see an error, repeat the command before you go on. In all later commands, write `../template-draft-nextjs-e2e.patch` instead of `../template-draft/patches/nextjs/e2e.patch`. Keep the file: you need it to remove this part.
+**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
+
+Download one file into it. On Windows, write `curl.exe` instead of `curl`:
+
+```shell
+curl -fsSL -o ../template-draft-nextjs-e2e/e2e.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/nextjs/e2e.patch
+```
+
+This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
+
+In all later commands, write `../template-draft-nextjs-e2e/e2e.patch` instead of `../template-draft/patches/nextjs/e2e.patch`. Keep the file: you need it to remove this part.
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/nextjs/e2e.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/e2e.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/e2e.patch
 ```
 
 You see:
@@ -59,7 +79,7 @@ You see:
  create mode 100644 playwright.config.ts
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -104,7 +124,7 @@ Install [Playwright](https://playwright.dev), the tool that runs a browser:
 npm install --save-dev @playwright/test
 ```
 
-You see `added`.
+It ends without an error.
 
 Download the browser:
 
@@ -141,13 +161,15 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already have such a test, so you do not need this part.
+- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
 git --git-dir=.git apply --index --reverse --exclude=playwright.config.ts ../template-draft/patches/nextjs/e2e.patch

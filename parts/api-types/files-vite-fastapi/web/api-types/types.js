@@ -3,7 +3,7 @@
 //   import type { components } from '../api-types/api'
 //   const answer = await fetch('/api/health')
 //   const health: components['schemas']['Health'] = await answer.json()
-// The fields of an answer are known only if its path in the API names a type, as in api/health.py.
+// The fields of an answer are known only if its path in the API names a type, as in api/routers/health.py.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import openapi, { astToString } from 'openapi-typescript'
