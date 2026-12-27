@@ -641,9 +641,9 @@ def try_own_ignores() -> None:
             shown = git("status --short --untracked-files=all", repo).splitlines()
             note(f"{label}: the lines bring these files back", {f"?? {name}" for name in names} <= {*shown}, str(shown))
             words = " ".join(item for item in told if isinstance(item, str))
-            if "ignore on purpose" in words and "write only its name, without a folder, after that line" in words:  # as the page says
+            if "ignore on purpose" in words and "write its path relative to this `.gitignore`, starting with `/`, after that line" in words:  # as the page says
                 with (repo / ".gitignore").open("a", encoding="utf-8") as file:
-                    file.write("".join(f"{name}\n" for name in names))
+                    file.write("".join(f"/{name}\n" for name in names))
             for line in re.findall(r"run `(git add \.gitignore)`", words):
                 works(f"{label}: {line}", line, repo)
             shown = git("status --short --untracked-files=all", repo).splitlines()
