@@ -1,0 +1,37 @@
+diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
+new file mode 100644
+index 0000000..bb20269
+--- /dev/null
++++ b/.parts/agents-file.toml
+@@ -0,0 +1,6 @@
++part = "agents-file"
++ecosystem = "other"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "AGENTS.md",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..90c884b
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,19 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `FILL_ME_IN (the command that installs what the project needs)` |
++| Start | `FILL_ME_IN (the command that starts it)` |
++| Test | `FILL_ME_IN (the command that runs all tests)` |
++| Build | `FILL_ME_IN (the command that builds it)` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | `FILL_ME_IN (the folder for code)` |
++| Test | `FILL_ME_IN (the folder for tests)` |
++
++Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.

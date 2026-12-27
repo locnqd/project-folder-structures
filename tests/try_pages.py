@@ -375,6 +375,26 @@ def try_contributing() -> None:
     note(f"CONTRIBUTING.md: {add} takes the files of the list", code == 0 and set(run("git diff --cached --name-only", repo)[1].splitlines()) == listed, out)
 
 
+def try_work_tracker() -> None:
+    """Somebody follows the delivered work/README.md: an item as in its example, the list of all, and the move at the end."""
+    page = (ROOT / "parts/work-tracker/files/work/README.md").read_text(encoding="utf-8")
+    [example] = re.findall(r"```markdown\n(.*?)```", page, re.S)
+    look, move = commands(page)
+    item, archived = move.split(" ")[-2:]
+    repo = own_project(new_folder("work tracker") / "project")
+    for name, (path, _) in build.sources("work-tracker").items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_bytes(path.read_bytes())
+    commit(repo)
+    note("work/README.md: an empty list shows nothing", run(look, repo) == (1, ""))
+    (repo / item).write_text(example, encoding="utf-8")
+    code, out = run(look, repo)
+    note(f"work/README.md: {look} shows a new item and nothing else", code == 0 and out.startswith(f"{item}:") and "doing" in out and len(out.splitlines()) == 1, out)
+    commit(repo)
+    code, out = run(move, repo)
+    note(f"work/README.md: {move}", code == 0 and (repo / archived).is_file() and run(look, repo) == (1, ""), out)
+
+
 def try_ignored() -> None:
     """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
     for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
@@ -406,6 +426,7 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     [look, _], [add] = steps["look"], steps["add"]
     own = sorted(name for take in takes for name in build.own_files(PATCHES[take.key]))
     wanted = {*own, *[f".parts/{take.part}.toml" for take in takes]}
+    own = own or sorted(wanted)  # a part without files: its note is all that Git adds
     home = new_folder(f"part {label}")
     repo = own_project(home / "project")
     before = names(repo)
@@ -519,6 +540,21 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             continue
         many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
         name = "AGENTS.md" if "or `AGENTS.md`" in many else f"{folder}AGENTS.md"
+        section = re.search(r'the section "([^"]+)"', words)
+        if section:
+            page = repo / name
+            old = page.read_text(encoding="utf-8") if page.exists() else ""
+            left = re.sub(rf"(?ms)^## {section[1]}\n.*?(?=^## |\Z)", "", old)
+            note(f"{label}, removed: {name} had the section that the page names", left != old or not real)
+            if left == old:
+                continue
+            if left.strip():
+                page.write_text(left, encoding="utf-8")
+            else:
+                page.unlink()
+            code, out = run(f"git add {name}", repo)
+            note(f"{label}, removed: git add {name}, without the section", code == 0, out)
+            continue
         page, word = repo / name, re.search(r"rows? with `([^`]+)`|\"Test\" of `([^`]+)`", words)
         old = page.read_text(encoding="utf-8") if page.exists() else ""
         going = [line for line in old.splitlines() if line.startswith("| Test |" if last else "|") and (not word or (word[1] or word[2]) in line)]
@@ -639,7 +675,8 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
 def prepare(item: build.Edit, repo: Path) -> None:
     """The file of the reader that a page wants to change."""
     before = f"## {item.under}\n| New thing | Goes in |\n|---|---|\n" if item.under else f"before\n{item.replace}\nafter\n" if item.replace else ""
-    if before:
+    there = (repo / item.file).read_text(encoding="utf-8") if (repo / item.file).exists() else ""
+    if before and not (item.under and f"## {item.under}\n" in there):  # in a set, another part may have brought the table
         (repo / item.file).parent.mkdir(parents=True, exist_ok=True)
         (repo / item.file).write_text(before)
 
@@ -1209,7 +1246,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_work_tracker,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

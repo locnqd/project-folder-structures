@@ -1,0 +1,13 @@
+# For a project in a language that has no file here. The reader fills in the commands and folders.
+name = "Another language"
+only = ["agents-file"] # the parts that make sense without knowing the language
+
+[commands]
+install = "FILL_ME_IN (the command that installs what the project needs)"
+start = "FILL_ME_IN (the command that starts it)"
+test = "FILL_ME_IN (the command that runs all tests)"
+build = "FILL_ME_IN (the command that builds it)"
+
+[places]
+code = "`FILL_ME_IN (the folder for code)`"
+tests = "`FILL_ME_IN (the folder for tests)`"

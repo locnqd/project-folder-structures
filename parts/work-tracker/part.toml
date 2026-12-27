@@ -1,0 +1,12 @@
+id = "work-tracker"
+title = "Work in hand"
+what = "`work/` has one file for each piece of work: its goal, who has it and the next step. People and agents see what is going on without another service."
+place = "root"
+needs = "You do not keep this list somewhere else, such as in the issues on GitHub. Two lists soon differ."
+check = ""
+named = "work/items/"
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| A piece of work, or an idea for later | `work/items/`, see `work/README.md` |"

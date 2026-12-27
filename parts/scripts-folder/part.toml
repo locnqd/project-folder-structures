@@ -1,0 +1,12 @@
+id = "scripts-folder"
+title = "Folder for scripts"
+what = "`scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it."
+place = "root"
+needs = ""
+check = ""
+named = "scripts/"
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| A script that somebody starts by hand | `scripts/`, with a row in its README |"

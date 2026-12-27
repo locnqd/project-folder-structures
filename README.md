@@ -28,6 +28,7 @@ Add one of these to a project that you already have:
 <!-- parts: written by tools/build.py -->
 | Part | What you get | Files |
 |---|---|---|
+| [`agent-limits`](parts/agent-limits/README.md) | A short section in `AGENTS.md` that says what coding agents may not do without your yes. | a section in `AGENTS.md` |
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |
 | [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
 | [`changelog`](parts/changelog/README.md) | `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. | `CHANGELOG.md`<br>`docs/releasing.md` |
@@ -41,12 +42,15 @@ Add one of these to a project that you already have:
 | [`gitignore`](parts/gitignore/README.md) | Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |
 | [`issue-forms`](parts/issue-forms/README.md) | Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. | `.github/ISSUE_TEMPLATE/bug.yml`<br>`.github/ISSUE_TEMPLATE/config.yml`<br>`.github/ISSUE_TEMPLATE/idea.yml` |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` |
+| [`scripts-folder`](parts/scripts-folder/README.md) | `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it. | `scripts/README.md` |
 | [`security-policy`](parts/security-policy/README.md) | `SECURITY.md` tells people how to report a security hole in private and what happens next. | `SECURITY.md` |
+| [`work-tracker`](parts/work-tracker/README.md) | `work/` has one file for each piece of work: its goal, who has it and the next step. People and agents see what is going on without another service. | `work/README.md`<br>`work/archive/README.md`<br>`work/items/README.md` |
 <!-- end of parts -->
 
 Take several at once:
 
 <!-- sets: written by tools/build.py -->
+- [Prepare a project for several coding agents](sets/agents.md): `agents-file`, `agent-limits`, `work-tracker` and `decisions`
 - [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
 <!-- end of sets -->
 

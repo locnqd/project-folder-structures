@@ -1,0 +1,10 @@
+diff --git a/.parts/agent-limits.toml b/.parts/agent-limits.toml
+new file mode 100644
+index 0000000..39d5827
+--- /dev/null
++++ b/.parts/agent-limits.toml
+@@ -0,0 +1,4 @@
++part = "agent-limits"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++]
