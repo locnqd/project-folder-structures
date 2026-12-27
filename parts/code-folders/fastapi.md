@@ -45,7 +45,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/fastapi/code-folders.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/fastapi/code-folders.patch
 ```
 
 You see:
@@ -60,7 +60,7 @@ You see:
  create mode 100644 services/__init__.py
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -72,12 +72,12 @@ This prints nothing.
 
 ## 5. Change a line in `AGENTS.md`
 
-In `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+In `AGENTS.md`, put these rows in the place of the row "Code":
 
 ```text
-| API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
-| The work behind a route | `api/services/TOPIC.py` |
-| The fields of your data | `api/models/TOPIC.py` |
+| API route | `routers/TOPIC.py`, and `main.py` adds it |
+| The work behind a route | `services/TOPIC.py` |
+| The fields of your data | `models/TOPIC.py` |
 ```
 
 No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.
@@ -107,6 +107,7 @@ Commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=models/README.md --exclude=.parts/code-folders.toml ../template-draft/patches/fastapi/code-folders.patch
   ```
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
@@ -116,7 +117,7 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/fastapi/code-folders.patch
+git --git-dir=.git apply --index --reverse --exclude=models/__init__.py --exclude=routers/__init__.py --exclude=services/__init__.py ../template-draft/patches/fastapi/code-folders.patch
 ```
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
@@ -124,7 +125,7 @@ This prints nothing. If you left out a file, write the same `--exclude` words af
 In `AGENTS.md`, put this row in the place of the rows from step 5. If you changed it, run `git add AGENTS.md`.
 
 ```text
-| Code | `api/main.py` |
+| Code | `main.py` |
 ```
 
 Then:
@@ -133,7 +134,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Your own files in these folders stay. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `models/__init__.py`, `routers/__init__.py` and `services/__init__.py` stay: your code may need them. If not, take them out with `git rm models/__init__.py routers/__init__.py services/__init__.py`. Your own files in these folders stay. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
@@ -141,12 +142,13 @@ You see `D`, for deleted, before each file, and `M` before those that you change
 
 Is your project in a folder such as `api`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=api` after `--index`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=api` after `apply`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
+- **Rows for `AGENTS.md`:** write `api/` before each file or folder in them.
 
 For example, to leave out a file:
 
 ```shell
-git --git-dir=.git apply --index --directory=api --exclude=api/models/README.md --exclude=api/.parts/code-folders.toml ../template-draft/patches/fastapi/code-folders.patch
+git --git-dir=.git apply --directory=api --index --exclude=api/models/README.md --exclude=api/.parts/code-folders.toml ../template-draft/patches/fastapi/code-folders.patch
 ```
 
 `.parts/code-folders.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

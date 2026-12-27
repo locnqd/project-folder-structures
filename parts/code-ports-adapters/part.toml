@@ -5,6 +5,7 @@ place = "package"
 one_of = "code"
 suits = "an app whose database or outside services may be exchanged"
 check = ""
+stay = ["__init__.py"]
 gone = "Your own files in these folders stay."
 
 [needs]
@@ -17,8 +18,8 @@ fastapi = "Your code is in `main.py`, where the official starter put it, and you
 only = "fastapi"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Code | `api/main.py` |"
+replace = "| Code | `main.py` |"
 add = """
-| Rule of the app | `api/core/`, which never imports from `api/adapters/` |
-| What the rules need from outside | `api/ports/`, described only |
-| API route, or code for one database or service | `api/adapters/`, and `api/main.py` connects it |"""
+| Rule of the app | `core/`, which never imports from `adapters/` |
+| What the rules need from outside | `ports/`, described only |
+| API route, or code for one database or service | `adapters/`, and `main.py` connects it |"""

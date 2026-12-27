@@ -139,7 +139,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 You see:
@@ -163,7 +163,7 @@ You see:
 For `web`:
 
 ```shell
-git --git-dir=.git apply --index --check --summary --directory=web ../template-draft/patches/vite/first-test.patch
+git --git-dir=.git apply --check --summary --directory=web ../template-draft/patches/vite/first-test.patch
 ```
 
 You see:
@@ -183,7 +183,7 @@ You see:
 For `api`:
 
 ```shell
-git --git-dir=.git apply --index --check --summary --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+git --git-dir=.git apply --check --summary --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
 ```
 
 You see:
@@ -426,7 +426,7 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists in index`: you did this step before.
+- `already exists`: you did step 4 before.
 - `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.

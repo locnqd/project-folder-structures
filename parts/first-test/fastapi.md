@@ -39,7 +39,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/fastapi/first-test.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/fastapi/first-test.patch
 ```
 
 You see:
@@ -50,7 +50,7 @@ You see:
  create mode 100644 tests/test_main.py
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -87,6 +87,7 @@ Commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=conftest.py --exclude=.parts/first-test.toml ../template-draft/patches/fastapi/first-test.patch
   ```
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
@@ -100,7 +101,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/fastapi/fir
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Was this the last test that `uv run pytest` runs? In the top folder, take only the rows "Test" of `api/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `uv run pytest` runs? Take its rows "Test" out of `AGENTS.md`. With several projects in one repository, only those of `api/`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
@@ -116,13 +117,13 @@ You see `D`, for deleted, before each file, and `M` before those that you change
 
 Is your project in a folder such as `api`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=api` after `--index`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=api` after `apply`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
 - **Other commands**, such as `uv run pytest`: run them in `api`.
 
 For example, to leave out a file:
 
 ```shell
-git --git-dir=.git apply --index --directory=api --exclude=api/conftest.py --exclude=api/.parts/first-test.toml ../template-draft/patches/fastapi/first-test.patch
+git --git-dir=.git apply --directory=api --index --exclude=api/conftest.py --exclude=api/.parts/first-test.toml ../template-draft/patches/fastapi/first-test.patch
 ```
 
 `.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

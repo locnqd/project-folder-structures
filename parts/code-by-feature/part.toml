@@ -5,6 +5,7 @@ place = "package"
 one_of = "code"
 suits = "an app where most changes are about one thing that it does"
 check = ""
+stay = ["__init__.py"]
 gone = "Your own files in these folders stay."
 
 [needs]
@@ -22,19 +23,19 @@ fastapi = "Your code is in `main.py`, where the official starter put it, and you
 only = "vite"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Code | `web/src/` |"
+replace = "| Code | `src/` |"
 add = """
-| Page, component or other code of one feature | `web/src/features/FEATURE_NAME/` |
-| Code that a second feature needs too | `web/src/shared/`, not earlier |"""
+| Page, component or other code of one feature | `src/features/FEATURE_NAME/` |
+| Code that a second feature needs too | `src/shared/`, not earlier |"""
 
 [[shared]]
 only = "fastapi"
 file = "AGENTS.md"
 under = "Where new things go"
-replace = "| Code | `api/main.py` |"
+replace = "| Code | `main.py` |"
 add = """
-| API route, code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
-| Code that a second feature needs too | `api/shared/`, not earlier |"""
+| API route, code or test of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
+| Code that a second feature needs too | `shared/`, not earlier |"""
 
 [[shared]]
 only = "nextjs"
@@ -42,7 +43,7 @@ file = "AGENTS.md"
 under = "Where new things go"
 replace = "| Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own |"
 add = """
-| Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component from `features/` |
-| Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code from `features/` |
+| Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
+| Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
 | Component, code or test of one feature | `features/FEATURE_NAME/` |
 | Code that a second feature needs too | `shared/`, not earlier |"""

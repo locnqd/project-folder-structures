@@ -102,7 +102,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch
 ```
 
 You see:
@@ -170,8 +170,8 @@ Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in th
 Only with `code-by-feature` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":
 
 ```text
-| Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component from `features/` |
-| Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code from `features/` |
+| Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
+| Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
 | Component, code or test of one feature | `features/FEATURE_NAME/` |
 | Code that a second feature needs too | `shared/`, not earlier |
 ```
@@ -234,7 +234,7 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists in index`: you did this step before.
+- `already exists`: you did step 4 before.
 - `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.

@@ -39,7 +39,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/env-example.patch
+git --git-dir=.git apply --check --summary ../template-draft/patches/env-example.patch
 ```
 
 You see:
@@ -49,7 +49,7 @@ You see:
  create mode 100644 .parts/env-example.toml
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -112,6 +112,7 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/env-example.patch) and copy what you miss.
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
@@ -138,12 +139,12 @@ You see `D`, for deleted, before each other file. `.env.example` may hold your o
 
 Is your project in a folder such as `packages/ui`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before each file of your project, but not before the `.patch` file. The last command then prints `packages/ui/.env`.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file. The last command then prints `packages/ui/.env`.
 
 For example:
 
 ```shell
-git --git-dir=.git apply --index --directory=packages/ui ../template-draft/patches/env-example.patch
+git --git-dir=.git apply --directory=packages/ui --index ../template-draft/patches/env-example.patch
 ```
 
 `.parts/env-example.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
