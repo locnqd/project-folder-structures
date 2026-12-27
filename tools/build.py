@@ -66,6 +66,8 @@ def within(folder: str, line: str) -> str:
 
 def ci_lines(run: list[str], folder: str = "", only_with: str = "") -> list[str]:
     """Steps of a workflow."""
+    if only_with and not folder:  # hashFiles looks from the top of the repository, and the project may be in a folder below it
+        return [f"- run: if [ -f {only_with} ]; then {line}; fi" for line in run]
     before = f"if: hashFiles('{only_with}') != ''\n  " if only_with else ""
     return [f"- {before}run: {line}" + (f"\n  working-directory: {folder}" if folder else "") for line in run]
 
@@ -133,6 +135,7 @@ def values(eco: str) -> dict[str, str]:
         **known, "fit_example": FIT_EXAMPLE, "name": data["name"], "lock": "` and `".join(f"{folder}/{one['lock']}".lstrip("/") for folder, one in programs.items()),
         "test_tool_ready": " ".join(f"If {one['test_tool']['name']} is missing, {f'go into `{folder}`, ' if folder else ''}run `{one['test_tool']['add']}`, {CHANGED}" for folder, one in programs.items() if "add" in one["test_tool"]),
         **tables,
+        "ci_folder": f"Are your programs not in {listing([f'{folder}/' for folder in programs], 'and')}? Write your folders instead, in each `working-directory` and each `hashFiles`." if several else "Is your project in a folder, such as `backend/`? Below `runs-on: ubuntu-latest`, add the line `defaults: { run: { working-directory: backend } }`, as far to the right. For several such projects, copy the whole job `check`, each with a name and a folder of its own.",
         "ci_setup": "\n".join(dict.fromkeys("\n".join(one["ci"]["setup"]) for one in programs.values())),
         "ci_run": "\n".join([
             *[step for folder, one in programs.items() for step in ci_lines(one["ci"]["run"], folder)],
@@ -475,6 +478,7 @@ START = "git status --short --untracked-files=all"
 SAVED = f"- `{START}` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first{{}}, but never `.env`."
 CHOSEN = "git status --short --untracked-files=no"  # without the loose files of the reader
 IGNORED = "- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command."
+REFUSED = "**If you see `error`, nothing was removed:**"
 LINKED = "- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name."
 OUTSIDE = "- `'--index' outside a repository`: this is not the top folder of a Git repository."
 STOPS = "Stop if one does not show what the page says."
@@ -611,14 +615,14 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     kept = "".join(f" --exclude={name}" for name in [*changed, *used])
     stay = [name for name in changed if name not in out]
     stays = f" {listing(stay, 'and')} may hold your own words, so {'it stays' if len(stay) == 1 else 'they stay'}. If you do not need {'it' if len(stay) == 1 else 'them'}, delete {'it' if len(stay) == 1 else 'them'} and run `git add {' '.join(stay)}`." if stay else ""
-    stays += f" {listing(used, 'and')} stay. An empty one does no harm, and you may delete it." if used else ""
+    stays += f" {listing(used, 'and')} stay. An empty one does no harm." if used else ""
     also = ", and `M` before those that you changed" if undo else ""
     found.append(Section("remove", "Remove it again", [
         *([say(one, "needed")] if say(one, "needed") else []),
         Do(f"{APPLY} --reverse{kept} {near}", "In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]], or the `.patch` file that you kept.", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if parted else "", takes=tuple(takes)),
         *undo,
         Do(CHOSEN, "Check the result:" if any(isinstance(step, Do) for step in undo) else "Then:" if undo else "", after=f"You see `D`, for deleted, before each {'other ' if stay or used else ''}file{also}.{stays}{gone} Then commit."),
-        "**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.",
+        Do(f"git add {' '.join(name for name in [*own, f'.parts/{one.part}.toml'] if name not in [*changed, *used])}", f"{REFUSED} you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it{', without a file that you left out' if parted else ''}, and go on after the first command:"),
     ], step=False))
     if alone:
         path = inside(one.eco)
