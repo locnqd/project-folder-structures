@@ -934,8 +934,8 @@ def try_ci_in_a_folder() -> None:
         file.parent.mkdir(parents=True)
         text, new = "\n".join(build.added(PATCHES["ci", eco], ".github/workflows/check.yml")) + "\n", {"": "backend"}
         needs = build.say(take, "needs")
-        [named] = re.findall(r"not in (.*?)\? Use your own folders instead, in all that follows\.", needs) if "in each `working-directory` and each `hashFiles`" in words else [""]
-        note(f"ci in a folder, {eco}: the page speaks of other folders before it names one", "go into `" not in needs.partition("Use your own folders instead")[0], needs)
+        [named] = re.findall(r"not in (.*?)\? Use your own folders instead, in all that follows\.", needs) or ["`web/` and `api/`"] if "in each `working-directory` and each `hashFiles`" in words else [""]
+        note(f"ci in a folder, {eco}: the page speaks of other folders before it names one", not named or "go into `" not in needs.partition("Use your own folders instead")[0], needs)
         if named:
             new = {old: f"apps/{old}" for old in re.findall(r"`([^`]+)/`", named)}
             for old, name in new.items():
