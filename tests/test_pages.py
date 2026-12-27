@@ -92,7 +92,24 @@ class Pages(unittest.TestCase):
                         self.assertIn(f"\n+{item['replace']}\n", PATCHES["agents-file", whole].decode())
                         self.assertIn(item["replace"], build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1])
         text = (ROOT / "kinds/app-web-api.md").read_text(encoding="utf-8")
-        self.assertEqual(text.count("`agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 2)
+        for part, places in {"code-folders": ("web", "api"), "code-by-feature": ("web", "api"), "code-ports-adapters": ("api",)}.items():
+            for place in places:
+                self.assertEqual(text.count(f"Only with `{part}` in `{place}` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 1)
+
+    def test_ways_to_arrange_the_code_name_each_other(self):
+        """Nobody finds out only later that there was another way, or that one is enough. No kind ticks one."""
+        ways = [part for part in build.PARTS if build.PARTS[part].get("one_of") == "code"]
+        self.assertGreater(len(ways), 2)
+        for part in ways:
+            for eco in build.ecosystems_of(part):
+                text = (ROOT / build.page_name(part, eco)).read_text(encoding="utf-8")
+                self.assertIn("Take one of them, or none:", text)
+                for other in ways:
+                    self.assertEqual(f"is for {build.PARTS[other]['suits']}." in text, eco in build.ecosystems_of(other), f"{part}, {eco}: {other}")
+        for name, components in build.pages_of_all().items():
+            self.assertFalse({take.part for part in components for take in part.ticked} & set(ways), name)
+            text = (ROOT / f"kinds/{name}.md").read_text(encoding="utf-8")
+            self.assertEqual(text.count("Take one of them, or none:"), int(bool({take.part for take in build.offered(components)} & set(ways))), name)
 
     def test_code_folders_pages_speak_only_of_their_own_ecosystem(self):
         for eco, forbidden in {

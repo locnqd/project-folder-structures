@@ -1,0 +1,61 @@
+diff --git a/.parts/code-ports-adapters.toml b/.parts/code-ports-adapters.toml
+new file mode 100644
+index 0000000..1178788
+--- /dev/null
++++ b/.parts/code-ports-adapters.toml
+@@ -0,0 +1,11 @@
++part = "code-ports-adapters"
++ecosystem = "fastapi"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "adapters/README.md",
++    "adapters/__init__.py",
++    "core/README.md",
++    "core/__init__.py",
++    "ports/README.md",
++    "ports/__init__.py",
++]
+diff --git a/adapters/README.md b/adapters/README.md
+new file mode 100644
+index 0000000..66ecc16
+--- /dev/null
++++ b/adapters/README.md
+@@ -0,0 +1,6 @@
++# Adapters
++
++- **Here:** all code that knows one technology: the addresses of the API, the database, another service. `main.py` chooses which adapter the app uses.
++- **Not here:** rules of your app. They go in `core/`.
++- **Name:** the technology, such as `postgres_rates.py`.
++- **Import:** `from adapters import postgres_rates`, without a dot before `adapters`.
+diff --git a/adapters/__init__.py b/adapters/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/core/README.md b/core/README.md
+new file mode 100644
+index 0000000..2aa1503
+--- /dev/null
++++ b/core/README.md
+@@ -0,0 +1,5 @@
++# Core
++
++- **Here:** the rules of your app, such as how a price is calculated.
++- **Not here:** code that knows FastAPI, a database or another service. It goes in `adapters/`, and nothing here imports from there.
++- **Import:** `from core import prices`, without a dot before `core`.
+diff --git a/core/__init__.py b/core/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/ports/README.md b/ports/README.md
+new file mode 100644
+index 0000000..2566972
+--- /dev/null
++++ b/ports/README.md
+@@ -0,0 +1,6 @@
++# Ports
++
++- **Here:** what the core needs from outside, described only: a class of the kind `Protocol` that names functions, such as "find the rate for this amount".
++- **Not here:** the code that does it. It goes in `adapters/`.
++- **Name:** what is needed, not who does it: `rates.py`, not `postgres.py`.
++- **Import:** `from ports import rates`, without a dot before `ports`.
+diff --git a/ports/__init__.py b/ports/__init__.py
+new file mode 100644
+index 0000000..e69de29

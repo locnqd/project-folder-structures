@@ -16,11 +16,12 @@ folder = "web"
 ecosystem = "vite"
 start = "web"
 ticked = ["first-test"]
-listed = ["code-folders"]
+listed = ["code-folders", "code-by-feature"]
 
 [[components]]
 folder = "api"
 ecosystem = "fastapi"
 start = "api"
 ticked = ["first-test", "env-example"]
-listed = ["code-folders"]
+listed = ["code-folders", "code-by-feature", "code-ports-adapters"]
+after = ["tests-by-kind"]

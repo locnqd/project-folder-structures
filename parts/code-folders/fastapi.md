@@ -3,6 +3,12 @@
 
 Folders with a short `README.md` each, which says what belongs there. They hold no code.
 
+**These are different ways to arrange the same code. Take one of them, or none:**
+
+- [`code-by-feature`](../../parts/code-by-feature/README.md) is for an app where most changes are about one thing that it does.
+- `code-folders` is for a small app, or one that follows the examples of its framework.
+- [`code-ports-adapters`](../../parts/code-ports-adapters/README.md) is for an app whose database or outside services may be exchanged.
+
 It adds `models/README.md`, `models/__init__.py`, `routers/README.md`, `routers/__init__.py`, `services/README.md` and `services/__init__.py`. [Read the files first](../../patches/fastapi/code-folders.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.

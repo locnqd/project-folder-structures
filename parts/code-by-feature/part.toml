@@ -1,0 +1,48 @@
+id = "code-by-feature"
+title = "Folders for your code, by feature"
+what = "One place for each thing that your app does: its page, code and tests stay together. The folders have a short `README.md` each and hold no code."
+place = "package"
+one_of = "code"
+suits = "an app where most changes are about one thing that it does"
+check = ""
+gone = "Your own files in these folders stay."
+
+[needs]
+vite = "Your code is in `src/`, where the official starter put it. If you moved it, this part does not fit."
+nextjs = "Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit."
+fastapi = "Your code is in `main.py`, where the official starter put it, and you have no file `features.py` or `shared.py`: Python would load our folder instead."
+
+# Where this comes from:
+# - The Redux style guide recommends a folder for each feature, for most applications, and one place for what all share.
+# - Next.js, "Project structure": app/ may hold only the routes, with the code beside it.
+# - FastAPI names no such arrangement. "fastapi-best-practices", a widely read guide, has a folder for each topic.
+# - The name shared/ is the one of Feature-Sliced Design.
+# Each row takes the place of a row that the part "agents-file" has.
+[[shared]]
+only = "vite"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `web/src/` |"
+add = """
+| Page, component or other code of one feature | `web/src/features/FEATURE_NAME/` |
+| Code that a second feature needs too | `web/src/shared/`, not earlier |"""
+
+[[shared]]
+only = "fastapi"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `api/main.py` |"
+add = """
+| API route, code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
+| Code that a second feature needs too | `api/shared/`, not earlier |"""
+
+[[shared]]
+only = "nextjs"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own |"
+add = """
+| Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component from `features/` |
+| Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code from `features/` |
+| Component, code or test of one feature | `features/FEATURE_NAME/` |
+| Code that a second feature needs too | `shared/`, not earlier |"""

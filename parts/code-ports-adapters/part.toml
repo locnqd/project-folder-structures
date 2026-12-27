@@ -1,0 +1,24 @@
+id = "code-ports-adapters"
+title = "Folders for your code, by what is inside and outside"
+what = "The rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code."
+place = "package"
+one_of = "code"
+suits = "an app whose database or outside services may be exchanged"
+check = ""
+gone = "Your own files in these folders stay."
+
+[needs]
+fastapi = "Your code is in `main.py`, where the official starter put it, and you have no file `core.py`, `ports.py` or `adapters.py`: Python would load our folder instead."
+
+# Where this comes from: "Hexagonal Architecture", or "Ports and Adapters", by Alistair Cockburn. He names ports and adapters,
+# but no folders. AWS, "Structure a Python project in hexagonal architecture", has folders for ports and adapters too.
+# The row takes the place of a row that the part "agents-file" has.
+[[shared]]
+only = "fastapi"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `api/main.py` |"
+add = """
+| Rule of the app | `api/core/`, which never imports from `api/adapters/` |
+| What the rules need from outside | `api/ports/`, described only |
+| API route, or code for one database or service | `api/adapters/`, and `api/main.py` connects it |"""

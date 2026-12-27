@@ -1,0 +1,34 @@
+diff --git a/.parts/code-by-feature.toml b/.parts/code-by-feature.toml
+new file mode 100644
+index 0000000..4b4546e
+--- /dev/null
++++ b/.parts/code-by-feature.toml
+@@ -0,0 +1,7 @@
++part = "code-by-feature"
++ecosystem = "vite"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "src/features/README.md",
++    "src/shared/README.md",
++]
+diff --git a/src/features/README.md b/src/features/README.md
+new file mode 100644
+index 0000000..df3a1c5
+--- /dev/null
++++ b/src/features/README.md
+@@ -0,0 +1,5 @@
++# Features
++
++- **Here:** one folder for each thing that the app does, such as `billing/`, with its page, components, other code and tests. `src/App.tsx` says which page to show.
++- **Not here:** code that a second feature needs too. Move it to `src/shared/` then, not earlier.
++- **Name:** the feature, in small letters.
+diff --git a/src/shared/README.md b/src/shared/README.md
+new file mode 100644
+index 0000000..7b5c9a4
+--- /dev/null
++++ b/src/shared/README.md
+@@ -0,0 +1,4 @@
++# Shared code
++
++- **Here:** what two or more features use, such as a button or a function that formats a date.
++- **Not here:** code that only one feature uses. It stays in `src/features/FEATURE_NAME/`.

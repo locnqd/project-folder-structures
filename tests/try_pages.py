@@ -27,6 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from itertools import combinations
 from pathlib import Path
+from typing import Iterable
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -867,6 +868,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
     label, chosen = f"{label}, then {take}", {take}
     note(f"{label}: starts from saved work", may_start(folder))
     place, near, loose = folder, build.NEAR, status(folder, EACH)
+    inside = f"--index --directory={take.folder}" if take.folder else "--index"  # as the page says about several projects
     for section in build.part_sections([take], PATCHES):
         if not section.step:
             continue
@@ -890,7 +892,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
                     note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
             if not isinstance(item, build.Do) or skipped:
                 continue
-            follow(label, item, place, chosen, with_parts(item, chosen).replace(build.NEAR, near))
+            follow(label, item, place, chosen, with_parts(item, chosen).replace(build.NEAR, near).replace("--index", inside))
             place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
             if "FILL_ME_IN" in item.run:
                 fill_blanks(folder)
@@ -1009,9 +1011,18 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
                 note(f"{label}: AGENTS.md, in {where}: {line}", code == 0, out)
 
 
+def in_place_of(takes: Iterable[build.Take], *instead: build.Take) -> list[build.Take]:
+    """Of parts that do the same in different ways, a reader takes one for each folder: these, or else the first."""
+    found = {}
+    for take in [*instead, *takes]:
+        group = build.PARTS[take.part].get("one_of")
+        found.setdefault((take.folder, group) if group else take, take)
+    return list(found.values())
+
+
 def walks(name: str, components: list[build.Component]) -> list[tuple]:
     """The ways through a page: as printed, some choices that have steps of their own, and each other way that it offers."""
-    ticked, every = {take for part in components for take in part.ticked}, set(build.offered(components))
+    ticked, every = {take for part in components for take in part.ticked}, set(in_place_of(build.offered(components)))
     after = build.added_after(components)
 
     def having(*keys: str) -> set[build.Take]:
@@ -1053,7 +1064,10 @@ def choices(components: list[build.Component]) -> list[tuple[set[build.Take], di
     """
     takes = [*build.offered(components), *build.added_after(components)]
     need = [take for take in build.offered(components) if {"tests", "test_tool"} & set(build.PARTS[take.part])]
-    sets = {"none": set(), "all": set(takes), **{f"only {take}": {take} for take in takes}, **{f"all but {take}": set(takes) - {take} for take in takes}}
+    every = set(in_place_of(takes))
+    sets = {"none": set(), "all": every, **{f"only {take}": {take} for take in takes}, **{f"all but {take}": every - {take} for take in takes if take in every}}
+    others = [take for take in takes if take not in every]
+    sets |= {f"all with {part}": set(in_place_of(takes, *[take for take in others if take.part == part])) for part in dict.fromkeys(take.part for take in others)}
     sets |= {"only " + " and ".join(map(str, some)): set(some) for count in range(2, len(need) + 1) for some in combinations(need, count)}
     create = [item.when for item in build.kind_sections(components, PATCHES)[0].items if isinstance(item, build.Do)]
     groups: dict[tuple[bool, ...], list[tuple[str, set[build.Take]]]] = {}
@@ -1128,7 +1142,7 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
         trouble += [f"not taken, but there: {extra}"] if extra else []
         if key == "all" and any(take.part == "api-types" for take in chosen):
             contract(label, folder, steps)
-        if key == "all" and any(take.part == "code-folders" for take in chosen):
+        if key == "all" or key.startswith("all with "):
             use_folders(label, folder, steps)
         code, out = run(f"git read-tree --reset -u {placed}", folder)  # as it was when Git placed the files, so that Git can take them out again
         trouble += [out] if code else []
@@ -1191,27 +1205,68 @@ def contract(label: str, folder: Path, steps: list[tuple[str, Path]]) -> None:
     note(f"{label}: it passes when the types are written again", code == 0 and failed is None, f"{out} {failed}")
 
 
-# What a reader could write: one file in each folder of the part "code-folders", each used by the next.
 WORDS = "Written in the folder for other code"
+# What a reader could write: files in the folders of each way to arrange the code, each used by the next.
 IN_FOLDERS = {
-    "vite": {
-        "src/lib/words.ts": f"export const words = '{WORDS}'\n",
-        "src/components/WordCard.tsx": "import { words } from '../lib/words'\n\nexport default function WordCard() {\n  return <p>{words}</p>\n}\n",
-        "src/pages/Words.tsx": "import WordCard from '../components/WordCard'\n\nexport default function Words() {\n  return <WordCard />\n}\n",
-        "src/App.tsx": "import Words from './pages/Words'\n\nexport default function App() {\n  return <Words />\n}\n",
+    "code-folders": {
+        "vite": {
+            "src/lib/words.ts": f"export const words = '{WORDS}'\n",
+            "src/components/WordCard.tsx": "import { words } from '../lib/words'\n\nexport default function WordCard() {\n  return <p>{words}</p>\n}\n",
+            "src/pages/Words.tsx": "import WordCard from '../components/WordCard'\n\nexport default function Words() {\n  return <WordCard />\n}\n",
+            "src/App.tsx": "import Words from './pages/Words'\n\nexport default function App() {\n  return <Words />\n}\n",
+        },
+        "fastapi": {
+            "models/words.py": "from pydantic import BaseModel\n\n\nclass Words(BaseModel):\n    words: str\n",
+            "services/words.py": f'from models.words import Words\n\n\ndef find() -> Words:\n    return Words(words="{WORDS}")\n',
+            "routers/words.py": 'from fastapi import APIRouter\n\nfrom models.words import Words\nfrom services import words\n\nrouter = APIRouter()\n\n\n@router.get("/words")\ndef read() -> Words:\n    return words.find()\n',
+        },
+        "nextjs": {
+            "lib/words.ts": f'export const words = "{WORDS}";\n',
+            "components/word-card.tsx": 'import { words } from "@/lib/words";\n\nexport function WordCard() {\n  return <p>{words}</p>;\n}\n',
+            "app/words/page.tsx": 'import { WordCard } from "@/components/word-card";\n\nexport default function Page() {\n  return <WordCard />;\n}\n',
+            "app/api/words/route.ts": 'import { words } from "@/lib/words";\n\nexport function GET() {\n  return Response.json({ words });\n}\n',
+        },
     },
-    "fastapi": {
-        "models/words.py": "from pydantic import BaseModel\n\n\nclass Words(BaseModel):\n    words: str\n",
-        "services/words.py": f'from models.words import Words\n\n\ndef find() -> Words:\n    return Words(words="{WORDS}")\n',
-        "routers/words.py": 'from fastapi import APIRouter\n\nfrom models.words import Words\nfrom services import words\n\nrouter = APIRouter()\n\n\n@router.get("/words")\ndef read() -> Words:\n    return words.find()\n',
+    "code-by-feature": {
+        "vite": {
+            "src/shared/words.ts": f"export const words = '{WORDS}'\n",
+            "src/features/reading/WordCard.tsx": "import { words } from '../../shared/words'\n\nexport default function WordCard() {\n  return <p>{words}</p>\n}\n",
+            "src/features/reading/Page.tsx": "import WordCard from './WordCard'\n\nexport default function Page() {\n  return <WordCard />\n}\n",
+            "src/App.tsx": "import Page from './features/reading/Page'\n\nexport default function App() {\n  return <Page />\n}\n",
+        },
+        "fastapi": {
+            "shared/words.py": f'WORDS = "{WORDS}"\n',
+            "features/reading/__init__.py": "",
+            "features/reading/routes.py": 'from fastapi import APIRouter\n\nfrom shared.words import WORDS\n\nrouter = APIRouter()\n\n\n@router.get("/words")\ndef read() -> str:\n    return WORDS\n',
+        },
+        "nextjs": {
+            "shared/words.ts": f'export const words = "{WORDS}";\n',
+            "features/reading/word-card.tsx": 'import { words } from "@/shared/words";\n\nexport function WordCard() {\n  return <p>{words}</p>;\n}\n',
+            "app/words/page.tsx": 'import { WordCard } from "@/features/reading/word-card";\n\nexport default function Page() {\n  return <WordCard />;\n}\n',
+            "app/api/words/route.ts": 'import { words } from "@/shared/words";\n\nexport function GET() {\n  return Response.json({ words });\n}\n',
+        },
     },
-    "nextjs": {
-        "lib/words.ts": f'export const words = "{WORDS}";\n',
-        "components/word-card.tsx": 'import { words } from "@/lib/words";\n\nexport function WordCard() {\n  return <p>{words}</p>;\n}\n',
-        "app/words/page.tsx": 'import { WordCard } from "@/components/word-card";\n\nexport default function Page() {\n  return <WordCard />;\n}\n',
-        "app/api/words/route.ts": 'import { words } from "@/lib/words";\n\nexport function GET() {\n  return Response.json({ words });\n}\n',
+    "code-ports-adapters": {
+        "fastapi": {
+            "ports/words.py": "from typing import Protocol\n\n\nclass Words(Protocol):\n    def find(self) -> str: ...\n",
+            "core/reading.py": "from ports.words import Words\n\n\ndef read(words: Words) -> str:\n    return words.find()\n",
+            "adapters/fixed_words.py": f'class FixedWords:\n    def find(self) -> str:\n        return "{WORDS}"\n',
+            "adapters/api.py": 'from fastapi import APIRouter\n\nfrom adapters.fixed_words import FixedWords\nfrom core import reading\n\nrouter = APIRouter()\n\n\n@router.get("/words")\ndef read() -> str:\n    return reading.read(FixedWords())\n',
+        },
     },
 }
+# Tests that a reader could write there: two with the same name. They need the tool that the part "first-test" installs.
+TESTS_IN_FOLDERS = {
+    "code-by-feature": {
+        "vite": {f"src/features/{name}/Page.test.tsx": "import { expect, test } from 'vitest'\n\ntest('a feature can be tested', () => {\n  expect(1).toBe(1)\n})\n" for name in ("reading", "writing")},
+        "nextjs": {f"features/{name}/page.test.tsx": 'import { expect, test } from "vitest";\n\ntest("a feature can be tested", () => {\n  expect(1).toBe(1);\n});\n' for name in ("reading", "writing")},
+        "fastapi": {
+            "features/writing/__init__.py": "",
+            **{f"features/{name}/test_main.py": "from main import app\n\n\ndef test_the_feature_is_there():\n    assert app\n" for name in ("reading", "writing")},  # tests/test_main.py has this name too
+        },
+    },
+}
+ROUTES = {"code-folders": ("from routers import words", "words.router"), "code-by-feature": ("from features.reading import routes", "routes.router"), "code-ports-adapters": ("from adapters import api", "api.router")}
 
 
 def answer(url: str) -> tuple[int, str]:
@@ -1222,20 +1277,26 @@ def answer(url: str) -> tuple[int, str]:
         return error.code, ""
 
 
+def arranged(folder: Path) -> list[tuple[str, str, Path]]:
+    """The ways to arrange the code that this project took: the part, the language and the folder of the program."""
+    found = [(part, eco, folder / place) for part in IN_FOLDERS for eco, place in {"nextjs": "", "vite": "web", "fastapi": "api"}.items()]
+    notes = [(one, one[2] / ".parts" / f"{one[0]}.toml") for one in found]
+    return [one for one, path in notes if path.exists() and f'"{one[1]}"' in path.read_text(encoding="utf-8")]
+
+
 def use_folders(label: str, folder: Path, steps: list[tuple[str, Path]] = ()) -> None:
-    """Import one file from each folder of the part "code-folders", with the settings of the starter. No README.md gets an address."""
-    apps = {eco: folder / place for eco, place in {"nextjs": "", "vite": "web", "fastapi": "api"}.items() if (folder / place / ".parts" / "code-folders.toml").exists() and f'"{eco}"' in (folder / place / ".parts" / "code-folders.toml").read_text(encoding="utf-8")}
-    for eco, app in apps.items():
-        name, held = f"{label}, code-folders, {eco}", build.own_files(PATCHES["code-folders", eco])
-        for file, words in IN_FOLDERS[eco].items():
-            (app / file).parent.mkdir(exist_ok=True)
+    """Import one file from each folder of a way to arrange the code, with the settings of the starter. No README.md gets an address."""
+    for part, eco, app in arranged(folder):
+        name, held, files = f"{label}, {part}, {eco}", build.own_files(PATCHES[part, eco]), IN_FOLDERS[part][eco]
+        for file, words in {**files, **(TESTS_IN_FOLDERS.get(part, {}).get(eco, {}) if steps else {})}.items():
+            (app / file).parent.mkdir(parents=True, exist_ok=True)
             (app / file).write_text(words, encoding="utf-8")
-        note(f"{name}: a file in each folder", {Path(file).parent for file in held} <= {parent for file in IN_FOLDERS[eco] for parent in Path(file).parents})
+        note(f"{name}: a file in each folder", {Path(file).parent for file in held} <= {parent for file in files for parent in Path(file).parents})
         shown = run("git status --short --untracked-files=all --ignored", app)[1]
-        note(f"{name}: Git ignores none of these files", not [file for file in IN_FOLDERS[eco] if f"!! {file}" in shown], shown)
+        note(f"{name}: Git ignores none of these files", not [file for file in files if f"!! {file}" in shown], shown)
         if eco == "fastapi":
             main = app / "main.py"
-            main.write_text(main.read_text(encoding="utf-8").replace("app = FastAPI()", "from routers import words\n\napp = FastAPI()\napp.include_router(words.router)"), encoding="utf-8")
+            main.write_text(main.read_text(encoding="utf-8").replace("app = FastAPI()", "{}\n\napp = FastAPI()\napp.include_router({})".format(*ROUTES[part])), encoding="utf-8")
         else:
             for line in ("npm run lint", "npm run build"):
                 code, out = run(line, app)
@@ -1260,25 +1321,57 @@ def use_folders(label: str, folder: Path, steps: list[tuple[str, Path]] = ()) ->
             wait_until_free(base)
     if steps:
         failed = run_workflow(folder, [step for step in steps if "api-types" not in step[1].as_posix()])  # the API has a new address, so its types are old
-        note(f"{label}, code-folders: the checks pass with a file in each folder", failed is None, str(failed))
+        note(f"{label}: the checks pass with a file in each folder", failed is None, str(failed))
 
 
-def try_folders(name: str, components: list[build.Component]) -> None:
-    """The part "code-folders" alone: use its folders, then remove the part. The files of the reader stay and still work."""
-    takes = [take for take in build.offered(components) if take.part == "code-folders"]
-    project = walk(name, "code-folders alone", set(takes)) if takes else None
+def try_folders(name: str, components: list[build.Component], part: str) -> None:
+    """One way to arrange the code, alone: use its folders, then remove the part. The files of the reader stay and still work."""
+    takes = [take for take in build.offered(components) if take.part == part]
+    label = f"{name}, {part} alone"
+    project = walk(name, f"{part} alone", set(takes)) if takes else None
     if not project:
         return
-    label = f"{name}, code-folders alone"
     use_folders(label, project)
     commit(project)
     for take in takes:
         take_out(f"{label}, {take} used", project, take)
         commit(project)
         app, eco = project / take.folder, take.eco
-        note(f"{label}: the files of the reader stay", all((app / file).is_file() for file in IN_FOLDERS[eco]))
+        note(f"{label}: the files of the reader stay", all((app / file).is_file() for file in IN_FOLDERS[part][eco]))
         code, out = run('uv run python -c "import main"' if eco == "fastapi" else "npm run build", app)
         note(f"{label}: the app works without the part, {eco}", code == 0, out)
+
+
+def try_tests_by_kind(name: str, components: list[build.Component]) -> None:
+    """Tests with one name in both folders, and beside them. One folder alone can run. Then remove the part: the tests stay."""
+    for take in [take for take in build.added_after(components) if take.part == "tests-by-kind"]:
+        label = f"{name}, {take} used"
+        ticked = {other for part in components for other in part.ticked}
+        project = walk(name, f"with {take.part}", ticked)
+        if not project:
+            continue
+        from_its_page(label, project, take)
+        app, python = project / take.folder, take.eco in ("python", "fastapi")
+        words = "def test_one():\n    assert True\n" if python else 'import { expect, test } from "vitest";\n\ntest("one", () => {\n  expect(1).toBe(1);\n});\n'
+        file = "test_same.py" if python else "same.test.ts"
+        for place in ("tests", "tests/unit", "tests/integration"):
+            (app / place / file).write_text(words, encoding="utf-8")
+        said = (app / "tests/unit/README.md").read_text(encoding="utf-8")
+        [alone] = re.findall(r"Run only them with `([^`]+)`", said)
+        passed = r"(?m)^\s*Tests\s+1 passed|^1 passed"
+        code, out = run(alone, app)
+        note(f"{label}: {alone} runs one test", code == 0 and re.search(passed, out) is not None, out)
+        commit(project)
+        still_works(label, project)
+        take_out(label, project, take)
+        test = build.ECOSYSTEMS[take.eco]["commands"]["test"]
+        if python:
+            code, out = run(test, app)
+            note(f"{label}, removed: two tests with one name stop pytest, as the page says", code != 0 and "now stop pytest. Rename one." in build.say(take, "gone"), out)
+            for place in ("unit", "integration"):
+                (app / "tests" / place / file).rename(app / "tests" / place / f"test_{place}.py")
+        code, out = run(test, app)
+        note(f"{label}, removed: {test}", code == 0, out)
 
 
 def try_first_tests() -> None:
@@ -1329,7 +1422,7 @@ def main() -> int:
         if "choices" in WHAT:
             groups = [(try_choices, name, components, *group) for group in choices(components)]
             first += [] if "kinds" in WHAT else groups[:1]
-            tasks += [*(groups if "kinds" in WHAT else groups[1:]), (try_later, name, components), (try_folders, name, components)]
+            tasks += [*(groups if "kinds" in WHAT else groups[1:]), (try_later, name, components), *[(try_folders, name, components, part) for part in IN_FOLDERS], (try_tests_by_kind, name, components)]
     if "choices" in WHAT:
         tasks += [(try_first_tests,), (try_workspaces,)]
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.

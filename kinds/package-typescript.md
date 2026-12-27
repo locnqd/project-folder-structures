@@ -22,6 +22,10 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next. Files: `SECURITY.md`.
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. Files: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/idea.yml`.
 
+After step 7 you can add these, each from its own page:
+
+- [ ] [`tests-by-kind`](../parts/tests-by-kind/typescript.md): Folders for your tests
+
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.

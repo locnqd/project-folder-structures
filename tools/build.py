@@ -542,11 +542,19 @@ def blanks(patch: bytes) -> list[str]:
     return [name for name in own_files(patch) if b"FILL_ME_IN" in re.split(rb"(?m)^diff --git ", patch.split(f"diff --git a/{name} ".encode(), 1)[1])[0]]
 
 
+def one_of(part: str, others: Iterable[str], up: str) -> list[str]:
+    """Parts that do the same in different ways, such as ways to arrange the code: for whom each one is."""
+    same = [other for other in others if PARTS[other].get("one_of") == PARTS[part].get("one_of", part)]
+    lines = [f"- {f'`{other}`' if other == part and up == '../../' else f'[`{other}`]({up}parts/{other}/README.md)'} is for {PARTS[other]['suits']}." for other in same]
+    return ["**These are different ways to arrange the same code. Take one of them, or none:**", "", *lines, ""] if len(same) > 1 else []
+
+
 def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> bytes:
     one = len(takes) == 1
     up = "../../" if one else "../"
     top = [
         MADE.format("part.toml" if one else "the file in sets/ that ends in .toml"), f"# {title}", "", what, "",
+        *(one_of(takes[0].part, [part for part in PARTS if takes[0].eco in ecosystems_of(part)], up) if one else []),
         *([f"It adds {listing(own_files(patches[takes[0].key]), 'and')}. [Read the files first]({up}{patch_name(*takes[0].key)}): lines with `+` land in your project."] if one else
           ["It adds these parts:", "", *[f"- [`{take.part}`]({up}{page_name(*take.key)}): {listing(own_files(patches[take.key]), 'and')}" for take in takes]]), "",
         f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.", "",
@@ -557,9 +565,9 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
     return render(top, part_sections(takes, patches), [" ".join([*root, *note, FREE.format(up)]), ""])
 
 
-def choice_page(title: str, what: str, pages: dict[str, str], up: str) -> bytes:
+def choice_page(title: str, what: str, pages: dict[str, str], up: str, more: list[str] = []) -> bytes:
     """The way to the page for one ecosystem."""
-    lines = [MADE.format("the .toml file"), f"# {title}", "", what, "", "Choose what you use:", "", *[f"- [{ECOSYSTEMS[eco]['name']}]({page})" for eco, page in pages.items()], ""]
+    lines = [MADE.format("the .toml file"), f"# {title}", "", what, "", *more, "Choose what you use:", "", *[f"- [{ECOSYSTEMS[eco]['name']}]({page})" for eco, page in pages.items()], ""]
     return "\n".join([*lines, FREE.format(up), ""]).encode()
 
 
@@ -770,7 +778,8 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
             "**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
             "## Choose your parts", "", f"The parts with a tick are in the commands below. No part is required. If you take none, skip steps {skip[0]} to {skip[-1]}.", "",
             *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed], " "), "",
-            *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}): {PARTS[take.part]['title']}" for take in after], ""] if after else []),
+            *[line for part in {PARTS[take.part].get("one_of"): take.part for take in takes if "one_of" in PARTS[take.part]}.values() for line in one_of(part, dict.fromkeys(take.part for take in takes), "../")],
+            *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
         "## Before you start", "", GIT, *[f"- {line}" for line in before], "",
     ]
@@ -818,7 +827,7 @@ def targets() -> dict[str, bytes]:
         language = f" ({ECOSYSTEMS[eco]['name']})" if eco else ""
         made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", PARTS[part]["what"], [Take(part, eco)], patches)
         if len(ecosystems_of(part)) > 1:
-            made[f"parts/{part}/README.md"] = choice_page(f"Add `{part}` to your project", PARTS[part]["what"], {eco: f"{eco}.md" for eco in ecosystems_of(part)}, "../../")
+            made[f"parts/{part}/README.md"] = choice_page(f"Add `{part}` to your project", PARTS[part]["what"], {eco: f"{eco}.md" for eco in ecosystems_of(part)}, "../../", one_of(part, PARTS, "../../"))
     for kind in KINDS:
         for name, components in pages_of(kind).items():
             made[f"kinds/{name}.md"] = kind_page(name, components, patches)

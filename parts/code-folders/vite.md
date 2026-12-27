@@ -3,6 +3,11 @@
 
 Folders with a short `README.md` each, which says what belongs there. They hold no code.
 
+**These are different ways to arrange the same code. Take one of them, or none:**
+
+- [`code-by-feature`](../../parts/code-by-feature/README.md) is for an app where most changes are about one thing that it does.
+- `code-folders` is for a small app, or one that follows the examples of its framework.
+
 It adds `src/components/README.md`, `src/lib/README.md` and `src/pages/README.md`. [Read the files first](../../patches/vite/code-folders.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
