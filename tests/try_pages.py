@@ -520,7 +520,10 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     note(f"{label}: a changed file is not removed", (code == 0) == (own[0] in kept) and names(repo) == (kept if own[0] in kept else wanted) and (repo / own[0]).read_text() == "mine\n", out)
 
     commit(home / "project")  # with the reader's own words, and all that the page asked for
+    page = home / "project" / "AGENTS.md"
+    had = page.exists() and OWN_ROW in page.read_text(encoding="utf-8")
     take_out(f"{label}, all steps done", home / "project", take)
+    note(f"{label}, all steps done, removed: a row of the reader stays", not had or OWN_ROW in page.read_text(encoding="utf-8"))
 
     repo = own_project(home / "taken")
     (repo / own[0]).parent.mkdir(parents=True, exist_ok=True)
@@ -546,7 +549,7 @@ def own_page(label: str, sections: list[build.Section], takes: list[build.Take],
     (repo / "other.txt").write_text("FILL_ME_IN is a word of the reader here\n", encoding="utf-8")
     commit(repo)
     wrong = by_key(sections)["wrong"][0]
-    note(f"{label}: the page says what to leave out, and that its step is still right", "delete its name in steps [[look]] and [[add]]. " in wrong and "Step [[blanks]] is for your own `AGENTS.md` too." in wrong, wrong)
+    note(f"{label}: the page says what to leave out, and that its step is still right", "delete its name in steps [[look]] and [[add]]. Leave out its row for `AGENTS.md` too, if it has one. " in wrong and "Step [[blanks]] is for your own `AGENTS.md` too." in wrong, wrong)
     for section in sections[1:]:
         for item in section.items if section.step else []:
             if isinstance(item, build.Edit) and item.add:
@@ -564,14 +567,17 @@ def try_by_hand(label: str, sections: list[build.Section], take: build.Take) -> 
     """A part without files: the reader puts a section into a file, new or already there, and takes it out again."""
     steps = by_key(sections)
     [[change, add]] = [items for key, items in steps.items() if key.startswith("shared")]
-    for state in ("no file yet", "a file of the reader"):
+    for state in ("no file yet", "a file of the reader", "an own section"):
         repo = own_project(new_folder(f"part {label}, {state}") / "project")
         page = repo / change.file
         if state != "no file yet":
-            page.write_text("# Mine\n\nmy own words\n", encoding="utf-8")
+            page.write_text("# Mine\n\nmy own words\n" + ("\n## Limits\n- **Who may merge:** nobody on Fridays.\n" if state == "an own section" else ""), encoding="utf-8")
             commit(repo)
         before = page.read_text(encoding="utf-8") if page.exists() else ""
         note(f"{label}, {state}: starts from saved work, and the page names the file that it changes", f"`{change.file}`" in steps["before"][1] and may_start(repo))
+        if state == "an own section":
+            note(f"{label}, {state}: the page says to add only what is missing", "Put only the points that you miss into your own section." in change.after)
+            change = change._replace(add="\n".join([line for line in change.add.splitlines() if line.startswith("- ")][:2]))
         note(f"{label}, {state}: can be changed as the page says", edit(change, repo) and page.read_text(encoding="utf-8").startswith(before))
         follow(label, add, repo, {take})
         mark, lines = "M" if before else "A", run(steps["check"][0].run, repo)[1].splitlines()
@@ -624,12 +630,13 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         if last and [part for part in build.PARTS if build.PARTS[part].get("tests") and (repo / folder / ".parts" / f"{part}.toml").exists()]:
             continue
         name = at_top(take, "AGENTS.md")
-        section = re.search(r'the section "([^"]+)"', words)
-        if section:
+        if "the lines that you added" in words:
             page = repo / name
             old = page.read_text(encoding="utf-8") if page.exists() else ""
-            left = re.sub(rf"(?ms)^## {section[1]}\n.*?(?=^## |\Z)", "", old)
-            note(f"{label}, removed: {name} had the section that the page names", left != old or not real)
+            [ours] = [item["add"] for item in build.shared(take)]
+            points = [line for line in ours.splitlines() if line.startswith("- ")]  # all that a reader with an own section has added
+            left = old.replace(ours, "") if ours in old else "".join(line for line in old.splitlines(keepends=True) if line.strip("\r\n") not in points)
+            note(f"{label}, removed: {name} had the lines that the page names", left != old or not real)
             if left == old:
                 continue
             if left.strip():
@@ -639,9 +646,9 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             code, out = run(f"git add {name}", repo)
             note(f"{label}, removed: git add {name}, without the section", code == 0, out)
             continue
-        page, word = repo / name, re.search(r"rows? with `([^`]+)`|only those of `([^`]+)`", words)
+        page, word = repo / name, re.search(r"rows? .*?with `([^`]+)`|only those of `([^`]+)`", words)
         old = page.read_text(encoding="utf-8") if page.exists() else ""
-        going = [line for line in old.splitlines() if line.startswith("| Test |" if last else "|") and (not word or (word[1] or word[2]) in line)]
+        going = [line for line in old.splitlines() if line.startswith("| Test |" if last else "|") and (not word or (word[1] or word[2]) in line) and (last or f'"{line.split("|")[1].strip()}"' in words)]
         note(f"{label}, removed: {name} had the rows that the page names", bool(going) or not real)
         if going:
             page.write_text("".join(line for line in old.splitlines(keepends=True) if line.strip("\r\n") not in going), encoding="utf-8")
@@ -761,9 +768,12 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
         contract(label, copy, steps)
 
 
+OWN_ROW = "| Our release | `scripts/release.sh` |"  # it names the same folder as a row of ours
+
+
 def prepare(item: build.Edit, repo: Path) -> None:
     """The file of the reader that a page wants to change."""
-    before = f"## {item.under}\n| New thing | Goes in |\n|---|---|\n{item.replace}\n" if item.under else f"before\n{item.replace}\nafter\n" if item.replace else ""
+    before = f"## {item.under}\n| New thing | Goes in |\n|---|---|\n{OWN_ROW}\n{item.replace}\n" if item.under else f"before\n{item.replace}\nafter\n" if item.replace else ""
     there = (repo / item.file).read_text(encoding="utf-8") if (repo / item.file).exists() else ""
     if before and not (item.under and f"## {item.under}\n" in there):  # in a set, another part may have brought the table
         (repo / item.file).parent.mkdir(parents=True, exist_ok=True)

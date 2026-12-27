@@ -119,7 +119,7 @@ git --git-dir=.git apply --index --reverse --exclude=scripts/README.md ../templa
 
 This prints nothing.
 
-Take the row with `scripts/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "A script that somebody starts by hand" with `scripts/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

@@ -188,7 +188,7 @@ Choose what that changed:
 git add web/package.json web/package-lock.json
 ```
 
-Take the rows with `playwright` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the rows "Install the browser for the test" and "Test in a browser" with `playwright` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Check the result:
 

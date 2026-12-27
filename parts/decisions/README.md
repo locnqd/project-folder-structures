@@ -109,7 +109,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.p
 
 This prints nothing.
 
-Take the row with `docs/decisions/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "A choice that somebody will question later" with `docs/decisions/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

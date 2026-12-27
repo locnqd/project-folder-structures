@@ -2,7 +2,7 @@
 
 One file for each piece of work. Work in hand and ideas are in `items/`, finished work is in `archive/`.
 
-**Who has an item?** The person who gives out the work, or the one agent that they put in charge, writes the name under "Who" before the work begins. An agent whose name does not stand there does not start.
+**Who has an item?** The person who gives out the work, or the one agent that they put in charge, writes the name under "Who" before the work begins. An agent whose name does not stand there does not start. Choose a name that no other running session has, for example with the branch.
 
 ## Start an item
 Make a file in `items/` and name it after the work, such as `reset-password.md`:
@@ -12,7 +12,7 @@ Make a file in `items/` and name it after the work, such as `reset-password.md`:
 - **Goal:** somebody who forgot the password gets back in without our help.
 - **Done when:** the link in the e-mail works once, and a test shows it.
 - **Status:** doing
-- **Who:** the agent on the branch `reset-password`
+- **Who:** claude, branch `reset-password`
 - **Next step:** write the text of the e-mail.
 ```
 

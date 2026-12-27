@@ -160,7 +160,7 @@ Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end
 Only with `work-tracker` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md` |
+| A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md`. No name under "Who", no start |
 ```
 
 Only with `scripts-folder` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":

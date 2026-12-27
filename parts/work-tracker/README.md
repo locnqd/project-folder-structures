@@ -73,7 +73,7 @@ This prints nothing.
 In `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md` |
+| A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md`. No name under "Who", no start |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
@@ -118,7 +118,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/work-tracke
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the row with `work/items/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "A piece of work, or an idea for later" with `work/items/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

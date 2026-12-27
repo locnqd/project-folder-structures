@@ -412,10 +412,11 @@ def undo_of(take: Take) -> list[str | Do]:
     if [line for line in rows if not word or word not in line]:
         raise Wrong(f"parts/{take.part}/part.toml: `named` is the word that stands in each of its rows")
     changed = "If you changed it, run `git add AGENTS.md`."
-    named = f"Take the row{'s' if len(rows) > 1 else ''} with `{word}` out of `AGENTS.md`. {changed}"
+    cells = " and ".join(dict.fromkeys('"' + line.split("|")[1].strip() + '"' for line in rows))
+    named = f"Take the row{'s' if len(rows) > 1 else ''} {cells} with `{word}` out of `AGENTS.md`. {changed}"
     which = f" With several projects in one repository, only those of `{inside(take.eco)}/`." if take.eco and "in" in ECOSYSTEMS[take.eco] else ""
     tests = f"Was this the last test that `{say(take, 'check')}` runs? Take its rows \"Test\" out of `AGENTS.md`.{which} {changed}"
-    sections = [f"Take the section \"{item['add'].splitlines()[0][3:]}\" out of `{item['file']}`, or delete the file if nothing else is in it. If you changed it, run `git add {item['file']}`." for item in shared(take) if item["add"].startswith("## ")]
+    sections = [f"Take the lines that you added in step [[shared{number}]] out of `{item['file']}`, or delete the file if nothing else is in it. If you changed it, run `git add {item['file']}`." for number, item in enumerate(shared(take)) if item["add"].startswith("## ")]
     lines = {item["file"]: f"[[shared{number}]]" for number, item in enumerate(shared(take)) if item["replace"] and not item["under"]}
     back = [f"In `{item['file']}`, put this row in the place of the rows from step [[shared{number}]]. If you changed it, run `git add {item['file']}`.\n\n```text\n{item['replace']}\n```" for number, item in enumerate(shared(take)) if item["replace"] and item["under"]]
     return [
@@ -547,7 +548,8 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
                 Do(f"{APPLY} --exclude={own[0]} --exclude=.parts/{one.part}.toml {near}", takes=tuple(takes), indent=True),
             ]
     else:
-        trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if set(changed) - set(touched) else ''}. Then open its page from the list above." + "".join(f" Step [[blanks]] is for your own `{name}` too." for name in changed if name in touched)]
+        rows = "".join(f" Leave out its row for `{name}` too, if it has one." for name in dict.fromkeys(item["file"] for item in changes if item["under"]))
+        trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if set(changed) - set(touched) else ''}.{rows} Then open its page from the list above." + "".join(f" Step [[blanks]] is for your own `{name}` too." for name in changed if name in touched)]
     trouble += [LINKED, OUTSIDE, *([" ".join([IGNORED, *filter(None, [one and say(one, "ignored")])])] if changes or one and len(own) > 1 and changed else []), "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and repeat."]
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
