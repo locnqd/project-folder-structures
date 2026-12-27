@@ -11,7 +11,7 @@ index 0000000..91b2c49
 +]
 diff --git a/docs/README.md b/docs/README.md
 new file mode 100644
-index 0000000..4572ff6
+index 0000000..f83c0da
 --- /dev/null
 +++ b/docs/README.md
 @@ -0,0 +1,15 @@
@@ -27,6 +27,6 @@ index 0000000..4572ff6
 +| Asks why something was decided | `decisions/` |
 +| Keeps the app running | `operations/` |
 +
-+A folder is missing? Create it with its first page. If a folder has a `README.md`, it says how to name the pages.
++A folder is missing? Create it with its first page. If a folder has a `README.md` or `run.md`, read it first.
 +
 +Write each fact on one page, and link to it from the others.

@@ -486,7 +486,8 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         if item["replace"]:
             edit = Edit(item["file"], f"In `{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], after="Does your line hold more? Keep that, and add only what is new here.")
         elif item["under"]:
-            edit = Edit(item["file"], f"In `{item['file']}`, add {'these rows' if chr(10) in item['add'] else 'this row'} at the end of the table under \"{item['under']}\":", item["add"], item["under"], after=f"{item['note'] + ' ' if 'note' in item else ''}No such table? Say the same in your own words. No `{item['file']}`? Skip this step.")
+            rows = "the rows for the parts that you took" if not one and chr(10) in item["add"] else ("these rows" if chr(10) in item["add"] else "this row")
+            edit = Edit(item["file"], f"In `{item['file']}`, add {rows} at the end of the table under \"{item['under']}\":", item["add"], item["under"], after=f"{item['note'] + ' ' if 'note' in item else ''}No such table? Say the same in your own words. No `{item['file']}`? Skip this step.")
         else:
             edit = Edit(item["file"], f"Add this at the end of `{item['file']}`, or create the file:", item["add"])
         found.append(Section(f"shared{number}", f"{'Change a line in' if item['replace'] else 'Add to'} `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then run:")]))

@@ -146,6 +146,12 @@ Only with `env-example`: add this at the end of `.gitignore`:
 !.env.example
 ```
 
+Only with `operations` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| How to run the app, failures and outages | `docs/operations/`, see `run.md` |
+```
+
 ## 6. Check the result
 
 Only with `first-test`: run the tests:

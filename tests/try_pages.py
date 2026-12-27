@@ -434,18 +434,30 @@ def try_text() -> None:
 
 
 def try_docs() -> None:
-    """The frame for documentation in every combination of its parts: no link leads nowhere, and each folder that a page names as there is there."""
+    """The frame for documentation in every combination of its parts with AGENTS.md: rows right, each named path exists, and no dead link."""
     repo = own_project(new_folder("docs") / "project")
-    takes = [*build.set_pages("docs")["docs"], build.Take("text-check", None)]
+    docs = build.set_pages("docs")["docs"]
+    agents, check = build.Take("agents-file", "python"), build.Take("text-check", None)
+    rows = {take: [line for item in build.shared(take) if item["file"] == "AGENTS.md" for line in item["add"].splitlines()] for take in docs}
     run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
-    for size in range(1, len(takes)):
-        for some in combinations(takes[:-1], size):
-            code, out = run(f"{build.APPLY} {' '.join(take.near for take in [*some, takes[-1]])}", repo)
+    for size in range(1, len(docs) + 1):
+        for some in combinations(docs, size):
+            code, out = run(f"{build.APPLY} {' '.join(take.near for take in [agents, *some, check])}", repo)
             wrong = [out] if code else []
+            added = [line for take in some for line in rows[take]]
+            if not edit(build.Edit("AGENTS.md", "", "\n".join(added), "Where new things go"), repo):
+                wrong.append("could not add rows to AGENTS.md")
+            text = (repo / "AGENTS.md").read_text(encoding="utf-8")
+            lines = text.splitlines()
+            missing_rows = [line for line in added if lines.count(line) != 1]
+            extra_rows = [line for take in docs if take not in some for line in rows[take] if line in lines]
+            missing_paths = [path for path in re.findall(r"`(docs/[^`]+)`", text) if not (repo / path).exists()]
+            if missing_rows or extra_rows or missing_paths:
+                wrong.append(f"rows/paths: missing={missing_rows} extra={extra_rows} paths={missing_paths}")
             fill_blanks(repo)
-            code, out = run(build.say(takes[-1], "check"), repo)
+            code, out = run(build.say(check, "check"), repo)
             wrong += [out] if code or "Nothing is wrong" not in out else []
-            note(f"docs, only {' and '.join(take.part for take in some)}: no dead link", not wrong, str(wrong))
+            note(f"docs, only {' and '.join(take.part for take in some)}: AGENTS.md right, no dead link", not wrong, str(wrong))
             run("git reset -q --hard", repo)
 
 
@@ -951,6 +963,10 @@ def from_its_page(label: str, folder: Path, *takes: build.Take) -> None:
         for item in section.items:
             if isinstance(item, build.Edit) and (item.add or item.drop):
                 skipped = bool(item.under) and not (folder / item.file).exists()  # as the page says
+                if not skipped and item.under and len(takes) > 1:
+                    keep = {line for take in takes if take in chosen for one in build.shared(take) if (one["file"], one["under"]) == (item.file, item.under) for line in one["add"].splitlines()}
+                    item = item._replace(add="\n".join(line for line in item.add.splitlines() if line in keep))
+                    skipped = not item.add
                 if not skipped:
                     note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
             if not isinstance(item, build.Do) or skipped:
