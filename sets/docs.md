@@ -42,10 +42,18 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/docs-product.patch ../template-draft/patches/decisions.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-map.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/docs-product.patch ../template-draft/patches/decisions.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-map.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/docs-product.patch ../template-draft/patches/decisions.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-map.patch
 ```
 
 You see:
@@ -65,9 +73,9 @@ You see:
  create mode 100644 docs/README.md
 ```
 
-No part is required. To leave one out, delete its name here and in step 4, and skip what is for it below.
+No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below.
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -127,6 +135,7 @@ Commit only these files.
 ## If something goes wrong
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 6. Then open its page from the list above.
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.

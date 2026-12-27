@@ -1,0 +1,49 @@
+id = "code-folders"
+title = "Folders for your code"
+what = "Folders with a short `README.md` each, which says what belongs there. They hold no code."
+place = "package"
+check = ""
+stay = ["__init__.py"]
+gone = "Your own files in these folders stay."
+
+[needs]
+vite = "Your code is in `src/`, where the official starter put it. If you moved it, this part does not fit. A line `lib/` in your `.gitignore` would hide your own files in `src/lib/`: take it out first."
+nextjs = "Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit. A line `lib/` in your `.gitignore` would hide your own files in `lib/`: take it out first."
+fastapi = "Your code is in `main.py`, where the official starter put it, and you have no file `models.py`, `routers.py` or `services.py`: Python would load our folder instead."
+
+# Where the names come from:
+# - FastAPI: "Bigger Applications" in its tutorial has routers/ and an empty __init__.py in each folder. It has no name for
+#   the rest: services/ and models/ are usual in public projects.
+# - Next.js: "Project structure" keeps components/ and lib/ beside app/, and "Route Handlers" has app/api/.
+# - Vite and React name no folders: pages/, components/ and lib/ are usual in public projects.
+# Each row takes the place of a row that the part "agents-file" has. The pages of a whole project put web/ or api/ before each path.
+[[shared]]
+only = "vite"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `src/` |"
+add = """
+| Page | `src/pages/PAGE_NAME.tsx` |
+| Component, a piece of a page | `src/components/COMPONENT_NAME.tsx` |
+| Other code of the web page | `src/lib/` |"""
+
+[[shared]]
+only = "fastapi"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `main.py` |"
+add = """
+| API route | `routers/TOPIC.py`, and `main.py` adds it |
+| The work behind a route | `services/TOPIC.py` |
+| The fields of your data | `models/TOPIC.py` |"""
+
+[[shared]]
+only = "nextjs"
+file = "AGENTS.md"
+under = "Where new things go"
+replace = "| Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own |"
+add = """
+| Page | `app/FOLDER_NAME/page.tsx` |
+| API route | `app/api/FOLDER_NAME/route.ts` |
+| Component, a piece of a page | `components/` |
+| Other code | `lib/` |"""

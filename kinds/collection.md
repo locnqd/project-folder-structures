@@ -69,10 +69,18 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 **You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/skills-folder.patch ../template-draft/patches/text-check.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/skills-folder.patch ../template-draft/patches/text-check.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/skills-folder.patch ../template-draft/patches/text-check.patch
 ```
 
 You see:
@@ -89,7 +97,7 @@ You see:
  create mode 100644 tests/check-text.sh
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
 
   ```text
   ../template-draft/patches/docs-user.patch
@@ -99,7 +107,7 @@ You see:
   ../template-draft/patches/issue-forms.patch
   ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -183,7 +191,7 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists in index`: you did this step before.
+- `already exists`: you did step 4 before.
 - `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - To start over, begin at step 1 with another name.

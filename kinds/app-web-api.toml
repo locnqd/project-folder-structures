@@ -16,9 +16,11 @@ folder = "web"
 ecosystem = "vite"
 start = "web"
 ticked = ["first-test"]
+listed = ["code-folders"]
 
 [[components]]
 folder = "api"
 ecosystem = "fastapi"
 start = "api"
 ticked = ["first-test", "env-example"]
+listed = ["code-folders"]
