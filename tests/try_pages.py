@@ -735,9 +735,10 @@ def drop_links(repo: Path, take: build.Take, pages: set[str]) -> None:
     """Take out the links that lead nowhere from the pages that stay, if the page of the part says so."""
     if not any(build.DEAD in (item if isinstance(item, str) else item.after) for item in by_key(build.part_sections([take], PATCHES))["remove"]):
         return
-    for page in pages & set(run("git ls-files", repo)[1].splitlines()):
+    saved = set(run("git ls-files", repo)[1].splitlines())
+    for page in pages & saved:
         path = repo / page
-        path.write_text(re.sub(r"\[([^\]]*)\]\(([^)#\s:]+)(#[^)]*)?\)", lambda link: link[0] if (path.parent / link[2]).exists() else link[1], path.read_text(encoding="utf-8")), encoding="utf-8")
+        path.write_text(re.sub(r"\[([^\]]*)\]\(([^)#\s:]+)(#[^)]*)?\)", lambda link: link[0] if os.path.normpath(Path(page).parent / link[2]).replace(os.sep, "/") in saved else link[1], path.read_text(encoding="utf-8")), encoding="utf-8")
         run(f"git add {page}", repo)
 
 
