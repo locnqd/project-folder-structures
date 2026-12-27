@@ -117,7 +117,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
+You see `D`, for deleted, before each file, and `M` before those that you changed. Items of your own stay in `work/`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 

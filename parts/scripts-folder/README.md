@@ -73,7 +73,17 @@ Then run:
 git add AGENTS.md
 ```
 
-## 6. Check the result
+## 6. Make it fit your project
+
+In `scripts/README.md`, add a row for each script that you have already. If you have none, the table stays empty for now.
+
+Then choose your changes for the next commit:
+
+```shell
+git add scripts/README.md
+```
+
+## 7. Check the result
 
 ```shell
 git status --short --untracked-files=no
@@ -95,7 +105,7 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/scripts-folder.patch
+git --git-dir=.git apply --index --reverse --exclude=scripts/README.md ../template-draft/patches/scripts-folder.patch
 ```
 
 This prints nothing.
@@ -108,7 +118,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `scripts/README.md` may hold your own words, so it stays. To take it out too, run `git rm scripts/README.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 

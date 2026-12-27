@@ -4,6 +4,7 @@ what = "`work/` has one file for each piece of work: its goal, who has it and th
 place = "root"
 needs = "You do not keep this list somewhere else, such as in the issues on GitHub. Two lists soon differ."
 check = ""
+gone = "Items of your own stay in `work/`."
 named = "work/items/"
 
 [[shared]]
