@@ -1731,7 +1731,7 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
         ours = is_ours(page)
         note(f"{label}: our AGENTS.md only if it was chosen", ours == (take in chosen))
         for name, place, line in table_of(page):
-            where = (Path(take.folder) / place).as_posix()
+            where, line = (Path(take.folder) / place).as_posix(), line.replace("MEMBER_FOLDER", "packages/my-lib")
             if name == "Start":
                 note(f"{label}: AGENTS.md names the command that was started, in {where}: {line}", build.within("" if where == "." else where, line) in served, str(served))
             elif "_NAME" not in line:
