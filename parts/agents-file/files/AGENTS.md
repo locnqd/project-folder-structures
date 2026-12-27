@@ -3,7 +3,7 @@
 FILL_ME_IN (one sentence that says what this project does and for whom)
 
 ## Commands
-<<command_table>>
+<<command_table>><<members>>
 
 ## Where new things go
 | New thing | Goes in |

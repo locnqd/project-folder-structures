@@ -1,0 +1,25 @@
+title = "Start a new monorepo"
+what = "You get one Git repository for several Python packages or programs that share code. Each has its own folder, and uv, the tool that installs Python and packages, keeps them together. uv calls this a workspace, and each package or program in it a member."
+choose = "**Several** packages or programs that share code"
+link = "Python with uv"
+ecosystem = "uv-workspace"
+start = "workspace"
+ticked = ["agents-file", "workspace-folders", "ci", "gitignore"]
+listed = ["docs-user", "docs-dev", "docs-product", "decisions"]
+after = ["contributing", "security-policy", "issue-forms", "agent-limits"]
+later_title = "Add a second member later"
+later = """
+Nothing moves. Run these commands in the top folder. This example is a program called `my-app`, which uses `my-lib`:
+
+- Make it: `uv init --package --author-from none apps/my-app`. For a package that others use, write `--lib` instead of `--package`, and `packages/` instead of `apps/`.
+- Let it use the first member: `uv add --package my-app my-lib`.
+- Start it: `uv run --package my-app my-app`.
+- Give it a test: open [`first-test`](../parts/first-test/python.md). "Several projects in one repository" on that page says how its commands change. Write `apps/my-app` where it says `packages/ui`.
+- Add its row to the table "Members" in `AGENTS.md`. CI tests and builds it without a change."""
+
+[[components]]
+folder = "packages/my-lib"
+ecosystem = "python"
+start = "member"
+ticked = ["first-test"]
+listed = ["example"]

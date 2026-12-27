@@ -1227,7 +1227,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         return None
     no_secrets(label, folder, places)
     if "later" in other:
-        third_part(label, folder, other["later"])
+        (second_member if name == "monorepo" else third_part)(label, folder, other["later"])
     for take in other.get("after", []):
         from_its_page(label, folder, take)
     more = [take for take in other.get("more", []) if not (folder / ".parts" / f"{take.part}.toml").exists()]
@@ -1420,6 +1420,30 @@ def third_part(label: str, folder: Path, lines: list[str]) -> None:
     note(f"{label}: all files are where they were", set(before) <= set(run("git ls-files", folder)[1].splitlines()))
 
 
+def second_member(label: str, folder: Path, lines: list[str]) -> None:
+    """The page says how a program joins the workspace and uses the first member. The commands for all then reach it too."""
+    note(f"{label}: the page says how to add a second member", all(f"`{line}`" in build.KINDS["monorepo"]["later"] for line in lines))
+    for line in lines:
+        code, out = run(line, folder)
+        note(f"{label}: a second member: {line}", code == 0, out)
+    take = build.Take("first-test", "python", "apps/my-app")
+    add_tool(f"{label}, a second member", take, "python", folder / take.folder, folder)
+    code, out = run(f"{build.APPLY} --directory={take.folder} {take.near}", folder)
+    note(f"{label}: a second member gets a first test", code == 0, out)
+    commit(folder)
+    no_secrets(f"{label}, a second member", folder, [take.folder])
+    copy = new_folder(f"copy {label}, a second member")
+    run(f'git clone -q "{folder.as_posix()}" .', copy)
+    for line in build.ECOSYSTEMS["uv-workspace"]["ci"]["run"]:
+        code, out = run(line, copy, "bash")  # as on GitHub
+        both = "pytest" not in line or all(f"{member}/tests/test_package.py" in out.replace("\\", "/") for member in ("packages/my-lib", take.folder))
+        note(f"{label}: a second member, in a fresh copy: {line}", code == 0 and both, out)
+    commands = build.ECOSYSTEMS["uv-workspace"]["commands"]
+    for line in (commands["test_one"].replace("MEMBER_NAME", "my-lib"), commands["run_one"].replace("MEMBER_NAME", "my-app").replace("COMMAND_NAME", "my-app")):
+        code, out = run(line, copy)
+        note(f"{label}: AGENTS.md, for one member: {line}", code == 0, out)
+
+
 def before_commit(label: str, folder: Path, components: list[build.Component], chosen: set[build.Take], served: set[str]) -> None:
     """Every command that AGENTS.md names has to work with the parts that were taken."""
     for take in [take for take in build.offered(components) if build.PARTS[take.part].get("commands")]:
@@ -1435,6 +1459,12 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
                 note(f"{label}: AGENTS.md, in {where}: {line}", code == 0, out)
 
 
+LATER = {  # what a page says about adding something later
+    "app-web-api": ["uv init --no-workspace --author-from none worker", "uv --directory worker sync"],
+    "monorepo": ["uv init --package --author-from none apps/my-app", "uv add --package my-app my-lib", "uv run --package my-app my-app"],
+}
+
+
 def walks(name: str, components: list[build.Component]) -> list[tuple]:
     """The ways through a page: as printed, some choices that have steps of their own, and each other way that it offers."""
     ticked, every = {take for part in components for take in part.ticked}, set(build.in_place_of(build.offered(components)))
@@ -1444,7 +1474,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
         return {take for take in every if any(build.PARTS[take.part].get(key) for key in keys)}
 
     found = {
-        "as printed": (ticked, {"later": ["uv init --no-workspace --author-from none worker", "uv --directory worker sync"]} if name == "app-web-api" else {}),
+        "as printed": (ticked, {"later": LATER[name]} if name in LATER else {}),
         "all parts": (every, {"after": after} if after else {}),
         "no part at all": (set(), {}),
         "no tests": (ticked - having("tests", "test_tool"), {}),
@@ -1453,7 +1483,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     }
     if len([part for part in components if part.start]) > 1:
         found["all but .gitignore"] = (every - having("ignores"), {})
-    if name.startswith("package-") or name == "app-web-api":
+    if name.startswith("package-") or name in LATER:
         found["with documentation"] = (ticked, {"more": [*build.set_pages("docs")["docs"], build.Take("text-check", None)]})
     programs = [part for part in components if part.start]
     if not programs:  # no part of it has tests, so these would be the same ways again

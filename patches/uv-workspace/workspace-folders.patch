@@ -1,0 +1,68 @@
+diff --git a/.parts/workspace-folders.toml b/.parts/workspace-folders.toml
+new file mode 100644
+index 0000000..f832b9d
+--- /dev/null
++++ b/.parts/workspace-folders.toml
+@@ -0,0 +1,7 @@
++part = "workspace-folders"
++ecosystem = "uv-workspace"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "apps/README.md",
++    "packages/README.md",
++]
+diff --git a/apps/README.md b/apps/README.md
+new file mode 100644
+index 0000000..a0e38b3
+--- /dev/null
++++ b/apps/README.md
+@@ -0,0 +1,20 @@
++# Programs
++
++What people start, or what you put online. Each program has its own folder here, with its `pyproject.toml`, its code in `src/` and its tests in `tests/`.
++
++Not here:
++
++- Code that a second program needs too: make it a package in `packages/`. Programs do not use each other's code.
++- A second `uv.lock`: there is one for all, in the top folder.
++
++Make a new one from the top folder:
++
++```shell
++uv init --package --author-from none apps/MEMBER_NAME
++```
++
++Start it:
++
++```shell
++uv run --package MEMBER_NAME MEMBER_NAME
++```
+diff --git a/packages/README.md b/packages/README.md
+new file mode 100644
+index 0000000..9fe250f
+--- /dev/null
++++ b/packages/README.md
+@@ -0,0 +1,23 @@
++# Packages
++
++Code that other members use. Each package has its own folder here, with its `pyproject.toml`, its code in `src/` and its tests in `tests/`.
++
++Not here:
++
++- A program that people start, or that you put online: it goes in `apps/`.
++- Code that only one member uses: it stays in that member.
++- A second `uv.lock`: there is one for all, in the top folder.
++
++Make a new one from the top folder:
++
++```shell
++uv init --lib --author-from none packages/MEMBER_NAME
++```
++
++Let another member use it. Without this, its tests can pass here and fail for other people:
++
++```shell
++uv add --package OTHER_NAME MEMBER_NAME
++```
++
++A package never uses code from `apps/`.

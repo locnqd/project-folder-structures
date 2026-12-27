@@ -49,7 +49,8 @@ PARTS = {path.parent.name: load(path) for path in sorted((ROOT / "parts").glob("
 CHANGED = "then `git status --short`, and `git add` each file it made or changed, but no folder."
 
 
-NAMES = {"install": "Install", "start": "Start", "run": "Run a file", "test": "Test", "check": "Check", "build": "Build"}
+NAMES = {"install": "Install", "start": "Start", "run": "Run a file", "test": "Test", "check": "Check", "build": "Build",
+         "test_one": "Test one member", "run_one": "Start the program of one member", "add_one": "Install a package for one member"}
 PLACES = {"code": "Code", "tests": "Test", "examples": "Runnable example"}
 
 
@@ -90,7 +91,7 @@ def rows_of(eco: str) -> list[Row]:
     found = []
     for folder, one in programs_of(eco).items():
         place = f" `{folder}/` |" if folder else ""
-        found += [Row("Commands", f"| {NAMES[key]} |{place} `{line}` |", "tests" if key == "test" else "", folder) for key, line in one["commands"].items()]
+        found += [Row("Commands", f"| {NAMES[key]} |{place} `{line}` |", "tests" if key.startswith("test") else "", folder) for key, line in one["commands"].items()]
         found += [Row("Where new things go", f"| {PLACES[key]} | {words.replace('`', f'`{folder}/', 1) if folder else words} |", "tests" if key == "tests" else "", folder) for key, words in one["places"].items()]
     return found + [Row(item["under"], line, part) for part in PARTS for item in asked(part, eco, "shared") if item.get("brought") for line in item["add"].strip().splitlines()]
 
@@ -117,6 +118,7 @@ def values(eco: str) -> dict[str, str]:
     several = "together" in data
     tables = {
         "command_table": "\n".join([*(["| To | In | Run |", "|---|---|---|"] if several else ["| To | Run |", "|---|---|"]), *[row.line for row in rows if row.under == "Commands"]]),
+        "members": f"\n\n## Members\n{data['members']['table'].strip()}" if "members" in data else "",
         "place_rows": "\n".join(row.line for row in rows if row.under != "Commands"),
     }
     if "only" in data:  # we know no tools of this language
@@ -692,7 +694,7 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
 
     if "components" not in data:
         return {f"{kind}-{eco}": [program(data, eco, kind)] for eco in ECOSYSTEMS if kind in ECOSYSTEMS[eco]}
-    return {kind: [program(data, data.get("ecosystem", ""), ""), *[program(one, one["ecosystem"], one["start"], one["folder"]) for one in data["components"]]]}
+    return {kind: [program(data, data.get("ecosystem", ""), data.get("start", "")), *[program(one, one["ecosystem"], one["start"], one["folder"]) for one in data["components"]]]}
 
 
 def pages_of_all() -> dict[str, list[Component]]:
@@ -742,8 +744,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     names = [ECOSYSTEMS[part.eco][part.start]["names"] for part in programs if "names" in ECOSYSTEMS[part.eco][part.start]]
 
     def those(folder: str, *keys: str) -> tuple[Take, ...]:
-        """The parts that need something in this folder. One at the top, such as "ci", needs it in every folder."""
-        return tuple(take for take in takes if take.folder in ("", folder) and any(PARTS[take.part].get(key) for key in keys))
+        """The parts that need something in this folder. One at the top, such as "ci", needs it in every folder, and the commands at the top reach every folder."""
+        return tuple(take for take in takes if (not folder or take.folder in ("", folder)) and any(PARTS[take.part].get(key) for key in keys))
 
     create: list = [
         Do("git rev-parse --show-toplevel", "Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:",
@@ -1059,7 +1061,7 @@ def front_page(patches: Patches) -> bytes:
     """README.md with its lists renewed."""
     page = (ROOT / "README.md").read_text(encoding="utf-8")
     kinds = ["| People get | Open |", "|---|---|"]
-    for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1]):  # those without a program last
+    for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1] and "start" not in item[1]):  # those without a program last
         kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
     parts = []
     for group, title in GROUPS.items():

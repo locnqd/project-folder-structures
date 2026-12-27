@@ -54,3 +54,12 @@ try = ["uv run my-project"]
 [[package.ways]]
 say = "For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty."
 swap = ["--lib", "--lib --no-readme"]
+
+# A member of a uv workspace. The top folder tests and builds all members, so there is no check of its own.
+[member]
+writes = [".python-version", "README.md", "pyproject.toml", "src/my_lib/__init__.py", "src/my_lib/py.typed"]
+check = ""
+start = [
+    { say = "Make the first member, a package called `my-lib`. uv adds it to the list in `pyproject.toml`. `--author-from none` keeps your email address out. For another name, write it instead of `my-lib` in all later commands:", run = "uv init --lib --author-from none <<folder>>", sees = "as member of workspace" },
+    { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
+]

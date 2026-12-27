@@ -1,0 +1,46 @@
+# Several Python packages or programs in one repository, which uv calls a workspace. Each one is a member, and starts as python.toml says.
+# The commands are uv's own: https://docs.astral.sh/uv/concepts/projects/workspaces/
+name = "Python workspace with uv"
+before = ["`uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
+lock = "uv.lock"
+trouble = ["`import file mismatch`: two members have a test file with the same name. Run the tests with `--import-mode=importlib`, as the page says."]
+
+# importlib: without it, pytest stops when two members have a test file with the same name.
+[commands]
+install = "uv sync --all-packages"
+test = "uv run --all-packages pytest --import-mode=importlib"
+test_one = "uv --directory packages/MEMBER_NAME run pytest"
+run_one = "uv run --package MEMBER_NAME COMMAND_NAME"
+add_one = "uv add --package MEMBER_NAME PACKAGE_NAME"
+build = "uv build --all-packages"
+
+[places]
+code = "`src/` in the folder of its member, never at the top"
+tests = "`tests/` in the folder of its member, never at the top"
+
+# A table in AGENTS.md that only a project of several members has.
+[members]
+table = """
+| Folder | What it is | Members that it uses |
+|---|---|---|
+| FILL_ME_IN (such as `packages/my-lib/`) | FILL_ME_IN (one sentence) | FILL_ME_IN (their names, or none) |
+
+A member is a package or a program with its own folder and its own `pyproject.toml`. All share one `uv.lock`, at the top. When you add one, add its row here."""
+
+[test_tool]
+name = "pytest"
+manifest = "pyproject.toml"
+passed = "passed" # the word to look for when all tests pass
+add = "uv add --dev pytest"
+
+# pytest ends with 5 when there is no test yet. Why pipx: see python.toml.
+[ci]
+setup = ["- run: pipx install uv"]
+run = ["uv sync --locked --all-packages", "uv run --all-packages pytest --import-mode=importlib || test $? -eq 5  # 5: there is no test yet", "uv build --all-packages"]
+
+# The top folder of the kind "monorepo". The members come after it.
+[workspace]
+writes = ["pyproject.toml", "uv.lock"]
+start = [
+    { say = "Make the top folder a uv project. It holds no code, only the list of its members. `--no-workspace` keeps it apart from other projects:", run = "uv init --bare --no-workspace", sees = "Initialized project" },
+]
