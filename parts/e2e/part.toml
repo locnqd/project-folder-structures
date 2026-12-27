@@ -12,8 +12,8 @@ check = ""
 exists = "You already have such a test, so you do not need this part."
 
 [needed]
-nextjs = "**Do you keep `e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs all of it. **Do you keep only tests of your own?** They need the tool, its settings and the rows in `AGENTS.md`: go on with `git status` right after the next command."
-vite-fastapi = "**Do you keep `web/e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs all of it. **Do you keep only tests of your own?** They need the tool, its settings and the rows in `AGENTS.md`: go on with `git status` right after the next command."
+nextjs = "**Do you keep `e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs its tool and settings. **Do you keep only tests of your own?** They need the tool and its settings, and the rows in `AGENTS.md`, if you have them, stay too: go on with `git status` right after the next command."
+vite-fastapi = "**Do you keep `web/e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs its tool and settings. **Do you keep only tests of your own?** They need the tool and its settings, and the rows in `AGENTS.md`, if you have them, stay too: go on with `git status` right after the next command."
 
 [[shared]]
 only = "nextjs"
