@@ -18,6 +18,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
 - [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/user/README.md`.
 - [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/dev/README.md`.
+- [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `app/api/README.md`, `components/README.md`, `lib/README.md`.
 
 After step 7 you can add these, each from its own page:
 
@@ -92,12 +93,20 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
 ```
 
 You see:
@@ -120,7 +129,13 @@ You see:
  create mode 100644 docs/dev/README.md
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+
+  ```text
+  ../template-draft/patches/nextjs/code-folders.patch
+  ```
+
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -156,6 +171,15 @@ Only with `agents-file`: in `AGENTS.md`, add the rows for the parts that you too
 | How to run the app, failures and outages | `docs/operations/`, see `run.md` |
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
+```
+
+Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":
+
+```text
+| Page | `app/FOLDER_NAME/page.tsx` |
+| API route | `app/api/FOLDER_NAME/route.ts` |
+| Component, a piece of a page | `components/` |
+| Other code | `lib/` |
 ```
 
 ## 6. Check the result
@@ -216,7 +240,7 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists in index`: you did this step before.
+- `already exists`: you did step 4 before.
 - `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.

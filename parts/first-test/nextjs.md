@@ -12,7 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` if it has `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` and `package-lock.json` if they have `??`, but never `.env`.
 - The start page of your app is in `app/page.tsx`, not in `src/app/`, and is not an `async` function. If Vitest is missing, run `npm install --save-dev vitest @types/node@latest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
@@ -36,10 +36,18 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/nextjs/first-test.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/first-test.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/first-test.patch
 ```
 
 You see:
@@ -50,7 +58,7 @@ You see:
  create mode 100644 vitest.config.mts
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -87,6 +95,7 @@ Commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=tests/page.test.tsx --exclude=.parts/first-test.toml ../template-draft/patches/nextjs/first-test.patch
   ```
+- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
@@ -116,13 +125,13 @@ You see `D`, for deleted, before each file, and `M` before those that you change
 
 Is your project in a folder such as `packages/ui`?
 
-- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `--index`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
+- **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
 - **Other commands**, such as `npx vitest run`: run them in `packages/ui`.
 
 For example, to leave out a file:
 
 ```shell
-git --git-dir=.git apply --index --directory=packages/ui --exclude=packages/ui/tests/page.test.tsx --exclude=packages/ui/.parts/first-test.toml ../template-draft/patches/nextjs/first-test.patch
+git --git-dir=.git apply --directory=packages/ui --index --exclude=packages/ui/tests/page.test.tsx --exclude=packages/ui/.parts/first-test.toml ../template-draft/patches/nextjs/first-test.patch
 ```
 
 `.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

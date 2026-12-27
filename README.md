@@ -6,8 +6,6 @@ Starting structures for projects. Take a whole kind of project or a single part.
 
 ## Start a new project
 
-**One question: what do people get from you?** Open the page beside your answer. For the last two, Git is all you need.
-
 <!-- kinds: written by tools/build.py -->
 | People get | Open |
 |---|---|
@@ -33,10 +31,11 @@ Add one of these to a project that you already have:
 | Part | What you get | Files |
 |---|---|---|
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |
-| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
+| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/routers/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
 | [`benchmark-folders`](parts/benchmark-folders/README.md) | Three folders for a comparison that others can repeat: the tasks, the systems that are compared, and the results. A result can then no longer hide in the task that it belongs to. [MLPerf](https://github.com/mlcommons/inference/blob/master/tools/submission/submission_structure.md) keeps systems and results apart in the same way. | `results/README.md`<br>`systems/README.md`<br>`tasks/README.md` |
 | [`changelog`](parts/changelog/README.md) | `CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release. Nothing is published by itself. | `CHANGELOG.md`<br>`docs/dev/releasing.md` |
 | [`ci`](parts/ci/README.md) | GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. | `.github/workflows/check.yml` |
+| [`code-folders`](parts/code-folders/README.md) | Folders with a short `README.md` each, which says what belongs there. They hold no code. | `models/README.md`<br>`models/__init__.py`<br>`routers/README.md`<br>`routers/__init__.py`<br>`services/README.md`<br>`services/__init__.py`<br>`app/api/README.md`<br>`components/README.md`<br>`lib/README.md`<br>`src/components/README.md`<br>`src/lib/README.md`<br>`src/pages/README.md` |
 | [`collection-readme`](parts/collection-readme/README.md) | The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. | `README.md` |
 | [`contributing`](parts/contributing/README.md) | `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. | `CONTRIBUTING.md` |
 | [`data-folders`](parts/data-folders/README.md) | Two folders that keep data as it came apart from data that a script made from it, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/). | `data/processed/README.md`<br>`data/raw/README.md` |
@@ -100,11 +99,12 @@ The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
 
+You need Python 3.11 or newer.
+
 | To | Do |
 |---|---|
 | Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py` |
 | Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test` and `example`, then run `python3 tools/build.py` |
-| Add a kind of text | Write `kinds/<kind>.toml` and `ecosystems/<kind>.toml` like those of `research`, and `parts/agents-file/files-<kind>/AGENTS.md`. `git add` them, then run `python3 tools/build.py` |
 | Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app` |
 | Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
 | Check the workflows | Install [actionlint](https://github.com/rhysd/actionlint), then run `python3 tests/try_workflows.py` |
