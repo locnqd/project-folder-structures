@@ -1423,7 +1423,7 @@ def try_first_tests() -> None:
 
 def main() -> int:
     global BASE, ENV, PATCHES
-    PATCHES = {(part, eco): (ROOT / build.patch_name(part, eco)).read_bytes() for part in build.PARTS for eco in build.ecosystems_of(part)}
+    PATCHES = {(part, eco): (ROOT / build.patch_name(part, eco)).read_bytes() if build.sources(part, eco) else b"" for part in build.PARTS for eco in build.ecosystems_of(part)}
     first, tasks = [], []
     if "shell" in WHAT:
         tasks.append((try_shell,))
