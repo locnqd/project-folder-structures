@@ -321,7 +321,7 @@ class Do(NamedTuple):
     more: tuple[Take, ...] = ()  # ... or adds one of these
     indent: bool = False
     serves: bool = False  # it runs until the reader stops it
-    last: bool = False  # "sees" stands in the last line
+    last: str = ""  # where "sees" has to stand, such as "in the last line"
 
 
 class Ask(NamedTuple):
@@ -376,7 +376,7 @@ def lines_of(item: str | Do | Edit | Ask) -> list[str]:
     lines += shell(item.run)
     if item.prints:
         lines += ["You see:", "", *text(*item.prints)]
-    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`{' in the last line' if item.last else ''}." if item.sees and not item.fails else "", item.after]))
+    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`{f' {item.last}' if item.last else ''}." if item.sees and not item.fails else "", item.after]))
     lines += [seen, ""] if seen else []
     return [f"  {line}" if line else "" for line in lines] if item.indent else lines
 
@@ -453,9 +453,9 @@ def replaced(item: dict, folder: str) -> str:
     return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the row \"{item['replace'].split('|')[1].strip()}\"{where} in the table under \"{item['under']}\":"
 
 
-def ends_with_it(eco: str | None) -> bool:
-    """Whether the words for tests that passed count only in the last line."""
-    return ECOSYSTEMS.get(eco, {}).get("test_tool", {}).get("last", False)
+def ends_with_it(eco: str | None) -> str:
+    """Where the words for tests that passed have to stand, if they do not count everywhere."""
+    return ECOSYSTEMS.get(eco, {}).get("test_tool", {}).get("last", "")
 
 
 def undo_of(take: Take) -> list[str | Do]:
@@ -609,7 +609,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     also = (f", and `A` or `M` before {listing(list(dict.fromkeys(always + perhaps)), 'and')} if you changed it" if changes else "") + (". The files from step [[finish]] are in the list too" if finish else "")
     found.append(Section("check", "Check the result", [
         Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}."),
-        *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.", last=has(take, "tests") and ends_with_it(take.eco)) for take in takes if say(take, "check")],
+        *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.", last=ends_with_it(take.eco) if has(take, "tests") else "") for take in takes if say(take, "check")],
         "Commit only these files.",
     ]))
     taken = "- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. "
@@ -649,11 +649,11 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         path = inside(one.eco)
         found.append(Section("many", "Several projects in one repository", [
             f"Is your project in a folder such as `{path}`?",
-            f"- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory={path}` after `apply`, and `{path}/` before each file of your project, but not before the `.patch` file{' or `AGENTS.md`' if path != 'packages/ui' else ''}."
+            f"- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory={path}` after `apply`, and `{path}/` before each file of your project, but not before the `.patch` file{' or `AGENTS.md`' if path != 'packages/ui' else ', nor before a file in the top folder, such as the lock file of a workspace'}."
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
-            *([f"- **An `AGENTS.md` only in the top folder:** its rows \"Test\" and \"Test one member\" are for all projects. Take them out only with the last test of all, not of `{path}`."] if has(one, "tests") and path == "packages/ui" else []),
+            *([f"- **An `AGENTS.md` in the top folder:** if its row \"Test\" is for all projects, take it and \"Test one member\" out only with the last test of all, not of `{path}`."] if has(one, "tests") and path == "packages/ui" else []),
             "For example, the first command of step [[look]] when you leave out a file:" if len(own) > 1 else "For example:",
             Do(aimed(FITS if len(own) > 1 else APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
         ], step=False))
@@ -807,9 +807,9 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             line = item["run"].replace("<<folder>>", part.folder) if "<<folder>>" in item["run"] else within(part.folder, item["run"])
             create.append(Do(line, words, item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=only))
         create += [f"- {note}" for note in [*[way["say"] for way in data.get("ways", []) if not way.get("early")], *data.get("notes", [])]]
-        final = data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ECOSYSTEMS[part.eco]["commands"].get("check", "")))
+        final = "" if data.get("at_top") else data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ECOSYSTEMS[part.eco]["commands"].get("check", "")))
         where = f" `{part.folder}`" if part.folder else " it"
-        found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests), last=ends_with_it(part.eco))] if tests else []
+        found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests), last=ends_with_it(part.eco))] if tests and not data.get("at_top") else []
         verb = "build" if final == ECOSYSTEMS[part.eco]["commands"].get("build") else "check"
         if final:
             found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))

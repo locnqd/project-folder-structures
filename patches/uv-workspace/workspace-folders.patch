@@ -13,10 +13,10 @@ index 0000000..f832b9d
 +]
 diff --git a/apps/README.md b/apps/README.md
 new file mode 100644
-index 0000000..a0e38b3
+index 0000000..fae2429
 --- /dev/null
 +++ b/apps/README.md
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,32 @@
 +# Programs
 +
 +What people start, or what you put online. Each program has its own folder here, with its `pyproject.toml`, its code in `src/` and its tests in `tests/`.
@@ -32,17 +32,29 @@ index 0000000..a0e38b3
 +uv init --package --author-from none apps/MEMBER_NAME
 +```
 +
-+Start it:
++Does it get tests? Give it pytest:
 +
 +```shell
-+uv run --package MEMBER_NAME MEMBER_NAME
++uv --directory apps/MEMBER_NAME add --dev pytest
++```
++
++Then write it into the shared `uv.lock`, and commit that file too:
++
++```shell
++uv lock
++```
++
++Start it. `COMMAND_NAME` stands under `[project.scripts]` in its `pyproject.toml`:
++
++```shell
++uv --directory apps/MEMBER_NAME run COMMAND_NAME
 +```
 diff --git a/packages/README.md b/packages/README.md
 new file mode 100644
-index 0000000..9fe250f
+index 0000000..bc953a6
 --- /dev/null
 +++ b/packages/README.md
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,35 @@
 +# Packages
 +
 +Code that other members use. Each package has its own folder here, with its `pyproject.toml`, its code in `src/` and its tests in `tests/`.
@@ -50,7 +62,7 @@ index 0000000..9fe250f
 +Not here:
 +
 +- A program that people start, or that you put online: it goes in `apps/`.
-+- Code that only one member uses: it stays in that member.
++- Code that is private to one member: it stays there.
 +- A second `uv.lock`: there is one for all, in the top folder.
 +
 +Make a new one from the top folder:
@@ -59,10 +71,22 @@ index 0000000..9fe250f
 +uv init --lib --author-from none packages/MEMBER_NAME
 +```
 +
-+Let another member use it. Without this, its tests can pass here and fail for other people:
++Does it get tests? Give it pytest:
 +
 +```shell
-+uv add --package OTHER_NAME MEMBER_NAME
++uv --directory packages/MEMBER_NAME add --dev pytest
++```
++
++Then write it into the shared `uv.lock`, and commit that file too:
++
++```shell
++uv lock
++```
++
++Let another member use it, with the folder of that member instead of `OTHER_FOLDER`. Without this, its tests can pass here and fail for other people:
++
++```shell
++uv --directory OTHER_FOLDER add MEMBER_NAME
 +```
 +
 +A package never uses code from `apps/`.

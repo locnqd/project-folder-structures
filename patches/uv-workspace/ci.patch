@@ -1,6 +1,6 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..1a292bc
+index 0000000..c997666
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,19 @@
@@ -21,7 +21,7 @@ index 0000000..1a292bc
 +          persist-credentials: false
 +      - run: pipx install uv
 +      - run: uv sync --locked --all-packages
-+      - run: uv run --all-packages pytest --import-mode=importlib || test $? -eq 5  # 5: there is no test yet
++      - run: uv run --all-packages pytest --import-mode=importlib . || test $? -eq 5  # 5: there is no test yet
 +      - run: uv build --all-packages
 diff --git a/.parts/ci.toml b/.parts/ci.toml
 new file mode 100644

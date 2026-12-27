@@ -13,8 +13,20 @@ Make a new one from the top folder:
 uv init --package --author-from none apps/MEMBER_NAME
 ```
 
-Start it:
+Does it get tests? Give it pytest:
 
 ```shell
-uv run --package MEMBER_NAME MEMBER_NAME
+uv --directory apps/MEMBER_NAME add --dev pytest
+```
+
+Then write it into the shared `uv.lock`, and commit that file too:
+
+```shell
+uv lock
+```
+
+Start it. `COMMAND_NAME` stands under `[project.scripts]` in its `pyproject.toml`:
+
+```shell
+uv --directory apps/MEMBER_NAME run COMMAND_NAME
 ```

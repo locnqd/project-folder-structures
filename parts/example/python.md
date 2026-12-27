@@ -160,9 +160,9 @@ You see `D`, for deleted, before each file that you removed, and `M` before thos
 
 Is your project in a folder such as `packages/ui`?
 
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
+- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file, nor before a file in the top folder, such as the lock file of a workspace.
 - **Other commands**, such as `uv run pytest`: run them in `packages/ui`.
-- **An `AGENTS.md` only in the top folder:** its rows "Test" and "Test one member" are for all projects. Take them out only with the last test of all, not of `packages/ui`.
+- **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`.
 
 For example, the first command of step 3 when you leave out a file:
 

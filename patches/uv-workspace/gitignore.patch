@@ -1,9 +1,9 @@
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..bbc7819
+index 0000000..ac1e66b
 --- /dev/null
 +++ b/.gitignore
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +.venv/
 +__pycache__/
 +.pytest_cache/
@@ -13,6 +13,7 @@ index 0000000..bbc7819
 +.env
 +.env.*
 +!.env.example
++!/uv.lock
 diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
 new file mode 100644
 index 0000000..45f07bc

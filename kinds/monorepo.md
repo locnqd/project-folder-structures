@@ -110,7 +110,7 @@ uv init --bare --no-workspace
 
 You see `Initialized project`.
 
-Make the first member, a package called `my-lib`. uv adds it to the list in `pyproject.toml`. `--author-from none` keeps your email address out. For another name, write it instead of `my-lib` in all later commands:
+Make the first member, a package called `my-lib`. uv adds it to the list in `pyproject.toml`. `--author-from none` keeps your email address out. For another name, which must not be that of your project, write it instead of `my-lib` in all later commands:
 
 ```shell
 uv init --lib --author-from none packages/my-lib
@@ -252,10 +252,10 @@ Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `de
 Only with `first-test` in `packages/my-lib` or `example` in `packages/my-lib`: run the tests:
 
 ```shell
-uv run --all-packages pytest --import-mode=importlib
+uv run --all-packages pytest --import-mode=importlib .
 ```
 
-You see `passed`.
+You see `passed` in the last line, without `failed` or `error`.
 
 Only without `first-test` in `packages/my-lib` and `example` in `packages/my-lib`: build it:
 
@@ -264,14 +264,6 @@ uv build --all-packages
 ```
 
 It ends without an error.
-
-Only with `first-test` in `packages/my-lib` or `example` in `packages/my-lib`: run the tests of `packages/my-lib`:
-
-```shell
-uv --directory packages/my-lib run pytest
-```
-
-You see `passed`.
 
 Your project is ready.
 
@@ -289,6 +281,7 @@ dist/
 .env
 .env.*
 !.env.example
+!/uv.lock
 ```
 
 A commit is a state that you can go back to. This lists its files:
@@ -321,12 +314,14 @@ git commit -m "Start the project"
 
 ## Add a second member later
 
-Nothing moves. Run these commands in the top folder. This example is a program called `my-app`, which uses `my-lib`:
+Nothing moves. Each new member is a step of its own: begin from saved work, in the top folder. This example is a program in `apps/my-app` that uses `my-lib`:
 
-- Make it: `uv init --package --author-from none apps/my-app`. For a package that others use, write `--lib` instead of `--package`, and `packages/` instead of `apps/`.
-- Let it use the first member: `uv add --package my-app my-lib`.
-- Start it: `uv run --package my-app my-app`.
-- Give it a test: open [`first-test`](../parts/first-test/python.md). "Several projects in one repository" on that page says how its commands change. Write `apps/my-app` where it says `packages/ui`.
-- Add its row to the table "Members" in `AGENTS.md`. CI tests and builds it without a change.
+- Make it: `uv init --package --author-from none apps/my-app`. For a package that others use, write `--lib` instead of `--package`, and `packages/` instead of `apps/`. Write your folder in all later commands. No other member may have that name, nor your project.
+- If it uses another member: `uv --directory apps/my-app add my-lib`.
+- If it gets tests: `uv --directory apps/my-app add --dev pytest`.
+- If it is a program, start it: `uv --directory apps/my-app run my-app`. The last word is its name under `[project.scripts]` in its `pyproject.toml`.
+- Only with `agents-file`: add its row to the table "Members" in `AGENTS.md`.
+- Run `uv lock`, which writes the new member into `uv.lock`. Then save everything as in step 7.
+- Only now add parts to it, such as [`first-test`](../parts/first-test/python.md). "Several projects in one repository" on that page says how its commands change. Write `apps/my-app` where it says `packages/ui`.
 
 To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

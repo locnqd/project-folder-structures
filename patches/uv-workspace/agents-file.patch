@@ -12,7 +12,7 @@ index 0000000..099f6fa
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..c57e3fa
+index 0000000..55c8573
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,30 @@
@@ -24,10 +24,10 @@ index 0000000..c57e3fa
 +| To | Run |
 +|---|---|
 +| Install | `uv sync --all-packages` |
-+| Test | `uv run --all-packages pytest --import-mode=importlib` |
-+| Test one member | `uv --directory packages/MEMBER_NAME run pytest` |
-+| Start the program of one member | `uv run --package MEMBER_NAME COMMAND_NAME` |
-+| Install a package for one member | `uv add --package MEMBER_NAME PACKAGE_NAME` |
++| Test | `uv run --all-packages pytest --import-mode=importlib .` |
++| Test one member | `uv --directory MEMBER_FOLDER run pytest` |
++| Start the program of one member | `uv --directory MEMBER_FOLDER run COMMAND_NAME` |
++| Install a package for one member | `uv --directory MEMBER_FOLDER add PACKAGE_NAME` |
 +| Build | `uv build --all-packages` |
 +
 +## Members
@@ -35,13 +35,13 @@ index 0000000..c57e3fa
 +|---|---|---|
 +| FILL_ME_IN (such as `packages/my-lib/`) | FILL_ME_IN (one sentence) | FILL_ME_IN (their names, or none) |
 +
-+A member is a package or a program with its own folder and its own `pyproject.toml`. All share one `uv.lock`, at the top. When you add one, add its row here.
++A member is a package or a program with its own folder and its own `pyproject.toml`, which has the name of its command under `[project.scripts]`. All share one `uv.lock`, at the top. When you add one, run `uv lock`, and add its row here.
 +
 +## Where new things go
 +| New thing | Goes in |
 +|---|---|
-+| Code | `src/` in the folder of its member, never at the top |
-+| Test, if no other row fits | `tests/` in the folder of its member, never at the top |
++| Code | `src/` in the folder of its member |
++| Test, if no other row fits | `tests/` in the folder of its member |
 +| A package of the workspace that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
 +| A program of the workspace that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |
 +

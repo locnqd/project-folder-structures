@@ -267,7 +267,9 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
     code, out = run(line, folder, in_order=item.last)
-    good = (code != 0) == item.fails and item.sees in (out.rstrip().rpartition("\n")[2] if item.last else out) and not (item.silent and out)
+    seen = out.rstrip().rpartition("\n")[2] if item.last else out
+    without = re.findall(r"`([^`]+)`", item.last)  # such as "in the last line, without `failed`"
+    good = (code != 0) == item.fails and item.sees in seen and not [word for word in without if word in seen] and not (item.silent and out)
     if item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
         good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
@@ -913,12 +915,17 @@ def try_older_rows() -> None:
         note(f"{take} {take.eco}, with an older AGENTS.md: one place for a test of a feature", item["add"] in text and "| Test |" not in text and "| Test, if no other row fits |" in text, text)
 
 
+def lock_kept(label: str, folder: Path, name: str) -> None:
+    """The lock file of all is saved, whatever the reader ignores in all projects."""
+    hidden = new_folder(f"ignored everywhere {label}") / "ignore"
+    hidden.write_text(f"{name}\n")
+    code, out = run(f'git -c "core.excludesFile={hidden.as_posix()}" check-ignore --no-index {name}', folder)
+    note(f"{label}: {name} is saved, also if the reader ignores it in all projects", code == 1, out)
+
+
 def rust_only(label: str, folder: Path) -> None:
     """What the page says about Cargo.lock, and about the row "Test": it stays exactly when there is a test."""
-    hidden = new_folder(f"ignored everywhere {label}") / "ignore"
-    hidden.write_text("Cargo.lock\n")
-    code, out = run(f'git -c "core.excludesFile={hidden.as_posix()}" check-ignore --no-index Cargo.lock', folder)
-    note(f"{label}: Cargo.lock is saved, also if the reader ignores it in all projects", code == 1, out)
+    lock_kept(label, folder, "Cargo.lock")
     if is_ours(folder / "AGENTS.md"):
         tests = [path for path in [*folder.glob("src/*.rs"), *folder.glob("tests/*.rs")] if "#[test]" in path.read_text(encoding="utf-8")]
         rows = [line for line in (folder / "AGENTS.md").read_text(encoding="utf-8").splitlines() if line.startswith("| Test | `")]
@@ -1072,7 +1079,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         last = "Was this the last test that `" in said
         name = at_top(take, "AGENTS.md")
         many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
-        for_all = last and not (repo / name).exists() and "**An `AGENTS.md` only in the top folder:**" in many  # a workspace: one page and one command for all members
+        for_all = last and not (repo / name).exists() and "**An `AGENTS.md` in the top folder:**" in many  # a workspace: one page and one command for all members
         name = "AGENTS.md" if for_all else name
         own = repo / folder / "src" / "lib.rs"  # Cargo gives a library a test of its own
         if last and (own.exists() and "#[test]" in own.read_text(encoding="utf-8")):
@@ -1507,6 +1514,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         before_commit(f"{label}, and more", folder, components, chosen, served)
     if (folder / "Cargo.toml").exists():
         rust_only(label, folder)
+    if name == "monorepo":
+        lock_kept(label, folder, "uv.lock")
     code, out = run("git ls-files", folder)
     if inside == "" and (way == "code-folders alone" or not way.endswith(" alone")):  # of the ways to arrange the code, the tree shows this one
         like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith(("worker/", "apps/my-app/")))], other, way.startswith("way "))  # the tree is of the day before
@@ -1683,29 +1692,36 @@ def third_part(label: str, folder: Path, lines: list[str]) -> None:
 
 
 def second_member(label: str, folder: Path, lines: list[str]) -> None:
-    """The page says how a program joins the workspace and uses the first member. The commands for all then reach it too."""
-    note(f"{label}: the page says how to add a second member", all(f"`{line}`" in build.KINDS["monorepo"]["later"] for line in lines))
-    for line in lines:
+    """Do what the page says for a new member, and nothing else. Then a fresh copy has to pass, and each member in a copy of its own."""
+    label, take = f"{label}, a second member", build.Take("first-test", "python", "apps/my-app")
+    note(f"{label}: starts from saved work", may_start(folder))
+    save = [item.run for item in by_key(build.kind_sections(build.pages_of_all()["monorepo"], PATCHES))["save"] if isinstance(item, build.Do)]
+    write_secrets(folder, ["packages/my-lib"])
+    for line in [*lines, *save, f"{build.APPLY} --directory={take.folder} {take.near}", 'git commit -q -m "Add a part"']:
         code, out = run(line, folder)
-        note(f"{label}: a second member: {line}", code == 0, out)
-    take = build.Take("first-test", "python", "apps/my-app")
-    add_tool(f"{label}, a second member", take, "python", folder / take.folder, folder)
-    code, out = run(f"{build.APPLY} --directory={take.folder} {take.near}", folder)
-    note(f"{label}: a second member gets a first test", code == 0, out)
-    (folder / LOOSE).unlink()
-    write_secrets(folder, [take.folder])
-    commit(folder)
-    no_secrets(f"{label}, a second member", folder, [take.folder])
-    copy = new_folder(f"copy {label}, a second member")
-    run(f'git clone -q "{folder.as_posix()}" .', copy)
-    for line in build.ECOSYSTEMS["uv-workspace"]["ci"]["run"]:
-        code, out = run(line, copy, BASH)  # as on GitHub
-        both = "pytest" not in line or all(f"{member}/tests/test_package.py" in out.replace("\\", "/") for member in ("packages/my-lib", take.folder))
-        note(f"{label}: a second member, in a fresh copy: {line}", code == 0 and both, out)
-    commands = build.ECOSYSTEMS["uv-workspace"]["commands"]
-    for line in (commands["test_one"].replace("MEMBER_NAME", "my-lib"), commands["run_one"].replace("MEMBER_NAME", "my-app").replace("COMMAND_NAME", "my-app")):
+        note(f"{label}: {line}", code == 0, out)
+    no_secrets(label, folder, [take.folder])
+    copies = [new_folder(f"copy {number} {label}") for number in range(3)]
+    for copy in copies:
+        run(f'git clone -q "{folder.as_posix()}" .', copy)
+    members, commands = ("packages/my-lib", take.folder), build.ECOSYSTEMS["uv-workspace"]["commands"]
+    for member, copy in zip(members, copies):  # in one copy, the tool of the first would hide that the second has none
+        line = commands["test_one"].replace("MEMBER_FOLDER", member)
         code, out = run(line, copy)
-        note(f"{label}: AGENTS.md, for one member: {line}", code == 0, out)
+        note(f"{label}, alone in a fresh copy: {line}", code == 0, out)
+    line = commands["run_one"].replace("MEMBER_FOLDER", take.folder).replace("COMMAND_NAME", "my-app")
+    code, out = run(line, copies[1])
+    note(f"{label}: AGENTS.md, for one member: {line}", code == 0, out)
+    for own_tests in (False, True):
+        if own_tests:  # a project that was there before the workspace names the folder of its tests
+            (copies[2] / "tests").mkdir()
+            (copies[2] / "tests" / "test_top.py").write_text("def test_top():\n    assert True\n", encoding="utf-8")
+            with (copies[2] / "pyproject.toml").open("a", encoding="utf-8") as file:
+                file.write('\n[tool.pytest.ini_options]\ntestpaths = ["tests"]\n')
+        for line in build.ECOSYSTEMS["uv-workspace"]["ci"]["run"]:
+            code, out = run(line, copies[2], BASH)  # as on GitHub
+            all_run = "pytest" not in line or all(f"{member}/tests/test_package.py" in out.replace("\\", "/") for member in members)
+            note(f"{label}, in a fresh copy{', with testpaths at the top' if own_tests else ''}: {line}", code == 0 and all_run, out)
 
 
 def before_commit(label: str, folder: Path, components: list[build.Component], chosen: set[build.Take], served: set[str]) -> None:
@@ -1725,7 +1741,7 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
 
 JOINS = {  # what a page says about a program that joins later
     "app-web-api": ["uv init --no-workspace --author-from none worker", "uv --directory worker sync"],
-    "monorepo": ["uv init --package --author-from none apps/my-app", "uv add --package my-app my-lib", "uv run --package my-app my-app"],
+    "monorepo": re.findall(r"`(uv [^`]+)`", build.KINDS["monorepo"]["later"]),
 }
 
 
