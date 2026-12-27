@@ -9,4 +9,7 @@ sees = ".env"
 [[shared]]
 file = ".gitignore"
 under = ""
-add = ".env"
+add = """
+.env
+.env.*
+!.env.example"""

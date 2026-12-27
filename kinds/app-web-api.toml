@@ -1,0 +1,24 @@
+title = "Start a new app with a web page and an API"
+what = "You get one Git repository for an app that you put online as two parts: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python)."
+choose = "An app that keeps running, and you put **two** parts online, each on its own: a web page and an API"
+ecosystem = "vite-fastapi"
+ticked = ["agents-file", "ci", "operations", "api-types", "gitignore"]
+after = ["e2e", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+later_title = "Add a third part later"
+later = """
+A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing moves.
+
+- In the top folder, run its starter, but without a new Git repository. With uv, `uv init --no-workspace --author-from none worker` also leaves out your e-mail address. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
+- Add its commands to `AGENTS.md` and `.github/workflows/check.yml`, with its folder, like those of `api`."""
+
+[[components]]
+folder = "web"
+ecosystem = "vite"
+start = "web"
+ticked = ["first-test"]
+
+[[components]]
+folder = "api"
+ecosystem = "fastapi"
+start = "api"
+ticked = ["first-test", "env-example"]

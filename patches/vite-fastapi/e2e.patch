@@ -1,0 +1,57 @@
+diff --git a/.parts/e2e.toml b/.parts/e2e.toml
+new file mode 100644
+index 0000000..34bc988
+--- /dev/null
++++ b/.parts/e2e.toml
+@@ -0,0 +1,7 @@
++part = "e2e"
++ecosystem = "vite-fastapi"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "web/e2e/start.e2e.ts",
++    "web/playwright.config.ts",
++]
+diff --git a/web/e2e/start.e2e.ts b/web/e2e/start.e2e.ts
+new file mode 100644
+index 0000000..f42dca6
+--- /dev/null
++++ b/web/e2e/start.e2e.ts
+@@ -0,0 +1,15 @@
++import { expect, test } from '@playwright/test'
++
++test('the web page opens without an error', async ({ page }) => {
++  const errors: Error[] = []
++  page.on('pageerror', (error) => errors.push(error))
++  const answer = await page.goto('/')
++  expect(answer?.status()).toBe(200)
++  await expect(page.locator('body')).toHaveText(/\S/)
++  expect(errors).toEqual([])
++})
++
++test('the API answers', async ({ request }) => {
++  const answer = await request.get('http://127.0.0.1:8000/openapi.json')
++  expect(answer.ok()).toBe(true)
++})
+diff --git a/web/playwright.config.ts b/web/playwright.config.ts
+new file mode 100644
+index 0000000..5d1ddaf
+--- /dev/null
++++ b/web/playwright.config.ts
+@@ -0,0 +1,17 @@
++import { defineConfig } from '@playwright/test'
++
++const url = 'http://localhost:5173'
++// On your computer, a program that runs already is used as it is.
++const reuseExistingServer = !process.env.CI
++
++export default defineConfig({
++  testDir: 'e2e',
++  testMatch: '*.e2e.ts', // not .test or .spec, so that Vitest leaves these files alone
++  outputDir: 'node_modules/.playwright', // a folder that Git ignores
++  reporter: 'list',
++  use: { baseURL: url },
++  webServer: [
++    { command: 'uv run fastapi dev', cwd: '../api', url: 'http://127.0.0.1:8000/openapi.json', reuseExistingServer },
++    { command: 'npm run dev', url, reuseExistingServer },
++  ],
++})

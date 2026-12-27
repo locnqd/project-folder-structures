@@ -1,0 +1,47 @@
+# Everything that the pages need to know about Vite with React and npm. Only names of tools, no version numbers.
+name = "Vite with React"
+in = "vite-fastapi" # parts that speak of the whole project, such as "ci", get no page for this alone. Delete the line when a kind needs one
+before = ["`npm --version` shows a version number. npm installs packages and comes with Node.js. Missing? [Install Node.js](https://nodejs.org/en/download), the version marked LTS, for long-term support."]
+lock = "package-lock.json"
+trouble = [
+    "`running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.",
+    "The web page starts with another address: open that one.",
+]
+
+[commands]
+install = "npm install"
+start = "npm run dev"
+test = "npx vitest run"
+check = "npm run lint"
+build = "npm run build"
+
+[places]
+code = "`src/`"
+tests = "`src/NAME.test.tsx`, beside the code"
+
+[answer]
+url = "http://localhost:5173"
+shows = "<html"
+say = "You see the start page."
+
+# What the first test needs. May be left out: then the page only names the place of the code.
+[first_test]
+needs = "Your app is React with TypeScript, and `src/App.tsx` exports it as default."
+
+[test_tool]
+name = "Vitest"
+manifest = "package.json"
+passed = "passed" # the word to look for when all tests pass
+add = "npm install --save-dev vitest"
+
+[ci]
+setup = ["- uses: actions/setup-node@v7", "  with:", "    node-version: lts/*"]
+run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWithNoTests", "npm run build"]
+
+[web]
+ignore_lacks = [".env", ".env.*", "!.env.example"] # what the .gitignore of the starter does not know
+start = [
+    { say = "The [official starter](https://vite.dev/guide/) of Vite writes the web page into `web`:", run = "npx --yes create-vite@latest <<folder>> --template react-ts --no-interactive", sees = "Done.", after = "Do not run the commands that it names." },
+    { when = "tests", say = "install the packages, and Vitest, the tool that runs the tests:", run = "npm install --save-dev vitest", sees = "added" },
+    { when = "no tests", say = "install the packages:", run = "npm install", sees = "added" },
+]

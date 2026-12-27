@@ -3,9 +3,9 @@
 
 A small example program, and a test that runs every program directly in `examples/`, but none in folders below it.
 
-Choose your language:
+Choose what you use:
 
 - [Python](python.md)
 - [TypeScript](typescript.md)
 
-The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

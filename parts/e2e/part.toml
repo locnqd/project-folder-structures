@@ -1,0 +1,104 @@
+id = "e2e"
+title = "Test in a browser"
+what = "A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e."
+place = "root"
+named = "playwright"
+whole = true
+needs = "If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too."
+fit = "check that the command that starts the app and its address are yours."
+fit_file = "playwright.config.ts"
+check = ""
+exists = "You already have such a test, so you do not need this part."
+
+[[shared]]
+only = "nextjs"
+file = "AGENTS.md"
+under = "Commands"
+add = """
+| Install the browser for the test | `npx playwright install chromium` |
+| Test in a browser | `npx playwright test` |"""
+
+[[shared]]
+only = "vite-fastapi"
+file = "AGENTS.md"
+under = "Commands"
+add = """
+| Install the browser for the test | `web/` | `npx playwright install chromium` |
+| Test in a browser | `web/` | `npx playwright test` |"""
+
+# What the part "ci" runs when this file is there.
+[[checks]]
+only = "nextjs"
+file = "playwright.config.ts"
+run = ["npx --no -- playwright install --with-deps chromium", "npx --no -- playwright test"]
+
+[[checks]]
+only = "vite-fastapi"
+file = "web/playwright.config.ts"
+in = "web"
+run = ["npx --no -- playwright install --with-deps chromium", "npx --no -- playwright test"]
+
+[[steps]]
+only = "vite-fastapi"
+say = "go into `web`:"
+run = "cd web"
+silent = true
+
+[[steps]]
+say = "install [Playwright](https://playwright.dev), the tool that runs a browser:"
+run = "npm install --save-dev @playwright/test"
+sees = "added"
+
+[[steps]]
+say = "download the browser:"
+run = "npx playwright install chromium"
+after = "It ends without an error. If the browser is there already, this prints nothing."
+
+[[steps]]
+say = "run the test. It starts the app and stops it again:"
+run = "npx playwright test"
+sees = "passed"
+
+[[steps]]
+say = "choose the two files that the installation changed:"
+run = "git add package.json package-lock.json"
+
+[[steps]]
+only = "vite-fastapi"
+say = "go back to the top folder:"
+run = "cd .."
+silent = true
+
+[[undo]]
+only = "nextjs"
+say = "Take out its settings too:"
+run = "git rm playwright.config.ts"
+sees = "rm 'playwright.config.ts'"
+
+[[undo]]
+only = "nextjs"
+say = "Uninstall the tool:"
+run = "npm uninstall @playwright/test"
+after = "It ends without an error."
+
+[[undo]]
+only = "nextjs"
+say = "Choose what that changed:"
+run = "git add package.json package-lock.json"
+
+[[undo]]
+only = "vite-fastapi"
+say = "Take out its settings too:"
+run = "git rm web/playwright.config.ts"
+sees = "rm 'web/playwright.config.ts'"
+
+[[undo]]
+only = "vite-fastapi"
+say = "Uninstall the tool:"
+run = "npm --prefix web uninstall @playwright/test"
+after = "It ends without an error."
+
+[[undo]]
+only = "vite-fastapi"
+say = "Choose what that changed:"
+run = "git add web/package.json web/package-lock.json"

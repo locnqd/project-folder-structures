@@ -1,0 +1,27 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..a0498be
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,9 @@
++node_modules/
++dist/
++.venv/
++__pycache__/
++.pytest_cache/
++*.log
++.env
++.env.*
++!.env.example
+diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
+new file mode 100644
+index 0000000..a3263f5
+--- /dev/null
++++ b/.parts/gitignore.toml
+@@ -0,0 +1,6 @@
++part = "gitignore"
++ecosystem = "vite-fastapi"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    ".gitignore",
++]

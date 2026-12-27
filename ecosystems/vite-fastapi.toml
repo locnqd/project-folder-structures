@@ -1,0 +1,6 @@
+# Two programs in one repository, each in its folder. What they need is in the file of each.
+name = "Vite and FastAPI"
+
+[together]
+web = "vite"
+api = "fastapi"

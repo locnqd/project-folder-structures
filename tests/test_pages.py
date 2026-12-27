@@ -16,7 +16,7 @@ KIND = {"title": "A kind", "what": "", "choose": "", "ticked": [], "listed": []}
 
 def page(kind: dict, name: str = "trial", **ecosystem) -> str:
     """The page of a kind that starts with one command."""
-    start = {"trial": {"start": [{"say": "start:", "run": "start-it"}], **ecosystem}}
+    start = {"trial": {"start": [{"say": "start:", "run": "npm start-it"}], **ecosystem}}
     with mock.patch.dict(build.KINDS, {"trial": KIND | kind}), mock.patch.dict(build.ECOSYSTEMS["python"], start), mock.patch.dict(build.ECOSYSTEMS["typescript"], start):
         return build.kind_page(name, build.pages_of("trial")[name], PATCHES).decode()
 
@@ -54,6 +54,55 @@ class Pages(unittest.TestCase):
         for wanted in ("--directory=web ", "--directory=api ", " api/tests/test_package.py\n", "`first-test` in `web`"):
             self.assertIn(wanted, text)
 
+    def test_two_programs_that_belong_together(self):
+        """One AGENTS.md and one workflow at the top speak of both, each with its folder."""
+        text = PATCHES["agents-file", "vite-fastapi"].decode()
+        for wanted in ("| Test | `web/` | `npx vitest run` |", "| Test | `api/` | `uv run pytest` |", "| Code | `api/main.py` |"):
+            self.assertIn(f"+{wanted}\n", text)
+        steps = re.findall(r"(?m)^\+      - ((?:if|run): .*(?:\n\+        .*)*)", PATCHES["ci", "vite-fastapi"].decode())
+        self.assertGreater(len(steps), 5)
+        for step in steps:
+            self.assertTrue("working-directory: " in step or step.startswith("run: pipx "), step)
+
+    def test_a_row_that_only_one_part_needs(self):
+        """AGENTS.md brings the rows about the types, so whoever does not take them is told to delete them."""
+        [[_, components]] = build.pages_of("app-web-api").items()
+        takes = {take.key: take for take in build.offered(components)}
+        agents, types = takes["agents-file", "vite-fastapi"], takes["api-types", "vite-fastapi"]
+        rows = [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and "npm run write" in item.drop[-1]]
+        self.assertEqual([item.when for item in rows], [build.When(every=(agents,), none=(types,))])
+
+    def test_every_row_and_step_of_a_part_goes_with_it(self):
+        """Its page names a word, and that word finds all of its rows and steps, but none of another part."""
+        for part, data in build.PARTS.items():
+            for eco in build.ecosystems_of(part) if "named" in data else []:
+                page = build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1]
+                self.assertIn(f"with `{data['named']}`", page)
+                for other in set(build.PARTS) - {part}:
+                    lines = [line for item in build.asked(other, eco, "shared") if item.get("under") for line in item["add"].splitlines()] + [str(item) for item in build.asked(other, eco, "checks")]
+                    self.assertNotIn(data["named"], "".join(lines))
+
+    def test_no_command_of_a_kind_goes_into_another_folder(self):
+        """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""
+        for name, components in build.pages_of_all().items():
+            lines = [item.run for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Do) and item.run.startswith("cd ")]
+            self.assertEqual(lines, ["cd my-project"], name)
+
+    def test_a_part_that_the_reader_adds_later(self):
+        """The page of the kind only names it: no command, no blank and no row of it."""
+        text = page({"ticked": ["gitignore", "agents-file"], "after": ["changelog"]}, "trial-typescript")
+        self.well_formed(text)
+        self.assertEqual(text.count("changelog"), 2, "its name and its page")
+
+    def test_every_program_that_starts_is_asked_and_stopped(self):
+        for name, components in {**build.pages_of("app"), **build.pages_of("app-web-api")}.items():
+            items = dict((section.key, section.items) for section in build.kind_sections(components, PATCHES))["check"]
+            serves = [place for place, item in enumerate(items) if isinstance(item, build.Do) and item.serves]
+            self.assertEqual(len(serves), len([part for part in components if part.start]), name)
+            for place in serves:
+                self.assertIsInstance(items[place + 1], build.Ask, name)
+            self.assertIn("Ctrl and C", "".join(item for item in items[serves[-1]:] if isinstance(item, str)), name)
+
     def test_two_parts_with_the_same_file(self):
         programs = [{"ecosystem": eco, "start": "trial", "folder": eco, "ticked": ["ci"], "listed": []} for eco in ("python", "typescript")]
         with self.assertRaises(build.Wrong):
@@ -62,7 +111,7 @@ class Pages(unittest.TestCase):
     def test_a_set_with_languages(self):
         with mock.patch.dict(build.SETS, {"trial": {"parts": ["first-test", "ci", "decisions"]}}):
             pages = build.set_pages("trial")
-        self.assertEqual(sorted(pages), [f"trial-{eco}" for eco in sorted(build.ECOSYSTEMS)])
+        self.assertEqual(sorted(pages), [f"trial-{eco}" for eco in sorted(build.ECOSYSTEMS) if eco in build.ecosystems_of("ci") and eco in build.ecosystems_of("first-test")])
         self.well_formed(build.part_page("A set", "", pages["trial-python"], PATCHES).decode())
 
     def test_no_page_and_no_part_throws_work_away(self):

@@ -1,0 +1,381 @@
+<!-- Written by tools/build.py. Change kinds/app-web-api.toml or ecosystems/, not this page. -->
+# Start a new app with a web page and an API
+
+You get one Git repository for an app that you put online as two parts: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python).
+
+Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
+
+**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+
+## Choose your parts
+
+The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
+
+- [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
+- [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
+- [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
+- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Files: `api/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json`, `web/api-types/types.js`.
+- [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
+- [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
+- [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
+
+After step 7 you can add these, each from its own page:
+
+- [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser
+- [ ] [`decisions`](../parts/decisions/README.md): Decision records
+- [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
+- [ ] [`contributing`](../parts/contributing/README.md): How to contribute
+- [ ] [`security-policy`](../parts/security-policy/README.md): Security policy
+- [ ] [`issue-forms`](../parts/issue-forms/README.md): Issue forms
+
+## Before you start
+
+- `git --version` shows a version number. Git keeps the history of your files.
+- `npm --version` shows a version number. npm installs packages and comes with Node.js. Missing? [Install Node.js](https://nodejs.org/en/download), the version marked LTS, for long-term support.
+- `uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+## 1. Create the project
+
+Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:
+
+```shell
+git rev-parse --show-toplevel
+```
+
+Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
+
+Look for a Python project in the folders above. The starter of the API would change it:
+
+```shell
+uv workspace dir
+```
+
+Go on if you see `found in current directory or any parent directory`. Stop if you see the name of a folder, and go to a folder outside it.
+
+Make a new folder, with the name of your project instead of `my-project`:
+
+```shell
+mkdir my-project
+```
+
+**Stop if you see an error:** the name is taken. Choose another.
+
+Go into it, and stay there:
+
+```shell
+cd my-project
+```
+
+Make it a Git repository:
+
+```shell
+git init
+```
+
+You see `Initialized empty Git repository`.
+
+The [official starter](https://vite.dev/guide/) of Vite writes the web page into `web`:
+
+```shell
+npx --yes create-vite@latest web --template react-ts --no-interactive
+```
+
+You see `Done.`. Do not run the commands that it names.
+
+Only with `ci` or `first-test` in `web`: install the packages, and Vitest, the tool that runs the tests:
+
+```shell
+npm --prefix web install --save-dev vitest
+```
+
+You see `added`.
+
+Only without `ci` and `first-test` in `web`: install the packages:
+
+```shell
+npm --prefix web install
+```
+
+You see `added`.
+
+The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes the API into `api` and installs its packages:
+
+```shell
+uvx fastapi-new api
+```
+
+You see `Success!`. Do not run the commands that it names.
+
+Only with `ci` or `first-test` in `api`: install pytest, the tool that runs the tests:
+
+```shell
+uv --directory api add --dev pytest
+```
+
+You see `+ pytest`.
+
+## 2. Download the parts next to your project
+
+```shell
+git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+```
+
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+
+## 3. See what will be added
+
+**You choose the part names, the same here and in step 4.** Delete those you do not take. Skip a command that has no name left.
+
+For the top folder:
+
+```shell
+git --git-dir=.git apply --index --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+```
+
+You see:
+
+```text
+ create mode 100644 .parts/agents-file.toml
+ create mode 100644 AGENTS.md
+ create mode 100644 .github/workflows/check.yml
+ create mode 100644 .parts/ci.toml
+ create mode 100644 .parts/operations.toml
+ create mode 100644 docs/operations/run.md
+ create mode 100644 .parts/api-types.toml
+ create mode 100644 api/health.py
+ create mode 100644 web/api-types/.gitignore
+ create mode 100644 web/api-types/package.json
+ create mode 100644 web/api-types/types.js
+ create mode 100644 .gitignore
+ create mode 100644 .parts/gitignore.toml
+```
+
+For `web`:
+
+```shell
+git --git-dir=.git apply --index --check --summary --directory=web ../template-draft/patches/vite/first-test.patch
+```
+
+You see:
+
+```text
+ create mode 100644 web/.parts/first-test.toml
+ create mode 100644 web/src/App.test.tsx
+```
+
+For `api`:
+
+```shell
+git --git-dir=.git apply --index --check --summary --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+```
+
+You see:
+
+```text
+ create mode 100644 api/.parts/first-test.toml
+ create mode 100644 api/conftest.py
+ create mode 100644 api/tests/test_main.py
+ create mode 100644 api/.env.example
+ create mode 100644 api/.parts/env-example.toml
+```
+
+**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+
+## 4. Add the files
+
+For the top folder:
+
+```shell
+git --git-dir=.git apply --index ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+```
+
+This prints nothing.
+
+For `web`:
+
+```shell
+git --git-dir=.git apply --index --directory=web ../template-draft/patches/vite/first-test.patch
+```
+
+This prints nothing.
+
+For `api`:
+
+```shell
+git --git-dir=.git apply --index --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+```
+
+This prints nothing.
+
+## 5. Finish the parts
+
+Only with `agents-file`, `operations` or `env-example` in `api`: some words only you know. This shows where they belong:
+
+```shell
+git grep FILL_ME_IN
+```
+
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
+
+Only with `agents-file`, but without `first-test` in `web`: delete the two rows "Test" of `web/` from `AGENTS.md`.
+
+Only with `agents-file`, but without `first-test` in `api`: delete the two rows "Test" of `api/` from `AGENTS.md`.
+
+Only with `agents-file`, but without `api-types`: delete the two rows with `web/api-types` from `AGENTS.md`.
+
+Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
+
+Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
+
+```text
+from health import router
+
+app = FastAPI()
+app.include_router(router)
+```
+
+Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [react()],` with:
+
+```text
+  plugins: [react()],
+  server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
+```
+
+Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
+
+```text
+.env
+.env.*
+!.env.example
+```
+
+Only with `api-types`: install the tool that writes the types:
+
+```shell
+npm --prefix web/api-types install
+```
+
+You see `added`. The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`.
+
+Only with `api-types`: write the types:
+
+```shell
+npm --prefix web/api-types run write
+```
+
+You see `Wrote web/api-types/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types.
+
+## 6. Check the result
+
+Only with `first-test` in `web`: run the tests of `web`:
+
+```shell
+npx --prefix web vitest run --root web
+```
+
+You see `passed`.
+
+Only without `first-test` in `web`: build `web`:
+
+```shell
+npm --prefix web run build
+```
+
+It ends without an error.
+
+Only with `first-test` in `api`: run the tests of `api`:
+
+```shell
+uv --directory api run pytest
+```
+
+You see `passed`.
+
+Start FastAPI. It runs until you stop it:
+
+```shell
+uv --directory api run fastapi dev
+```
+
+Wait until you see its address.
+
+Open `http://127.0.0.1:8000` in your browser. You see `Hello World`. `http://127.0.0.1:8000/docs` lists all that the API can do.
+
+Open a second terminal, go to the top folder of your project and start Vite with React:
+
+```shell
+npm --prefix web run dev
+```
+
+Wait until you see its address.
+
+Open `http://localhost:5173` in your browser. You see the start page.
+
+Only with `api-types`: open `http://localhost:5173/api/health` in your browser. You see `"status":"ok"`: the web page can ask the API.
+
+Press the keys Ctrl and C together to stop each, in its own terminal. Close the second terminal.
+
+Your project is ready.
+
+## 7. Save your first commit
+
+Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:
+
+```text
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+.env
+.env.*
+!.env.example
+```
+
+Only without `gitignore`: add this at the end of `web/.gitignore`:
+
+```text
+.env
+.env.*
+!.env.example
+```
+
+A commit is a state that you can go back to. This lists its files:
+
+```shell
+git status --short --untracked-files=all
+```
+
+**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`.
+
+Choose them all:
+
+```shell
+git add --all
+```
+
+Save them:
+
+```shell
+git commit -m "Start the project"
+```
+
+## If something goes wrong
+
+- `already exists in index`: you did this step before.
+- `'--index' outside a repository`: you are not in the top folder of your project.
+- `error` only in step 4: some files may be missing. Start over.
+- `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
+- The web page starts with another address: open that one.
+- `address already in use`: stop the other program that uses this address, then start the API again.
+- To start over, begin at step 1 with another name.
+
+## Add a third part later
+
+A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing moves.
+
+- In the top folder, run its starter, but without a new Git repository. With uv, `uv init --no-workspace --author-from none worker` also leaves out your e-mail address. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
+- Add its commands to `AGENTS.md` and `.github/workflows/check.yml`, with its folder, like those of `api`.
+
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

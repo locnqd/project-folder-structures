@@ -1,20 +1,20 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `first-test` to your project (Python)
 
-A small test that passes at once. It imports your package.
+A small test that passes at once. It loads your code.
 
 It adds `tests/test_package.py`. [Read the files first](../../patches/python/first-test.patch): lines with `+` land in your project.
 
-No project yet? [Start a new one](../../README.md#start-a-new-project). The commands are the same in PowerShell, bash and zsh.
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. Stop if one does not show what the page says. Ask the user to commit earlier work, and before you change a file that exists. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave out only this part. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` if it has `??`, but never `.env`.
 - Your package is in `src/PACKAGE_NAME/` with an `__init__.py`, and `uv run pytest` can import it, as after `uv init --lib` or `uv init --package`. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
-- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
+- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
 
@@ -32,7 +32,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -75,17 +75,17 @@ uv run pytest
 
 You see `passed`.
 
-Next: commit only these files.
+Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already have a test with that name, so you do not need this part.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You do not need this part.
+- `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse ../template-draft/patches/python/first-test.patch
@@ -93,13 +93,17 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/python/firs
 
 This prints nothing.
 
+Was this the last test that `uv run pytest` runs? Take its rows "Test" out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+
+Then:
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. Then commit.
+You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed since. Take out by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
 ## Several projects in one repository
 
@@ -114,4 +118,4 @@ For example:
 git --git-dir=.git apply --index --directory=packages/ui ../template-draft/patches/python/first-test.patch
 ```
 
-`.parts/first-test.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

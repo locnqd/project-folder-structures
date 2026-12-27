@@ -1,0 +1,38 @@
+diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
+new file mode 100644
+index 0000000..fa8eb21
+--- /dev/null
++++ b/.parts/agents-file.toml
+@@ -0,0 +1,6 @@
++part = "agents-file"
++ecosystem = "nextjs"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "AGENTS.md",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..61fd77f
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,20 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `npm install` |
++| Start | `npm run dev` |
++| Test | `npx vitest run` |
++| Check | `npm run lint` |
++| Build | `npm run build` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own |
++| Test | `tests/NAME.test.tsx` |
++
++Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.

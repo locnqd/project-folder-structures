@@ -3,9 +3,11 @@
 
 One page that tells coding agents and new people your commands and where new things go.
 
-Choose your language:
+Choose what you use:
 
+- [Next.js](nextjs.md)
 - [Python](python.md)
 - [TypeScript](typescript.md)
+- [Vite and FastAPI](vite-fastapi.md)
 
-The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

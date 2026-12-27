@@ -3,19 +3,19 @@
 
 You get a project whose code other people can install and import, or run as a command.
 
-Already have a project? Take single parts from the [list](../README.md#parts). The commands are the same in PowerShell, bash and zsh.
+Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the name of the project and the parts. Create, download and install nothing before the answer. Change nothing else in the commands, and skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
 - [x] [`agents-file`](../parts/agents-file/typescript.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once. It imports your package. Files: `tests/package.test.ts`.
+- [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once. It loads your code. Files: `tests/package.test.ts`.
 - [x] [`ci`](../parts/ci/typescript.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`example`](../parts/example/typescript.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. Files: `examples/quickstart.ts`, `tests/examples.test.ts`.
-- [x] [`gitignore`](../parts/gitignore/README.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
+- [x] [`gitignore`](../parts/gitignore/typescript.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
 - [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. Files: `CHANGELOG.md`, `docs/releasing.md`.
 - [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. Files: `CONTRIBUTING.md`.
@@ -25,7 +25,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `npm --version` shows a version number. npm installs packages and comes with Node.js. If the command is missing, [install Node.js](https://nodejs.org/en/download). Take the version marked LTS, the one with long-term support.
+- `npm --version` shows a version number. npm installs packages and comes with Node.js. Missing? [Install Node.js](https://nodejs.org/en/download), the version marked LTS, for long-term support.
 
 ## 1. Create the project
 
@@ -51,8 +51,6 @@ Go into it, and stay there:
 cd my-project
 ```
 
-This prints nothing.
-
 The starter of [tsdown](https://tsdown.dev), a tool that builds TypeScript packages, writes the project:
 
 ```shell
@@ -77,7 +75,7 @@ npm pkg set name=my-project
 
 This prints nothing.
 
-Only if you take `first-test`, `ci` or `example`: install the packages, and Vitest, the tool that runs the tests:
+Only with `first-test`, `ci` or `example`: install the packages, and Vitest, the tool that runs the tests:
 
 ```shell
 npm install --save-dev vitest
@@ -85,7 +83,7 @@ npm install --save-dev vitest
 
 You see `added`.
 
-Only if you take none of `first-test`, `ci` and `example`: install the packages:
+Only without `first-test`, `ci` and `example`: install the packages:
 
 ```shell
 npm install
@@ -102,9 +100,11 @@ You see `added`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
+
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
 This changes nothing:
 
@@ -128,7 +128,7 @@ You see:
  create mode 100644 .parts/gitignore.toml
 ```
 
-- To take one more, open its page to see what it needs. Then put a space and its name at the end, here and in step 4:
+- To add one, open its page to see what it needs. Then put a space and its name at the end:
 
   ```text
   ../template-draft/patches/decisions.patch
@@ -137,7 +137,6 @@ You see:
   ../template-draft/patches/security-policy.patch
   ../template-draft/patches/issue-forms.patch
   ```
-- To leave a part out, delete its name, here and in step 4.
 
 **Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
 
@@ -151,7 +150,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Only if you take `agents-file`, `changelog`, `contributing` or `security-policy`: some words only you know. This shows where they belong:
+Only with `agents-file`, `changelog`, `contributing` or `security-policy`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -159,11 +158,11 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only if you take `agents-file`, but none of `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`, until you have tests.
+Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
 
-Only if you take `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
+Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only if you take `decisions` and `agents-file`: in `AGENTS.md`, add this row to the table under "Where new things go":
+Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
@@ -171,7 +170,7 @@ Only if you take `decisions` and `agents-file`: in `AGENTS.md`, add this row to 
 
 ## 6. Check the result
 
-Only if you take `first-test` or `example`: run the tests:
+Only with `first-test` or `example`: run the tests:
 
 ```shell
 npx vitest run
@@ -179,7 +178,7 @@ npx vitest run
 
 You see `passed`.
 
-Only if you take none of `first-test` and `example`: build it:
+Only without `first-test` and `example`: build it:
 
 ```shell
 npm run build
@@ -191,13 +190,15 @@ Your project is ready.
 
 ## 7. Save your first commit
 
-Only if you do not take `gitignore`: add this at the end of `.git/info/exclude`, Git's private list:
+Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:
 
 ```text
 node_modules/
 dist/
 *.log
 .env
+.env.*
+!.env.example
 ```
 
 A commit is a state that you can go back to. This lists its files:
@@ -223,9 +224,9 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - `already exists in index`: you did this step before.
-- `'--index' outside a repository`: you are not in the top folder of your project, or it is not a Git repository yet.
-- `error` in step 4, although step 3 was fine: some files may be missing. Start over.
+- `'--index' outside a repository`: you are not in the top folder of your project.
+- `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
 - To start over, begin at step 1 with another name.
 
-To add or remove a part later, open its page. Files in `.parts/` are notes of what you took. No tool needs them. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

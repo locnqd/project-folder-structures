@@ -1,0 +1,26 @@
+diff --git a/.parts/first-test.toml b/.parts/first-test.toml
+new file mode 100644
+index 0000000..219ddbd
+--- /dev/null
++++ b/.parts/first-test.toml
+@@ -0,0 +1,6 @@
++part = "first-test"
++ecosystem = "vite"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "src/App.test.tsx",
++]
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+new file mode 100644
+index 0000000..8c7beb7
+--- /dev/null
++++ b/src/App.test.tsx
+@@ -0,0 +1,8 @@
++import { renderToString } from 'react-dom/server'
++import { expect, test } from 'vitest'
++import App from './App'
++
++// First test: the page can be shown.
++test('the page can be shown', () => {
++  expect(renderToString(<App />)).not.toBe('')
++})

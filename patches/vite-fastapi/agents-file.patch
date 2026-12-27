@@ -1,0 +1,45 @@
+diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
+new file mode 100644
+index 0000000..1c3fd63
+--- /dev/null
++++ b/.parts/agents-file.toml
+@@ -0,0 +1,6 @@
++part = "agents-file"
++ecosystem = "vite-fastapi"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "AGENTS.md",
++]
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..1fc0050
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,27 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | In | Run |
++|---|---|---|
++| Install | `web/` | `npm install` |
++| Start | `web/` | `npm run dev` |
++| Test | `web/` | `npx vitest run` |
++| Check | `web/` | `npm run lint` |
++| Build | `web/` | `npm run build` |
++| Install | `api/` | `uv sync` |
++| Start | `api/` | `uv run fastapi dev` |
++| Test | `api/` | `uv run pytest` |
++| Install the tool that writes the types | `web/api-types/` | `npm ci` |
++| Write the types again, after a change in `api/` | `web/api-types/` | `npm run write` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | `web/src/` |
++| Test | `web/src/NAME.test.tsx`, beside the code |
++| Code | `api/main.py` |
++| Test | `api/tests/test_NAME.py` |
++
++Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.

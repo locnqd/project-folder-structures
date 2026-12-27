@@ -1,0 +1,44 @@
+diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
+new file mode 100644
+index 0000000..f68c8cf
+--- /dev/null
++++ b/.github/workflows/check.yml
+@@ -0,0 +1,26 @@
++name: check
++on:
++  pull_request:
++  push:
++    branches: [main, master] # your main branch, if it has another name
++permissions:
++  contents: read
++jobs:
++  check:
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    steps:
++      - uses: actions/checkout@v7
++        with:
++          persist-credentials: false
++      - uses: actions/setup-node@v7
++        with:
++          node-version: lts/*
++      - run: npm ci
++      - run: npm run lint --if-present
++      - run: npx --no -- vitest run --passWithNoTests
++      - run: npm run build
++      - if: hashFiles('playwright.config.ts') != ''
++        run: npx --no -- playwright install --with-deps chromium
++      - if: hashFiles('playwright.config.ts') != ''
++        run: npx --no -- playwright test
+diff --git a/.parts/ci.toml b/.parts/ci.toml
+new file mode 100644
+index 0000000..0fb76bf
+--- /dev/null
++++ b/.parts/ci.toml
+@@ -0,0 +1,6 @@
++part = "ci"
++ecosystem = "nextjs"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    ".github/workflows/check.yml",
++]
