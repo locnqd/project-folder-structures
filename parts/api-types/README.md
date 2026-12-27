@@ -3,7 +3,7 @@
 
 `web/` gets its types from `api/`, and `ci` fails when they differ.
 
-It adds `api/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
+It adds `api/routers/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json` and `web/api-types/types.js`. [Read the files first](../../patches/vite-fastapi/api-types.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if they have `??`, but never `.env`.
-- If you have a `web/api-types/` folder that did not come from this part, or npm workspaces (`workspaces` in a `package.json`), this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
+- If you have a `web/api-types/` folder that did not come from this part, or npm workspaces (`workspaces` in a `package.json`), this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. There is no file `api/routers.py`: Python would load it instead of our folder `api/routers/`. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there.
 
 ## 1. Go to the top folder of your project
 
@@ -45,7 +45,7 @@ You see:
 
 ```text
  create mode 100644 .parts/api-types.toml
- create mode 100644 api/health.py
+ create mode 100644 api/routers/health.py
  create mode 100644 web/api-types/.gitignore
  create mode 100644 web/api-types/package.json
  create mode 100644 web/api-types/types.js
@@ -66,10 +66,10 @@ This prints nothing.
 In `api/main.py`, look for the line `app = FastAPI()`. Put this in its place:
 
 ```text
-from health import router
+from routers import health
 
 app = FastAPI()
-app.include_router(router)
+app.include_router(health.router)
 ```
 
 Does your line hold more? Keep that, and add only what is new here.

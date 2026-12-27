@@ -1,6 +1,6 @@
 diff --git a/.parts/api-types.toml b/.parts/api-types.toml
 new file mode 100644
-index 0000000..a82be54
+index 0000000..a4763b5
 --- /dev/null
 +++ b/.parts/api-types.toml
 @@ -0,0 +1,9 @@
@@ -8,16 +8,16 @@ index 0000000..a82be54
 +ecosystem = "vite-fastapi"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
 +files = [
-+    "api/health.py",
++    "api/routers/health.py",
 +    "web/api-types/.gitignore",
 +    "web/api-types/package.json",
 +    "web/api-types/types.js",
 +]
-diff --git a/api/health.py b/api/health.py
+diff --git a/api/routers/health.py b/api/routers/health.py
 new file mode 100644
 index 0000000..ee6b854
 --- /dev/null
-+++ b/api/health.py
++++ b/api/routers/health.py
 @@ -0,0 +1,15 @@
 +"""Says that the API answers. Also an example: `web/` learns the fields from the type that a path returns."""
 +
@@ -62,7 +62,7 @@ index 0000000..31bae2d
 +}
 diff --git a/web/api-types/types.js b/web/api-types/types.js
 new file mode 100644
-index 0000000..a2bcba3
+index 0000000..7177ee3
 --- /dev/null
 +++ b/web/api-types/types.js
 @@ -0,0 +1,26 @@
@@ -71,7 +71,7 @@ index 0000000..a2bcba3
 +//   import type { components } from '../api-types/api'
 +//   const answer = await fetch('/api/health')
 +//   const health: components['schemas']['Health'] = await answer.json()
-+// The fields of an answer are known only if its path in the API names a type, as in api/health.py.
++// The fields of an answer are known only if its path in the API names a type, as in api/routers/health.py.
 +import { execFileSync } from 'node:child_process'
 +import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 +import openapi, { astToString } from 'openapi-typescript'

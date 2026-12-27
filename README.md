@@ -29,7 +29,7 @@ Add one of these to a project that you already have:
 | Part | What you get | Files |
 |---|---|---|
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |
-| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
+| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/routers/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
 | [`changelog`](parts/changelog/README.md) | `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. | `CHANGELOG.md`<br>`docs/releasing.md` |
 | [`ci`](parts/ci/README.md) | GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. | `.github/workflows/check.yml` |
 | [`code-folders`](parts/code-folders/README.md) | Folders with a short `README.md` each, which says what belongs there. They hold no code. | `models/README.md`<br>`models/__init__.py`<br>`routers/README.md`<br>`routers/__init__.py`<br>`services/README.md`<br>`services/__init__.py`<br>`app/api/README.md`<br>`components/README.md`<br>`lib/README.md`<br>`src/components/README.md`<br>`src/lib/README.md`<br>`src/pages/README.md` |

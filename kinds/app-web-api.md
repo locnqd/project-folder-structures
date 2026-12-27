@@ -14,7 +14,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
 - [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
-- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Files: `api/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json`, `web/api-types/types.js`.
+- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Files: `api/routers/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json`, `web/api-types/types.js`.
 - [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
@@ -143,7 +143,7 @@ You see:
  create mode 100644 .parts/operations.toml
  create mode 100644 docs/operations/run.md
  create mode 100644 .parts/api-types.toml
- create mode 100644 api/health.py
+ create mode 100644 api/routers/health.py
  create mode 100644 web/api-types/.gitignore
  create mode 100644 web/api-types/package.json
  create mode 100644 web/api-types/types.js
@@ -241,10 +241,10 @@ Only with `ci`: if your main branch is not called `main` or `master`, write its 
 Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
 
 ```text
-from health import router
+from routers import health
 
 app = FastAPI()
-app.include_router(router)
+app.include_router(health.router)
 ```
 
 Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [react()],` with:

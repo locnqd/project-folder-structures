@@ -12,7 +12,7 @@ index 0000000..58bb49b
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..a38ef38
+index 0000000..195af2f
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,20 @@
@@ -35,4 +35,4 @@ index 0000000..a38ef38
 +| Test | `tests/test_MODULE_NAME.py` |
 +| Runnable example | `examples/EXAMPLE_NAME.py` |
 +
-+Create a folder when its first file arrives. When a command or a place changes, change it here in the same commit.
++Create a folder when its first file arrives. A folder with only a `README.md` waits for its first file, and the README says what goes in. When a command or a place changes, change it here in the same commit.

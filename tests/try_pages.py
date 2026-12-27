@@ -1156,7 +1156,7 @@ def run_workflow(folder: Path, steps: list[tuple[str, Path]]) -> tuple[str, str]
 
 def contract(label: str, folder: Path, steps: list[tuple[str, Path]]) -> None:
     """Change a field of the API: the check has to fail until the types are written again."""
-    path = folder / "api" / "health.py"
+    path = folder / "api" / "routers" / "health.py"
     before = path.read_text(encoding="utf-8")
     path.write_text(before.replace("status", "state"), encoding="utf-8")
     failed = run_workflow(folder, steps)

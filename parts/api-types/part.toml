@@ -4,7 +4,7 @@ what = "`web/` gets its types from `api/`, and `ci` fails when they differ."
 place = "root"
 named = "web/api-types"
 whole = true
-needs = "If you have a `web/api-types/` folder that did not come from this part, or npm workspaces (`workspaces` in a `package.json`), this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there."
+needs = "If you have a `web/api-types/` folder that did not come from this part, or npm workspaces (`workspaces` in a `package.json`), this part is not for your project. Your repository has a Vite app in `web/`, installed with npm, and a FastAPI app in `api/`, installed with uv. The app is called `app`, in `api/main.py`, and Python can load that file without a password or a running database. There is no file `api/routers.py`: Python would load it instead of our folder `api/routers/`. With your own CI instead of the part `ci`, add `npm --prefix web/api-types ci` and `npm --prefix web/api-types run check` there."
 check = ""
 ignored = "But Git has to hold `web/api-types/`: take that folder out of your `.gitignore`."
 exists = "This part is not for your project."
@@ -13,10 +13,10 @@ exists = "This part is not for your project."
 file = "api/main.py"
 replace = "app = FastAPI()"
 add = """
-from health import router
+from routers import health
 
 app = FastAPI()
-app.include_router(router)"""
+app.include_router(health.router)"""
 
 [[shared]]
 file = "web/vite.config.ts"
