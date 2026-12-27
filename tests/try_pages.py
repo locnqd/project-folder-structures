@@ -451,12 +451,12 @@ def try_docs() -> None:
 
 def try_ignored() -> None:
     """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
-    for part, name in {"decisions": "AGENTS.md", "changelog": "docs/releasing.md"}.items():
+    for part, name in {"decisions": "AGENTS.md", "changelog": "docs/dev/releasing.md"}.items():
         steps = by_key(build.part_sections([build.Take(part, None)], PATCHES))
         repo = own_project(new_folder(f"ignored {part}") / "project")
         (repo / ".gitignore").write_text(f"{name}\n")
         commit(repo)
-        (repo / name).parent.mkdir(exist_ok=True)
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text("mine\n")
         note(f"ignored {name}: may start", may_start(repo))
         run(steps["clone"][0].run, repo)

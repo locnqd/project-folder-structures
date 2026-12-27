@@ -1,6 +1,6 @@
 diff --git a/.parts/changelog.toml b/.parts/changelog.toml
 new file mode 100644
-index 0000000..fbb5600
+index 0000000..bf3f749
 --- /dev/null
 +++ b/.parts/changelog.toml
 @@ -0,0 +1,6 @@
@@ -8,11 +8,11 @@ index 0000000..fbb5600
 +source = "https://github.com/nguyenquocduyloc/template-draft"
 +files = [
 +    "CHANGELOG.md",
-+    "docs/releasing.md",
++    "docs/dev/releasing.md",
 +]
 diff --git a/CHANGELOG.md b/CHANGELOG.md
 new file mode 100644
-index 0000000..5945c33
+index 0000000..30b7817
 --- /dev/null
 +++ b/CHANGELOG.md
 @@ -0,0 +1,18 @@
@@ -20,7 +20,7 @@ index 0000000..5945c33
 +
 +What changed in each version, for the people who use this project.
 +
-+In the same change that makes the difference, go to "Unreleased" below. Add a heading from the table, and under it a line that starts with `-`, such as `- Search by date.` Write what the user notices, not how you did it. How to release: [`docs/releasing.md`](docs/releasing.md).
++In the same change that makes the difference, go to "Unreleased" below. Add a heading from the table, and under it a line that starts with `-`, such as `- Search by date.` Write what the user notices, not how you did it. How to release: [`docs/dev/releasing.md`](docs/dev/releasing.md).
 +
 +| What happened | Write it under |
 +|---|---|
@@ -34,11 +34,11 @@ index 0000000..5945c33
 +Add only the headings that you need.
 +
 +## Unreleased
-diff --git a/docs/releasing.md b/docs/releasing.md
+diff --git a/docs/dev/releasing.md b/docs/dev/releasing.md
 new file mode 100644
 index 0000000..45be8c1
 --- /dev/null
-+++ b/docs/releasing.md
++++ b/docs/dev/releasing.md
 @@ -0,0 +1,95 @@
 +# Release a new version
 +

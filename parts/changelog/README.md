@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `changelog` to your project
 
-`CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself.
+`CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release. Nothing is published by itself.
 
-It adds `CHANGELOG.md` and `docs/releasing.md`. [Read the files first](../../patches/changelog.patch): lines with `+` land in your project.
+It adds `CHANGELOG.md` and `docs/dev/releasing.md`. [Read the files first](../../patches/changelog.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -47,7 +47,7 @@ You see:
 ```text
  create mode 100644 .parts/changelog.toml
  create mode 100644 CHANGELOG.md
- create mode 100644 docs/releasing.md
+ create mode 100644 docs/dev/releasing.md
 ```
 
 **Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
@@ -65,7 +65,7 @@ This prints nothing.
 This shows where your own words belong:
 
 ```shell
-git grep FILL_ME_IN -- docs/releasing.md
+git grep FILL_ME_IN -- docs/dev/releasing.md
 ```
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
@@ -73,7 +73,7 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 Then choose your changes, without a file that you left out:
 
 ```shell
-git add docs/releasing.md
+git add docs/dev/releasing.md
 ```
 
 ## 6. Check the result
@@ -104,7 +104,7 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse --exclude=docs/releasing.md ../template-draft/patches/changelog.patch
+git --git-dir=.git apply --index --reverse --exclude=docs/dev/releasing.md ../template-draft/patches/changelog.patch
 ```
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
@@ -113,7 +113,7 @@ This prints nothing. If you left out a file, write the same `--exclude` words af
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `docs/releasing.md` may hold your own words, so it stays. To take it out too, run `git rm docs/releasing.md`. Then commit.
+You see `D`, for deleted, before each other file. `docs/dev/releasing.md` may hold your own words, so it stays. To take it out too, run `git rm docs/dev/releasing.md`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
