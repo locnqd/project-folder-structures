@@ -36,7 +36,15 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
+
+```shell
+git --git-dir=.git apply --index --check ../template-draft/patches/typescript/example.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
 
 ```shell
 git --git-dir=.git apply --check --summary ../template-draft/patches/typescript/example.patch
@@ -50,7 +58,7 @@ You see:
  create mode 100644 tests/examples.test.ts
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 

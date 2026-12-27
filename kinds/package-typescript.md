@@ -110,7 +110,15 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 **You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
+
+```shell
+git --git-dir=.git apply --index --check ../template-draft/patches/typescript/agents-file.patch ../template-draft/patches/typescript/first-test.patch ../template-draft/patches/typescript/ci.patch ../template-draft/patches/typescript/example.patch ../template-draft/patches/typescript/gitignore.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
 
 ```shell
 git --git-dir=.git apply --check --summary ../template-draft/patches/typescript/agents-file.patch ../template-draft/patches/typescript/first-test.patch ../template-draft/patches/typescript/ci.patch ../template-draft/patches/typescript/example.patch ../template-draft/patches/typescript/gitignore.patch
@@ -132,7 +140,7 @@ You see:
  create mode 100644 .parts/gitignore.toml
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
 
   ```text
   ../template-draft/patches/decisions.patch
@@ -142,7 +150,7 @@ You see:
   ../template-draft/patches/issue-forms.patch
   ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 

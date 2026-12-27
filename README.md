@@ -85,6 +85,8 @@ The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
 
+You need Python 3.11 or newer.
+
 | To | Do |
 |---|---|
 | Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py` |

@@ -139,6 +139,14 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 For the top folder:
 
 ```shell
+git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+```
+
+This prints nothing.
+
+This shows the files:
+
+```shell
 git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
@@ -163,6 +171,14 @@ You see:
 For `web`:
 
 ```shell
+git --git-dir=.git apply --index --check --directory=web ../template-draft/patches/vite/first-test.patch
+```
+
+This prints nothing.
+
+This shows the files:
+
+```shell
 git --git-dir=.git apply --check --summary --directory=web ../template-draft/patches/vite/first-test.patch
 ```
 
@@ -173,7 +189,7 @@ You see:
  create mode 100644 web/src/App.test.tsx
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
 
   ```text
   ../template-draft/patches/vite/code-folders.patch
@@ -181,6 +197,14 @@ You see:
   ```
 
 For `api`:
+
+```shell
+git --git-dir=.git apply --index --check --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+```
+
+This prints nothing.
+
+This shows the files:
 
 ```shell
 git --git-dir=.git apply --check --summary --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
@@ -196,7 +220,7 @@ You see:
  create mode 100644 api/.parts/env-example.toml
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
 
   ```text
   ../template-draft/patches/fastapi/code-folders.patch
@@ -204,7 +228,7 @@ You see:
   ../template-draft/patches/fastapi/code-ports-adapters.patch
   ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
