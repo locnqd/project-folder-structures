@@ -115,16 +115,12 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/vite-fastap
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
-
-**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
-
-```shell
-git add .gitignore .parts/gitignore.toml
-```
+You see `D`, for deleted, before each file that you removed. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
 
 `.parts/gitignore.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

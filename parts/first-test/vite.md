@@ -125,6 +125,8 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/vite/first-
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 Was this the last test that `npx vitest run` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `web/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
@@ -133,13 +135,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
-
-**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
-
-```shell
-git add src/App.test.tsx .parts/first-test.toml
-```
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
 
 ## Several projects in one repository
 

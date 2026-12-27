@@ -36,8 +36,8 @@ needs = "Your Go files are in the top folder of your project, beside `go.mod`."
 exists = "Keep your own file. Copy the `Example` function if you want it, under a name that is not used yet, such as `Example_works`. It needs `fmt` among the imports of your file."
 
 [package]
-writes = ["go.mod", "main.go"]
-only = { "main.go" = "in a program" }
+writes = ["go.mod", "main.go", "myproject.go"]
+only = { "main.go" = "in a program", "myproject.go" = "in a library" }
 start = [
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
     { say = "Give your code its module path, the name under which Go finds it. If it will be on GitHub, write `github.com/YOUR_NAME/my-project`. Not sure yet? Keep `example.com`:", run = "go mod init example.com/my-project", sees = "creating new go.mod" },
@@ -50,7 +50,7 @@ func main() {
 	fmt.Println("It works")
 }""" },
 ]
-finally = "`go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or make that file."
+finally = "Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list."
 
 # Another way to do it. The trials follow swap, also, write, first_line and try, and "say" must name each of them.
 [[package.ways]]

@@ -11,3 +11,6 @@ check = "<<test>>"
 sees = "<<passed>>"
 exists = "<<example_exists>>"
 shared = []
+
+[needed]
+typescript = "**Do you keep `tests/examples.test.ts`?** It needs a file in `examples/`. If there is only ours, write `--exclude=examples/quickstart.ts` after `--index`."

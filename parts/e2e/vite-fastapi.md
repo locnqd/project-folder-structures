@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md`, `web/package.json` and `web/package-lock.json` if they have `??`, but never `.env`.
-- If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
+- Your programs are in `web/` and `api/`. If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
 
 ## 1. Go to the top folder of your project
 
@@ -181,6 +181,8 @@ Commit only these files.
 
 ## Remove it again
 
+**Do you keep a test in `web/e2e/`?** It needs the tool, its settings and the rows in `AGENTS.md`. Then go on with `git status` right after the next command.
+
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
@@ -188,6 +190,8 @@ git --git-dir=.git apply --index --reverse --exclude=web/playwright.config.ts ..
 ```
 
 This prints nothing.
+
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
 
 Take out its settings too:
 
@@ -219,12 +223,6 @@ Check the result:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
-
-**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
-
-```shell
-git add web/e2e/start.e2e.ts .parts/e2e.toml
-```
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
 
 Several projects in one repository? Add this part once, at the top. `.parts/e2e.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

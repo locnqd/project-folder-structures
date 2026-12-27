@@ -169,6 +169,8 @@ Commit only these files.
 
 ## Remove it again
 
+**Do you keep a test in `e2e/`?** It needs the tool, its settings and the rows in `AGENTS.md`. Then go on with `git status` right after the next command.
+
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
@@ -176,6 +178,8 @@ git --git-dir=.git apply --index --reverse --exclude=playwright.config.ts ../tem
 ```
 
 This prints nothing.
+
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
 
 Take out its settings too:
 
@@ -207,12 +211,6 @@ Check the result:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
-
-**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
-
-```shell
-git add e2e/start.e2e.ts .parts/e2e.toml
-```
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
 
 Several projects in one repository? Add this part once, at the top. `.parts/e2e.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

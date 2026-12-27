@@ -7,8 +7,6 @@ on:
   schedule:
     - cron: "17 5 * * 1" # every Monday: the pages use the newest tools, so they can break without a change here
   workflow_dispatch:
-    inputs:
-      at_once: { type: string, default: "4" }
 permissions:
   contents: read
 concurrency:
@@ -70,8 +68,6 @@ jobs:
       - if: runner.os == 'Linux' && matrix.shell == 'zsh'
         run: sudo apt-get update && sudo apt-get install --yes zsh
       - name: Run the pages
-        env:
-          AT_ONCE: ${{ inputs.at_once || '4' }}
         run: python tests/try_pages.py ${{ matrix.shell }} ${{ matrix.crlf }} ${{ matrix.what }}
   others:
     if: ${{ !github.event.pull_request.draft }}
@@ -81,11 +77,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds package research collection }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package research collection }
           - { os: windows-latest, shell: powershell, crlf: "false", what: parts }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds package research collection }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package research collection }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: parts }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app-web-api }
