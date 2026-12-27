@@ -1,18 +1,22 @@
 diff --git a/.parts/tests-by-kind.toml b/.parts/tests-by-kind.toml
 new file mode 100644
-index 0000000..1b996ea
+index 0000000..cfa28bc
 --- /dev/null
 +++ b/.parts/tests-by-kind.toml
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +part = "tests-by-kind"
 +ecosystem = "python"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
 +files = [
++    "tests/__init__.py",
 +    "tests/integration/README.md",
 +    "tests/integration/__init__.py",
 +    "tests/unit/README.md",
 +    "tests/unit/__init__.py",
 +]
+diff --git a/tests/__init__.py b/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
 diff --git a/tests/integration/README.md b/tests/integration/README.md
 new file mode 100644
 index 0000000..8a38bee

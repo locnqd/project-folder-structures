@@ -1,9 +1,9 @@
 id = "code-by-feature"
 title = "Folders for your code, by feature"
-what = "One place for each thing that your app does: its page, code and tests stay together. The folders have a short `README.md` each and hold no code."
+what = "One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code."
 place = "package"
 one_of = "code"
-suits = "an app where most changes are about one thing that it does"
+suits = "an app where most changes stay inside one feature, such as billing or login"
 check = ""
 stay = ["__init__.py"]
 gone = "Your own files in these folders stay."
@@ -25,8 +25,8 @@ file = "AGENTS.md"
 under = "Where new things go"
 replace = "| Code | `src/` |"
 add = """
-| Page, component or other code of one feature | `src/features/FEATURE_NAME/` |
-| Code that a second feature needs too | `src/shared/`, not earlier |"""
+| Page, component, other code or test of one feature | `src/features/FEATURE_NAME/` |
+| Code for several features | `src/shared/`, once a second feature needs it |"""
 
 [[shared]]
 only = "fastapi"
@@ -35,7 +35,8 @@ under = "Where new things go"
 replace = "| Code | `main.py` |"
 add = """
 | API route, code or test of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
-| Code that a second feature needs too | `shared/`, not earlier |"""
+| Test across several features | `tests/` |
+| Code for several features | `shared/`, once a second feature needs it |"""
 
 [[shared]]
 only = "nextjs"
@@ -46,4 +47,5 @@ add = """
 | Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
 | Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
 | Component, code or test of one feature | `features/FEATURE_NAME/` |
-| Code that a second feature needs too | `shared/`, not earlier |"""
+| Test across several features | `tests/` |
+| Code for several features | `shared/`, once a second feature needs it |"""

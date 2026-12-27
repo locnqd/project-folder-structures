@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `tests-by-kind` to your project (TypeScript)
 
-Tests of one piece of code apart from tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test.
+Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test.
 
 It adds `tests/integration/README.md` and `tests/unit/README.md`. [Read the files first](../../patches/typescript/tests-by-kind.patch): lines with `+` land in your project.
 
@@ -12,7 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md`, `package.json` and `package-lock.json` if they have `??`, but never `.env`.
+- If Vitest is missing, run `npm install --save-dev vitest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project

@@ -1,13 +1,13 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `code-by-feature` to your project (FastAPI)
 
-One place for each thing that your app does: its page, code and tests stay together. The folders have a short `README.md` each and hold no code.
+One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code.
 
 **These are different ways to arrange the same code. Take one of them, or none:**
 
-- `code-by-feature` is for an app where most changes are about one thing that it does.
+- `code-by-feature` is for an app where most changes stay inside one feature, such as billing or login.
 - [`code-folders`](../../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
-- [`code-ports-adapters`](../../parts/code-ports-adapters/README.md) is for an app whose database or outside services may be exchanged.
+- [`code-ports-adapters`](../../parts/code-ports-adapters/README.md) is for a FastAPI app whose database or outside services may be exchanged.
 
 It adds `features/README.md`, `features/__init__.py`, `shared/README.md` and `shared/__init__.py`. [Read the files first](../../patches/fastapi/code-by-feature.patch): lines with `+` land in your project.
 
@@ -82,7 +82,8 @@ In `AGENTS.md`, put these rows in the place of the row "Code":
 
 ```text
 | API route, code or test of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
-| Code that a second feature needs too | `shared/`, not earlier |
+| Test across several features | `tests/` |
+| Code for several features | `shared/`, once a second feature needs it |
 ```
 
 No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.

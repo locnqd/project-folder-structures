@@ -19,14 +19,14 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
 - [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `web/src/components/README.md`, `web/src/lib/README.md`, `web/src/pages/README.md`, `api/models/README.md`, `api/models/__init__.py`, `api/routers/README.md`, `api/routers/__init__.py`, `api/services/README.md`, `api/services/__init__.py`.
-- [ ] [`code-by-feature`](../parts/code-by-feature/README.md) in `web` and in `api`: One place for each thing that your app does: its page, code and tests stay together. The folders have a short `README.md` each and hold no code. Files: `web/src/features/README.md`, `web/src/shared/README.md`, `api/features/README.md`, `api/features/__init__.py`, `api/shared/README.md`, `api/shared/__init__.py`.
-- [ ] [`code-ports-adapters`](../parts/code-ports-adapters/README.md) in `api`: The rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code. Files: `api/adapters/README.md`, `api/adapters/__init__.py`, `api/core/README.md`, `api/core/__init__.py`, `api/ports/README.md`, `api/ports/__init__.py`.
+- [ ] [`code-by-feature`](../parts/code-by-feature/README.md) in `web` and in `api`: One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code. Files: `web/src/features/README.md`, `web/src/shared/README.md`, `api/features/README.md`, `api/features/__init__.py`, `api/shared/README.md`, `api/shared/__init__.py`.
+- [ ] [`code-ports-adapters`](../parts/code-ports-adapters/README.md) in `api`: For FastAPI: the rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code. Files: `api/adapters/README.md`, `api/adapters/__init__.py`, `api/core/README.md`, `api/core/__init__.py`, `api/ports/README.md`, `api/ports/__init__.py`.
 
 **These are different ways to arrange the same code. Take one of them, or none:**
 
 - [`code-folders`](../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
-- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes are about one thing that it does.
-- [`code-ports-adapters`](../parts/code-ports-adapters/README.md) is for an app whose database or outside services may be exchanged.
+- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
+- [`code-ports-adapters`](../parts/code-ports-adapters/README.md) is for a FastAPI app whose database or outside services may be exchanged.
 
 After step 7 you can add these, each from its own page:
 
@@ -301,8 +301,8 @@ Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these r
 Only with `code-by-feature` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
 
 ```text
-| Page, component or other code of one feature | `web/src/features/FEATURE_NAME/` |
-| Code that a second feature needs too | `web/src/shared/`, not earlier |
+| Page, component, other code or test of one feature | `web/src/features/FEATURE_NAME/` |
+| Code for several features | `web/src/shared/`, once a second feature needs it |
 ```
 
 Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
@@ -325,14 +325,15 @@ Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put thes
 
 ```text
 | API route, code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
-| Code that a second feature needs too | `api/shared/`, not earlier |
+| Test across several features | `api/tests/` |
+| Code for several features | `api/shared/`, once a second feature needs it |
 ```
 
 Only with `code-ports-adapters` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
 
 ```text
 | Rule of the app | `api/core/`, which never imports from `api/adapters/` |
-| What the rules need from outside | `api/ports/`, described only |
+| What the rules need from outside | `api/ports/`, without the code that does it |
 | API route, or code for one database or service | `api/adapters/`, and `api/main.py` connects it |
 ```
 

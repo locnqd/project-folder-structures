@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `tests-by-kind` to your project (FastAPI)
 
-Tests of one piece of code apart from tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test.
+Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test.
 
-It adds `tests/integration/README.md`, `tests/integration/__init__.py`, `tests/unit/README.md` and `tests/unit/__init__.py`. [Read the files first](../../patches/fastapi/tests-by-kind.patch): lines with `+` land in your project.
+It adds `tests/__init__.py`, `tests/integration/README.md`, `tests/integration/__init__.py`, `tests/unit/README.md` and `tests/unit/__init__.py`. [Read the files first](../../patches/fastapi/tests-by-kind.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -12,7 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md`, `pyproject.toml` and `uv.lock` if they have `??`, but never `.env`.
+- If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder. Does a test of yours import another file from `tests/`, such as with `import helpers`? Write `from tests import helpers` instead: `tests/` becomes a package, a folder that Python can import from.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -53,6 +54,7 @@ You see:
 
 ```text
  create mode 100644 .parts/tests-by-kind.toml
+ create mode 100644 tests/__init__.py
  create mode 100644 tests/integration/README.md
  create mode 100644 tests/integration/__init__.py
  create mode 100644 tests/unit/README.md
@@ -103,7 +105,7 @@ Commit only these files.
   To take the other files of this part, leave out that file and the note in `.parts/`, for example:
 
   ```shell
-  git --git-dir=.git apply --index --exclude=tests/integration/README.md --exclude=.parts/tests-by-kind.toml ../template-draft/patches/fastapi/tests-by-kind.patch
+  git --git-dir=.git apply --index --exclude=tests/__init__.py --exclude=.parts/tests-by-kind.toml ../template-draft/patches/fastapi/tests-by-kind.patch
   ```
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
@@ -115,7 +117,7 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse --exclude=tests/integration/__init__.py --exclude=tests/unit/__init__.py ../template-draft/patches/fastapi/tests-by-kind.patch
+git --git-dir=.git apply --index --reverse --exclude=tests/__init__.py --exclude=tests/integration/__init__.py --exclude=tests/unit/__init__.py ../template-draft/patches/fastapi/tests-by-kind.patch
 ```
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
@@ -132,7 +134,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `tests/integration/__init__.py` and `tests/unit/__init__.py` stay. An empty one does no harm, and you may delete it. Your own tests in these folders stay. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `tests/__init__.py`, `tests/integration/__init__.py` and `tests/unit/__init__.py` stay. An empty one does no harm, and you may delete it. Keep them while two tests have the same file name. Your own tests in these folders stay. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
@@ -146,7 +148,7 @@ Is your project in a folder such as `api`?
 For example, to leave out a file:
 
 ```shell
-git --git-dir=.git apply --directory=api --index --exclude=api/tests/integration/README.md --exclude=api/.parts/tests-by-kind.toml ../template-draft/patches/fastapi/tests-by-kind.patch
+git --git-dir=.git apply --directory=api --index --exclude=api/tests/__init__.py --exclude=api/.parts/tests-by-kind.toml ../template-draft/patches/fastapi/tests-by-kind.patch
 ```
 
 `.parts/tests-by-kind.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

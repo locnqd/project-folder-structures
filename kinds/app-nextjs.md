@@ -17,12 +17,12 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`env-example`](../parts/env-example/README.md): `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `.env.example`.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
 - [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code. Files: `app/api/README.md`, `components/README.md`, `lib/README.md`.
-- [ ] [`code-by-feature`](../parts/code-by-feature/nextjs.md): One place for each thing that your app does: its page, code and tests stay together. The folders have a short `README.md` each and hold no code. Files: `features/README.md`, `shared/README.md`.
+- [ ] [`code-by-feature`](../parts/code-by-feature/nextjs.md): One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code. Files: `features/README.md`, `shared/README.md`.
 
 **These are different ways to arrange the same code. Take one of them, or none:**
 
 - [`code-folders`](../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
-- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes are about one thing that it does.
+- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
 
 After step 7 you can add these, each from its own page:
 
@@ -181,7 +181,8 @@ Only with `code-by-feature` and `agents-file`: in `AGENTS.md`, put these rows in
 | Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
 | Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
 | Component, code or test of one feature | `features/FEATURE_NAME/` |
-| Code that a second feature needs too | `shared/`, not earlier |
+| Test across several features | `tests/` |
+| Code for several features | `shared/`, once a second feature needs it |
 ```
 
 ## 6. Check the result

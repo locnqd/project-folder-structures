@@ -461,7 +461,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     changed = list(dict.fromkeys([*[item.file for item in fits], *blank]))
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
     finish = [step for take in takes for step in steps_of(take, alone=True)]
-    tools = [name for take in takes if "<<test_tool_ready>>" in PARTS[take.part].get("needs", "") for name in manifests(take.eco)]
+    tools = [name for take in takes if "<<test_tool_ready>>" in str(PARTS[take.part].get("needs", "")) for name in manifests(take.eco)]
     place = ""
     for step in finish:
         place = "" if step.run == "cd .." else step.run[3:] + "/" if step.run.startswith("cd ") else place

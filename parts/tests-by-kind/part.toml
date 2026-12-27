@@ -1,14 +1,26 @@
 id = "tests-by-kind"
 title = "Folders for your tests"
-what = "Tests of one piece of code apart from tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test."
+what = "Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test."
 place = "package"
 check = ""
-gone = "Your own tests in these folders stay."
 stay = ["__init__.py"]
+
+[needs]
+python = "<<test_tool_ready>> Does a test of yours import another file from `tests/`, such as with `import helpers`? Write `from tests import helpers` instead: `tests/` becomes a package, a folder that Python can import from."
+fastapi = "<<test_tool_ready>> Does a test of yours import another file from `tests/`, such as with `import helpers`? Write `from tests import helpers` instead: `tests/` becomes a package, a folder that Python can import from."
+typescript = "<<test_tool_ready>>"
+nextjs = "<<test_tool_ready>>"
+
+[gone]
+python = "Keep them while two tests have the same file name. Your own tests in these folders stay."
+fastapi = "Keep them while two tests have the same file name. Your own tests in these folders stay."
+typescript = "Your own tests in these folders stay."
+nextjs = "Your own tests in these folders stay."
 
 # Where this comes from: "Just Say No to More End-to-End Tests" in the Google Testing Blog tells unit and integration tests apart.
 # The folders are usual in public projects, such as Airflow and Langflow.
 # pytest, "Good Integration Practices": two files with one name need an __init__.py in their folders, or a setting. We bring the files.
+# The one in tests/ itself lets tests import main.py, and keeps our folder unit/ from hiding a file unit.py of the reader.
 # Not for Vite: there the tests are in src/, next to the code, and the type check of the starter reads only src/.
 # The rows take the place of a row that the part "agents-file" has.
 [[shared]]

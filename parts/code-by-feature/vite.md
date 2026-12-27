@@ -1,11 +1,11 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `code-by-feature` to your project (Vite with React)
 
-One place for each thing that your app does: its page, code and tests stay together. The folders have a short `README.md` each and hold no code.
+One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code.
 
 **These are different ways to arrange the same code. Take one of them, or none:**
 
-- `code-by-feature` is for an app where most changes are about one thing that it does.
+- `code-by-feature` is for an app where most changes stay inside one feature, such as billing or login.
 - [`code-folders`](../../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
 
 It adds `src/features/README.md` and `src/shared/README.md`. [Read the files first](../../patches/vite/code-by-feature.patch): lines with `+` land in your project.
@@ -78,8 +78,8 @@ This prints nothing.
 In `AGENTS.md`, put these rows in the place of the row "Code":
 
 ```text
-| Page, component or other code of one feature | `src/features/FEATURE_NAME/` |
-| Code that a second feature needs too | `src/shared/`, not earlier |
+| Page, component, other code or test of one feature | `src/features/FEATURE_NAME/` |
+| Code for several features | `src/shared/`, once a second feature needs it |
 ```
 
 No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.

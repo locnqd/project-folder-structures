@@ -1,13 +1,13 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `code-ports-adapters` to your project (FastAPI)
 
-The rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code.
+For FastAPI: the rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code.
 
 **These are different ways to arrange the same code. Take one of them, or none:**
 
-- [`code-by-feature`](../../parts/code-by-feature/README.md) is for an app where most changes are about one thing that it does.
+- [`code-by-feature`](../../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
 - [`code-folders`](../../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
-- `code-ports-adapters` is for an app whose database or outside services may be exchanged.
+- `code-ports-adapters` is for a FastAPI app whose database or outside services may be exchanged.
 
 It adds `adapters/README.md`, `adapters/__init__.py`, `core/README.md`, `core/__init__.py`, `ports/README.md` and `ports/__init__.py`. [Read the files first](../../patches/fastapi/code-ports-adapters.patch): lines with `+` land in your project.
 
@@ -84,7 +84,7 @@ In `AGENTS.md`, put these rows in the place of the row "Code":
 
 ```text
 | Rule of the app | `core/`, which never imports from `adapters/` |
-| What the rules need from outside | `ports/`, described only |
+| What the rules need from outside | `ports/`, without the code that does it |
 | API route, or code for one database or service | `adapters/`, and `main.py` connects it |
 ```
 

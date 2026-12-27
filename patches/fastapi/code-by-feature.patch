@@ -15,14 +15,14 @@ index 0000000..6ad4aba
 +]
 diff --git a/features/README.md b/features/README.md
 new file mode 100644
-index 0000000..a21f36e
+index 0000000..ada8323
 --- /dev/null
 +++ b/features/README.md
 @@ -0,0 +1,6 @@
 +# Features
 +
 +- **Here:** one folder for each thing that the API does, such as `billing/`, with its addresses, other code and tests. `main.py` adds the addresses with `app.include_router`.
-+- **Not here:** code that a second feature needs too. Move it to `shared/` then, not earlier.
++- **Not here:** a test across several features. It goes in `tests/`. Code moves to `shared/` once a second feature needs it.
 +- **Name:** the feature, in small letters. Put an empty `__init__.py` in its folder: without it, two tests with the same file name stop pytest.
 +- **Import:** `from features.billing import routes`, without a dot before `features`.
 diff --git a/features/__init__.py b/features/__init__.py

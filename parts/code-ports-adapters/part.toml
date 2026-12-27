@@ -1,9 +1,9 @@
 id = "code-ports-adapters"
 title = "Folders for your code, by what is inside and outside"
-what = "The rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code."
+what = "For FastAPI: the rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code."
 place = "package"
 one_of = "code"
-suits = "an app whose database or outside services may be exchanged"
+suits = "a FastAPI app whose database or outside services may be exchanged"
 check = ""
 stay = ["__init__.py"]
 gone = "Your own files in these folders stay."
@@ -21,5 +21,5 @@ under = "Where new things go"
 replace = "| Code | `main.py` |"
 add = """
 | Rule of the app | `core/`, which never imports from `adapters/` |
-| What the rules need from outside | `ports/`, described only |
+| What the rules need from outside | `ports/`, without the code that does it |
 | API route, or code for one database or service | `adapters/`, and `main.py` connects it |"""

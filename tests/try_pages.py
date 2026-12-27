@@ -1376,6 +1376,10 @@ def try_tests_by_kind(name: str, components: list[build.Component]) -> None:
         from_its_page(label, project, take)
         app, python = project / take.folder, take.eco in ("python", "fastapi")
         words = "def test_one():\n    assert True\n" if python else 'import { expect, test } from "vitest";\n\ntest("one", () => {\n  expect(1).toBe(1);\n});\n'
+        if take.eco == "fastapi":  # without the settings of "first-test", and with a file that has the name of our folder
+            (app / "conftest.py").unlink()
+            (app / "unit.py").write_text("MINE = True\n", encoding="utf-8")
+            words = "from main import app\nfrom unit import MINE\n\n\ndef test_one():\n    assert app and MINE\n"
         file = "test_same.py" if python else "same.test.ts"
         for place in ("tests", "tests/unit", "tests/integration"):
             (app / place / file).write_text(words, encoding="utf-8")

@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `tests-by-kind` to your project
 
-Tests of one piece of code apart from tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test.
+Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test.
 
 Choose what you use:
 
