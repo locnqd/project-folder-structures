@@ -678,8 +678,8 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     code, out = run(remove.run, repo)
     note(f"{label}: a changed file is not removed", (code == 0) == (own[0] in kept) and names(repo) == (kept if own[0] in kept else wanted) and (repo / own[0]).read_text() == "mine\n", out)
 
-    mine = next((name for name in own if name not in kept), None)
-    if mine:  # the reader has changed a file and saved it. Then the page alone has to lead to a commit without the part
+    mine = next((name for name in own if name not in kept), f".parts/{takes[0].part}.toml")
+    if len(takes) == 1:  # the reader has changed a file and saved it. Then the page alone has to lead to a commit without the part
         repo = own_project(home / "changed")
         run(add.run, repo)
         (repo / mine).write_text("mine\n")
@@ -1293,7 +1293,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         before_commit(f"{label}, and more", folder, components, chosen, served)
     code, out = run("git ls-files", folder)
     if way in ("as printed", "all parts", "no tests", "no part at all") or way.startswith("way "):
-        like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/"))], way.startswith("way "))  # the tree is of the day before
+        like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/")) and file not in other.get("write", [])], way.startswith("way "))  # the tree is of the day before
     for take in [*build.offered(components), *build.added_after(components)]:
         there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
