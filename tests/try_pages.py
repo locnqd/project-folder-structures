@@ -591,11 +591,12 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     home = new_folder(f"part {label}")
     repo = own_project(home / "project")
     before = names(repo)
-    note(f"{label}: starts from saved work, and a loose file may stay", f"`{build.START}`" in steps["before"][1] and may_start(repo))
+    [saved] = [item for item in steps["before"] if f"`{build.START}`" in item]
+    note(f"{label}: starts from saved work, and a loose file may stay", may_start(repo))
     page = (ROOT / path).read_text(encoding="utf-8")
-    note(f"{label}: tells nobody to commit a .env", "but never `.env`." in steps["before"][1] and "this page names" not in page)
+    note(f"{label}: tells nobody to commit a .env", "but never `.env`." in saved and "this page names" not in page)
     edited = {item.file for section in sections for item in section.items if isinstance(item, build.Edit) and (section.key.startswith("shared") or item.add)}
-    note(f"{label}: names each file of the reader that it changes", all(f"`{file}`" in steps["before"][1] for file in edited))
+    note(f"{label}: names each file of the reader that it changes", all(f"`{file}`" in saved for file in edited))
 
     for section in sections[1:]:
         if not section.step or section.key in ("check", "finish"):
