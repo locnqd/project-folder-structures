@@ -12,7 +12,7 @@ import report  # noqa: E402
 
 
 def job(step: str, conclusion: str) -> dict:
-    return {"name": "windows", "url": "https://example.invalid", "steps": [{"name": step, "conclusion": conclusion}]}
+    return {"name": "windows", "url": "https://example.invalid", "conclusion": conclusion, "steps": [{"name": step, "conclusion": conclusion}]}
 
 
 class Report(unittest.TestCase):
@@ -34,6 +34,7 @@ class Report(unittest.TestCase):
         self.assertEqual(self.opened([bad], [{"number": 1, "title": report.TITLE}]), 0)
         self.assertEqual(self.opened([good], []), 0)
         self.assertEqual(self.opened([job(report.STEPS[1], "failure")], []), 1)
+        self.assertEqual(self.opened([good, {"name": "mac", "url": "", "conclusion": "skipped", "steps": []}], []), 1)
 
     def test_the_steps_have_these_names_in_the_workflow(self):
         workflow = (Path(report.__file__).parents[1] / ".github/workflows/try.yml").read_text(encoding="utf-8")
@@ -41,7 +42,7 @@ class Report(unittest.TestCase):
             self.assertIn(f"- name: {name}\n", workflow)
 
     def test_what_is_no_fault_of_a_page(self):
-        self.assertEqual(self.opened([{"name": "mac", "url": "", "steps": []}, job("Set up job", "failure")], []), 0)
+        self.assertEqual(self.opened([{"name": "mac", "url": "", "conclusion": "cancelled", "steps": []}, job("Set up job", "failure")], []), 0)
 
 
 if __name__ == "__main__":
