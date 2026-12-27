@@ -14,24 +14,24 @@ index 0000000..46c9364
 +]
 diff --git a/src/components/README.md b/src/components/README.md
 new file mode 100644
-index 0000000..672e1d3
+index 0000000..f3bb31b
 --- /dev/null
 +++ b/src/components/README.md
 @@ -0,0 +1,5 @@
 +# Components
 +
-+- **Here:** the pieces that pages are made of, such as a button or a menu.
++- **Here:** the pieces that pages are made of, such as a button, a form or a menu.
 +- **Not here:** a whole page goes in `src/pages/`, and code that draws nothing in `src/lib/`.
 +- **Name:** the component, with a capital letter, such as `UserCard.tsx`.
 diff --git a/src/lib/README.md b/src/lib/README.md
 new file mode 100644
-index 0000000..d206819
+index 0000000..e94af81
 --- /dev/null
 +++ b/src/lib/README.md
 @@ -0,0 +1,5 @@
 +# Other code
 +
-+- **Here:** code that draws nothing, such as a function that asks the API or writes a date.
++- **Here:** code that draws nothing, such as a calculation, asking the API or formatting a date.
 +- **Not here:** what a person sees. It goes in `src/components/` or `src/pages/`.
 +- **Name:** what the file is about, in small letters, such as `dates.ts`.
 diff --git a/src/pages/README.md b/src/pages/README.md

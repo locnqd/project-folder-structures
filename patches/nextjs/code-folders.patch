@@ -14,34 +14,34 @@ index 0000000..b64c815
 +]
 diff --git a/app/api/README.md b/app/api/README.md
 new file mode 100644
-index 0000000..3df02c3
+index 0000000..dae0e6d
 --- /dev/null
 +++ b/app/api/README.md
 @@ -0,0 +1,5 @@
 +# API routes
 +
 +- **Here:** one folder for each address that answers with data. `app/api/users/route.ts` answers at `/api/users`.
-+- **Not here:** pages go beside this folder, in `app/FOLDER_NAME/page.tsx`. Code that several routes use goes in `lib/`.
++- **Not here:** pages go beside this folder, in `app/FOLDER_NAME/page.tsx`. The work behind a route goes in `lib/`.
 +- **Name:** the folder is the address, in small letters. The file is always `route.ts`.
 diff --git a/components/README.md b/components/README.md
 new file mode 100644
-index 0000000..fe2cc09
+index 0000000..51d1fad
 --- /dev/null
 +++ b/components/README.md
 @@ -0,0 +1,5 @@
 +# Components
 +
-+- **Here:** the pieces that pages are made of, such as a button or a menu.
++- **Here:** the pieces that pages are made of, such as a button, a form or a menu.
 +- **Not here:** a whole page is `app/FOLDER_NAME/page.tsx`. Code that draws nothing goes in `lib/`.
 +- **Name:** the component, in small letters, such as `user-card.tsx`. Import it from `@/components/user-card`.
 diff --git a/lib/README.md b/lib/README.md
 new file mode 100644
-index 0000000..0583ab4
+index 0000000..0b1c286
 --- /dev/null
 +++ b/lib/README.md
 @@ -0,0 +1,5 @@
 +# Other code
 +
-+- **Here:** code that draws nothing, such as a function that reads the database or writes a date.
++- **Here:** code that draws nothing, such as a calculation, reading the database or formatting a date.
 +- **Not here:** components go in `components/`, and what answers at an address goes in `app/`.
 +- **Name:** what the file is about, in small letters, such as `dates.ts`. Import it from `@/lib/dates`.
