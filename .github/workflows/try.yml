@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review] # a draft gets the short round: sources and the Linux jobs
   schedule:
     - cron: "17 5 * * 1" # every Monday: the pages use the newest tools, so they can break without a change here
   workflow_dispatch:
@@ -33,32 +34,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Check the workflows
         run: python tests/try_workflows.py
-  pages:
-    name: ${{ matrix.shell }}, autocrlf ${{ matrix.crlf }}, ${{ matrix.what }}
+  linux:
+    name: &name ${{ matrix.shell }} on ${{ matrix.os }}, autocrlf ${{ matrix.crlf }}, ${{ matrix.what }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds package research collection }
-          - { os: windows-latest, shell: powershell, crlf: "false", what: parts }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds package research collection }
-          - { os: windows-latest, shell: pwsh, crlf: "false", what: parts }
-          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package research collection }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds package research collection }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices package research collection }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app-web-api }
-          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app }
-          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app-web-api }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app-web-api }
+          - { os: ubuntu-latest, shell: zsh, crlf: "false", what: kinds app }
+          - { os: ubuntu-latest, shell: zsh, crlf: "false", what: kinds app-web-api }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices app }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices app-web-api }
-    steps:
+    steps: &pages
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -74,11 +66,55 @@ jobs:
           go-version: stable
           cache: false
       - run: python -m pip install uv
+      - if: runner.os == 'Linux' && matrix.shell == 'zsh'
+        run: sudo apt-get update && sudo apt-get install --yes zsh
       - name: Run the pages
         run: python tests/try_pages.py ${{ matrix.shell }} ${{ matrix.crlf }} ${{ matrix.what }}
+  others:
+    name: *name
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds package research collection }
+          - { os: windows-latest, shell: powershell, crlf: "false", what: parts }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds package research collection }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: parts }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app-web-api }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package research collection }
+    steps: *pages
+  # A Mac is waited for longest, so the apps run there only on Monday and by hand.
+  mac-apps:
+    name: *name
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app-web-api }
+    steps: *pages
+  # A rule for merging can ask for "whole round". A draft never has a check of that name, whatever has passed.
+  whole:
+    name: ${{ github.event.pull_request.draft && 'short round only, as for each draft' || 'whole round' }}
+    needs: [sources, linux, others, mac-apps]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
   report:
-    needs: [sources, pages]
-    if: always() && (needs.sources.result != 'success' || needs.pages.result != 'success') && github.event_name == 'schedule'
+    needs: whole
+    if: always() && needs.whole.result != 'success' && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
