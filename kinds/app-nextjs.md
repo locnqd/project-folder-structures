@@ -203,7 +203,7 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test`: delete the two rows "Test" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test`: delete the row "Test" from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
@@ -235,9 +235,7 @@ Only with `code-by-feature` and `agents-file`: in `AGENTS.md`, put these rows in
 ```text
 | Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
 | Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
-| Component or code of one feature | `features/FEATURE_NAME/` |
-| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
-| Test across features | `tests/` |
+| Component, other code or test of one feature | `features/FEATURE_NAME/` |
 | Code for several features | `shared/`, once a second feature needs it |
 ```
 

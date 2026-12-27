@@ -102,9 +102,7 @@ In `AGENTS.md`, put these rows in the place of the row "Code" in the table under
 ```text
 | Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
 | Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
-| Component or code of one feature | `features/FEATURE_NAME/` |
-| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
-| Test across features | `tests/` |
+| Component, other code or test of one feature | `features/FEATURE_NAME/` |
 | Code for several features | `shared/`, once a second feature needs it |
 ```
 

@@ -92,11 +92,11 @@ This prints nothing.
 
 ## 5. Change a line in `AGENTS.md`
 
-In `AGENTS.md`, put these rows in the place of the row "Test" in the table under "Where new things go":
+In `AGENTS.md`, put these rows in the place of the row "Test, if no other row fits" in the table under "Where new things go":
 
 ```text
-| Test of one piece of code alone, outside a feature folder | `tests/unit/test_NAME.py` |
-| Test of several pieces together, or with a database, outside a feature folder | `tests/integration/test_NAME.py` |
+| Test of one piece of code alone, if no other row fits | `tests/unit/test_NAME.py` |
+| Test of several pieces together, or with a database, if no other row fits | `tests/integration/test_NAME.py` |
 ```
 
 A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.
@@ -157,7 +157,7 @@ This prints nothing. If you left out a file, write the same `--exclude` words af
 In `AGENTS.md`, put this row in the place of the rows from step 5. A row that you worded yourself stays as you wrote it: then only take out the rows from that step. If you changed it, run `git add AGENTS.md`.
 
 ```text
-| Test | `tests/test_NAME.py` |
+| Test, if no other row fits | `tests/test_NAME.py` |
 ```
 
 Then:

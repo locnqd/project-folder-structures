@@ -146,7 +146,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/fastapi/fir
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Was this the last test that `uv run pytest` runs? Take its rows "Test" out of `AGENTS.md`. With several projects in one repository, only those of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `uv run pytest` runs? Take its row "Test" out of the table "Commands" in `AGENTS.md`. With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

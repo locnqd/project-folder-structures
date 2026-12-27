@@ -77,7 +77,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
 - [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
 - [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Installs packages.
-- [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+- [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
 
@@ -331,9 +331,9 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` in `web`: delete the two rows "Test" of `web/` from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` in `web`: delete the row "Test" of `web/` from `AGENTS.md`.
 
-Only with `agents-file`, but without `first-test` in `api`: delete the two rows "Test" of `api/` from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` in `api`: delete the row "Test" of `api/` from `AGENTS.md`.
 
 Only with `agents-file`, but without `api-types`: delete the two rows with `web/api-types` from `AGENTS.md`.
 
@@ -397,9 +397,7 @@ Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these r
 Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
-| API route or code of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
-| Test of one feature, whatever it touches | `api/features/FEATURE_NAME/` |
-| Test across features | `api/tests/` |
+| API route, other code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
 | Code for several features | `api/shared/`, once a second feature needs it |
 ```
 

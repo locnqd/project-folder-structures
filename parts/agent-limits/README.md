@@ -67,7 +67,7 @@ Commit only this file.
 
 ## Remove it again
 
-Take the lines that you added in step 2 out of `AGENTS.md`, or delete the file if nothing else is in it. If you changed it, run `git add AGENTS.md`.
+Take the lines that you added in step 2 out of `AGENTS.md`, or delete the file if nothing else is in it. If you changed or deleted it, run `git add AGENTS.md`.
 
 Then:
 

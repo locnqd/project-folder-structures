@@ -48,7 +48,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once.
 - [x] [`ci`](../parts/ci/typescript.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
 - [x] [`example`](../parts/example/typescript.md): A small example for the people who use your code.
-- [x] [`gitignore`](../parts/gitignore/typescript.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+- [x] [`gitignore`](../parts/gitignore/typescript.md): Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
 - [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do.
@@ -210,7 +210,7 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` and `example`: delete the two rows "Test" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` and `example`: delete the row "Test" from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 

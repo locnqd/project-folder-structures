@@ -103,9 +103,7 @@ This prints nothing.
 In `AGENTS.md`, put these rows in the place of the row "Code" in the table under "Where new things go":
 
 ```text
-| API route or code of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
-| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
-| Test across features | `tests/` |
+| API route, other code or test of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
 | Code for several features | `shared/`, once a second feature needs it |
 ```
 

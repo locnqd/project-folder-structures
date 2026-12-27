@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `gitignore` to your project (Go)
 
-Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 
 It adds `.gitignore`. [Read the files first](../../patches/go/gitignore.patch): lines with `+` land in your project.
 
@@ -130,7 +130,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `.gitignore` may hold your own words, so it stays. If you do not need it, delete it and run `git add .gitignore`. Without a `.gitignore`, Git shows `.env` and installed packages as new files. Never commit them: name them in an ignore file of your own. Then commit.
+You see `D`, for deleted, before each other file. `.gitignore` may hold your own words, so it stays. If you do not need it, delete it and run `git add .gitignore`. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
