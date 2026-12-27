@@ -94,8 +94,8 @@ This prints nothing.
 In `AGENTS.md`, add these rows at the end of the table under "Where new things go":
 
 ```text
-| A package that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
-| A program that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |
+| A package of the workspace that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
+| A program of the workspace that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |
 ```
 
 No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
@@ -153,7 +153,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/uv-workspac
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the rows "A package that other members use" and "A program that people start, or that you put online" with `README.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the rows "A package of the workspace that other members use" and "A program of the workspace that people start, or that you put online" with `of the workspace` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

@@ -232,9 +232,9 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` in `packages/my-lib` and `example` in `packages/my-lib`: delete the rows "Test" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test` in `packages/my-lib` and `example` in `packages/my-lib`: delete the rows "Test" and "Test one member" from `AGENTS.md`.
 
-Only with `agents-file`, but without `workspace-folders`: delete the two rows with `README.md` from `AGENTS.md`.
+Only with `agents-file`, but without `workspace-folders`: delete the two rows with `of the workspace` from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 

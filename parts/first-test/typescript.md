@@ -143,6 +143,7 @@ Is your project in a folder such as `packages/ui`?
 
 - **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
 - **Other commands**, such as `npx vitest run`: run them in `packages/ui`.
+- **An `AGENTS.md` only in the top folder:** its rows "Test" and "Test one member" are for all projects. Take them out only with the last test of all, not of `packages/ui`.
 
 For example:
 

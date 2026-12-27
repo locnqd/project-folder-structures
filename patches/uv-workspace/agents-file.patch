@@ -12,7 +12,7 @@ index 0000000..099f6fa
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..f5b0782
+index 0000000..c087459
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,30 @@
@@ -42,7 +42,7 @@ index 0000000..f5b0782
 +|---|---|
 +| Code | `src/` in the folder of its member, never at the top |
 +| Test | `tests/` in the folder of its member, never at the top |
-+| A package that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
-+| A program that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |
++| A package of the workspace that other members use | `packages/MEMBER_NAME/`, see `packages/README.md` |
++| A program of the workspace that people start, or that you put online | `apps/MEMBER_NAME/`, see `apps/README.md` |
 +
 +Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

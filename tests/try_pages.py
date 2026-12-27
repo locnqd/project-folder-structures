@@ -877,9 +877,12 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             follow(f"{label}, removed", item if real else item._replace(sees=""), repo, {take}, line)
     for words in re.findall(r"[^?]*out of `[^`]+`.*?`git add [^`]+`\.", said):  # word by word: the place, the rows, and when to run the command
         last = "Was this the last test that `" in said
-        if last and [part for part in build.PARTS if build.PARTS[part].get("tests") and (repo / folder / ".parts" / f"{part}.toml").exists()]:
-            continue
         name = at_top(take, "AGENTS.md")
+        many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
+        for_all = last and not (repo / name).exists() and "**An `AGENTS.md` only in the top folder:**" in many  # a workspace: one page and one command for all members
+        name = "AGENTS.md" if for_all else name
+        if last and [part for part in build.PARTS if build.PARTS[part].get("tests") and list(repo.glob(f"**/.parts/{part}.toml") if for_all else (repo / folder / ".parts").glob(f"{part}.toml"))]:
+            continue
         if "the lines that you added" in words:
             page = repo / name
             old = page.read_text(encoding="utf-8") if page.exists() else ""
@@ -898,7 +901,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             continue
         page, word = repo / name, re.search(r"rows? .*?with `([^`]+)`|only those of `([^`]+)`", words)
         old = page.read_text(encoding="utf-8") if page.exists() else ""
-        going = [line for line in old.splitlines() if line.startswith("| Test |" if last else "|") and (not word or (word[1] or word[2]) in line) and (last or f'"{line.split("|")[1].strip()}"' in words)]
+        going = [line for line in old.splitlines() if line.startswith(("| Test |", "| Test one member |") if last else "|") and (not word or (word[1] or word[2]) in line) and (last or f'"{line.split("|")[1].strip()}"' in words)]
         note(f"{label}, removed: {name} had the rows that the page names", bool(going) or not real)
         if going:
             page.write_text("".join(line for line in old.splitlines(keepends=True) if line.strip("\r\n") not in going), encoding="utf-8")
@@ -1431,6 +1434,7 @@ def second_member(label: str, folder: Path, lines: list[str]) -> None:
     add_tool(f"{label}, a second member", take, "python", folder / take.folder, folder)
     code, out = run(f"{build.APPLY} --directory={take.folder} {take.near}", folder)
     note(f"{label}: a second member gets a first test", code == 0, out)
+    (folder / LOOSE).unlink()
     write_secrets(folder, [take.folder])
     commit(folder)
     no_secrets(f"{label}, a second member", folder, [take.folder])

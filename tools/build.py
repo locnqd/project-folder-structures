@@ -629,6 +629,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
+            *([f"- **An `AGENTS.md` only in the top folder:** its rows \"Test\" and \"Test one member\" are for all projects. Take them out only with the last test of all, not of `{path}`."] if PARTS[one.part].get("tests") and path == "packages/ui" else []),
             "For example, the first command of step [[look]] when you leave out a file:" if len(own) > 1 else "For example:",
             Do(aimed(FITS if len(own) > 1 else APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
         ], step=False))
@@ -836,7 +837,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []
         for owner, folder in dict.fromkeys((row.owner, row.folder) for row in rows):  # whoever leaves out the owner deletes its rows
             drop = tuple(row.line for row in rows if (row.owner, row.folder) == (owner, folder))
-            which = f"\"Test\"{f' of `{folder}/`' if folder else ''}" if owner == "tests" else f"with `{PARTS[owner]['named']}`"
+            tests = " and ".join(dict.fromkeys(f'"{line.split("|")[1].strip()}"' for line in drop))
+            which = f"{tests}{f' of `{folder}/`' if folder else ''}" if owner == "tests" else f"with `{PARTS[owner]['named']}`"
             owners = those(folder or take.folder, "tests") if owner == "tests" else tuple(other for other in takes if other.part == owner)
             edits.append(Edit(f"{file}AGENTS.md", f"delete the {'row' if len(drop) == 1 else 'two rows' if len(drop) == 2 else 'rows'} {which} from `{file}AGENTS.md`.", drop=drop, when=When(every=(take,), none=owners)))
     finish = [step for take in takes for step in steps_of(take, alone=False)]
