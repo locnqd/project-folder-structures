@@ -507,7 +507,7 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         (repo / own[-1]).write_text("mine\n")
         code, out = run(fits.run, repo)
         note(f"{label}: with a file in the way the preview shows an error and writes nothing", code != 0 and "already exists in" in out and names(repo) == {own[-1]}, out)
-        own_page(label, sections, takes, own_project(home / "own page"))
+        own_page(label, sections, takes, own_project(new_folder(f"part {label}, own page") / "project"))
         return
     [take] = takes
     remove = [item for item in steps["remove"] if isinstance(item, build.Do)][0]
@@ -1200,8 +1200,9 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
     for key, chosen in sets.items():
         installed: set[Path] = set()
         exclude.write_text(always + "\n".join(lines for take, lines in ignored.items() if take not in chosen))  # as the page says
-        trouble, groups = [], {take.folder: [other for other in takes if other in chosen and other.folder == take.folder] for take in chosen}
-        own = {(f"{take.folder}/" if take.folder else "") + file for take in chosen for file in [*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"]}
+        with_patch = [take for take in takes if take in chosen and PATCHES[take.key]]
+        trouble, groups = [], {take.folder: [other for other in with_patch if other.folder == take.folder] for take in with_patch}
+        own = {(f"{take.folder}/" if take.folder else "") + file for take in with_patch for file in [*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"]}
         applies = [f"{build.APPLY} {f'--directory={place} ' if place else ''}{' '.join(take.near for take in group)}" for place, group in groups.items()]
         for line in applies:
             code, out = run(line, folder)
