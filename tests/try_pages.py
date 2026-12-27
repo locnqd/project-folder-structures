@@ -1553,7 +1553,8 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
         for take in chosen:
             ecosystem = build.ECOSYSTEMS.get(take.eco, {})
             for file in [file for file in build.own_files(PATCHES[take.key]) if file.startswith("examples/")]:
-                lines.add((ecosystem["commands"]["run"].replace("FILE_NAME", file), take.folder))
+                line = ecosystem["commands"].get("run") or re.search(r"Run it with `([^`]+)`", ecosystem["places"]["examples"])[1]
+                lines.add((line.replace("FILE_NAME", file).replace("EXAMPLE_NAME", Path(file).stem), take.folder))
         for line, place in sorted(lines):
             code, out = run(line, folder / place)
             trouble += [f"{line}: {out}"] if code else []
