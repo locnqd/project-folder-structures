@@ -467,7 +467,7 @@ def try_notes() -> None:
     agents, notes, check = build.Take("agents-file", "research"), build.Take("research-notes", None), build.Take("text-check", None)
     row, own = build.shared(notes)[0], "# My question\n\nMy answer so far. See [what I found](findings.md).\n"
     for name in ("our README.md", "a README.md of the reader"):
-        repo = own_project(new_folder("notes") / "project")
+        repo = own_project(new_folder(f"notes {name}") / "project")
         front, page, leave = repo / "README.md", repo / "AGENTS.md", "" if name.startswith("our") else "--exclude=README.md --exclude=.parts/research-notes.toml "
 
         def right(when: str) -> None:
