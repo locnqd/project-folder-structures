@@ -33,6 +33,7 @@ needs = "The start page of your app is in `app/page.tsx`, not in `src/app/`, and
 name = "Vitest"
 manifest = "package.json"
 passed = "passed" # the word to look for when all tests pass
+last = "at the end, without `failed` or `error`" # Vitest prints "1 failed | 1 passed" too
 add = "npm install --save-dev vitest @types/node@latest"
 
 # What the part "ci" runs on GitHub.

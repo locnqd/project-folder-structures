@@ -1,15 +1,16 @@
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..29ab6c9
+index 0000000..8fdecb5
 --- /dev/null
 +++ b/.gitignore
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +*.exe
 +*.test
 +*.out
 +.env
 +.env.*
 +!.env.example
++!/go.sum
 diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
 new file mode 100644
 index 0000000..d4ca463

@@ -216,7 +216,7 @@ Only with `first-test` or `example`: run the tests:
 go test ./...
 ```
 
-You see `ok`.
+You see `ok` without `FAIL`.
 
 Only without `first-test` and `example`: check it:
 
@@ -241,6 +241,7 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 .env
 .env.*
 !.env.example
+!/go.sum
 ```
 
 A commit is a state that you can go back to. This lists its files:

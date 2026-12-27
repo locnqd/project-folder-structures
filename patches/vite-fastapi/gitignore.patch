@@ -1,9 +1,9 @@
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..a0498be
+index 0000000..da36226
 --- /dev/null
 +++ b/.gitignore
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,11 @@
 +node_modules/
 +dist/
 +.venv/
@@ -13,6 +13,8 @@ index 0000000..a0498be
 +.env
 +.env.*
 +!.env.example
++!package-lock.json
++!uv.lock
 diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
 new file mode 100644
 index 0000000..a3263f5

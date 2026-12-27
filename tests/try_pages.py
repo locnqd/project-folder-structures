@@ -293,7 +293,7 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
     code, out = run(line, folder, in_order=item.last)
-    seen = out.rstrip().rpartition("\n")[2] if item.last else out
+    seen = out.rstrip().rpartition("\n")[2] if "in the last line" in item.last else out.rstrip().rpartition("\n\n")[2] if "at the end" in item.last else out
     without = re.findall(r"`([^`]+)`", item.last)  # such as "in the last line, without `failed`"
     good = (code != 0) == item.fails and item.sees in seen and not [word for word in without if word in seen] and not (item.silent and out)
     if item.prints:
@@ -918,17 +918,25 @@ def try_older_rows() -> None:
         note(f"{take} {take.eco}, with an older AGENTS.md: one place for a test of a feature", item["add"] in text and "| Test |" not in text and "| Test, if no other row fits |" in text, text)
 
 
-def lock_kept(label: str, folder: Path, name: str) -> None:
-    """The lock file of all is saved, whatever the reader ignores in all projects."""
+LOCKS = ("uv.lock", "package-lock.json", "go.sum", "Cargo.lock")
+
+
+def ignore_locks(label: str, folder: Path) -> None:
+    """This reader ignores the lock files in all projects, as some lists for a global ignore file do."""
     hidden = new_folder(f"ignored everywhere {label}") / "ignore"
-    hidden.write_text(f"{name}\n")
-    code, out = run(f'git -c "core.excludesFile={hidden.as_posix()}" check-ignore --no-index {name}', folder, "")
-    note(f"{label}: {name} is saved, also if the reader ignores it in all projects", code == 1, out)
+    hidden.write_text("".join(f"{name}\n" for name in LOCKS))
+    git(f'config core.excludesFile "{hidden.as_posix()}"', folder)
+
+
+def locks_kept(label: str, folder: Path) -> None:
+    """Git holds each lock file, although the reader ignores them in all projects."""
+    there = {path.relative_to(folder).as_posix() for name in LOCKS for path in folder.rglob(name) if not {"node_modules", ".venv", ".next"} & set(path.relative_to(folder).parts)}
+    lost = there - set(git("ls-files", folder).splitlines())
+    note(f"{label}: the lock files are saved, also if the reader ignores them in all projects", not lost, str(lost))
 
 
 def rust_only(label: str, folder: Path) -> None:
-    """What the page says about Cargo.lock, and about the row "Test": it stays exactly when there is a test."""
-    lock_kept(label, folder, "Cargo.lock")
+    """What the page says about the row "Test": it stays exactly when there is a test."""
     if is_ours(folder / "AGENTS.md"):
         tests = [path for path in [*folder.glob("src/*.rs"), *folder.glob("tests/*.rs")] if "#[test]" in path.read_text(encoding="utf-8")]
         rows = [line for line in (folder / "AGENTS.md").read_text(encoding="utf-8").splitlines() if line.startswith("| Test | `")]
@@ -1479,6 +1487,11 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 note(f"{label}: Git shows no .env before the commit", not shown, str(shown))
             if not follow(label, item, folder, chosen, line):
                 return None
+            for keep, lock in re.findall(r"`(!/([^`]+))` at the end of `.gitignore`, and repeat this command", item.after):
+                if (folder / lock).exists() and lock not in git("ls-files", folder).splitlines():  # only then, as the page says
+                    with (folder / ".gitignore").open("a", encoding="utf-8") as file:
+                        file.write(f"{keep}\n")
+                    works(f"{label}: {line}, with {keep}", line, folder)
             if line.startswith("mkdir "):
                 note(f"{label}: stops if the folder exists", run(line, folder)[0] != 0)
             if line.startswith("cd "):
@@ -1486,6 +1499,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             if "FILL_ME_IN" in line:
                 fill_blanks(folder)
                 note(f"{label}: no blank is left", run(line, folder) == (1, ""))
+        if section.key == "create" and programs:
+            ignore_locks(label, folder)
         if section.key == "create":
             for line in other.get("also", []):
                 works(f"{label}: {line}", line, folder)
@@ -1531,8 +1546,9 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         before_commit(f"{label}, and more", folder, components, chosen, served)
     if (folder / "Cargo.toml").exists():
         rust_only(label, folder)
-    if name == "monorepo":
-        lock_kept(label, folder, "uv.lock")
+    locks_kept(label, folder)
+    if way in ("as printed", "all but .gitignore"):
+        still_works(f"{label}, saved", folder)
     out = git("ls-files", folder)
     if inside == "" and (way == "code-folders alone" or not way.endswith(" alone")):  # of the ways to arrange the code, the tree shows this one
         like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith(("worker/", "apps/my-app/")))], other, way.startswith("way "))  # the tree is of the day before
@@ -1764,7 +1780,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
         "checks and AGENTS.md without tests": (having("test_tool", "commands"), {}),
         "all but AGENTS.md": (every - having("commands"), {}),
     }
-    if len([part for part in components if part.start]) > 1:
+    if having("ignores"):
         found["all but .gitignore"] = (every - having("ignores"), {})
     if name.startswith("package-") or name in JOINS:
         found["with documentation"] = (ticked, {"more": [*build.set_pages("docs")["docs"], build.Take("text-check", None)]})

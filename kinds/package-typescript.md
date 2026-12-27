@@ -231,7 +231,7 @@ Only with `first-test` or `example`: run the tests:
 npx vitest run
 ```
 
-You see `passed`.
+You see `passed` at the end, without `failed` or `error`.
 
 Only without `first-test` and `example`: build it:
 
@@ -254,6 +254,7 @@ dist/
 .env
 .env.*
 !.env.example
+!/package-lock.json
 ```
 
 A commit is a state that you can go back to. This lists its files:

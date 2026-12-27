@@ -433,7 +433,7 @@ Only with `first-test` in `web`: run the tests of `web`:
 npx --prefix web vitest run --root web
 ```
 
-You see `passed`.
+You see `passed` at the end, without `failed` or `error`.
 
 Only without `first-test` in `web`: build `web`:
 
@@ -449,7 +449,7 @@ Only with `first-test` in `api`: run the tests of `api`:
 uv --directory api run pytest
 ```
 
-You see `passed`.
+You see `passed` in the last line, without `failed` or `error`.
 
 Start FastAPI. It runs until you stop it:
 
@@ -491,6 +491,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!package-lock.json
+!uv.lock
 ```
 
 Only without `gitignore`: add this at the end of `web/.gitignore`:

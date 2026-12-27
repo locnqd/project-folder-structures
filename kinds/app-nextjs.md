@@ -247,7 +247,7 @@ Only with `first-test`: run the tests:
 npx vitest run
 ```
 
-You see `passed`.
+You see `passed` at the end, without `failed` or `error`.
 
 Only without `first-test`: build it:
 
@@ -288,6 +288,8 @@ Choose them all:
 ```shell
 git add --all
 ```
+
+If you have a `package-lock.json` that was not in the list, Git ignores it in all your projects. Add the line `!/package-lock.json` at the end of `.gitignore`, and repeat this command.
 
 Save them:
 

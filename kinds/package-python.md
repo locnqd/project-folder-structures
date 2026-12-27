@@ -93,6 +93,10 @@ Go into it, and stay there:
 cd my-project
 ```
 
+The next command makes a library, code that other people use in theirs. For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`.
+
+For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty.
+
 uv writes the project and makes it a Git repository. `--author-from none` keeps your email address out, and `--no-workspace` keeps it apart from other projects:
 
 ```shell
@@ -108,9 +112,6 @@ uv add --dev pytest
 ```
 
 You see `+ pytest`.
-
-- For a program that people run as a command, write `--package` instead of `--lib`. Try it at the end with `uv run my-project`.
-- For no `README.md`, write `--lib --no-readme` instead of `--lib`. The one that uv writes is empty.
 
 ## 2. Download the parts next to your project
 
@@ -206,7 +207,7 @@ Only with `first-test` or `example`: run the tests:
 uv run pytest
 ```
 
-You see `passed`.
+You see `passed` in the last line, without `failed` or `error`.
 
 Only without `first-test` and `example`: build it:
 
@@ -233,6 +234,8 @@ Choose them all:
 ```shell
 git add --all
 ```
+
+If you have a `uv.lock` that was not in the list, Git ignores it in all your projects. Add the line `!/uv.lock` at the end of `.gitignore`, and repeat this command.
 
 Save them:
 

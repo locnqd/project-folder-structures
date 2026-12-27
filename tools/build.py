@@ -321,7 +321,7 @@ class Do(NamedTuple):
     more: tuple[Take, ...] = ()  # ... or adds one of these
     indent: bool = False
     serves: bool = False  # it runs until the reader stops it
-    last: str = ""  # where "sees" has to stand, such as "in the last line"
+    last: str = ""  # where "sees" has to stand, such as "in the last line", and the words that must not
 
 
 class Ask(NamedTuple):
@@ -436,7 +436,7 @@ def shared(take: Take) -> list[dict]:
 def steps_of(take: Take, alone: bool) -> list[Do]:
     """What the reader runs after the files are there. A page for a whole project leaves out what its last step does."""
     return [
-        Do(item["run"], upper(item["say"]) if alone else item["say"], item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=When() if alone else When(every=(take,)))
+        Do(item["run"], upper(item["say"]) if alone else item["say"], item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=When() if alone else When(every=(take,)), last=item.get("last", ""))
         for item in asked(*take.key, "steps") if alone or not item.get("alone")
     ]
 
@@ -893,10 +893,12 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         if lacks:
             name = f"{part.folder}/.gitignore" if part.folder else ".gitignore"
             ignores.append(Edit(name, f"add this at the end of `{name}`:" if ignoring else f"Add this at the end of `{name}`:", "\n".join(lacks), when=When(none=ignoring)))
+    # Starters that write a .gitignore to which the page adds nothing. Many people have lock files in an ignore file for all their projects.
+    locks = [] if ignoring or several else [ECOSYSTEMS[part.eco]["lock"] for part in programs if ".gitignore" in ECOSYSTEMS[part.eco][part.start].get("writes", []) and not ECOSYSTEMS[part.eco][part.start].get("ignore_lacks")]
     found.append(Section("save", "Save your first commit", [
         *ignores,
         Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`."),
-        Do("git add --all", "Choose them all:"),
+        Do("git add --all", "Choose them all:", after=" ".join(f"If you have a `{name}` that was not in the list, Git ignores it in all your projects. Add the line `!/{name}` at the end of `.gitignore`, and repeat this command." for name in locks)),
         Do('git commit -m "Start the project"', "Save them:"),
     ]))
     trouble = [
