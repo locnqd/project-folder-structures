@@ -2,10 +2,13 @@ id = "code-folders"
 title = "Folders for your code"
 what = "Folders with a short `README.md` each, which says what belongs there. They hold no code."
 place = "package"
-needs = "Your code is where the official starter put it. If you moved it, such as to `src/app/` in Next.js, this part does not fit. With FastAPI, it does not fit either if you have a file `models.py`, `routers.py` or `services.py`: Python would load our folder instead."
 check = ""
-ignored = "But if it is in a folder of this part, take the line that hides it, such as `lib/`, out of your `.gitignore`."
 gone = "Your own files in these folders stay."
+
+[needs]
+vite = "Your code is in `src/`, where the official starter put it. If you moved it, this part does not fit."
+nextjs = "Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit."
+fastapi = "Your code is in `main.py`, where the official starter put it, and you have no file `models.py`, `routers.py` or `services.py`: Python would load our folder instead."
 
 # Where the names come from:
 # - FastAPI: "Bigger Applications" in its tutorial has routers/ and an empty __init__.py in each folder. It has no name for

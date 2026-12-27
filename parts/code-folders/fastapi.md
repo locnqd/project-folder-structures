@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
-- Your code is where the official starter put it. If you moved it, such as to `src/app/` in Next.js, this part does not fit. With FastAPI, it does not fit either if you have a file `models.py`, `routers.py` or `services.py`: Python would load our folder instead.
+- Your code is in `main.py`, where the official starter put it, and you have no file `models.py`, `routers.py` or `services.py`: Python would load our folder instead.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -102,7 +102,7 @@ Commit only these files.
   git --git-dir=.git apply --index --exclude=models/README.md --exclude=.parts/code-folders.toml ../template-draft/patches/fastapi/code-folders.patch
   ```
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command. But if it is in a folder of this part, take the line that hides it, such as `lib/`, out of your `.gitignore`.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again

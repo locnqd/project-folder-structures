@@ -359,7 +359,8 @@ def preview(takes: Iterable[Take], patches: Patches) -> tuple[str, ...]:
 
 
 def say(take: Take, key: str) -> str:
-    return " ".join(fill(PARTS[take.part].get(key, ""), take.eco, f"parts/{take.part}/part.toml").split())
+    raw = PARTS[take.part].get(key, "")
+    return " ".join(fill(raw.get(take.eco, "") if isinstance(raw, dict) else raw, take.eco, f"parts/{take.part}/part.toml").split())
 
 
 def shared(take: Take) -> list[dict]:

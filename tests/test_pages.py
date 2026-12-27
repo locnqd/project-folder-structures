@@ -94,6 +94,16 @@ class Pages(unittest.TestCase):
         text = (ROOT / "kinds/app-web-api.md").read_text(encoding="utf-8")
         self.assertEqual(text.count("`agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 2)
 
+    def test_code_folders_pages_speak_only_of_their_own_ecosystem(self):
+        for eco, forbidden in {
+            "vite": ("Next.js", "FastAPI", "models.py"),
+            "nextjs": ("FastAPI", "models.py"),
+            "fastapi": ("Next.js", "src/app/", "`lib/`"),
+        }.items():
+            page = (ROOT / f"parts/code-folders/{eco}.md").read_text(encoding="utf-8")
+            for word in forbidden:
+                self.assertNotIn(word, page, f"{eco}.md mentions {word}")
+
     def test_no_command_of_a_kind_goes_into_another_folder(self):
         """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""
         for name, components in build.pages_of_all().items():
