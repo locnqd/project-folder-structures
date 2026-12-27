@@ -910,6 +910,26 @@ def try_older_rows() -> None:
         note(f"{take} {take.eco}, with an older AGENTS.md: one place for a test of a feature", item["add"] in text and "| Test |" not in text and "| Test, if no other row fits |" in text, text)
 
 
+def try_cargo_workspace() -> None:
+    """A package at the top and a member below it. The check has to see a test that fails in the member, and Git no build results."""
+    repo = own_project(new_folder("cargo workspace") / "project")
+    for name, text in {"Cargo.toml": '[package]\nname = "top"\nedition = "2024"\n\n[workspace]\nmembers = ["below"]\n', "src/lib.rs": "", "below/Cargo.toml": '[package]\nname = "below"\nedition = "2024"\n', "below/src/lib.rs": "#[test]\nfn member() {}\n"}.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+    run("cargo generate-lockfile", repo)
+    commit(repo)
+    run(f"git clone -q {build.SOURCE} {build.NEAR}", repo)
+    for part in ("ci", "gitignore"):
+        code, out = run(f"{build.APPLY} {build.Take(part, 'rust').near}", repo)
+        note(f"cargo workspace: {part} is added", code == 0, out)
+    failed = run_workflow(repo, workflow_steps(repo))
+    note("cargo workspace: the check passes", failed is None, str(failed))
+    note("cargo workspace: Git shows no build results", (repo / "target").is_dir() and not [line for line in status(repo) if line.startswith("??")], str(status(repo)))
+    (repo / "below" / "src" / "lib.rs").write_text("#[test]\nfn member() {\n    panic!()\n}\n")
+    failed = run_workflow(repo, workflow_steps(repo))
+    note("cargo workspace: the check sees a test that fails in a member", failed is not None and failed[0].startswith("cargo test"), str(failed))
+
+
 def try_go_names() -> None:
     """The reader has tests and an example with the names that come to mind first. Go allows each name once in a package."""
     repo = own_project(new_folder("go names") / "project")
@@ -2037,7 +2057,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
