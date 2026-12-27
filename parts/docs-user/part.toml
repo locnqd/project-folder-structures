@@ -1,11 +1,11 @@
 id = "docs-user"
 title = "Pages for users"
-what = "Pages for people who use your project: a list, a first page that leads to a first result, and a table that says where a new page goes."
+what = "A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it."
 place = "root"
 needs = ""
 check = ""
 named = "docs/user/"
-exists = "Keep your own page. Copy only what it lacks."
+exists = "Keep your own page. Copy only the rows that it lacks."
 
 [[shared]]
 file = "AGENTS.md"

@@ -39,9 +39,10 @@ Add one of these to a project that you already have:
 | [`collection-readme`](parts/collection-readme/README.md) | The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. | `README.md` |
 | [`contributing`](parts/contributing/README.md) | `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. | `CONTRIBUTING.md` |
 | [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/README.md` |
-| [`docs-dev`](parts/docs-dev/README.md) | Pages for people and agents who change your project: an overview of how it fits together, and a table that says where a new page goes. | `docs/dev/README.md`<br>`docs/dev/overview.md` |
+| [`docs-dev`](parts/docs-dev/README.md) | A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. | `docs/dev/README.md` |
 | [`docs-map`](parts/docs-map/README.md) | One page that says which folder in `docs/` a page goes in, by who reads it. It is right with any of the folders, or none. | `docs/README.md` |
-| [`docs-user`](parts/docs-user/README.md) | Pages for people who use your project: a list, a first page that leads to a first result, and a table that says where a new page goes. | `docs/user/README.md`<br>`docs/user/getting-started.md` |
+| [`docs-product`](parts/docs-product/README.md) | One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds. | `docs/product/README.md` |
+| [`docs-user`](parts/docs-user/README.md) | A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. | `docs/user/README.md` |
 | [`e2e`](parts/e2e/README.md) | A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e. | `e2e/start.e2e.ts`<br>`playwright.config.ts`<br>`web/e2e/start.e2e.ts`<br>`web/playwright.config.ts` |
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` |
 | [`example`](parts/example/README.md) | A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. | `examples/quickstart.py`<br>`tests/test_examples.py`<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` |
@@ -58,7 +59,7 @@ Add one of these to a project that you already have:
 Take several at once:
 
 <!-- sets: written by tools/build.py -->
-- [Add a frame for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `decisions`, `operations` and `docs-map`
+- [Add a frame for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
 - [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
 <!-- end of sets -->
 

@@ -22,6 +22,7 @@ After step 7 you can add these, each from its own page:
 - [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser
 - [ ] [`docs-user`](../parts/docs-user/README.md): Pages for users
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people who change the project
+- [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute

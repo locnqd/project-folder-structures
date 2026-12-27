@@ -2,4 +2,4 @@ title = "Start a new <<name>> package"
 what = "You get a project whose code other people can install and import, or run as a command."
 choose = "A library or a command-line tool"
 ticked = ["agents-file", "first-test", "ci", "example", "gitignore"]
-listed = ["docs-user", "docs-dev", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]
+listed = ["docs-user", "docs-dev", "docs-product", "decisions", "changelog", "contributing", "security-policy", "issue-forms"]

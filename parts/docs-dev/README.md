@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `docs-dev` to your project
 
-Pages for people and agents who change your project: an overview of how it fits together, and a table that says where a new page goes.
+A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
 
-It adds `docs/dev/README.md` and `docs/dev/overview.md`. [Read the files first](../../patches/docs-dev.patch): lines with `+` land in your project.
+It adds `docs/dev/README.md`. [Read the files first](../../patches/docs-dev.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -45,7 +45,6 @@ You see:
 ```text
  create mode 100644 .parts/docs-dev.toml
  create mode 100644 docs/dev/README.md
- create mode 100644 docs/dev/overview.md
 ```
 
 **Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong). If a folder of yours is a link, the files land where it leads.
@@ -74,23 +73,7 @@ Then run:
 git add AGENTS.md
 ```
 
-## 6. Fill in the blanks
-
-This shows where your own words belong:
-
-```shell
-git grep FILL_ME_IN -- docs/dev/overview.md
-```
-
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
-
-Then choose your changes, without a file that you left out:
-
-```shell
-git add docs/dev/overview.md
-```
-
-## 7. Check the result
+## 6. Check the result
 
 ```shell
 git status --short --untracked-files=no
@@ -102,13 +85,7 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own page. Copy only what it lacks.
-
-  To take the other files of this part, leave out that file and the note in `.parts/`, for example:
-
-  ```shell
-  git --git-dir=.git apply --index --exclude=docs/dev/README.md --exclude=.parts/docs-dev.toml ../template-draft/patches/docs-dev.patch
-  ```
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own page. Copy only the rows that it lacks.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
@@ -118,10 +95,10 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
-git --git-dir=.git apply --index --reverse --exclude=docs/dev/overview.md ../template-draft/patches/docs-dev.patch
+git --git-dir=.git apply --index --reverse ../template-draft/patches/docs-dev.patch
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+This prints nothing.
 
 Take the row with `docs/dev/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
@@ -131,7 +108,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `docs/dev/overview.md` may hold your own words, so it stays. To take it out too, run `git rm docs/dev/overview.md`. Then commit.
+You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 

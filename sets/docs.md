@@ -1,12 +1,13 @@
 <!-- Written by tools/build.py. Change the file in sets/ that ends in .toml, not this page. -->
 # Add a frame for your documentation
 
-You get folders for pages, sorted by who reads them, and a map. A person or an agent then knows where a new page goes. What you write in them is yours.
+You get folders for your pages, sorted by who reads them, and a map. A person or an agent sees at once where a new page goes. What you write in them is yours.
 
 It adds these parts:
 
-- [`docs-user`](../parts/docs-user/README.md): `docs/user/README.md` and `docs/user/getting-started.md`
-- [`docs-dev`](../parts/docs-dev/README.md): `docs/dev/README.md` and `docs/dev/overview.md`
+- [`docs-user`](../parts/docs-user/README.md): `docs/user/README.md`
+- [`docs-dev`](../parts/docs-dev/README.md): `docs/dev/README.md`
+- [`docs-product`](../parts/docs-product/README.md): `docs/product/README.md`
 - [`decisions`](../parts/decisions/README.md): `docs/decisions/README.md`
 - [`operations`](../parts/operations/README.md): `docs/operations/run.md`
 - [`docs-map`](../parts/docs-map/README.md): `docs/README.md`
@@ -44,7 +45,7 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/decisions.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-map.patch
+git --git-dir=.git apply --index --check --summary ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/docs-product.patch ../template-draft/patches/decisions.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-map.patch
 ```
 
 You see:
@@ -52,10 +53,10 @@ You see:
 ```text
  create mode 100644 .parts/docs-user.toml
  create mode 100644 docs/user/README.md
- create mode 100644 docs/user/getting-started.md
  create mode 100644 .parts/docs-dev.toml
  create mode 100644 docs/dev/README.md
- create mode 100644 docs/dev/overview.md
+ create mode 100644 .parts/docs-product.toml
+ create mode 100644 docs/product/README.md
  create mode 100644 .parts/decisions.toml
  create mode 100644 docs/decisions/README.md
  create mode 100644 .parts/operations.toml
@@ -71,7 +72,7 @@ No part is required. To leave one out, delete its name here and in step 4, and s
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/decisions.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-map.patch
+git --git-dir=.git apply --index ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/docs-product.patch ../template-draft/patches/decisions.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-map.patch
 ```
 
 This prints nothing.
@@ -83,6 +84,7 @@ In `AGENTS.md`, add these rows at the end of the table under "Where new things g
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
+| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 | Any other page of documentation | See `docs/README.md` |
 ```
@@ -100,7 +102,7 @@ git add AGENTS.md
 This shows where your own words belong:
 
 ```shell
-git grep FILL_ME_IN -- docs/user/README.md docs/user/getting-started.md docs/dev/overview.md docs/operations/run.md
+git grep FILL_ME_IN -- docs/product/README.md docs/operations/run.md
 ```
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
@@ -108,7 +110,7 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 Then choose your changes, without a file that you left out:
 
 ```shell
-git add docs/user/README.md docs/user/getting-started.md docs/dev/overview.md docs/operations/run.md
+git add docs/product/README.md docs/operations/run.md
 ```
 
 ## 7. Check the result

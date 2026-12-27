@@ -1,0 +1,13 @@
+id = "docs-product"
+title = "What the project is for"
+what = "One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds."
+place = "root"
+needs = ""
+check = ""
+named = "docs/product/"
+exists = "Keep your own page. Copy only the headings that it lacks."
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |"

@@ -14,8 +14,9 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/research.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
 - [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from. Files: `README.md`, `findings.md`, `sources.md`.
 - [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
-- [ ] [`docs-user`](../parts/docs-user/README.md): Pages for people who use your project: a list, a first page that leads to a first result, and a table that says where a new page goes. Files: `docs/user/README.md`, `docs/user/getting-started.md`.
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): Pages for people and agents who change your project: an overview of how it fits together, and a table that says where a new page goes. Files: `docs/dev/README.md`, `docs/dev/overview.md`.
+- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/user/README.md`.
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it. Files: `docs/dev/README.md`.
+- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds. Files: `docs/product/README.md`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
 
 ## Before you start
@@ -91,6 +92,7 @@ You see:
   ```text
   ../template-draft/patches/docs-user.patch
   ../template-draft/patches/docs-dev.patch
+  ../template-draft/patches/docs-product.patch
   ../template-draft/patches/decisions.patch
   ```
 
@@ -106,7 +108,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `research-notes`, `docs-user` or `docs-dev`: some words only you know. This shows where they belong:
+Only with `agents-file`, `research-notes` or `docs-product`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -128,6 +130,12 @@ Only with `docs-dev` and `agents-file`: in `AGENTS.md`, add this row at the end 
 
 ```text
 | A page for people who change the project | `docs/dev/`, see its README |
+```
+
+Only with `docs-product` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+
+```text
+| What the project is for, and what it will not do | `docs/product/`. Check a wish against it before you build |
 ```
 
 Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":

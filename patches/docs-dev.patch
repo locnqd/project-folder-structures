@@ -1,63 +1,27 @@
 diff --git a/.parts/docs-dev.toml b/.parts/docs-dev.toml
 new file mode 100644
-index 0000000..7db14a3
+index 0000000..9a258c0
 --- /dev/null
 +++ b/.parts/docs-dev.toml
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +part = "docs-dev"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
 +files = [
 +    "docs/dev/README.md",
-+    "docs/dev/overview.md",
 +]
 diff --git a/docs/dev/README.md b/docs/dev/README.md
 new file mode 100644
-index 0000000..187e581
+index 0000000..4a8c002
 --- /dev/null
 +++ b/docs/dev/README.md
-@@ -0,0 +1,20 @@
-+# How to change it
-+
-+| You want to | Open |
-+|---|---|
-+| Find your way in this project | [Overview](overview.md) |
-+
-+## Where a new page goes
-+
-+These pages are for people and coding agents who change the project.
+@@ -0,0 +1,10 @@
++# Pages for people and agents who change this project
 +
 +| The reader wants to | The page goes in |
 +|---|---|
 +| Learn it step by step | `tutorials/`, such as `tutorials/first-change.md` |
 +| Do one task | `how-to/`, such as `how-to/update-packages.md` |
 +| Look something up | `reference/`, such as `reference/words-we-use.md` |
-+| Understand why it is so | `explanation/`. The first one is `overview.md` |
++| Understand why it is so | `explanation/`, such as `explanation/how-it-fits-together.md` |
 +
-+Create a folder when its first page comes. One page does one of these jobs. Add each page to the table at the top.
-+
-+Do not repeat what a file already says, such as a list of commands. Link to that file.
-diff --git a/docs/dev/overview.md b/docs/dev/overview.md
-new file mode 100644
-index 0000000..a5b1711
---- /dev/null
-+++ b/docs/dev/overview.md
-@@ -0,0 +1,19 @@
-+# Overview
-+
-+Read this before your first change. It says what the files alone do not show.
-+
-+## The parts
-+
-+| Part | What it does | Where it is |
-+|---|---|---|
-+| FILL_ME_IN (the parts that a newcomer has to know, one row for each, such as the page for signing in) | | |
-+
-+## From start to end
-+
-+FILL_ME_IN (one thing that a user does, and which parts it passes, in order, until the user sees the result)
-+
-+## What surprises people
-+
-+FILL_ME_IN (what looks wrong but is on purpose, and what breaks when somebody changes it. If you know nothing yet, delete this section)
-+
-+When a change makes this page wrong, correct the page in the same change.
++One page does one of these jobs. Name it after what the reader looks for, in small letters with hyphens. Create a folder when its first page comes.
