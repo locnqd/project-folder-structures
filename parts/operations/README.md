@@ -98,7 +98,7 @@ Commit only these files.
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/operations.patch) and copy what you miss.
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
 
 ## Remove it again
 

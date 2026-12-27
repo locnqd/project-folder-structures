@@ -76,7 +76,7 @@ This prints nothing.
 
 ## 5. Change a line in `AGENTS.md`
 
-In `AGENTS.md`, put these rows in the place of the row "Code":
+In `AGENTS.md`, put these rows in the place of the row "Code" in the table under "Where new things go":
 
 ```text
 | Page | `app/FOLDER_NAME/page.tsx` |
@@ -107,7 +107,19 @@ Commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/nextjs/code-folders.patch) and copy what you miss.
 
-  To take the other files of this part, leave out that file and the note in `.parts/`, for example:
+  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
+
+  ```shell
+  git --git-dir=.git apply --index --check --exclude=app/api/README.md --exclude=.parts/code-folders.toml ../template-draft/patches/nextjs/code-folders.patch
+  ```
+
+  This prints nothing. Then:
+
+  ```shell
+  git --git-dir=.git apply --check --summary --exclude=app/api/README.md --exclude=.parts/code-folders.toml ../template-draft/patches/nextjs/code-folders.patch
+  ```
+
+  You see only the other files. Stop if you see `error`. Then add them:
 
   ```shell
   git --git-dir=.git apply --index --exclude=app/api/README.md --exclude=.parts/code-folders.toml ../template-draft/patches/nextjs/code-folders.patch
@@ -115,7 +127,7 @@ Commit only these files.
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
 
 ## Remove it again
 
@@ -149,10 +161,10 @@ Is your project in a folder such as `packages/ui`?
 
 - **Commands that begin with `git`:** run them in the top folder. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file.
 
-For example, to leave out a file:
+For example, the first command of step 3 when you leave out a file:
 
 ```shell
-git --git-dir=.git apply --directory=packages/ui --index --exclude=packages/ui/app/api/README.md --exclude=packages/ui/.parts/code-folders.toml ../template-draft/patches/nextjs/code-folders.patch
+git --git-dir=.git apply --directory=packages/ui --index --check --exclude=packages/ui/app/api/README.md --exclude=packages/ui/.parts/code-folders.toml ../template-draft/patches/nextjs/code-folders.patch
 ```
 
 `.parts/code-folders.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

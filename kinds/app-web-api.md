@@ -290,7 +290,7 @@ Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [reac
   server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
 ```
 
-Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/` in the table under "Where new things go":
 
 ```text
 | Page | `web/src/pages/PAGE_NAME.tsx` |
@@ -298,7 +298,7 @@ Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these r
 | Other code of the web page | `web/src/lib/` |
 ```
 
-Only with `code-by-feature` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+Only with `code-by-feature` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/` in the table under "Where new things go":
 
 ```text
 | Page, component, other code or test of one feature | `web/src/features/FEATURE_NAME/` |
@@ -313,7 +313,7 @@ Only with `env-example` in `api`, but without `gitignore`: add this at the end o
 !.env.example
 ```
 
-Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
 | API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
@@ -321,15 +321,16 @@ Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these r
 | The fields of your data | `api/models/TOPIC.py` |
 ```
 
-Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
-| API route, code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
-| Test across several features | `api/tests/` |
+| API route or code of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
+| Test of one feature, whatever it touches | `api/features/FEATURE_NAME/` |
+| Test across features | `api/tests/` |
 | Code for several features | `api/shared/`, once a second feature needs it |
 ```
 
-Only with `code-ports-adapters` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+Only with `code-ports-adapters` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
 | Rule of the app | `api/core/`, which never imports from `api/adapters/` |

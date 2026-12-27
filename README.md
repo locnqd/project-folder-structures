@@ -45,7 +45,7 @@ Add one of these to a project that you already have:
 | [`issue-forms`](parts/issue-forms/README.md) | Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. | `.github/ISSUE_TEMPLATE/bug.yml`<br>`.github/ISSUE_TEMPLATE/config.yml`<br>`.github/ISSUE_TEMPLATE/idea.yml` |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` |
 | [`security-policy`](parts/security-policy/README.md) | `SECURITY.md` tells people how to report a security hole in private and what happens next. | `SECURITY.md` |
-| [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test. | `tests/__init__.py`<br>`tests/integration/README.md`<br>`tests/integration/__init__.py`<br>`tests/unit/README.md`<br>`tests/unit/__init__.py` |
+| [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test. | `tests/integration/README.md`<br>`tests/unit/README.md` |
 <!-- end of parts -->
 
 Take several at once:
