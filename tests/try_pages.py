@@ -1386,7 +1386,7 @@ def try_tests_by_kind(name: str, components: list[build.Component]) -> None:
         note(f"{label}: {alone} runs one test", code == 0 and re.search(passed, out) is not None, out)
         commit(project)
         still_works(label, project)
-        take_out(label, project, take, used=True)
+        take_out(label, project, take)
         test = build.ECOSYSTEMS[take.eco]["commands"]["test"]
         code, out = run(test, app)
         note(f"{label}, removed: {test}", code == 0, out)

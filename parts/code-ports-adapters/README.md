@@ -42,7 +42,15 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-This changes nothing:
+This looks whether the files fit, and changes nothing:
+
+```shell
+git --git-dir=.git apply --index --check ../template-draft/patches/fastapi/code-ports-adapters.patch
+```
+
+This prints nothing.
+
+This shows them, and changes nothing:
 
 ```shell
 git --git-dir=.git apply --check --summary ../template-draft/patches/fastapi/code-ports-adapters.patch
@@ -60,7 +68,7 @@ You see:
  create mode 100644 ports/__init__.py
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -134,7 +142,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `adapters/__init__.py`, `core/__init__.py` and `ports/__init__.py` stay: your code may need them. If not, take them out with `git rm adapters/__init__.py core/__init__.py ports/__init__.py`. Your own files in these folders stay. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `adapters/__init__.py`, `core/__init__.py` and `ports/__init__.py` stay. An empty one does no harm, and you may delete it. Your own files in these folders stay. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
