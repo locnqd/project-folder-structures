@@ -36,10 +36,11 @@ index 0000000..ee6b854
 +    return Health(status="ok")
 diff --git a/web/api-types/.gitignore b/web/api-types/.gitignore
 new file mode 100644
-index 0000000..281e855
+index 0000000..126794b
 --- /dev/null
 +++ b/web/api-types/.gitignore
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
++node_modules/
 +# Git has to hold these two, whatever your other ignore files say.
 +!api.d.ts
 +!package-lock.json
