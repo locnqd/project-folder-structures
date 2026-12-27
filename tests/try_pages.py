@@ -183,9 +183,9 @@ def own_project(folder: Path) -> Path:
     return folder
 
 
-def status(folder: Path) -> list[str]:
+def status(folder: Path, more: str = "") -> list[str]:
     """What Git shows, without the line for LOOSE."""
-    return [line for line in run("git status --short", folder)[1].splitlines() if line != f"?? {LOOSE}"]
+    return [line for line in run(f"git status --short{more}", folder)[1].splitlines() if line != f"?? {LOOSE}"]
 
 
 def loose_kept(label: str, folder: Path) -> None:
@@ -497,7 +497,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     section = by_key(build.part_sections([take], PATCHES))["remove"]
     remove, *undo, look = [item for item in section if isinstance(item, build.Do)]
     said = " ".join(item for item in section if isinstance(item, str))
-    before = status(repo)
+    before = status(repo, EACH)
     folder = f"{take.folder}/" if take.folder else ""
     line = remove.run.replace("--index", f"--index --directory={take.folder}").replace("--exclude=", f"--exclude={folder}") if folder else remove.run
     follow(f"{label}, removed", remove, repo, {take}, line)
@@ -536,7 +536,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     left = files_of(take) & set(run("git ls-files", repo)[1].splitlines())
     note(f"{label}: removed again, and ready for a commit", code == 0 and not left and "D  " in {line[:3] for line in out.splitlines()} and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
     note(f"{label}: the page says that Git shows changed files too", "M  " not in {line[:3] for line in out.splitlines()} or "`M` before those that you changed" in look.after, out)
-    shown = [line for line in status(repo) if line[1] != " " and line not in before]
+    shown = [line for line in status(repo, EACH) if line[1] != " " and line not in before]
     if build.PARTS[take.part].get("ignores"):  # Git shows what it ignored before, and the page warns the reader
         note(f"{label}: the page says that nothing keeps a .env out of Git now", "Git now shows `.env`" in look.after)
         shown = [line for line in shown if not line.startswith("??")]
@@ -690,6 +690,7 @@ def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None
         running.stop()
 
 
+EACH = " --untracked-files=all"  # each loose file, not only its folder
 SECRETS = (".env", ".env.local", ".env.production")
 
 
@@ -704,7 +705,8 @@ def no_secrets(label: str, folder: Path, places: list[str]) -> None:
     held = [name for name in run("git ls-files", folder)[1].splitlines() if Path(name).name in SECRETS]
     note(f"{label}: no .env in the commit", not held, str(held))
     copy = new_folder(f"secrets {label}")
-    run(f'git clone -q "{folder.as_posix()}" .', copy)
+    code, out = run(f'git clone -q "{folder.as_posix()}" .', copy)
+    note(f"{label}: a fresh copy can be made", code == 0, out)
     covered = [place for place in places if (copy / ".gitignore").exists() or (copy / place / ".gitignore").exists()]
     write_secrets(copy, covered)
     out = run("git status --short --untracked-files=all", copy)[1]
@@ -834,7 +836,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
     """Add a part to the finished project, as the page of the part says. The page of the kind says that this works."""
     label, chosen = f"{label}, then {take}", {take}
     note(f"{label}: starts from saved work", may_start(folder))
-    place, near, loose = folder, build.NEAR, status(folder)
+    place, near, loose = folder, build.NEAR, status(folder, EACH)
     for section in build.part_sections([take], PATCHES):
         if not section.step:
             continue
@@ -862,7 +864,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
             place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
             if "FILL_ME_IN" in item.run:
                 fill_blanks(folder)
-    note(f"{label}: all is chosen for the commit", run("git diff --exit-code", folder) == (0, "") and not [line for line in status(folder) if line.startswith("??") and line not in loose], run("git status --short", folder)[1])
+    note(f"{label}: all is chosen for the commit", run("git diff --exit-code", folder) == (0, "") and not [line for line in status(folder, EACH) if line.startswith("??") and line not in loose], run("git status --short", folder)[1])
     code, out = run('git commit -m "Add a part"', folder)
     note(f"{label}: git commit", code == 0, out)
 
