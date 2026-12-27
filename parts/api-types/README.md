@@ -177,7 +177,7 @@ Take out what the steps above wrote:
 git rm web/api-types/package-lock.json web/api-types/api.d.ts
 ```
 
-You see `rm 'web/api-types/api.d.ts'`. Only installed packages stay in `web/api-types/`. Delete that folder before you add this part again. Does your own code or CI use the types? Change that, and `git add` it.
+You see `rm 'web/api-types/api.d.ts'`. The installed packages stay in `web/api-types/node_modules/`. You may delete that folder, but nothing else in `web/api-types/`: the rest is yours, and can stay when you add this part again. Does your own code or CI use the types? Change that, and `git add` it.
 
 Take the rows with `web/api-types` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 

@@ -596,11 +596,23 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
     folder = new_folder(label) / "project"
     run(f'git clone -q "{finished.as_posix()}" "{folder.as_posix()}"', BASE)
     run(f"git clone -q {build.SOURCE} {build.NEAR}", folder)
+    mine = {folder / "web" / "api-types" / name: "mine\n" for name in ("notes.txt", ".env.local")} if take.part == "api-types" else {}
+    for path, words in mine.items():
+        path.write_text(words, encoding="utf-8")
+    if mine:
+        note(f"{label}: Git shows one file of the reader, and ignores the other", status(folder) == ["?? web/api-types/notes.txt"], str(status(folder)))
+        (folder / "web" / "api-types" / "node_modules" / "tool").mkdir(parents=True)
     take_out(label, folder, take, real=True)
+    said = " ".join(item.after for item in by_key(build.part_sections([take], PATCHES))["remove"] if isinstance(item, build.Do))
+    for before in re.findall(r"(.*?)[Dd]elete that folder", said):  # the last one that the page has named
+        shutil.rmtree(folder / re.findall(r"`([^` ]+/)`", before)[-1])
+    note(f"{label}: files of the reader survive the removal", all(path.exists() for path in mine))
     with (folder / ".gitignore").open("a", encoding="utf-8") as file:
         file.write("*.d.ts\npackage-lock.json\n")
-    commit(folder)
+    code, out = run('git add .gitignore; git commit -m "Remove a part"', folder)
+    note(f"{label}: git commit", code == 0, out)
     from_its_page(label, folder, take)
+    note(f"{label}: files of the reader are as they were, and not in Git", all(path.exists() and path.read_text(encoding="utf-8") == words for path, words in mine.items()) and not {path.name for path in mine} & {Path(name).name for name in run("git ls-files", folder)[1].splitlines()})
     still_works(label, folder)
     copy = new_folder(f"changed {label}")
     run(f'git clone -q "{folder.as_posix()}" .', copy)
@@ -822,7 +834,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
     """Add a part to the finished project, as the page of the part says. The page of the kind says that this works."""
     label, chosen = f"{label}, then {take}", {take}
     note(f"{label}: starts from saved work", may_start(folder))
-    place, near = folder, build.NEAR
+    place, near, loose = folder, build.NEAR, status(folder)
     for section in build.part_sections([take], PATCHES):
         if not section.step:
             continue
@@ -850,7 +862,7 @@ def from_its_page(label: str, folder: Path, take: build.Take) -> None:
             place = (place / item.run[3:]).resolve() if item.run.startswith("cd ") else place
             if "FILL_ME_IN" in item.run:
                 fill_blanks(folder)
-    note(f"{label}: all is chosen for the commit", run("git diff --exit-code", folder) == (0, "") and "??" not in run("git status --short", folder)[1], run("git status --short", folder)[1])
+    note(f"{label}: all is chosen for the commit", run("git diff --exit-code", folder) == (0, "") and not [line for line in status(folder) if line.startswith("??") and line not in loose], run("git status --short", folder)[1])
     code, out = run('git commit -m "Add a part"', folder)
     note(f"{label}: git commit", code == 0, out)
 
