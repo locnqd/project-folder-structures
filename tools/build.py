@@ -444,7 +444,7 @@ def undo_of(take: Take) -> list[str | Do]:
     cells = " and ".join(dict.fromkeys('"' + line.split("|")[1].strip() + '"' for line in rows))
     named = f"Take the row{'s' if len(rows) > 1 else ''} {cells} with `{word}` out of `AGENTS.md`. {changed}"
     which = f" With several projects in one repository, only that of `{inside(take.eco)}/`." if take.eco and "in" in ECOSYSTEMS[take.eco] else ""
-    tests = f"Was this the last test that `{say(take, 'check')}` runs? Take its row \"Test\" out of the table \"Commands\" in `AGENTS.md`.{which} A row that you worded yourself stays as you wrote it. {changed}"
+    tests = f"Was this the last test that `{say(take, 'check')}` runs? Take its row \"Test\" out of `AGENTS.md`, from the table \"Commands\".{which} A row that you worded yourself stays as you wrote it. {changed}"
     sections = [f"Take the lines that you added in step [[shared{number}]] out of `{item['file']}`, or delete the file if nothing else is in it. If you changed or deleted it, run `git add {item['file']}`." for number, item in enumerate(shared(take)) if item["add"].startswith("## ")]
     lines = {item["file"]: f"[[shared{number}]]" for number, item in enumerate(shared(take)) if item["replace"] and not item["under"]}
     back = [f"In `{item['file']}`, put this row in the place of the rows from step [[shared{number}]]. A row that you worded yourself stays as you wrote it: then only take out the rows from that step. If you changed it, run `git add {item['file']}`.\n\n```text\n{item['replace']}\n```" for number, item in enumerate(shared(take)) if item["replace"] and item["under"]]
