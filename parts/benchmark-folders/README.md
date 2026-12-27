@@ -141,7 +141,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/benchmark-f
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the row with `systems/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "A task, a system to compare, or the result of a benchmark run" with `systems/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

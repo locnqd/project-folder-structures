@@ -139,7 +139,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/data-folder
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the row with `data/raw/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "Data that several scripts or trials use" with `data/raw/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

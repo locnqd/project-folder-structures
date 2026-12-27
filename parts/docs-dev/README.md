@@ -132,7 +132,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/docs-dev.pa
 
 This prints nothing.
 
-Take the row with `docs/dev/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "A page for people who change the project" with `docs/dev/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

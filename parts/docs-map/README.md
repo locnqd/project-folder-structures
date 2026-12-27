@@ -132,7 +132,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/docs-map.pa
 
 This prints nothing.
 
-Take the row with `docs/README.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "Any other page of documentation" with `docs/README.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

@@ -53,6 +53,7 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 <!-- parts: written by tools/build.py -->
 | Part | What you get | Creates | Also |
 |---|---|---|---|
+| [`agent-limits`](parts/agent-limits/README.md) | A short section in `AGENTS.md` that says what coding agents may not do without your yes. | a section in `AGENTS.md` | Changes `AGENTS.md`. |
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |  |
 | [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/routers/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js`<br>`web/api-types/package-lock.json`<br>`web/api-types/api.d.ts` | Changes `api/main.py`, `web/vite.config.ts` and `AGENTS.md`. Installs packages. |
 | [`benchmark-folders`](parts/benchmark-folders/README.md) | Three folders for a comparison that others can repeat: the tasks, the systems that are compared, and the results. A result can then no longer hide in the task that it belongs to. [MLPerf](https://github.com/mlcommons/inference/blob/master/tools/submission/submission_structure.md) keeps systems and results apart in the same way. | `results/README.md`<br>`systems/README.md`<br>`tasks/README.md` | Changes `AGENTS.md`. |
@@ -82,15 +83,18 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`operations-pages`](parts/operations-pages/README.md) | Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. They replace one page that holds everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/). | `docs/operations/postmortems/README.md`<br>`docs/operations/runbooks/README.md` | Changes `AGENTS.md`. |
 | [`reading-notes`](parts/reading-notes/README.md) | A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes). | `notes/README.md` | Changes `AGENTS.md`. |
 | [`research-notes`](parts/research-notes/README.md) | The question with the answer so far, what you found and how sure it is, and where it comes from. | `README.md`<br>`findings.md`<br>`sources.md` | Changes `AGENTS.md`. |
+| [`scripts-folder`](parts/scripts-folder/README.md) | `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it. | `scripts/README.md` | Changes `AGENTS.md`. |
 | [`security-policy`](parts/security-policy/README.md) | `SECURITY.md` tells people how to report a security hole in private and what happens next. | `SECURITY.md` |  |
 | [`skills-folder`](parts/skills-folder/README.md) | The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification). | `skills/README.md` |  |
 | [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test. | FastAPI:<br>`tests/__init__.py`<br>`tests/integration/README.md`<br>`tests/integration/__init__.py`<br>`tests/unit/README.md`<br>`tests/unit/__init__.py`<br>Next.js:<br>`tests/integration/README.md`<br>`tests/unit/README.md`<br>Python:<br>`tests/__init__.py`<br>`tests/integration/README.md`<br>`tests/integration/__init__.py`<br>`tests/unit/README.md`<br>`tests/unit/__init__.py`<br>TypeScript:<br>`tests/integration/README.md`<br>`tests/unit/README.md` | Changes `AGENTS.md`. Installs a test tool, if you have none. |
 | [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch. | `.github/workflows/text.yml`<br>`tests/check-text.sh` | Changes `AGENTS.md`. |
+| [`work-tracker`](parts/work-tracker/README.md) | `work/` has one file for each piece of work: its goal, who has it and the next step. People and agents see what is going on without another service. | `work/README.md`<br>`work/archive/README.md`<br>`work/items/README.md` | Changes `AGENTS.md`. |
 <!-- end of parts -->
 
 Take several at once:
 
 <!-- sets: written by tools/build.py -->
+- [Prepare a project for several coding agents](sets/agents.md): `agents-file`, `agent-limits`, `work-tracker` and `decisions`
 - [Add a frame for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
 - [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
 <!-- end of sets -->

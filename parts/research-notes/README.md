@@ -159,7 +159,7 @@ git --git-dir=.git apply --index --reverse --exclude=README.md ../template-draft
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the rows with `findings.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the rows "A source, as soon as you have read it" and "What you conclude, how sure it is and what shows it" and "The answer, when it changes" with `findings.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

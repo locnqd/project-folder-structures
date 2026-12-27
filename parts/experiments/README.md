@@ -133,7 +133,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/experiments
 
 This prints nothing.
 
-Take the row with `experiments/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "Something that you measure or try, with its results" with `experiments/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

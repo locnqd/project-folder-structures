@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 
-PATCHES = {(part, eco): (ROOT / build.patch_name(part, eco)).read_bytes() for part in build.PARTS for eco in build.ecosystems_of(part)}
+PATCHES = {(part, eco): (ROOT / build.patch_name(part, eco)).read_bytes() if build.sources(part, eco) else b"" for part in build.PARTS for eco in build.ecosystems_of(part)}
 KIND = {"title": "A kind", "what": "", "choose": "", "ticked": [], "listed": []}
 
 
@@ -193,7 +193,7 @@ class Pages(unittest.TestCase):
                 paths["".join(above)] = sign.strip()
             ticked = {take for part in components for take in part.ticked}
             takes = [*build.offered(components), *build.added_after(components)]
-            for take in takes:
+            for take in [take for take in takes if PATCHES[take.key]]:  # the others bring no file
                 box, hidden = f"[{'x' if take in ticked else ' '}] {take.part}", take not in build.in_place_of(takes)
                 self.assertEqual(any(box in sign for sign in paths.values()), not hidden, f"{name}: {take}")
                 for file in [] if hidden else build.own_files(PATCHES[take.key]):

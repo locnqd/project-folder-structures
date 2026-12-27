@@ -1,0 +1,23 @@
+diff --git a/.parts/scripts-folder.toml b/.parts/scripts-folder.toml
+new file mode 100644
+index 0000000..f3d6dd1
+--- /dev/null
++++ b/.parts/scripts-folder.toml
+@@ -0,0 +1,5 @@
++part = "scripts-folder"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "scripts/README.md",
++]
+diff --git a/scripts/README.md b/scripts/README.md
+new file mode 100644
+index 0000000..27caeab
+--- /dev/null
++++ b/scripts/README.md
+@@ -0,0 +1,6 @@
++# Scripts
++
++Small programs for work on this project that somebody starts by hand. Each one has a row here. Write the command as it runs in the top folder of the project.
++
++| Script | What it does | How to run it |
++|---|---|---|

@@ -141,7 +141,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/docs-user-d
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the row with `For people who use the project:` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "For people who use the project: a lesson, the steps to a goal, facts to look up, or how something works" with `For people who use the project:` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

@@ -134,7 +134,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/reading-not
 
 This prints nothing.
 
-Take the row with `notes/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "What one source says, if one row in `sources.md` is not enough space" with `notes/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

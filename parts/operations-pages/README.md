@@ -141,7 +141,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/operations-
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-Take the row with `runbooks/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "Steps for one job or failure, or a report on an outage" with `runbooks/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

@@ -89,7 +89,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-In `AGENTS.md`, change or delete each row that does not fit your project, such as `npx vitest run` without tests.
+In `AGENTS.md`, change or delete each row that does not fit your project, such as "Test" without tests.
 
 This shows where your own words belong:
 

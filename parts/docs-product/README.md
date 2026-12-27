@@ -148,7 +148,7 @@ git --git-dir=.git apply --index --reverse --exclude=docs/product/README.md ../t
 
 This prints nothing.
 
-Take the row with `docs/product/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "What the project is for, what it will not do, and what comes next" with `docs/product/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

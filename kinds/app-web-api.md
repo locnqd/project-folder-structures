@@ -55,6 +55,7 @@ my-project/
         operations/run.md         [x] operations
         product/README.md         [ ] docs-product
         user/README.md            [x] docs-user
+    scripts/README.md             [ ] scripts-folder
     web/
         .parts/                   notes on the parts you took
         api-types/
@@ -78,6 +79,10 @@ my-project/
         playwright.config.ts      [ ] e2e
         vite.config.ts            changed by [x] api-types
         ...
+    work/
+        archive/README.md         [ ] work-tracker
+        items/README.md           [ ] work-tracker
+        README.md                 [ ] work-tracker
     .gitignore                    [x] gitignore
     AGENTS.md                     [x] agents-file
     CHANGELOG.md                  [ ] changelog
@@ -113,6 +118,9 @@ After step 7 you can add these, each from its own page:
 - [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser. Installs packages.
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
+- [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
+- [ ] [`work-tracker`](../parts/work-tracker/README.md): Work in hand
+- [ ] [`scripts-folder`](../parts/scripts-folder/README.md): Folder for scripts
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
 - [ ] [`security-policy`](../parts/security-policy/README.md): Security policy

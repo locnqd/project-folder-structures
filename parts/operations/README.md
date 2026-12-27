@@ -150,7 +150,7 @@ git --git-dir=.git apply --index --reverse --exclude=docs/operations/run.md ../t
 
 This prints nothing.
 
-Take the row with `run.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Take the row "What somebody needs to keep the app running" with `run.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

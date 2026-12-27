@@ -28,12 +28,17 @@ my-project/
         product/README.md      [ ] docs-product
         user/README.md         [ ] docs-user
     examples/quickstart.ts     [x] example
+    scripts/README.md          [ ] scripts-folder
     src/index.ts
     tests/
         integration/README.md  [ ] tests-by-kind
         unit/README.md         [ ] tests-by-kind
         examples.test.ts       [x] example
         package.test.ts        [x] first-test
+    work/
+        archive/README.md      [ ] work-tracker
+        items/README.md        [ ] work-tracker
+        README.md              [ ] work-tracker
     .gitignore                 [x] gitignore
     AGENTS.md                  [x] agents-file
     CHANGELOG.md               [ ] changelog
@@ -56,6 +61,8 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
 - [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
+- [ ] [`work-tracker`](../parts/work-tracker/README.md): `work/` has one file for each piece of work: its goal, who has it and the next step. People and agents see what is going on without another service.
+- [ ] [`scripts-folder`](../parts/scripts-folder/README.md): `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it.
 - [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release. Nothing is published by itself.
 - [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change.
 - [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next.
@@ -64,6 +71,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 After step 7 you can add these, each from its own page:
 
 - [ ] [`tests-by-kind`](../parts/tests-by-kind/typescript.md): Folders for your tests
+- [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
 
 ## Before you start
 
@@ -186,6 +194,8 @@ You see:
   ../template-draft/patches/docs-dev.patch
   ../template-draft/patches/docs-product.patch
   ../template-draft/patches/decisions.patch
+  ../template-draft/patches/work-tracker.patch
+  ../template-draft/patches/scripts-folder.patch
   ../template-draft/patches/changelog.patch
   ../template-draft/patches/contributing.patch
   ../template-draft/patches/security-policy.patch
@@ -216,13 +226,15 @@ Only with `agents-file`, but without `first-test` and `example`: delete the two 
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `decisions`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product`, `decisions`, `work-tracker` or `scripts-folder`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
+| A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md`. No name under "Who", no start |
+| A script that somebody starts by hand | `scripts/`, with a row in its README |
 ```
 
 ## 6. Check the result
