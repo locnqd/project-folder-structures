@@ -289,13 +289,17 @@ def with_parts(item: build.Do, chosen: set[build.Take]) -> str:
     return " ".join([line, *[take.near for take in item.more if take in chosen]])
 
 
+def says(out: str, sees: str, last: str) -> bool:
+    """Whether a reader finds the words of the page where it says, such as "in the last line, without `failed`"."""
+    seen = out.rstrip().rpartition("\n")[2] if "in the last line" in last else out.rstrip().rpartition("\n\n")[2] if "at the end" in last else out
+    return sees in seen and not [word for word in re.findall(r"`([^`]+)`", last) if word in seen]
+
+
 def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], line: str = "") -> bool:
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
     code, out = run(line, folder, in_order=item.last)
-    seen = out.rstrip().rpartition("\n")[2] if "in the last line" in item.last else out.rstrip().rpartition("\n\n")[2] if "at the end" in item.last else out
-    without = re.findall(r"`([^`]+)`", item.last)  # such as "in the last line, without `failed`"
-    good = (code != 0) == item.fails and item.sees in seen and not [word for word in without if word in seen] and not (item.silent and out)
+    good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
     if item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
         good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
@@ -2143,6 +2147,15 @@ def try_first_tests() -> None:
         for line in filter(None, (data["test_tool"].get("add"), data["commands"]["test"])):
             code, out = run(line, folder)
             note(f"first-test {label}: {line}", code == 0 and (line != data["commands"]["test"] or data["test_tool"]["passed"] in out), out)
+        name, content = {
+            "python": ("tests/test_fails.py", "def test_fails():\n    assert False\n"),
+            "typescript": ("tests/fails.test.ts", 'import { expect, test } from "vitest";\n\ntest("fails", () => expect(1).toBe(2));\n'),
+            "go": ("fails/fails_test.go", 'package fails\n\nimport "testing"\n\nfunc TestFails(t *testing.T) { t.Fail() }\n'),
+            "rust": ("tests/a_fails.rs", "#[test]\nfn fails() {\n    panic!();\n}\n"),
+        }[eco]
+        write(folder / name, content)
+        code, out = run(data["commands"]["test"], folder, in_order="yes")
+        note(f"first-test {label}: beside a test that fails, the words of the page are not there", code != 0 and not says(out, data["test_tool"]["passed"], data["test_tool"].get("last", "")), out)
 
 
 def timed(function: Callable, *rest: object, **env: str) -> None:

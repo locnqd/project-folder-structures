@@ -220,6 +220,14 @@ class Pages(unittest.TestCase):
                 self.assertIsInstance(items[place + 1], build.Ask, name)
             self.assertIn("Ctrl and C", "".join(item for item in items[serves[-1]:] if isinstance(item, str)), name)
 
+    def test_passed_is_never_all_that_the_reader_looks_for(self):
+        """pytest, Vitest and Playwright print "1 passed" beside "1 failed" too."""
+        tools = [eco["test_tool"] for eco in build.ECOSYSTEMS.values() if "test_tool" in eco]
+        steps = [step for part in build.PARTS.values() for step in part.get("steps", [])]
+        for item in [*tools, *steps]:
+            if "passed" in (item.get("passed"), item.get("sees")):
+                self.assertIn("without `failed`", item.get("last", ""), item)
+
     def test_another_way_is_named_before_the_command_that_it_changes(self):
         """Most starters stop in a folder that has a project already, so a reader in order would learn of it too late."""
         for name, components in build.pages_of("package").items():
