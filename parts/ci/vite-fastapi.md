@@ -90,7 +90,7 @@ This prints nothing.
 
 ## 5. Make it fit your project
 
-In `.github/workflows/check.yml`, delete whole steps that do not fit your project, each from its `- ` to the next one. If your main branch is not called `main` or `master`, write its name there. Is your project in a folder that the file does not name, such as `backend/`? Below `runs-on: ubuntu-latest`, add the line `defaults: { run: { working-directory: backend } }`, as far to the right. For several such projects, copy the whole job `check`, each with a name and a folder of its own.
+In `.github/workflows/check.yml`, delete whole steps that do not fit your project, each from its `- ` to the next one. If your main branch is not called `main` or `master`, write its name there. Are your programs not in `web/` and `api/`? Write your folders instead, in each `working-directory` and each `hashFiles`.
 
 Then choose your changes for the next commit:
 
@@ -132,6 +132,10 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file. `.github/workflows/check.yml` may hold your own words, so it stays. If you do not need it, delete it and run `git add .github/workflows/check.yml`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
+
+```shell
+git add .parts/ci.toml
+```
 
 Several projects in one repository? Add this part once, at the top. `.parts/ci.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

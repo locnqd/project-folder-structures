@@ -678,6 +678,22 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     code, out = run(remove.run, repo)
     note(f"{label}: a changed file is not removed", (code == 0) == (own[0] in kept) and names(repo) == (kept if own[0] in kept else wanted) and (repo / own[0]).read_text() == "mine\n", out)
 
+    mine = next((name for name in own if name not in kept), None)
+    if mine:  # the reader has changed a file and saved it. Then the page alone has to lead to a commit without the part
+        repo = own_project(home / "changed")
+        run(add.run, repo)
+        (repo / mine).write_text("mine\n")
+        commit(repo)
+        code, out = run(remove.run, repo)
+        note(f"{label}: a file that was changed and saved stops the removal", code != 0 and "error" in out, out)
+        for item in [item for item in steps["remove"] if isinstance(item, build.Do) and item.say.startswith(build.REFUSED)]:
+            for name in item.run.split(" ")[2:]:
+                (repo / name).unlink()
+            follow(f"{label}, deleted by hand", item, repo, {take})
+        run('git commit -m "Remove a part"', repo)
+        left = set(run("git ls-files", repo)[1].splitlines()) & wanted - kept
+        note(f"{label}: deleted by hand, and gone from Git", not left, str(left))
+
     commit(home / "project")  # with the reader's own words, and all that the page asked for
     page = home / "project" / "AGENTS.md"
     had = page.exists() and OWN_ROW in page.read_text(encoding="utf-8")
@@ -813,6 +829,35 @@ def own_page(label: str, sections: list[build.Section], takes: list[build.Take],
     note(f"{label}: all is chosen for the next commit", run("git diff --exit-code", repo) == (0, "") and "M  AGENTS.md" in status(repo), str(status(repo)))
 
 
+def try_ci_in_a_folder() -> None:
+    """The project is in a folder that the workflow does not name. Do what the page says: then every step runs there, and none is skipped."""
+    for eco in build.ecosystems_of("ci"):
+        repo, take = own_project(new_folder(f"ci folder {eco}") / "project"), build.Take("ci", eco)
+        file, words = repo / ".github" / "workflows" / "check.yml", build.say(take, "fit")
+        file.parent.mkdir(parents=True)
+        text, new = "\n".join(build.added(PATCHES["ci", eco], ".github/workflows/check.yml")) + "\n", {"": "backend"}
+        [named] = re.findall(r"not in (.*?)\? Write your folders instead, in each `working-directory` and each `hashFiles`", words) or [""]
+        if named:
+            new = {old: f"apps/{old}" for old in re.findall(r"`([^`]+)/`", named)}
+            for old, name in new.items():
+                text = re.sub(rf"(working-directory: |hashFiles\('){old}\b", rf"\g<1>{name}", text)
+        else:
+            [(above, line)] = re.findall(r"Below `([^`]+)`, add the line `([^`]+)`", words)
+            text = re.sub(rf"(?m)^( *){re.escape(above)}\n", rf"\g<0>\g<1>{line}\n", text)
+        file.write_text(text, encoding="utf-8")
+        checks = [item for part in build.PARTS for item in build.asked(part, eco, "checks")]
+        for item in checks:
+            place = next(repo / name / item["file"].removeprefix(old).lstrip("/") for old, name in new.items() if item["file"].startswith(old))
+            place.parent.mkdir(parents=True, exist_ok=True)
+            place.write_text("")
+        steps = workflow_steps(repo)
+        lost = [line for line, place in steps if not any(place.is_relative_to(repo / name) for name in new.values())]
+        note(f"ci in a folder, {eco}: each step runs in the folder of the reader", bool(steps) and not lost, str(lost))
+        for line in [line for item in checks for line in item["run"]]:
+            found = [run(f"npx() {{ echo ran; }}; npm() {{ echo ran; }}; {step}", place, BASH)[1] if place.is_dir() else "no folder" for step, place in steps if line in step]
+            note(f"ci in a folder, {eco}: not skipped: {line}", "ran" in found, str(found))
+
+
 def try_by_hand(label: str, sections: list[build.Section], take: build.Take) -> None:
     """A part without files: the reader puts a section into a file, new or already there, and takes it out again."""
     steps = by_key(sections)
@@ -850,7 +895,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     Only a real project has what the last step of the page has installed and written.
     """
     section = by_key(build.part_sections([take], PATCHES))["remove"]
-    *undo, look = [item for item in section if isinstance(item, build.Do)]
+    *undo, look = [item for item in section if isinstance(item, build.Do) and not item.say.startswith(build.REFUSED)]
     remove = undo.pop(0) if PATCHES[take.key] else None  # a part without files is only words in a file of the reader
     said = " ".join(item for item in section if isinstance(item, str))
     before = status(repo, EACH)
@@ -1018,7 +1063,7 @@ def once_more(label: str, finished: Path, take: build.Take) -> None:
     copy = new_folder(f"changed {label}")
     run(f'git clone -q "{folder.as_posix()}" .', copy)
     steps = workflow_steps(copy)
-    note(f"{label}: the workflow checks it again", all(line in [step for step, _ in steps] for item in build.asked(*take.key, "checks") for line in item["run"]), str(steps))
+    note(f"{label}: the workflow checks it again", all(any(line in step for step, _ in steps) for item in build.asked(*take.key, "checks") for line in item["run"]), str(steps))
     if take.part == "api-types":
         contract(label, copy, steps)
 
@@ -1091,13 +1136,13 @@ def files_of(take: build.Take) -> set[str]:
     return {f"{take.folder}/{name}" if take.folder else name for name, _ in build.placed(PATCHES[take.key])}
 
 
-def like_the_tree(label: str, components: list[build.Component], chosen: set[build.Take], files: list[str]) -> None:
+def like_the_tree(label: str, components: list[build.Component], chosen: set[build.Take], files: list[str], other_way: bool = False) -> None:
     """The tree on the page says what comes out: each line is there, and nothing else is."""
     shown = [place for place in build.places(components, PATCHES) if not place.by or chosen & set(place.by)]
     if not chosen:  # uv writes this file with the first package, and the starter of a Python package installs none
         shown = [place for place in shown if place.name != "uv.lock"]
         files = [file for file in files if file != "uv.lock"]
-    empty = [place.name for place in shown if not any(place.holds(file) for file in files)]
+    empty = [place.name for place in shown if not any(place.holds(file) for file in files) and not (place.only and other_way)]
     unsaid = [file for file in files if not any(place.holds(file) for place in shown)]
     note(f"{label}: the project looks like the tree on the page", not empty and not unsaid, f"only on the page: {empty}, only in the project: {unsaid}")
 
@@ -1247,8 +1292,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         chosen = chosen | set(other["after"])
         before_commit(f"{label}, and more", folder, components, chosen, served)
     code, out = run("git ls-files", folder)
-    if way in ("as printed", "all parts", "no tests", "no part at all"):
-        like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/"))])  # the tree is of the day before
+    if way in ("as printed", "all parts", "no tests", "no part at all") or way.startswith("way "):
+        like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/"))], way.startswith("way "))  # the tree is of the day before
     for take in [*build.offered(components), *build.added_after(components)]:
         there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
@@ -1586,12 +1631,13 @@ def workflow_steps(folder: Path) -> list[tuple[str, Path]]:
     """What GitHub would run, and where. A step with "if" counts only when its file is there."""
     found = []
     for path in sorted((folder / ".github" / "workflows").glob("*.yml")):
+        usual = re.search(r"defaults: { run: { working-directory: (\S+) } }", path.read_text(encoding="utf-8"))
         for step in re.findall(r"^      - ((?:.*\n)(?:        .*\n)*)", path.read_text(encoding="utf-8"), re.M):
             keys = dict(re.findall(r"^ *(if|run|working-directory): (.+)$", step, re.M))
             needs = re.fullmatch(r"hashFiles\('([^']+)'\) != ''", keys.get("if", ""))
             assert needs or "if" not in keys, keys
             if "run" in keys and (not needs or (folder / needs[1]).exists()):
-                found.append((keys["run"], folder / keys.get("working-directory", "")))
+                found.append((keys["run"], folder / keys.get("working-directory", usual[1] if usual else "")))
     return found
 
 
@@ -1831,7 +1877,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_only,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:

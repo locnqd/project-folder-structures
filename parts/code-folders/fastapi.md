@@ -177,9 +177,13 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `models/__init__.py`, `routers/__init__.py` and `services/__init__.py` stay. An empty one does no harm, and you may delete it. Your own files in these folders stay. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `models/__init__.py`, `routers/__init__.py` and `services/__init__.py` stay. An empty one does no harm. Your own files in these folders stay. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, without a file that you left out, and go on after the first command:
+
+```shell
+git add models/README.md routers/README.md services/README.md .parts/code-folders.toml
+```
 
 ## Several projects in one repository
 

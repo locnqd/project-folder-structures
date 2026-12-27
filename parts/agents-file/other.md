@@ -140,7 +140,11 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file. `AGENTS.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add AGENTS.md`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
+
+```shell
+git add .parts/agents-file.toml
+```
 
 ## Several projects in one repository
 

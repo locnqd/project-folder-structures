@@ -152,6 +152,10 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file, and `M` before those that you changed. `scripts/README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add scripts/README.md`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
+
+```shell
+git add .parts/scripts-folder.toml
+```
 
 Several projects in one repository? Add this part once, at the top. `.parts/scripts-folder.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

@@ -122,7 +122,11 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each file. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
+
+```shell
+git add .gitignore .parts/gitignore.toml
+```
 
 ## Several projects in one repository
 

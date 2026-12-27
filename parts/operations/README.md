@@ -160,7 +160,11 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file, and `M` before those that you changed. `docs/operations/run.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add docs/operations/run.md`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+**If you see `error`, nothing was removed:** you have changed a file of this part. Keep each file that holds words of your own. Delete by hand the others that the next command names. Then run it, and go on after the first command:
+
+```shell
+git add .parts/operations.toml
+```
 
 ## Several projects in one repository
 
