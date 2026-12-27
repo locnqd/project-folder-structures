@@ -714,7 +714,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,))))
             elif not item.get("brought"):
                 tables = [other for other in takes if other.folder == take.folder and PARTS[other.part].get("commands")]
-                edits += [Edit(file + item["file"], f"in `{file}{item['file']}`, add this row at the end of the table under \"{item['under']}\":", item["add"], item["under"], when=When(every=(take, other))) for other in tables]
+                edits += [Edit(file + item["file"], f"in `{file}{item['file']}`, add {'these rows' if len(item['add'].strip().splitlines()) > 1 else 'this row'} at the end of the table under \"{item['under']}\":", item["add"], item["under"], when=When(every=(take, other))) for other in tables]
             elif item["file"] != "AGENTS.md":  # another part brings the row, and whoever leaves out this one deletes it
                 edits += [Edit(file + item["file"], f"delete the row with `{PARTS[take.part]['named']}` from `{file}{item['file']}`.", drop=(item["add"],), when=When(every=(other,), none=(take,))) for other in takes if file + item["file"] in own_files(patches[other.key])]
         if say(take, "fit_new"):

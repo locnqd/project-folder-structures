@@ -118,7 +118,7 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
 
-Only with `research-notes` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
+Only with `research-notes` and `agents-file`: in `AGENTS.md`, add these rows at the end of the table under "Where new things go":
 
 ```text
 | A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
