@@ -778,7 +778,8 @@ def still_mine(label: str, repo: Path, take: build.Take, folder: str, edited: st
     note(f"{label}: {line}", (code, out) == (0, ""), out)
     note(f"{label}: the file is still there word for word, and so is what was renamed", path.is_file() and path.read_bytes() == words and all((repo / place / f"{name}.mine").is_file() and (repo / place / name).read_text() == "draft\n" for name in renamed))
     drop_links(label, repo, take, {place + name for name in build.own_files(PATCHES[take.key]) if name.endswith(".md")})
-    works(f"{label}: git commit", 'git commit -m "Remove a part"', repo)
+    if [one for one in status(repo) if one[0] not in " ?"]:  # nothing to save if the page has the reader keep every other file
+        works(f"{label}: git commit", 'git commit -m "Remove a part"', repo)
     kept = set(re.findall(r"--exclude=(\S+)", line)) - {place + edited}
     left = set(git("ls-files", repo).splitlines()) & {place + name for name in [*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"]}
     note(f"{label}: only that file is left of the part, and all is saved", left - kept == {place + edited} and not [one for one in status(repo) if one[:2] != "??"], f"{left} {status(repo)}")
@@ -1092,18 +1093,18 @@ def still_works(label: str, folder: Path, **env: str) -> None:
 
 
 # Neither a program nor its tools read these, unless a file names them. A README.md at the top may be part of a package, and one beside the code keeps a folder.
-TEXT = re.compile(r"\.parts/.*|\.github/ISSUE_TEMPLATE/.*|docs/.*\.md|(?!README)[^/]*\.md")
+TEXT = re.compile(r"\.github/ISSUE_TEMPLATE/.*|docs/.*\.md|(?!README)[^/]*\.md")
 
 
 def only_text(folder: Path, commands_before: list[tuple[str, str, str]]) -> bool:
-    """Whether the last commit changed only text that nothing reads: no command in AGENTS.md, no file that another one names, and no text if the project checks its links."""
-    if not all(map(TEXT.fullmatch, git("diff --no-renames --name-only HEAD~1 HEAD", folder).splitlines())) or table_of(folder / "AGENTS.md") != commands_before or (folder / "tests" / "check-text.sh").exists():
+    """Whether the last commit changed only text that nothing reads: no command in AGENTS.md, no file that another file names, and no text if the project checks its links."""
+    changed = [Path(name) for name in git("diff --no-renames --name-only HEAD~1 HEAD", folder).splitlines() if not name.startswith(".parts/")]
+    if not all(TEXT.fullmatch(path.as_posix()) for path in changed) or table_of(folder / "AGENTS.md") != commands_before or (folder / "tests" / "check-text.sh").exists():
         return False
-    gone = [Path(name) for name in git("diff --no-renames --name-only --diff-filter=D HEAD~1 HEAD", folder).splitlines() if not name.startswith(".parts/")]
     # Each project has several files called README.md, so that name counts only with its folder.
-    words = {word for path in gone for word in ("/".join(path.parts[-2:]) if path.name == "README.md" else path.name, path.parent.as_posix()) if word != "."}
-    code, out = run(f"git grep -lF {' '.join(f'-e {word}' for word in sorted(words))} -- . :!.parts", folder, "") if words else (1, "")
-    print(f"{folder.parent.name}: {', '.join(sorted(words))} named in: {', '.join(out.splitlines()) or 'no file'}", flush=True)
+    words = {word for path in changed for word in ("/".join(path.parts[-2:]) if path.name == "README.md" else path.name, path.parent.as_posix()) if word != "."}
+    code, out = run(f"git grep -lF {' '.join(f'-e {word}' for word in sorted(words))} -- . :!.parts :!*/.parts", folder, "")
+    print(f"{folder.parent.name}: {', '.join(sorted(words))}: named in {', '.join(out.splitlines()) or 'no other file'}", flush=True)
     return (code, out) == (1, "")
 
 
