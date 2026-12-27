@@ -31,7 +31,7 @@ my-project/
     example_test.go          [x] example
     first_test.go            [x] first-test
     go.mod
-    main.go
+    main.go                  in a program
     SECURITY.md              [ ] security-policy
 ```
 
@@ -115,7 +115,6 @@ func main() {
 - This makes a program. Start it with `go run .`.
 - For a library, code that other people import, make the file `myproject.go` instead, with only the line `package myproject`. Choose your own name: small letters, no `-`.
 - To change the module path later, run `go mod edit -module github.com/YOUR_NAME/my-project`, and change the `import` lines in your code that begin with the old path.
-- `go build` puts the finished program into the folder of your project. Add its name to `.gitignore`.
 
 ## 2. Download the parts next to your project
 
@@ -225,6 +224,8 @@ go vet ./...
 ```
 
 It ends without an error.
+
+`go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or make that file.
 
 Your project is ready.
 

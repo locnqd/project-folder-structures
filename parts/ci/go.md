@@ -90,7 +90,7 @@ This prints nothing.
 
 ## 5. Make it fit your project
 
-In `.github/workflows/check.yml`, delete whole steps that do not fit your project, each from its `- ` to the next one. If your main branch is not called `main` or `master`, write its name there.
+In `.github/workflows/check.yml`, delete whole steps that do not fit your project, each from its `- ` to the next one. If your main branch is not called `main` or `master`, write its name there. Is your project in a folder that the file does not name, such as `backend/`? Below `runs-on: ubuntu-latest`, add the line `defaults: { run: { working-directory: backend } }`, as far to the right. For several such projects, copy the whole job `check`, each with a name and a folder of its own.
 
 Then choose your changes for the next commit:
 

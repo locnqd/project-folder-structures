@@ -444,10 +444,10 @@ def undo_of(take: Take) -> list[str | Do]:
     cells = " and ".join(dict.fromkeys('"' + line.split("|")[1].strip() + '"' for line in rows))
     named = f"Take the row{'s' if len(rows) > 1 else ''} {cells} with `{word}` out of `AGENTS.md`. {changed}"
     which = f" With several projects in one repository, only those of `{inside(take.eco)}/`." if take.eco and "in" in ECOSYSTEMS[take.eco] else ""
-    tests = f"Was this the last test that `{say(take, 'check')}` runs? Take its rows \"Test\" out of `AGENTS.md`.{which} {changed}"
+    tests = f"Was this the last test that `{say(take, 'check')}` runs? Take its rows \"Test\" out of `AGENTS.md`.{which} A row that you worded yourself stays as you wrote it. {changed}"
     sections = [f"Take the lines that you added in step [[shared{number}]] out of `{item['file']}`, or delete the file if nothing else is in it. If you changed it, run `git add {item['file']}`." for number, item in enumerate(shared(take)) if item["add"].startswith("## ")]
     lines = {item["file"]: f"[[shared{number}]]" for number, item in enumerate(shared(take)) if item["replace"] and not item["under"]}
-    back = [f"In `{item['file']}`, put this row in the place of the rows from step [[shared{number}]]. If you changed it, run `git add {item['file']}`.\n\n```text\n{item['replace']}\n```" for number, item in enumerate(shared(take)) if item["replace"] and item["under"]]
+    back = [f"In `{item['file']}`, put this row in the place of the rows from step [[shared{number}]]. A row that you worded yourself stays as you wrote it: then only take out the rows from that step. If you changed it, run `git add {item['file']}`.\n\n```text\n{item['replace']}\n```" for number, item in enumerate(shared(take)) if item["replace"] and item["under"]]
     return [
         *([Do(f"git add {' '.join(lines)}", f"In {listing(list(lines), 'and')}, change back what you did in step{'s' if len(lines) > 1 else ''} {' and '.join(lines.values())}. Then run:")] if lines else []),
         *[Do(item["run"], item["say"], item.get("sees", ""), after=item.get("after", "")) for item in asked(*take.key, "undo")],
@@ -542,7 +542,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             Section("look", "See what will be added", [
                 Do(f"{FITS} {near}", "This looks whether the files fit, and changes nothing:", silent=True, takes=placing),
                 Do(f"{LOOK} {near}", "This shows them, and changes nothing:", prints=preview(takes, patches), takes=placing),
-                *([] if one else ["No part is required. To leave one out, delete its name in both commands and in step [[add]], and skip what is for it below."]),
+                *([] if one else ["No part is required. To leave one out, delete its name in both commands and in step [[add]], and skip what is for it below. Skip a command that then has nothing left to do: `git apply` without a name, or `git add` of a file that you do not have."]),
                 STOP,
             ]),
             Section("add", "Add the files", [Do(f"{APPLY} {near}", silent=True, takes=placing)]),
@@ -551,7 +551,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     edits: list[str | Do | Edit | Ask] = []  # changes to a file that another part of the set brings
     for number, item in enumerate(changes):
         if item["replace"] and item["under"]:
-            edit = Edit(item["file"], f"In `{item['file']}`, {replaced(item, one.folder if one else '')}", item["add"], item["under"], replace=item["replace"], after=f"No such row? Say the same in your own words. No `{item['file']}`? Skip this step.")
+            edit = Edit(item["file"], f"In `{item['file']}`, {replaced(item, one.folder if one else '')}", item["add"], item["under"], replace=item["replace"], after=f"A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. No `{item['file']}`? Skip this step.")
         elif item["replace"]:
             edit = Edit(item["file"], f"In `{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], after="Does your line hold more? Keep that, and add only what is new here.")
         elif item["under"]:
@@ -614,6 +614,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     stays += f" {listing(used, 'and')} stay. An empty one does no harm, and you may delete it." if used else ""
     also = ", and `M` before those that you changed" if undo else ""
     found.append(Section("remove", "Remove it again", [
+        *([say(one, "needed")] if say(one, "needed") else []),
         Do(f"{APPLY} --reverse{kept} {near}", "In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]], or the `.patch` file that you kept.", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if parted else "", takes=tuple(takes)),
         *undo,
         Do(CHOSEN, "Check the result:" if any(isinstance(step, Do) for step in undo) else "Then:" if undo else "", after=f"You see `D`, for deleted, before each {'other ' if stay or used else ''}file{also}.{stays}{gone} Then commit."),
@@ -729,7 +730,6 @@ def start_steps(programs: list[Component], takes: list[Take], several: bool) -> 
     if programs:
         found += [Ask(item["url"], item["shows"], f"You see `{item['shows']}`: {item['say']}", When(every=(take,))) for take in takes for item in PARTS[take.part].get("ask", [])]
         found.append("Press the keys Ctrl and C together to stop " + ("each, in its own terminal. Close the second terminal." if several else "the app."))
-        found += [words for part in programs for words in [ECOSYSTEMS[part.eco][part.start].get("started")] if words]
     return found
 
 
@@ -781,6 +781,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
         check += found
     check += start_steps([part for part in reversed(programs) if "answer" in ECOSYSTEMS[part.eco]], takes, several)
+    check += [ECOSYSTEMS[part.eco][part.start]["finally"] for part in programs if "finally" in ECOSYSTEMS[part.eco][part.start]]
     if not programs:
         check += [Do(say(take, "check"), say(take, "check_new"), sees=say(take, "sees"), when=When(every=(take,))) for take in takes if say(take, "check_new")]
     for folder in dict.fromkeys(take.folder for take in takes):
@@ -876,6 +877,7 @@ class Place(NamedTuple):
     """A file or folder of the finished project, and the parts that bring it. Without a part, the starter writes it."""
     name: str  # "x/": a folder without its files. "...": there are more files beside these
     by: tuple[Take, ...] = ()
+    only: str = ""  # when the starter writes it, if not always
 
     def holds(self, file: str) -> bool:
         if self.name.endswith("/"):
@@ -905,7 +907,7 @@ def places(components: list[Component], patches: Patches) -> list[Place]:
         return f"{folder}/{name}" if folder else name
 
     return [
-        *[Place(at(part.folder, name)) for part in components if part.start for name in ECOSYSTEMS[part.eco][part.start].get("writes", [])],
+        *[Place(at(part.folder, name), only=data.get("only", {}).get(name, "")) for part in components if part.start for data in [ECOSYSTEMS[part.eco][part.start]] for name in data.get("writes", [])],
         *[Place(at(take.folder, name), (take,)) for take in takes for name in [*own_files(patches[take.key]), *written_by(take)]],
         *[Place(at(folder, ".parts/"), tuple(take for take in takes if take.folder == folder and patches[take.key])) for folder in dict.fromkeys(take.folder for take in takes)],
     ]
@@ -948,18 +950,20 @@ def tree_to_choose(components: list[Component], sections: list[Section], patches
     def boxes(takes: Iterable[Take]) -> str:
         return ", ".join(f"[{'x' if take in ticked else ' '}] {take.part}" for take in takes)
 
-    signs = {place.name: NOTES if place.name.endswith(".parts/") else boxes(place.by) for place in places(components, patches)}
+    signs = {place.name: NOTES if place.name.endswith(".parts/") else boxes(place.by) or place.only for place in places(components, patches)}
     changed: dict[str, list[Take]] = {}
     for item in [item for section in sections for item in section.items if isinstance(item, Edit) and item.add and item.when.every]:
         if signs.get(item.file) == "":
             changed.setdefault(item.file, []).append(item.when.every[0])
+        elif item.file not in signs and item.when.none:  # the reader makes it
+            signs[item.file] = f"step [[blanks]], only without {listing(dict.fromkeys(take.part for take in item.when.none), 'and')}"
     return tree(signs | {file: f"changed by {boxes(dict.fromkeys(takes))}" for file, takes in changed.items()})
 
 
 def small_tree(components: list[Component], patches: Patches) -> list[str]:
     """The tree of a project as its page prints it, with the names of the parts."""
     ticked = {take for part in components for take in part.ticked}
-    return tree({place.name: NOTES if place.name.endswith(".parts/") else ", ".join(take.part for take in place.by) for place in places(components, patches) if not place.by or ticked & set(place.by)})
+    return tree({place.name: NOTES if place.name.endswith(".parts/") else ", ".join(take.part for take in place.by) or place.only for place in places(components, patches) if not place.by or ticked & set(place.by)})
 
 
 def installs(part: str) -> bool:
@@ -1004,6 +1008,8 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
     shape = tree_to_choose(components, sections, patches)
     ways = [take for take in takes if "one_of" in PARTS[take.part]]
     shown = listing(dict.fromkeys(take.part for take in in_place_of(ways)), "and")
+    homes = dict.fromkeys(take.folder for take in ways)
+    own = f" Choose for {listing(homes, 'and for')} on their own." if len(homes) > 1 else ""
     before = list(dict.fromkeys(line for eco in ecos for line in ECOSYSTEMS[eco]["before"]))
     top = [
         MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
@@ -1014,7 +1020,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
             *text(*shape),
             f"The parts with a tick are in the commands below. No part is required. If you take none, {none}", "",
             *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed if take not in ways], " "), "",
-            *([f"**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows {shown}. {'The other comes' if len({take.part for take in ways}) == 2 else 'The others come'} in its place.", "", *rows(ways, " ", lambda part: f"for {PARTS[part]['suits']}."), ""] if ways else []),
+            *([f"**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows {shown}. {'The other comes' if len({take.part for take in ways}) == 2 else 'The others come'} in its place.{own}", "", *rows(ways, " ", lambda part: f"for {PARTS[part]['suits']}."), ""] if ways else []),
             *(["After step [[save]] you can add these, or others from the [list](../README.md#parts), each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
         "## Before you start", "", GIT, *[f"- {line}" for line in before], "",

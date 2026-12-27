@@ -7,5 +7,8 @@ needs = ""
 check = ""
 ignores = true
 exists = "Keep your own `.gitignore`. Add the lines that it does not have yet."
-gone = "Git now shows `.env` and installed packages as new files. Never commit them: name them in an ignore file of your own."
+gone = "Without a `.gitignore`, Git shows `.env` and installed packages as new files. Never commit them: name them in an ignore file of your own."
 shared = []
+
+[fit]
+go = "add the name of your program, if you have one: `go build` puts it into the folder of your project."

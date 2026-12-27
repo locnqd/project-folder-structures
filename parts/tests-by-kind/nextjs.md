@@ -95,11 +95,11 @@ This prints nothing.
 In `AGENTS.md`, put these rows in the place of the row "Test" in the table under "Where new things go":
 
 ```text
-| Test of one piece of code alone | `tests/unit/NAME.test.tsx` |
-| Test of several pieces together, or with a database | `tests/integration/NAME.test.tsx` |
+| Test of one piece of code alone, outside a feature folder | `tests/unit/NAME.test.tsx` |
+| Test of several pieces together, or with a database, outside a feature folder | `tests/integration/NAME.test.tsx` |
 ```
 
-No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.
+A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. No `AGENTS.md`? Skip this step.
 
 Then run:
 
@@ -154,7 +154,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/nextjs/test
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
-In `AGENTS.md`, put this row in the place of the rows from step 5. If you changed it, run `git add AGENTS.md`.
+In `AGENTS.md`, put this row in the place of the rows from step 5. A row that you worded yourself stays as you wrote it: then only take out the rows from that step. If you changed it, run `git add AGENTS.md`.
 
 ```text
 | Test | `tests/NAME.test.tsx` |

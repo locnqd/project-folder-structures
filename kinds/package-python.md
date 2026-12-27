@@ -27,7 +27,7 @@ my-project/
     examples/quickstart.py     [x] example
     src/my_project/
         __init__.py
-        py.typed
+        py.typed               in a library
     tests/
         integration/README.md  [ ] tests-by-kind
         unit/README.md         [ ] tests-by-kind
@@ -41,7 +41,7 @@ my-project/
     pyproject.toml
     README.md
     SECURITY.md                [ ] security-policy
-    uv.lock
+    uv.lock                    once a package is installed
 ```
 
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.

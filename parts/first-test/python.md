@@ -125,7 +125,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/python/firs
 
 This prints nothing.
 
-Was this the last test that `uv run pytest` runs? Take its rows "Test" out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `uv run pytest` runs? Take its rows "Test" out of `AGENTS.md`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

@@ -125,7 +125,7 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/vite/first-
 
 This prints nothing.
 
-Was this the last test that `npx vitest run` runs? Take its rows "Test" out of `AGENTS.md`. With several projects in one repository, only those of `web/`. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `npx vitest run` runs? Take its rows "Test" out of `AGENTS.md`. With several projects in one repository, only those of `web/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

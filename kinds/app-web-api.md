@@ -30,6 +30,7 @@ my-project/
             unit/README.md         [ ] tests-by-kind
             test_main.py           [x] first-test
         .env.example               [x] env-example
+        .gitignore                 step 5, only without `gitignore`
         conftest.py                [x] first-test
         main.py                    changed by [x] api-types
         pyproject.toml
@@ -80,7 +81,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
 
-**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows `code-folders`. The others come in its place.
+**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows `code-folders`. The others come in its place. Choose for `web` and for `api` on their own.
 
 - [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: for a small app, or one that follows the examples of its framework.
 - [ ] [`code-by-feature`](../parts/code-by-feature/README.md) in `web` and in `api`: for an app where most changes stay inside one feature, such as billing or login.

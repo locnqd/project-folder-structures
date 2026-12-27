@@ -14,7 +14,7 @@ my-project/
     examples/quickstart.py       example
     src/my_project/
         __init__.py
-        py.typed
+        py.typed                 in a library
     tests/
         test_examples.py         example
         test_package.py          first-test
@@ -23,7 +23,7 @@ my-project/
     AGENTS.md                    agents-file
     pyproject.toml
     README.md
-    uv.lock
+    uv.lock                      once a package is installed
 ```
 <!-- end of tree -->
 
@@ -48,7 +48,7 @@ No part is required. Each page shows all folders first, and you leave out what y
 
 ## Parts
 
-Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. Each part also puts a small note into `.parts/`.
+Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A part with files of its own also puts a small note into `.parts/`, if you take all of them.
 
 <!-- parts: written by tools/build.py -->
 ### Code and tests
