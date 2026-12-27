@@ -71,14 +71,18 @@ function check_skill(    line, folder, name, about, ended) {
   while (!ended && (getline line < file) > 0) {
     sub(/\r$/, "", line)
     if (++number == 1 && line != "---") break
-    if (number > 1 && line == "---") ended = 1
-    if (line ~ /^name:/) { name = substr(line, 6); gsub(/["\047 \t]/, "", name) }
     if (line ~ /^description:/) {
       about = substr(line, 13)
       if (about ~ /^[ \t]*[^"\047|> \t].*: /) wrong("put the description in quotes, because it has a colon")
-      if (about ~ /^[ \t]*[|>][-+]?[ \t]*$/ && (getline line < file) > 0) { number++; about = line ~ /^[ \t]/ ? line : "" }
-      gsub(/["\047 \t\r]/, "", about)
+      if (about ~ /^[ \t]*([|>][-+]?)?[ \t]*$/ && (getline line < file) > 0) {  # the text begins on the next line
+        number++
+        sub(/\r$/, "", line)
+        about = line ~ /^[ \t]/ ? line : ""
+      }
+      gsub(/["\047 \t]/, "", about)
     }
+    if (line ~ /^name:/) { name = substr(line, 6); gsub(/["\047 \t]/, "", name) }
+    if (number > 1 && line == "---") ended = 1
   }
   close(file)
   number = 1

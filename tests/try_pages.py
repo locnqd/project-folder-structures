@@ -383,6 +383,8 @@ def try_text() -> None:
         "README.md": ["[space](a%20b/%C3%BC%20(1).md) [space](<a b/\u00fc (1).md>) ![b][b]", "", "[b]: docs/b.md", "[^1]: a note"],
         "a b/\u00fc (1).md": ["text"],
         "skills/good/SKILL.md": ["---", "name: good", "description: >", "  Says: this.", "---"],
+        "skills/below/SKILL.md": ["---", "name: below", "description:", "  Says this.", "---"],
+        "skills/first/SKILL.md": ["---", "description: >-", "  Says this.", "  And: that.", "name: first", "---"],
         "skills/quoted/SKILL.md": ["---", "description: 'Says: this.'", 'name: "quoted"', "---"],
     }
     wrong = {  # the page, its lines, and the start of what the check prints
@@ -397,6 +399,7 @@ def try_text() -> None:
         "skills/other/SKILL.md": (["---", "name: another", "description: Text.", "---"], "skills/other/SKILL.md:1: the name another"),
         "skills/empty/SKILL.md": (["---", "name: empty", "description:", "---"], "skills/empty/SKILL.md:1: the description is missing"),
         "skills/colon/SKILL.md": (["---", "name: colon", "description: Use when: always", "---"], "skills/colon/SKILL.md:3: put the description in quotes"),
+        "skills/absent/SKILL.md": (["---", "description:", "name: absent", "---"], "skills/absent/SKILL.md:1: the description is missing"),
         "skills/none/SKILL.md": (["# No first lines"], "skills/none/SKILL.md:1: a skill begins with"),
     }
     line = build.say(build.Take("text-check", None), "check")
@@ -421,6 +424,13 @@ def try_text() -> None:
         code, out = run(line, repo)
         found = [text for text in out.splitlines() if re.match(r"\S+:\d+: ", text)]
         note(f"text-check, line ends of {ends}: finds each fault once, and nothing else", code != 0 and len(found) == len(wrong) and all(any(text.startswith(start) for text in found) for _, start in wrong.values()), out)
+
+        workflow = repo / ".github" / "workflows" / "text.yml"
+        workflow.parent.mkdir(parents=True)
+        workflow.write_bytes(build.sources("text-check")[".github/workflows/text.yml"][0].read_bytes())
+        before = len(workflow_steps(repo))
+        (repo / "tests" / "check-text.sh").unlink()
+        note(f"text-check, line ends of {ends}: whoever deletes the script is rid of the check", (before, len(workflow_steps(repo))) == (1, 0))
 
 
 def try_ignored() -> None:
@@ -708,7 +718,7 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, wanted: set
         for item in section.items if section.step and section.key != "clone" else []:
             if isinstance(item, build.Edit) and not item.under:
                 edit(item, repo / folder)
-            elif isinstance(item, build.Do) and item.run.startswith("git ") and not (section.key.startswith("shared") and "AGENTS.md" in item.run):
+            elif isinstance(item, build.Do) and item.run.startswith("git ") and not any(isinstance(other, build.Edit) and other.under for other in section.items):
                 line = " ".join(f"{folder}/{word}" if word in files else word for word in item.run.replace("--index", f"--index --directory={folder}").split(" "))
                 code, out = run(line, repo)
                 sees = f"{folder}/{item.sees}" if item.sees else ""
@@ -1138,6 +1148,9 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
         for take, item in [(take, item) for take in chosen for item in build.shared(take) if not item["under"] and f"{take.folder}/{item['file']}".lstrip("/") not in offered]:
             if not edit(build.Edit(item["file"], "", item["add"], replace=item["replace"]), folder / take.folder):
                 trouble.append(f"{item['file']} has no line {item['replace']}")
+        for item in [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and item.when.fits(chosen)]:
+            if item.file in own and not item.file.endswith("AGENTS.md") and not edit(item, folder):  # its commands are tried in walk()
+                trouble.append(f"{item.file} has no row {item.drop}")
         for take in [take for take in takes if take in chosen]:  # what the page of the part installs
             place = folder / take.folder
             for item in build.steps_of(take, alone=True):

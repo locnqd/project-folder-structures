@@ -35,10 +35,10 @@ index 0000000..d64b785
 +]
 diff --git a/tests/check-text.sh b/tests/check-text.sh
 new file mode 100644
-index 0000000..13ab48f
+index 0000000..efda224
 --- /dev/null
 +++ b/tests/check-text.sh
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,114 @@
 +# This looks into the Markdown files of this repository. It finds:
 +# - links that lead to no file in Git
 +# - skills (files named SKILL.md) that agents cannot load: the name is not that of the folder, or the description is missing
@@ -112,14 +112,18 @@ index 0000000..13ab48f
 +  while (!ended && (getline line < file) > 0) {
 +    sub(/\r$/, "", line)
 +    if (++number == 1 && line != "---") break
-+    if (number > 1 && line == "---") ended = 1
-+    if (line ~ /^name:/) { name = substr(line, 6); gsub(/["\047 \t]/, "", name) }
 +    if (line ~ /^description:/) {
 +      about = substr(line, 13)
 +      if (about ~ /^[ \t]*[^"\047|> \t].*: /) wrong("put the description in quotes, because it has a colon")
-+      if (about ~ /^[ \t]*[|>][-+]?[ \t]*$/ && (getline line < file) > 0) { number++; about = line ~ /^[ \t]/ ? line : "" }
-+      gsub(/["\047 \t\r]/, "", about)
++      if (about ~ /^[ \t]*([|>][-+]?)?[ \t]*$/ && (getline line < file) > 0) {  # the text begins on the next line
++        number++
++        sub(/\r$/, "", line)
++        about = line ~ /^[ \t]/ ? line : ""
++      }
++      gsub(/["\047 \t]/, "", about)
 +    }
++    if (line ~ /^name:/) { name = substr(line, 6); gsub(/["\047 \t]/, "", name) }
++    if (number > 1 && line == "---") ended = 1
 +  }
 +  close(file)
 +  number = 1
