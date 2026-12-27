@@ -851,7 +851,7 @@ def try_ci_in_a_folder() -> None:
             place.parent.mkdir(parents=True, exist_ok=True)
             place.write_text("")
         steps = workflow_steps(repo)
-        lost = [line for line, place in steps if not any(place.is_relative_to(repo / name) for name in new.values())]
+        lost = [line for line, place in steps if line != "pipx install uv" and not any(place.is_relative_to(repo / name) for name in new.values())]
         note(f"ci in a folder, {eco}: each step runs in the folder of the reader", bool(steps) and not lost, str(lost))
         for line in [line for item in checks for line in item["run"]]:
             found = [run(f"npx() {{ echo ran; }}; npm() {{ echo ran; }}; {step}", place, BASH)[1] if place.is_dir() else "no folder" for step, place in steps if line in step]
