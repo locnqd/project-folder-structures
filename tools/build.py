@@ -550,7 +550,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     used = [name for name in own if Path(name).name in PARTS[one.part].get("stay", [])]  # the reader's code may need them
     kept = "".join(f" --exclude={name}" for name in [*changed, *used])
     stay = [name for name in changed if name not in out]
-    stays = f" {listing(stay, 'and')} may hold your own words, so {'it stays' if len(stay) == 1 else 'they stay'}. Delete {'it' if len(stay) == 1 else 'them'} only if you do not need {'it' if len(stay) == 1 else 'them'}." if stay else ""
+    stays = f" {listing(stay, 'and')} may hold your own words, so {'it stays' if len(stay) == 1 else 'they stay'}. If you do not need {'it' if len(stay) == 1 else 'them'}, delete {'it' if len(stay) == 1 else 'them'} and run `git add {' '.join(stay)}`." if stay else ""
     stays += f" {listing(used, 'and')} stay. An empty one does no harm, and you may delete it." if used else ""
     also = ", and `M` before those that you changed" if undo else ""
     found.append(Section("remove", "Remove it again", [

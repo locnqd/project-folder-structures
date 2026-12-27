@@ -142,7 +142,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `.github/workflows/text.yml` may hold your own words, so it stays. Delete it only if you do not need it. Then commit.
+You see `D`, for deleted, before each other file, and `M` before those that you changed. `.github/workflows/text.yml` may hold your own words, so it stays. If you do not need it, delete it and run `git add .github/workflows/text.yml`. Then commit.
 
 **If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
