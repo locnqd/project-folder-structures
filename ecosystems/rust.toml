@@ -1,0 +1,48 @@
+# Everything that the pages need to know about Rust with Cargo. Only names of tools, no version numbers.
+name = "Rust"
+before = ["`cargo --version` shows a version number. Cargo builds and tests Rust code, and comes with it. Missing? [Install Rust](https://rust-lang.org/tools/install)."]
+lock = "Cargo.lock"
+trouble = [
+    "`invalid package name`: Cargo names the code after your folder, and does not take this name. Start over with another one, such as `my-project`.",
+    "Cargo says `as member of workspace`: a folder above yours joins several Rust projects. Go to a folder outside it, and start over.",
+]
+
+# Shown in AGENTS.md and on the pages.
+[commands]
+install = "cargo fetch"
+test = "cargo test"
+check = "cargo clippy --all-targets -- --deny warnings"
+build = "cargo build"
+
+# The folders are Cargo's own: https://doc.rust-lang.org/cargo/guide/project-layout.html
+[places]
+code = "`src/`"
+tests = "`src/`, at the end of the file with the code. `tests/NAME.rs` for a test that uses your code from outside, as other people do"
+examples = "`examples/EXAMPLE_NAME.rs`. Run it with `cargo run --example EXAMPLE_NAME`"
+
+[first_test]
+needs = "Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`."
+
+# Cargo brings its test tool, so there is no "add".
+[test_tool]
+name = "cargo test"
+manifest = "Cargo.toml"
+passed = "test result: ok" # the words to look for when all tests pass
+
+# Cargo's own documentation gets the newest Rust in this way. GitHub's computers have rustup.
+[ci]
+setup = ["- run: rustup update stable && rustup default stable"]
+run = ["cargo clippy --all-targets --locked -- --deny warnings", "cargo test --locked"]
+
+[package]
+writes = [".gitignore", "Cargo.lock", "Cargo.toml", "src/lib.rs"]
+start = [
+    { say = "Cargo writes the project and makes it a Git repository. It takes the name from the folder:", run = "cargo init --lib", sees = "Creating" },
+]
+ignore_lacks = [".env", ".env.*", "!.env.example"] # the .gitignore that Cargo writes holds only /target
+
+# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them.
+[[package.ways]]
+say = "For a program that people run as a command, write `--bin` instead of `--lib`. Then you get `src/main.rs`. Try it at the end with `cargo run`."
+swap = ["--lib", "--bin"]
+try = ["cargo run"]

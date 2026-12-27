@@ -34,7 +34,7 @@ my-project/
 |---|---|
 | An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
 | An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
-| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [TypeScript](kinds/package-typescript.md) |
+| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
 | The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
 <!-- end of kinds -->

@@ -1803,6 +1803,7 @@ def try_first_tests() -> None:
         "python, another import name": ("python", ["uv init --lib --name Another-Name"], {"pyproject.toml": other_name}),
         "typescript, no exports": ("typescript", ["npm init --yes", "npm pkg set type=module"], {"src/index.ts": "export type Only = string;\n"}),
         "go, doc comment first": ("go", ["go mod init example.com/other"], {"main.go": "// Package main.\npackage main\n\nfunc main() {}\n"}),
+        "rust, a program": ("rust", ["cargo init --bin --name another-name"], {}),
     }
     for label, (eco, start, more) in starts.items():
         data = build.ECOSYSTEMS[eco]
