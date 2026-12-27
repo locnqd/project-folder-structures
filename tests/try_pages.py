@@ -1358,7 +1358,7 @@ def try_tests_by_kind(name: str, components: list[build.Component]) -> None:
             (app / place / file).write_text(words, encoding="utf-8")
         said = (app / "tests/unit/README.md").read_text(encoding="utf-8")
         [alone] = re.findall(r"Run only them with `([^`]+)`", said)
-        passed = r"(?m)^\s*Tests\s+1 passed|^1 passed"
+        passed = r"(?m)^\s*Tests\s+1 passed|\b1 passed in "
         code, out = run(alone, app)
         note(f"{label}: {alone} runs one test", code == 0 and re.search(passed, out) is not None, out)
         commit(project)
