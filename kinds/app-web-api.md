@@ -30,7 +30,7 @@ my-project/
             unit/README.md         [ ] tests-by-kind
             test_main.py           [x] first-test
         .env.example               [x] env-example
-        .gitignore                 step 5, only without `gitignore`
+        .gitignore                 step 5, only with `env-example`, but without `gitignore`
         conftest.py                [x] first-test
         main.py                    changed by [x] api-types
         pyproject.toml

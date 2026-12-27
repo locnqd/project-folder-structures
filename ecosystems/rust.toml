@@ -22,6 +22,9 @@ examples = "`examples/EXAMPLE_NAME.rs`. Run it with `cargo run --example EXAMPLE
 [first_test]
 needs = "Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`."
 
+[example]
+needs = "Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something."
+
 # Cargo brings its test tool, so there is no "add".
 [test_tool]
 name = "cargo test"
@@ -29,13 +32,14 @@ manifest = "Cargo.toml"
 passed = "test result: ok" # the words to look for when all tests pass
 
 # Cargo's own documentation gets the newest Rust in this way. GitHub's computers have rustup.
+# --workspace: without it, Cargo tests only the package at the top and leaves out other members, without a word.
 [ci]
 setup = ["- run: rustup update stable && rustup default stable"]
-run = ["cargo clippy --all-targets --locked -- --deny warnings", "cargo test --locked"]
+run = ["cargo clippy --workspace --all-targets --locked -- --deny warnings", "cargo test --workspace --locked"]
 
 [package]
-writes = [".gitignore", "Cargo.lock", "Cargo.toml", "src/lib.rs"]
-only = { "src/lib.rs" = "in a library" }
+writes = [".gitignore", "Cargo.lock", "Cargo.toml", "src/lib.rs", "src/main.rs"]
+only = { "src/lib.rs" = "in a library", "src/main.rs" = "in a program" }
 first = { say = "Look for a Rust project in the folders above. Cargo could change it:", run = "cargo locate-project --workspace", sees = "or any parent directory", fails = true, after = "Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project." }
 start = [
     { say = "Cargo writes the project and makes it a Git repository. It takes the name from the folder:", run = "cargo init --lib", sees = "Creating" },
@@ -43,8 +47,9 @@ start = [
 ]
 ignore_lacks = [".env", ".env.*", "!.env.example"] # the .gitignore that Cargo writes holds only /target
 
-# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them.
+# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them. makes: a file that only this way writes.
 [[package.ways]]
 say = "For a program that people run as a command, write `--bin` instead of `--lib`. Then you get `src/main.rs`. Try it at the end with `cargo run`."
 swap = ["--lib", "--bin"]
+makes = "src/main.rs"
 try = ["cargo run"]

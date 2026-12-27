@@ -12,6 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- Are your programs not in `web/` and `api/`? Use your own folders instead, in all that follows.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `web/package.json`, `web/package-lock.json`, `api/pyproject.toml` and `api/uv.lock` if they have `??`, but never `.env`.
 - Your project is on GitHub, and Git holds `web/package-lock.json` and `api/uv.lock`. If Vitest is missing, go into `web`, run `npm install --save-dev vitest`, then `git status --short`, and `git add` each file it made or changed, but no folder. If pytest is missing, go into `api`, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder. Without tests, the check still passes.
 
@@ -90,7 +91,7 @@ This prints nothing.
 
 ## 5. Make it fit your project
 
-In `.github/workflows/check.yml`, delete whole steps that do not fit your project, each from its `- ` to the next one. If your main branch is not called `main` or `master`, write its name there. Is your project in a folder that the file does not name, such as `backend/`? Below `runs-on: ubuntu-latest`, add the line `defaults: { run: { working-directory: backend } }`, as far to the right. For several such projects, copy the whole job `check`, each with a name and a folder of its own.
+In `.github/workflows/check.yml`, delete whole steps that do not fit your project, each from its `- ` to the next one. If your main branch is not called `main` or `master`, write its name there. With other folders than these, write yours in each `working-directory` and each `hashFiles`.
 
 Then choose your changes for the next commit:
 
@@ -126,12 +127,12 @@ git --git-dir=.git apply --index --reverse --exclude=.github/workflows/check.yml
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `.github/workflows/check.yml` may hold your own words, so it stays. If you do not need it, delete it and run `git add .github/workflows/check.yml`. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed. `.github/workflows/check.yml` may hold your own words, so it stays. If you do not need it, delete it and run `git add .github/workflows/check.yml`. Then commit.
 
 Several projects in one repository? Add this part once, at the top. `.parts/ci.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

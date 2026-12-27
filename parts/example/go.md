@@ -119,7 +119,7 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Copy the `Example` function if you want it, under a name that is not used yet, such as `Example_works`. It needs `fmt` among the imports of your file.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Copy the function `Example_itWorks` if you want it, under a name that is not used yet. It needs `fmt` among the imports of your file.
 - `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
@@ -135,6 +135,8 @@ git --git-dir=.git apply --index --reverse --exclude=example_test.go ../template
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 Was this the last test that `go test ./...` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
@@ -143,9 +145,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `example_test.go` may hold your own words, so it stays. If you do not need it, delete it and run `git add example_test.go`. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. `example_test.go` may hold your own words, so it stays. If you do not need it, delete it and run `git add example_test.go`. Then commit.
 
 ## Several projects in one repository
 

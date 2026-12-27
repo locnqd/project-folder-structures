@@ -158,13 +158,13 @@ git --git-dir=.git apply --index --reverse --exclude=.env.example ../template-dr
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file. `.env.example` may hold your own words, so it stays. If you do not need it, delete it and run `git add .env.example`. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed. `.env.example` may hold your own words, so it stays. If you do not need it, delete it and run `git add .env.example`. Then commit.
 
 ## Several projects in one repository
 

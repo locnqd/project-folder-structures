@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
-- Your project has no `.gitignore` in its folder. `cargo new` writes one for a new project outside a Git repository, but none inside a repository.
+- Your project has no `.gitignore` in its folder. `cargo new` writes one for a new project outside a Git repository, but none inside a repository. Is it a member of a Cargo workspace? Then add this part in the top folder of the workspace, where Cargo writes `target/`.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -117,13 +117,13 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/rust/gitign
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
 
 ## Several projects in one repository
 

@@ -148,6 +148,8 @@ git --git-dir=.git apply --index --reverse --exclude=docs/product/README.md ../t
 
 This prints nothing.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 Take the row "What the project is for, what it will not do, and what comes next" with `docs/product/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
@@ -156,8 +158,6 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each other file, and `M` before those that you changed. `docs/product/README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add docs/product/README.md`. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. `docs/product/README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add docs/product/README.md`. Then commit.
 
 Several projects in one repository? Add this part once, at the top. `.parts/docs-product.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
