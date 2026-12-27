@@ -33,7 +33,7 @@ run = ["go vet ./...", "go test ./..."]
 
 [example]
 needs = "Your Go files are in the top folder of your project, beside `go.mod`."
-exists = "Keep your own file. Copy the `Example` function if you want it, under a name that is not used yet, such as `Example_works`. It needs `fmt` among the imports of your file."
+exists = "Keep your own file. Copy the function `Example_itWorks` if you want it, under a name that is not used yet. It needs `fmt` among the imports of your file."
 
 [package]
 writes = ["go.mod", "main.go", "myproject.go"]
