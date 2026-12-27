@@ -42,7 +42,7 @@ my-project/
     CONTRIBUTING.md                 [ ] contributing
     pyproject.toml
     SECURITY.md                     [ ] security-policy
-    uv.lock
+    uv.lock                         once a package is installed
 ```
 
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.

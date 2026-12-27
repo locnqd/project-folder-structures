@@ -41,6 +41,7 @@ run = ["uv sync --locked --all-packages", "uv run --all-packages pytest --import
 # The top folder of the kind "monorepo". The members come after it.
 [workspace]
 writes = ["pyproject.toml", "uv.lock"]
+only = { "uv.lock" = "once a package is installed" }
 start = [
     { say = "Make the top folder a uv project. It holds no code, only the list of its members. `--no-workspace` keeps it apart from other projects:", run = "uv init --bare --no-workspace", sees = "Initialized project" },
 ]
