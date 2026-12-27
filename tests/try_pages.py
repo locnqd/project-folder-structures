@@ -1249,7 +1249,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         before_commit(f"{label}, and more", folder, components, chosen, served)
     code, out = run("git ls-files", folder)
     if way in ("as printed", "all parts", "no tests", "no part at all"):
-        like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/"))])  # the tree is of the day before
+        like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith(("worker/", "apps/my-app/")))])  # the tree is of the day before
     for take in [*build.offered(components), *build.added_after(components)]:
         there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
@@ -1431,6 +1431,7 @@ def second_member(label: str, folder: Path, lines: list[str]) -> None:
     add_tool(f"{label}, a second member", take, "python", folder / take.folder, folder)
     code, out = run(f"{build.APPLY} --directory={take.folder} {take.near}", folder)
     note(f"{label}: a second member gets a first test", code == 0, out)
+    write_secrets(folder, [take.folder])
     commit(folder)
     no_secrets(f"{label}, a second member", folder, [take.folder])
     copy = new_folder(f"copy {label}, a second member")
@@ -1460,7 +1461,7 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
                 note(f"{label}: AGENTS.md, in {where}: {line}", code == 0, out)
 
 
-LATER = {  # what a page says about adding something later
+JOINS = {  # what a page says about a program that joins later
     "app-web-api": ["uv init --no-workspace --author-from none worker", "uv --directory worker sync"],
     "monorepo": ["uv init --package --author-from none apps/my-app", "uv add --package my-app my-lib", "uv run --package my-app my-app"],
 }
@@ -1475,7 +1476,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
         return {take for take in every if any(build.PARTS[take.part].get(key) for key in keys)}
 
     found = {
-        "as printed": (ticked, {"later": LATER[name]} if name in LATER else {}),
+        "as printed": (ticked, {"later": JOINS[name]} if name in JOINS else {}),
         "all parts": (every, {"after": after} if after else {}),
         "no part at all": (set(), {}),
         "no tests": (ticked - having("tests", "test_tool"), {}),
@@ -1484,7 +1485,7 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     }
     if len([part for part in components if part.start]) > 1:
         found["all but .gitignore"] = (every - having("ignores"), {})
-    if name.startswith("package-") or name in LATER:
+    if name.startswith("package-") or name in JOINS:
         found["with documentation"] = (ticked, {"more": [*build.set_pages("docs")["docs"], build.Take("text-check", None)]})
     programs = [part for part in components if part.start]
     if not programs:  # no part of it has tests, so these would be the same ways again
