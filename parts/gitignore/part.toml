@@ -3,7 +3,6 @@ group = "code"
 title = ".gitignore"
 what = "Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project."
 place = "package"
-needs = ""
 check = ""
 ignores = true
 exists = "Keep your own `.gitignore`. Add the lines that it does not have yet."
@@ -12,3 +11,6 @@ shared = []
 
 [fit]
 go = "add the name of your program, if you have one: `go build` puts it into the folder of your project."
+
+[needs]
+rust = "Your project has no `.gitignore` in its folder. `cargo new` writes one for a new project outside a Git repository, but none inside a repository. Is it a member of a Cargo workspace? Then add this part in the top folder of the workspace, where Cargo writes `target/`."

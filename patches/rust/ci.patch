@@ -1,0 +1,36 @@
+diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
+new file mode 100644
+index 0000000..f8d6d04
+--- /dev/null
++++ b/.github/workflows/check.yml
+@@ -0,0 +1,18 @@
++name: check
++on:
++  pull_request:
++  push:
++    branches: [main, master] # your main branch, if it has another name
++permissions:
++  contents: read
++jobs:
++  check:
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    steps:
++      - uses: actions/checkout@v7
++        with:
++          persist-credentials: false
++      - run: rustup update stable && rustup default stable
++      - run: cargo clippy --workspace --all-targets --locked -- --deny warnings
++      - run: cargo test --workspace --locked
+diff --git a/.parts/ci.toml b/.parts/ci.toml
+new file mode 100644
+index 0000000..f0d2504
+--- /dev/null
++++ b/.parts/ci.toml
+@@ -0,0 +1,6 @@
++part = "ci"
++ecosystem = "rust"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    ".github/workflows/check.yml",
++]

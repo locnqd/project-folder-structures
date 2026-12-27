@@ -1,14 +1,15 @@
 id = "example"
 group = "code"
 title = "Runnable example"
-what = "A small example for the people who use your code. Your tests run it, so you see when it no longer works."
+what = "A small example for the people who use your code."
+more = "<<example_tested>>"
 place = "package"
 needs = "<<example_needs>> <<test_tool_ready>>"
 fit = "<<test_fit>>"
 fit_new = "<<test_fit>>"
-tests = true
-check = "<<test>>"
-sees = "<<passed>>"
+tests = ["go", "python", "typescript"] # in Rust, the tests only build it
+check = "<<example_check>>"
+sees = "<<example_sees>>"
 exists = "<<example_exists>>"
 shared = []
 

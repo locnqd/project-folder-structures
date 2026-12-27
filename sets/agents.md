@@ -12,6 +12,7 @@ Choose what you use:
 - [Next.js](agents-nextjs.md)
 - [Python](agents-python.md)
 - [Research, only text](agents-research.md)
+- [Rust](agents-rust.md)
 - [TypeScript](agents-typescript.md)
 - [Vite and FastAPI](agents-vite-fastapi.md)
 - [Another language](agents-other.md)

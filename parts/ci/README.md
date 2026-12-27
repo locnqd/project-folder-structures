@@ -8,6 +8,7 @@ Choose what you use:
 - [Go](go.md)
 - [Next.js](nextjs.md)
 - [Python](python.md)
+- [Rust](rust.md)
 - [TypeScript](typescript.md)
 - [Vite and FastAPI](vite-fastapi.md)
 
