@@ -89,7 +89,7 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. If this part has another one that you lack, take that.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Copy the `Example` function if you want it.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 

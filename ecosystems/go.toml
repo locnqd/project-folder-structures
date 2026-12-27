@@ -33,6 +33,7 @@ run = ["go vet ./...", "go test ./..."]
 
 [example]
 needs = "Your Go files are in the top folder of your project, beside `go.mod`."
+exists = "Keep your own file. Copy the `Example` function if you want it."
 
 [package]
 start = [
@@ -55,7 +56,7 @@ say = "This makes a program. Start it with `go run .`."
 try = ["go run ."]
 
 [[package.ways]]
-say = "For a library, code that other people import, make the file `myproject.go` instead, with only the line `package myproject`. Choose your own name: small letters and digits, no `-`."
+say = "For a library, code that other people import, make the file `myproject.go` instead, with only the line `package myproject`. Choose your own name: small letters, no `-`."
 write = ["myproject.go", "package myproject"]
 
 [[package.ways]]

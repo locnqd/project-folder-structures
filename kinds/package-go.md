@@ -80,7 +80,7 @@ func main() {
 ```
 
 - This makes a program. Start it with `go run .`.
-- For a library, code that other people import, make the file `myproject.go` instead, with only the line `package myproject`. Choose your own name: small letters and digits, no `-`.
+- For a library, code that other people import, make the file `myproject.go` instead, with only the line `package myproject`. Choose your own name: small letters, no `-`.
 - To change the module path later, run `go mod edit -module github.com/YOUR_NAME/my-project`, and change the `import` lines in your code that begin with the old path.
 - `go build` puts the finished program into the folder of your project. Add its name to `.gitignore`.
 

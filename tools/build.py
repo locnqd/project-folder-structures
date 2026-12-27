@@ -100,6 +100,7 @@ def values(eco: str) -> dict[str, str]:
         **data["places"], "passed": data["test_tool"]["passed"],
         "importable": data.get("first_test", {}).get("needs", f"Your project has its code in {data['places']['code']}."),
         "example_needs": data.get("example", {}).get("needs") or f"Your project has its code in {data['places']['code']}. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.",
+        "example_exists": data.get("example", {}).get("exists") or "Keep your own file. Take the other one, so that your examples are tested too.",
         "test_fit": data["test_tool"].get("fit", ""),
     }
     return {

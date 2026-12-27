@@ -12,10 +12,10 @@ index 0000000..6fef41c
 +]
 diff --git a/example_test.go b/example_test.go
 new file mode 100644
-index 0000000..7bf1390
+index 0000000..727e48b
 --- /dev/null
 +++ b/example_test.go
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +package main
 +
 +import "fmt"
@@ -23,5 +23,6 @@ index 0000000..7bf1390
 +// Example shows how to use this package. "go test" runs it and compares what it prints with the last lines.
 +func Example() {
 +	fmt.Println("It works")
-+	// Output: It works
++	// Output:
++	// It works
 +}

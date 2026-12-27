@@ -8,5 +8,5 @@ fit_new = "<<test_fit>>"
 tests = true
 check = "<<test>>"
 sees = "<<passed>>"
-exists = "Keep your own file. If this part has another one that you lack, take that."
+exists = "<<example_exists>>"
 shared = []
