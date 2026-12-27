@@ -1,12 +1,12 @@
 # template-draft
 
-Starting structures for projects. Take a whole kind of project or a single part. To add parts you need only Git: you paste a few commands, and the files are yours.
+Starting structures for projects. Take a whole kind of project or a single part. To add a part, you paste a few commands, and the files are yours.
 
 **This is a draft.** It will change.
 
 ## Start a new project
 
-**One question: what do people get from you?** Open the page beside your answer. For the last three, Git is all you need.
+**One question: what do people get from you?** Open the page beside your answer. For the last two, Git is all you need.
 
 <!-- kinds: written by tools/build.py -->
 | People get | Open |
@@ -15,7 +15,6 @@ Starting structures for projects. Take a whole kind of project or a single part.
 | An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
 | A library or a command-line tool | [Python](kinds/package-python.md), [TypeScript](kinds/package-typescript.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
-| Pages that people read to **do** something or to look it up, such as a handbook | [Documentation](kinds/docs.md) |
 | The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
 <!-- end of kinds -->
 
@@ -34,12 +33,13 @@ Add one of these to a project that you already have:
 | Part | What you get | Files |
 |---|---|---|
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |
-| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and the part `ci` fails when they differ. | `api/health.py`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
+| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
 | [`changelog`](parts/changelog/README.md) | `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. | `CHANGELOG.md`<br>`docs/releasing.md` |
 | [`ci`](parts/ci/README.md) | GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. | `.github/workflows/check.yml` |
+| [`collection-readme`](parts/collection-readme/README.md) | The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. | `README.md` |
 | [`contributing`](parts/contributing/README.md) | `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. | `CONTRIBUTING.md` |
 | [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/README.md` |
-| [`docs-pages`](parts/docs-pages/README.md) | A list of all pages, and one page that takes a new reader from the start to a first result. | `docs/getting-started.md`<br>`docs/index.md` |
+| [`docs-pages`](parts/docs-pages/README.md) | A list of all pages, and one page that takes a new reader from the start to a first result. They fit any project, also one with code. | `docs/getting-started.md`<br>`docs/index.md` |
 | [`e2e`](parts/e2e/README.md) | A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e. | `e2e/start.e2e.ts`<br>`playwright.config.ts`<br>`web/e2e/start.e2e.ts`<br>`web/playwright.config.ts` |
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` |
 | [`example`](parts/example/README.md) | A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. | `examples/quickstart.py`<br>`tests/test_examples.py`<br>`examples/quickstart.ts`<br>`tests/examples.test.ts` |
@@ -50,7 +50,7 @@ Add one of these to a project that you already have:
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` |
 | [`research-notes`](parts/research-notes/README.md) | The question with the answer so far, what you found and how sure it is, and where it comes from. | `README.md`<br>`findings.md`<br>`sources.md` |
 | [`security-policy`](parts/security-policy/README.md) | `SECURITY.md` tells people how to report a security hole in private and what happens next. | `SECURITY.md` |
-| [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. You can run it, and GitHub does so for each change. | `.github/workflows/text.yml`<br>`tests/check-text.sh` |
+| [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. | `.github/workflows/text.yml`<br>`tests/check-text.sh` |
 <!-- end of parts -->
 
 Take several at once:
@@ -78,14 +78,15 @@ Apart from that, stop and tell me if a command does not show what the page says.
 
 ## What is safe here
 
-- Nothing from this repository runs while you add a part. Git places plain text files. You can read them first: each part's page links to them.
-- Git refuses a part if one of its files exists in your project. Your file stays as it is.
+- Git adds a part as plain text files. You can read them first: each part's page links to them.
+- Git never overwrites a file of yours when you add a part. It refuses the part.
+- Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
 - Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
 
 ## Use it freely
 
-The [licence](LICENSE) is MIT-0. You need not name or credit this collection.
+The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
 
@@ -93,7 +94,7 @@ The [licence](LICENSE) is MIT-0. You need not name or credit this collection.
 |---|---|
 | Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py` |
 | Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test` and `example`, then run `python3 tools/build.py` |
-| Add a kind of text | Write `kinds/<kind>.toml` and `ecosystems/<kind>.toml` like those of `docs`, and `parts/agents-file/files-<kind>/AGENTS.md`. `git add` them, then run `python3 tools/build.py` |
+| Add a kind of text | Write `kinds/<kind>.toml` and `ecosystems/<kind>.toml` like those of `research`, and `parts/agents-file/files-<kind>/AGENTS.md`. `git add` them, then run `python3 tools/build.py` |
 | Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app` |
 | Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
 | Check the workflows | Install [actionlint](https://github.com/rhysd/actionlint), then run `python3 tests/try_workflows.py` |

@@ -1,129 +1,108 @@
-# Finds links between the Markdown files of this repository that lead to no file, and skills that agents cannot load.
-# It needs only Git: on Windows, Git brings sh and awk along.
-# It does not look at web addresses, at links that begin with "/", or at the heading after a "#".
-# Git may write this file with the line ends of Windows, which sh cannot read. So sh gets the rest without them:
+# This looks into the Markdown files of this repository. It finds:
+# - links that lead to no file in Git
+# - skills (files named SKILL.md) that agents cannot load: the name is not that of the folder, or the description is missing
+# It does not look at web addresses, at links that begin with "/", at the heading after a "#", or at examples of code.
+# To switch it off, delete this file. GitHub then skips it. If AGENTS.md has a row with its name, delete that too.
+# Nothing is installed: Git needs sh and awk itself, and brings them along on Windows.
+# On Windows, the lines of this file may end in a way that sh cannot read. The next line repairs that:
 sed "1,/^sed/d" "$0" | tr -d "\r" | sh; exit #
 
 LC_ALL=C
 export LC_ALL
 git -c core.quotePath=false ls-files | awk '
-function wrong(file, number, what) {
-  print file ":" number ": " what
-  problems++
-}
+function wrong(what) { print file ":" number ": " what; problems++ }
 
-# "%20" stands for a space
-function decoded(text,    result, high, low) {
-  while (match(text, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
-    high = index(hex, tolower(substr(text, RSTART + 1, 1))) - 1
-    low = index(hex, tolower(substr(text, RSTART + 2, 1))) - 1
-    result = result substr(text, 1, RSTART - 1) sprintf("%c", high * 16 + low)
-    text = substr(text, RSTART + 3)
-  }
-  return result text
-}
+function digit(text, place) { return index("0123456789abcdef", tolower(substr(text, place, 1))) - 1 }
 
-function check_link(file, number, link,    path, words, count, i, depth, parts) {
+function check_link(link,    path, rest) {
   sub(/^[ \t]+/, "", link)
   if (link ~ /^</) { sub(/^</, "", link); sub(/>.*/, "", link) }
   else sub(/[ \t].*/, "", link)
-  path = link
-  sub(/[#?].*/, "", path)
-  if (path == "" || path ~ /^\// || path ~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return
-  words = file
-  if (!sub(/\/[^\/]*$/, "", words)) words = ""
-  count = split(words "/" decoded(path), parts, "/")
-  words = ""
-  depth = 0
-  for (i = 1; i <= count; i++) {
-    if (parts[i] == "" || parts[i] == ".") continue
-    if (parts[i] != "..") { depth++; words = words "/" parts[i] }
-    else if (depth-- > 0) sub(/\/[^\/]*$/, "", words)
-    else break
+  rest = link
+  sub(/[#?].*/, "", rest)
+  if (rest == "" || rest ~ /^\// || rest ~ /^[A-Za-z][A-Za-z0-9+.-]*:/) return
+  path = file
+  sub(/[^\/]*$/, "", path)  # the folder of the page
+  path = "/" path
+  while (match(rest, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {  # "%20" stands for a space
+    path = path substr(rest, 1, RSTART - 1) sprintf("%c", digit(rest, RSTART + 1) * 16 + digit(rest, RSTART + 2))
+    rest = substr(rest, RSTART + 3)
   }
-  if (depth < 0 || (words != "" && !(substr(words, 2) in known)))
-    wrong(file, number, "the link " link " leads to no file in Git. Is the file new? Run git add first")
+  path = path rest "/"
+  while (sub(/\/\.?\//, "/", path)) continue
+  while (path !~ /^\/\.\.\// && sub(/\/[^\/]+\/\.\.\//, "/", path)) continue
+  if (!(path in known)) wrong("the link " link " leads to no file in Git. Is the file new? Run git add first")
 }
 
-function check_page(file,    line, link, start, number, fence, mark, size) {
+function check_page(    line, text, link, fence, mark, size, list, empty, code) {
+  number = 0
+  empty = 1
   while ((getline line < file) > 0) {
     number++
     sub(/\r$/, "", line)
-    # Examples between ``` or ~~~ are no links
-    start = line
-    sub(/^[ \t>]+/, "", start)
-    if (!fence) sub(/^([-*+]|[0-9]+[.)])[ \t]+/, "", start)
-    if (start ~ /^(```|~~~)/) {
+    text = line
+    sub(/^[ \t>]+/, "", text)
+    if (!fence && text ~ /^([-*+]|[0-9]+[.)])[ \t]/) { list = 1; sub(/^[^ \t]+[ \t]+/, "", text) }
+    else if (line ~ /^[^ \t]/) list = 0
+    # Examples of code are no links: between ``` or ~~~, or four spaces in after an empty line, but not in a list
+    if (text ~ /^(```|~~~)/) {
       size = 3
-      while (substr(start, size + 1, 1) == substr(start, 1, 1)) size++
-      if (!fence && (start ~ /^~/ || substr(start, size + 1) !~ /`/)) {
-        fence = size
-        mark = substr(start, 1, 1)
-        continue
-      }
-      if (fence && substr(start, 1, 1) == mark && size >= fence && substr(start, size + 1) ~ /^[ \t]*$/) {
-        fence = 0
-        continue
-      }
+      while (substr(text, size + 1, 1) == substr(text, 1, 1)) size++
+      if (!fence && (text ~ /^~/ || substr(text, size + 1) !~ /`/)) { fence = size; mark = substr(text, 1, 1); continue }
+      if (fence && substr(text, 1, 1) == mark && size >= fence && substr(text, size + 1) ~ /^[ \t]*$/) { fence = 0; continue }
     }
     if (fence) continue
-    gsub(/``([^`]|`[^`])*``/, "", line)
-    gsub(/`[^`]*`/, "", line)
-    gsub(/<!--.*-->/, "", line)
-    if (line ~ /^ *\[[^]^][^]]*\]:[ \t]*[^ \t]/) {
-      sub(/^ *\[[^]]*\]:/, "", line)
-      check_link(file, number, line)
-      continue
-    }
-    while (match(line, /\]\([^()]*(\([^()]*\)[^()]*)*\)/)) {
+    code = !list && (empty || code) && line ~ /^(    |\t)/
+    empty = line ~ /^[ \t]*$/
+    if (code) continue
+    gsub(/``([^`]|`[^`])*``|`[^`]*`|<!--.*-->/, "", line)
+    if (line ~ /^ *\[[^]^][^]]*\]:[ \t]*[^ \t]/) { sub(/^ *\[[^]]*\]:/, "", line); check_link(line) }
+    else while (match(line, /\]\([^()]*(\([^()]*\)[^()]*)*\)/)) {
       link = substr(line, RSTART + 2, RLENGTH - 3)
       line = substr(line, RSTART + RLENGTH)
-      check_link(file, number, link)
+      check_link(link)
     }
   }
   close(file)
 }
 
-function check_skill(file,    line, number, folder, name, about, inside, last) {
-  while ((getline line < file) > 0) {
-    number++
+function check_skill(    line, folder, name, about, ended) {
+  number = 0
+  while (!ended && (getline line < file) > 0) {
     sub(/\r$/, "", line)
-    if (number == 1) { if (line != "---") break; continue }
-    if (line == "---") { inside = 1; break }
-    if (line ~ /^name:/) { name = line; sub(/^name:[ \t]*/, "", name); gsub(/["\047 \t]/, "", name) }
+    if (++number == 1 && line != "---") break
+    if (number > 1 && line == "---") ended = 1
+    if (line ~ /^name:/) { name = substr(line, 6); gsub(/["\047 \t]/, "", name) }
     if (line ~ /^description:/) {
-      about = line
-      sub(/^description:[ \t]*/, "", about)
-      if (about ~ /^[^"\047|>].*: /) wrong(file, number, "put the description in quotes, because it has a colon")
-      if (about ~ /^[|>][-+]?[ \t]*$/) about = ""
-      last = "description"
-    } else if (line ~ /^[ \t]+[^ \t]/ && last == "description") about = about line
-    else last = ""
+      about = substr(line, 13)
+      if (about ~ /^[ \t]*[^"\047|> \t].*: /) wrong("put the description in quotes, because it has a colon")
+      if (about ~ /^[ \t]*[|>][-+]?[ \t]*$/ && (getline line < file) > 0) { number++; about = line ~ /^[ \t]/ ? line : "" }
+      gsub(/["\047 \t\r]/, "", about)
+    }
   }
   close(file)
-  if (!inside) { wrong(file, 1, "a skill begins with name and description between two lines ---"); return }
-  folder = file
-  sub(/\/?SKILL\.md$/, "", folder)
+  number = 1
+  folder = "/" file
+  sub(/\/SKILL\.md$/, "", folder)
   sub(/.*\//, "", folder)
-  if (name !~ /^[a-z0-9]+(-[a-z0-9]+)*$/) wrong(file, 1, "the name must have only a-z, 0-9 and single hyphens: " name)
-  else if (folder != "" && name != folder) wrong(file, 1, "the name " name " must be the same as the folder " folder)
-  gsub(/["\047 \t]/, "", about)
-  if (about == "") wrong(file, 1, "the description is missing")
+  if (!ended) wrong("a skill begins with name and description between two lines ---")
+  else if (name !~ /^[a-z0-9]+(-[a-z0-9]+)*$/) wrong("the name must have only a-z, 0-9 and single hyphens: " name)
+  else if (folder != "" && name != folder) wrong("the name " name " must be the same as the folder " folder)
+  if (ended && about == "") wrong("the description is missing")
 }
 
-BEGIN { hex = "0123456789abcdef" }
 {
   names[NR] = $0
-  path = $0
-  known[path] = 1
-  while (sub(/\/[^\/]*$/, "", path)) known[path] = 1
+  path = "/" $0 "/"
+  do known[path] = 1; while (sub(/[^\/]+\/$/, "", path))
 }
 END {
   for (n = 1; n <= NR; n++) {
-    if (names[n] !~ /\.(md|markdown)$/) continue
+    file = names[n]
+    if (file !~ /\.(md|markdown)$/) continue
     pages++
-    check_page(names[n])
-    if (names[n] ~ /(^|\/)SKILL\.md$/) check_skill(names[n])
+    check_page()
+    if (file ~ /(^|\/)SKILL\.md$/) check_skill()
   }
   if (problems) { print "Problems: " problems; exit 1 }
   print "Markdown files: " pages + 0 ". Nothing is wrong."

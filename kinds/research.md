@@ -13,7 +13,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 
 - [x] [`agents-file`](../parts/agents-file/research.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
 - [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from. Files: `README.md`, `findings.md`, `sources.md`.
-- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
+- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
 
 ## Before you start
@@ -58,7 +58,7 @@ You see `Initialized empty Git repository`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -110,11 +110,11 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `text-check`: delete the row "The links work, after `git add` with the names of new files" from `AGENTS.md`.
+Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
 
 Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
 
-Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row to the table under "Where new things go":
+Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
@@ -165,4 +165,4 @@ git commit -m "Start the project"
 
 Make a folder for it, such as `studies/battery-life/`, with its own `README.md`, `findings.md` and `sources.md`. The first question stays where it is.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

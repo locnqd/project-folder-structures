@@ -12,8 +12,9 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 The parts with a tick are in the commands below. No part is required. If you take none, stop after step 1: you have an empty Git repository.
 
 - [x] [`agents-file`](../parts/agents-file/collection.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
+- [x] [`collection-readme`](../parts/collection-readme/README.md): The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. Files: `README.md`.
 - [x] [`first-skill`](../parts/first-skill/README.md): A small skill that works, as a pattern for yours: it rewrites a text in plain words. Files: `skills/plain-words/SKILL.md`.
-- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
+- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change. Files: `.github/workflows/text.yml`, `tests/check-text.sh`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. Files: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/idea.yml`.
 
@@ -59,7 +60,7 @@ You see `Initialized empty Git repository`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -68,7 +69,7 @@ If it says `already exists`, write another name, such as `../template-draft-2`, 
 This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/first-skill.patch ../template-draft/patches/text-check.patch
+git --git-dir=.git apply --index --check --summary ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/first-skill.patch ../template-draft/patches/text-check.patch
 ```
 
 You see:
@@ -76,6 +77,8 @@ You see:
 ```text
  create mode 100644 .parts/agents-file.toml
  create mode 100644 AGENTS.md
+ create mode 100644 .parts/collection-readme.toml
+ create mode 100644 README.md
  create mode 100644 .parts/first-skill.toml
  create mode 100644 skills/plain-words/SKILL.md
  create mode 100644 .github/workflows/text.yml
@@ -95,14 +98,14 @@ You see:
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/first-skill.patch ../template-draft/patches/text-check.patch
+git --git-dir=.git apply --index ../template-draft/patches/collection/agents-file.patch ../template-draft/patches/collection-readme.patch ../template-draft/patches/first-skill.patch ../template-draft/patches/text-check.patch
 ```
 
 This prints nothing.
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`: some words only you know. This shows where they belong:
+Only with `agents-file` or `collection-readme`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -110,11 +113,13 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `text-check`: delete the row "The links work, after `git add` with the names of new files" from `AGENTS.md`.
+Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
+
+Only with `collection-readme`, but without `first-skill`: delete the row with `plain-words` from `README.md`.
 
 Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
 
-Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row to the table under "Where new things go":
+Only with `decisions` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
@@ -163,7 +168,7 @@ git commit -m "Start the project"
 
 ## Share it later
 
-- When your collection is on GitHub, people with Node.js can take a skill with `npx skills add OWNER/REPOSITORY`. That runs [a tool by Vercel](https://github.com/vercel-labs/skills), which finds the folder `skills/`. Without it, they copy the folder of the skill.
+- When your collection is on GitHub, people with Node.js can take a skill with `npx skills add OWNER/REPOSITORY`. Put that line into your `README.md`. That runs [a tool by Vercel](https://github.com/vercel-labs/skills), which finds the folder `skills/`. Without it, they copy the folder of the skill.
 - You collect something else? Name the folder after it, such as `prompts/`, and leave out `first-skill`. The check still looks at the links.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

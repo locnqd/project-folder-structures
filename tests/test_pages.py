@@ -47,13 +47,13 @@ class Pages(unittest.TestCase):
 
     def test_a_kind_without_a_program(self):
         """Git alone is enough, and no command is there for a tool of a language."""
-        for name in ("docs", "research", "collection"):
+        for name in ("research", "collection"):
             [[_, components]] = build.pages_of(name).items()
             lines = [item.run for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Do)]
             self.assertIn("git init", lines)
             self.assertEqual({line.split(" ")[0] for line in lines}, {"git", "mkdir", "cd"}, name)
             self.assertIn("stop after step 1:", build.kind_page(name, components, PATCHES).decode())
-        self.assertNotIn("docs", build.ecosystems_of("ci"))
+        self.assertNotIn("research", build.ecosystems_of("ci"))
 
     def test_a_kind_of_two_programs(self):
         text = page({"ticked": ["decisions"], "components": [
@@ -75,12 +75,22 @@ class Pages(unittest.TestCase):
             self.assertTrue("working-directory: " in step or step.startswith("run: pipx "), step)
 
     def test_a_row_that_only_one_part_needs(self):
-        """AGENTS.md brings the row about the types, so whoever does not take them is told to delete it."""
+        """AGENTS.md brings the rows about the types, so whoever does not take them is told to delete them."""
         [[_, components]] = build.pages_of("app-web-api").items()
         takes = {take.key: take for take in build.offered(components)}
         agents, types = takes["agents-file", "vite-fastapi"], takes["api-types", "vite-fastapi"]
-        rows = [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and "npm run write" in item.drop[0]]
+        rows = [item for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.drop and "npm run write" in item.drop[-1]]
         self.assertEqual([item.when for item in rows], [build.When(every=(agents,), none=(types,))])
+
+    def test_every_row_and_step_of_a_part_goes_with_it(self):
+        """Its page names a word, and that word finds all of its rows and steps, but none of another part."""
+        for part, data in build.PARTS.items():
+            for eco in build.ecosystems_of(part) if "named" in data else []:
+                page = build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1]
+                self.assertIn(f"with `{data['named']}`", page)
+                for other in set(build.PARTS) - {part}:
+                    lines = [line for item in build.asked(other, eco, "shared") if item.get("under") for line in item["add"].splitlines()] + [str(item) for item in build.asked(other, eco, "checks")]
+                    self.assertNotIn(data["named"], "".join(lines))
 
     def test_no_command_of_a_kind_goes_into_another_folder(self):
         """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""

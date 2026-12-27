@@ -14,7 +14,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
 - [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help. Files: `docs/operations/run.md`.
-- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and the part `ci` fails when they differ. Files: `api/health.py`, `web/api-types/package.json`, `web/api-types/types.js`.
+- [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Files: `api/health.py`, `web/api-types/.gitignore`, `web/api-types/package.json`, `web/api-types/types.js`.
 - [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Files: `.gitignore`.
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code. Files: `web/src/App.test.tsx`, `api/conftest.py`, `api/tests/test_main.py`.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. Files: `api/.env.example`.
@@ -120,7 +120,7 @@ You see `+ pytest`.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -143,6 +143,7 @@ You see:
  create mode 100644 docs/operations/run.md
  create mode 100644 .parts/api-types.toml
  create mode 100644 api/health.py
+ create mode 100644 web/api-types/.gitignore
  create mode 100644 web/api-types/package.json
  create mode 100644 web/api-types/types.js
  create mode 100644 .gitignore
@@ -220,6 +221,8 @@ Only with `agents-file`, but without `first-test` in `web`: delete the two rows 
 
 Only with `agents-file`, but without `first-test` in `api`: delete the two rows "Test" of `api/` from `AGENTS.md`.
 
+Only with `agents-file`, but without `api-types`: delete the two rows with `web/api-types` from `AGENTS.md`.
+
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
 Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
@@ -237,8 +240,6 @@ Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [reac
   plugins: [react()],
   server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
 ```
-
-Only with `agents-file`, but without `api-types`: delete the row "Write the types again, after a change in `api/`" from `AGENTS.md`.
 
 Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
 
@@ -262,7 +263,7 @@ Only with `api-types`: write the types:
 npm --prefix web/api-types run write
 ```
 
-You see `Wrote web/src/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types.
+You see `Wrote web/api-types/api.d.ts`. Run this again after each change in `api/`. `web/api-types/types.js` shows how to use the types.
 
 ## 6. Check the result
 
@@ -377,4 +378,4 @@ A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing mov
 - In the top folder, run its starter, but without a new Git repository. With uv, `uv init --no-workspace --author-from none worker` also leaves out your e-mail address. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
 - Add its commands to `AGENTS.md` and `.github/workflows/check.yml`, with its folder, like those of `api`.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. The files are yours, no credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

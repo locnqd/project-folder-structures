@@ -22,6 +22,10 @@ def workflows(folder: Path) -> list[Path]:
             target.mkdir()
             subprocess.run(["git", "init", "-q"], cwd=target, check=True)
             subprocess.run(["git", "apply", str(patch)], cwd=target, check=True)
+            for path in sorted((target / PLACE).glob("*.y*ml")):  # the page lets the reader delete whole steps
+                top, *steps = re.split(r"(?m)^(?=      - )", path.read_text(encoding="utf-8"))
+                for one in range(len(steps)):
+                    path.with_name(f"without-{one + 1}.yml").write_text("".join([top, *steps[:one], *steps[one + 1:]]), encoding="utf-8")
             found += sorted((target / PLACE).glob("*.y*ml"))
     return found
 

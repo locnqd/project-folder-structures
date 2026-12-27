@@ -35,13 +35,10 @@ manifest = "package.json"
 passed = "passed" # the word to look for when all tests pass
 add = "npm install --save-dev vitest @types/node@latest"
 
-# What the part "ci" runs on GitHub. "only_with": these lines run when that file is there.
+# What the part "ci" runs on GitHub.
 [ci]
 setup = ["- uses: actions/setup-node@v7", "  with:", "    node-version: lts/*"]
 run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWithNoTests", "npm run build"]
-
-[ci.only_with]
-"playwright.config.ts" = ["npx --no -- playwright install --with-deps chromium", "npx --no -- playwright test"]
 
 # How a project of this kind starts. The page has made a new empty folder and gone into it.
 # Each choice is in the command, because the starter remembers the answers that somebody gave before.

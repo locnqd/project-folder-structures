@@ -41,13 +41,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds package docs research collection }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts kinds package research collection }
           - { os: windows-latest, shell: powershell, crlf: "false", what: parts }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds package docs research collection }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts kinds package research collection }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: parts }
-          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package docs research collection }
-          - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds package docs research collection }
-          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices package docs research collection }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package research collection }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds package research collection }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices package research collection }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app }

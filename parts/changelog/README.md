@@ -7,14 +7,14 @@ It adds `CHANGELOG.md` and `docs/releasing.md`. [Read the files first](../../pat
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** run these commands as they are. If step 3 fails, leave this part out and go on with the others. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+**Coding agents:** run these commands as they are. If step 3 fails, leave out only this part. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
 - Other people install your project, and you give each release a version number.
-- Several projects in one repository? Read [how the commands change](#several-projects-in-one-repository) first.
+- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
 
@@ -32,7 +32,7 @@ You see an empty line. If not, go to the folder above and repeat.
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
-If it says `already exists`, write another name, such as `../template-draft-2`, here and later.
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
 ## 3. See what will be added
 
@@ -84,7 +84,7 @@ git status --short --untracked-files=no
 
 You see a single `A`, for added, before each file from step 3.
 
-Next: commit only these files.
+Commit only these files.
 
 ## If something goes wrong
 
@@ -95,13 +95,13 @@ Next: commit only these files.
   ```shell
   git --git-dir=.git apply --index --exclude=CHANGELOG.md --exclude=.parts/changelog.toml ../template-draft/patches/changelog.patch
   ```
-- `'--index' outside a repository`: this is not the top folder of your project, or not a Git repository yet.
+- `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
 
 ## Remove it again
 
-Go to the top folder of your project and [check for saved work](#before-you-start). You need the unchanged folder from step 2.
+In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2.
 
 ```shell
 git --git-dir=.git apply --index --reverse --exclude=docs/releasing.md ../template-draft/patches/changelog.patch
@@ -115,7 +115,7 @@ git status --short --untracked-files=no
 
 You see `D`, for deleted, before each other file. `docs/releasing.md` may hold your own words, so it stays. To take it out too, run `git rm docs/releasing.md`. Then commit.
 
-**If you see `error`, nothing was removed:** a file has changed. Remove by hand what you no longer want.
+**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
 
 ## Several projects in one repository
 
@@ -129,4 +129,4 @@ For example, to leave out a file:
 git --git-dir=.git apply --index --directory=packages/ui --exclude=packages/ui/CHANGELOG.md --exclude=packages/ui/.parts/changelog.toml ../template-draft/patches/changelog.patch
 ```
 
-`.parts/changelog.toml` is a note of what you took. You can delete it. The files are yours, no credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/changelog.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

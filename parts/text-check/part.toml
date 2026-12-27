@@ -1,7 +1,8 @@
 id = "text-check"
 title = "Check of links and skills"
-what = "Finds dead links between your own Markdown files, and skills that agents cannot load. You can run it, and GitHub does so for each change."
+what = "Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each change."
 place = "root"
+named = "check-text"
 needs = ""
 fit = "write the name of your main branch if it is not called `main` or `master`."
 fit_file = ".github/workflows/text.yml"
@@ -14,5 +15,7 @@ exists = "Your project already has a check with that name. Keep it if it looks a
 
 [[shared]]
 file = "AGENTS.md"
-under = "Before you commit"
-add = "| The links work, after `git add` with the names of new files | `git -c 'alias.check=!sh tests/check-text.sh' check` |"
+under = "Commands"
+brought = true # the AGENTS.md of the kinds of text has this row already
+note = "Does your table have a column \"In\"? Write `.` there."
+add = "| Check the links, after `git add` with the names of new files | `git -c 'alias.check=!sh tests/check-text.sh' check` |"

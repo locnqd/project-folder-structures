@@ -1,6 +1,6 @@
 id = "docs-pages"
 title = "Two first pages"
-what = "A list of all pages, and one page that takes a new reader from the start to a first result."
+what = "A list of all pages, and one page that takes a new reader from the start to a first result. They fit any project, also one with code."
 place = "package"
 needs = ""
 check = ""
