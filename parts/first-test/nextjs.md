@@ -136,7 +136,7 @@ Commit only these files.
 
 ## Remove it again
 
-**Do you keep a test?** It needs `vitest.config.mts` to import with `@/`. Then write `--exclude=vitest.config.mts` after `--index`.
+**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part: the test needs its `vitest.config.mts`. **Do you keep only tests of your own?** They need that file to import with `@/`: write `--exclude=vitest.config.mts` after `--index`.
 
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 

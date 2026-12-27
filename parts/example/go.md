@@ -119,7 +119,7 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Copy the `Example` function if you want it, under a name that is not used yet, such as `Example_works`. It needs `fmt` among the imports of your file.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Copy the function `Example_itWorks` if you want it, under a name that is not used yet. It needs `fmt` among the imports of your file.
 - `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.

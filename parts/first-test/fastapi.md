@@ -136,7 +136,7 @@ Commit only these files.
 
 ## Remove it again
 
-**Do you keep a test?** It needs `conftest.py` to import `main`. Then write `--exclude=conftest.py` after `--index`.
+**Do you keep `tests/test_main.py`, changed or not?** Then do not remove this part: the test needs its `conftest.py`. **Do you keep only tests of your own?** They need that file to import `main`: write `--exclude=conftest.py` after `--index`.
 
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
