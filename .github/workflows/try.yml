@@ -37,7 +37,6 @@ jobs:
       - name: Check the workflows
         run: python tests/try_workflows.py
   linux:
-    name: &name ${{ matrix.shell }} on ${{ matrix.os }}, autocrlf ${{ matrix.crlf }}, ${{ matrix.what }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
@@ -75,7 +74,6 @@ jobs:
           AT_ONCE: ${{ inputs.at_once || '4' }}
         run: python tests/try_pages.py ${{ matrix.shell }} ${{ matrix.crlf }} ${{ matrix.what }}
   others:
-    name: *name
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
@@ -95,7 +93,6 @@ jobs:
     steps: *pages
   # A Mac is waited for longest, so the apps run there only on Monday and by hand.
   mac-apps:
-    name: *name
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
