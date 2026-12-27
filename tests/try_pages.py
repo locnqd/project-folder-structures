@@ -433,7 +433,6 @@ def try_text() -> None:
         note(f"text-check, line ends of {ends}: whoever deletes the script is rid of the check", (before, len(workflow_steps(repo))) == (1, 0))
 
 
-
 def try_docs() -> None:
     """The frame for documentation in every combination of its parts: no link leads nowhere, and each folder that a page names as there is there."""
     repo = own_project(new_folder("docs") / "project")
