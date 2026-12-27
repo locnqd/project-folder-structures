@@ -52,9 +52,10 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | Part | What you get | Creates | Also |
 |---|---|---|---|
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |  |
-| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js`<br>`web/api-types/package-lock.json`<br>`web/api-types/api.d.ts` | Changes `api/main.py`, `web/vite.config.ts` and `AGENTS.md`. Installs packages. |
+| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/routers/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js`<br>`web/api-types/package-lock.json`<br>`web/api-types/api.d.ts` | Changes `api/main.py`, `web/vite.config.ts` and `AGENTS.md`. Installs packages. |
 | [`changelog`](parts/changelog/README.md) | `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. | `CHANGELOG.md`<br>`docs/releasing.md` |  |
 | [`ci`](parts/ci/README.md) | GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. | `.github/workflows/check.yml` | Installs a test tool, if you have none. |
+| [`code-folders`](parts/code-folders/README.md) | Folders with a short `README.md` each, which says what belongs there. They hold no code. | FastAPI:<br>`models/README.md`<br>`models/__init__.py`<br>`routers/README.md`<br>`routers/__init__.py`<br>`services/README.md`<br>`services/__init__.py`<br>Next.js:<br>`app/api/README.md`<br>`components/README.md`<br>`lib/README.md`<br>Vite with React:<br>`src/components/README.md`<br>`src/lib/README.md`<br>`src/pages/README.md` | Changes `AGENTS.md`. |
 | [`contributing`](parts/contributing/README.md) | `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. | `CONTRIBUTING.md` |  |
 | [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/README.md` | Changes `AGENTS.md`. |
 | [`e2e`](parts/e2e/README.md) | A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e. | Next.js:<br>`e2e/start.e2e.ts`<br>`playwright.config.ts`<br>Vite and FastAPI:<br>`web/e2e/start.e2e.ts`<br>`web/playwright.config.ts` | Changes `AGENTS.md`. Installs packages. |
@@ -117,6 +118,8 @@ Stop and tell me if a command does not show what the page says.
 The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
+
+You need Python 3.11 or newer.
 
 | To | Do |
 |---|---|

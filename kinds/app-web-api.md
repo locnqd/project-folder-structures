@@ -15,50 +15,62 @@ This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part 
 my-project/
     .github/
         ISSUE_TEMPLATE/
-            bug.yml            [ ] issue-forms
-            config.yml         [ ] issue-forms
-            idea.yml           [ ] issue-forms
-        workflows/check.yml    [x] ci
-    .parts/                    notes on the parts you took
+            bug.yml               [ ] issue-forms
+            config.yml            [ ] issue-forms
+            idea.yml              [ ] issue-forms
+        workflows/check.yml       [x] ci
+    .parts/                       notes on the parts you took
     api/
-        .parts/                notes on the parts you took
-        tests/test_main.py     [x] first-test
-        .env.example           [x] env-example
-        conftest.py            [x] first-test
-        health.py              [x] api-types
-        main.py                changed by [x] api-types
+        .parts/                   notes on the parts you took
+        models/
+            __init__.py           [ ] code-folders
+            README.md             [ ] code-folders
+        routers/
+            __init__.py           [ ] code-folders
+            health.py             [x] api-types
+            README.md             [ ] code-folders
+        services/
+            __init__.py           [ ] code-folders
+            README.md             [ ] code-folders
+        tests/test_main.py        [x] first-test
+        .env.example              [x] env-example
+        conftest.py               [x] first-test
+        main.py                   changed by [x] api-types
         pyproject.toml
         README.md
         uv.lock
     docs/
-        decisions/README.md    [ ] decisions
-        operations/run.md      [x] operations
-        releasing.md           [ ] changelog
+        decisions/README.md       [ ] decisions
+        operations/run.md         [x] operations
+        releasing.md              [ ] changelog
     web/
-        .parts/                notes on the parts you took
+        .parts/                   notes on the parts you took
         api-types/
-            .gitignore         [x] api-types
-            api.d.ts           [x] api-types
-            package-lock.json  [x] api-types
-            package.json       [x] api-types
-            types.js           [x] api-types
-        e2e/start.e2e.ts       [ ] e2e
+            .gitignore            [x] api-types
+            api.d.ts              [x] api-types
+            package-lock.json     [x] api-types
+            package.json          [x] api-types
+            types.js              [x] api-types
+        e2e/start.e2e.ts          [ ] e2e
         public/
         src/
             assets/
-            App.test.tsx       [x] first-test
+            components/README.md  [ ] code-folders
+            lib/README.md         [ ] code-folders
+            pages/README.md       [ ] code-folders
+            App.test.tsx          [x] first-test
             App.tsx
             ...
         index.html
         package.json
-        playwright.config.ts   [ ] e2e
-        vite.config.ts         changed by [x] api-types
+        playwright.config.ts      [ ] e2e
+        vite.config.ts            changed by [x] api-types
         ...
-    .gitignore                 [x] gitignore
-    AGENTS.md                  [x] agents-file
-    CHANGELOG.md               [ ] changelog
-    CONTRIBUTING.md            [ ] contributing
-    SECURITY.md                [ ] security-policy
+    .gitignore                    [x] gitignore
+    AGENTS.md                     [x] agents-file
+    CHANGELOG.md                  [ ] changelog
+    CONTRIBUTING.md               [ ] contributing
+    SECURITY.md                   [ ] security-policy
 ```
 
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
@@ -70,6 +82,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
 - [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
+- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code.
 
 After step 7 you can add these, each from its own page:
 
@@ -176,12 +189,20 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take. Skip a command that has no name left.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Skip a command that has no name left.
 
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+```
+
+This prints nothing.
+
+This shows the files:
+
+```shell
+git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
 ```
 
 You see:
@@ -194,7 +215,7 @@ You see:
  create mode 100644 .parts/operations.toml
  create mode 100644 docs/operations/run.md
  create mode 100644 .parts/api-types.toml
- create mode 100644 api/health.py
+ create mode 100644 api/routers/health.py
  create mode 100644 web/api-types/.gitignore
  create mode 100644 web/api-types/package.json
  create mode 100644 web/api-types/types.js
@@ -205,7 +226,15 @@ You see:
 For `web`:
 
 ```shell
-git --git-dir=.git apply --index --check --summary --directory=web ../template-draft/patches/vite/first-test.patch
+git --git-dir=.git apply --index --check --directory=web ../template-draft/patches/vite/first-test.patch
+```
+
+This prints nothing.
+
+This shows the files:
+
+```shell
+git --git-dir=.git apply --check --summary --directory=web ../template-draft/patches/vite/first-test.patch
 ```
 
 You see:
@@ -215,10 +244,24 @@ You see:
  create mode 100644 web/src/App.test.tsx
 ```
 
+- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+
+  ```text
+  ../template-draft/patches/vite/code-folders.patch
+  ```
+
 For `api`:
 
 ```shell
-git --git-dir=.git apply --index --check --summary --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+git --git-dir=.git apply --index --check --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+```
+
+This prints nothing.
+
+This shows the files:
+
+```shell
+git --git-dir=.git apply --check --summary --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
 ```
 
 You see:
@@ -231,7 +274,13 @@ You see:
  create mode 100644 api/.parts/env-example.toml
 ```
 
-**Stop if you see `error`, or no lines.** See [If something goes wrong](#if-something-goes-wrong).
+- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+
+  ```text
+  ../template-draft/patches/fastapi/code-folders.patch
+  ```
+
+**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 
 ## 4. Add the files
 
@@ -280,10 +329,10 @@ Only with `ci`: if your main branch is not called `main` or `master`, write its 
 Only with `api-types`: in `api/main.py`, replace the line `app = FastAPI()` with:
 
 ```text
-from health import router
+from routers import health
 
 app = FastAPI()
-app.include_router(router)
+app.include_router(health.router)
 ```
 
 Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [react()],` with:
@@ -293,12 +342,28 @@ Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [reac
   server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
 ```
 
+Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+
+```text
+| Page | `web/src/pages/PAGE_NAME.tsx` |
+| Component, a piece of a page | `web/src/components/COMPONENT_NAME.tsx` |
+| Other code of the web page | `web/src/lib/` |
+```
+
 Only with `env-example` in `api`, but without `gitignore`: add this at the end of `api/.gitignore`, or create the file:
 
 ```text
 .env
 .env.*
 !.env.example
+```
+
+Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+
+```text
+| API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
+| The work behind a route | `api/services/TOPIC.py` |
+| The fields of your data | `api/models/TOPIC.py` |
 ```
 
 Only with `api-types`: install the tool that writes the types:
@@ -415,7 +480,7 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists in index`: you did this step before.
+- `already exists`: you did step 4 before.
 - `'--index' outside a repository`: you are not in the top folder of your project.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.

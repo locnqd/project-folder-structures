@@ -82,6 +82,47 @@ class Pages(unittest.TestCase):
                     lines = [line for item in build.asked(other, eco, "shared") if item.get("under") for line in item["add"].splitlines()] + [str(item) for item in build.asked(other, eco, "checks")]
                     self.assertNotIn(data["named"], "".join(lines))
 
+    def test_a_row_that_takes_the_place_of_another(self):
+        """The row stands in the AGENTS.md of the part "agents-file", and all pages name that file at the top."""
+        for part in build.PARTS:
+            for eco in build.ecosystems_of(part):
+                folder = build.inside(eco) if "in" in build.ECOSYSTEMS.get(eco, {}) else ""
+                for item, alone in zip(build.shared(build.Take(part, eco, folder)), build.shared(build.Take(part, eco))):
+                    if item["under"] and item["replace"]:
+                        whole = build.ECOSYSTEMS[eco].get("in", eco)
+                        self.assertIn(f"\n+{item['replace']}\n", PATCHES["agents-file", whole].decode())
+                        self.assertIn(alone["replace"], build.part_page("", "", [build.Take(part, eco)], PATCHES).decode().split("## Remove it again")[1])
+        text = (ROOT / "kinds/app-web-api.md").read_text(encoding="utf-8")
+        self.assertEqual(text.count("`agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 2)
+
+    def test_code_folders_pages_speak_only_of_their_own_ecosystem(self):
+        for eco, forbidden in {
+            "vite": ("Next.js", "FastAPI", "models.py"),
+            "nextjs": ("FastAPI", "models.py"),
+            "fastapi": ("Next.js", "src/app/", "`lib/`"),
+        }.items():
+            page = (ROOT / f"parts/code-folders/{eco}.md").read_text(encoding="utf-8")
+            for word in forbidden:
+                self.assertNotIn(word, page, f"{eco}.md mentions {word}")
+
+    def test_a_project_alone_gets_its_own_paths(self):
+        """web/ and api/ are folders of a project with several programs. Only the last section speaks of them."""
+        for eco, folder in (("vite", "web"), ("fastapi", "api")):
+            alone, several = (ROOT / f"parts/code-folders/{eco}.md").read_text(encoding="utf-8").split("## Several projects in one repository")
+            self.assertNotIn(f"`{folder}/", alone)
+            self.assertIn(f"write `{folder}/` before each file or folder in them", several)
+
+    def test_no_folder_needs_a_setting_of_another_part(self):
+        """Only the part "first-test" teaches Vitest the short way @/ of Next.js."""
+        self.assertNotIn("@/", PATCHES["code-folders", "nextjs"].decode())
+
+    def test_the_look_sees_a_link(self):
+        """With --index, Git does not see that a folder is a link that it does not track, and overwrites files there. Without it, a wrong folder looks right."""
+        for path in [*ROOT.glob("kinds/*.md"), *ROOT.glob("sets/*.md"), *ROOT.glob("parts/*/*.md")]:
+            lines = [line.strip() for line in re.findall(r"(?m)^ *git .*--check .*$", path.read_text(encoding="utf-8"))]
+            self.assertEqual([line.replace("--index --check", "--check --summary") for line in lines[::2]], lines[1::2], path)
+            self.assertFalse([line for line in lines[1::2] if "--index" in line], path)
+
     def test_no_command_of_a_kind_goes_into_another_folder(self):
         """A reader who is in the wrong folder gets errors that no page explains, so all commands run in the top folder."""
         for name, components in build.pages_of_all().items():
@@ -153,6 +194,15 @@ class Pages(unittest.TestCase):
     def test_a_receipt_names_nothing_that_cannot_be_found(self):
         for patch in PATCHES.values():
             self.assertNotRegex(patch.decode(), r"(?m)^\+.*\b[0-9a-f]{40}\b")
+
+    def test_before_you_start_names_lock_files_that_install_steps_change(self):
+        """A loose lock file must be committed first if a step on the page rewrites and stages it."""
+        for eco, wanted in (("nextjs", "package-lock.json"), ("vite-fastapi", "web/package-lock.json")):
+            before = build.part_sections([build.Take("e2e", eco)], PATCHES)[0].items[1]
+            self.assertIn(f"`{wanted}`", before)
+        for eco, wanted in (("nextjs", "package-lock.json"), ("vite", "package-lock.json"), ("fastapi", "uv.lock")):
+            before = build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items[1]
+            self.assertIn(f"`{wanted}`", before)
 
 
 if __name__ == "__main__":
