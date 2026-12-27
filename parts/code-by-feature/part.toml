@@ -34,8 +34,9 @@ file = "AGENTS.md"
 under = "Where new things go"
 replace = "| Code | `main.py` |"
 add = """
-| API route, code or test of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
-| Test across several features | `tests/` |
+| API route or code of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
+| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
+| Test across features | `tests/` |
 | Code for several features | `shared/`, once a second feature needs it |"""
 
 [[shared]]
@@ -46,6 +47,7 @@ replace = "| Code | `app/`, and `app/FOLDER_NAME/page.tsx` for a page of its own
 add = """
 | Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
 | Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
-| Component, code or test of one feature | `features/FEATURE_NAME/` |
-| Test across several features | `tests/` |
+| Component or code of one feature | `features/FEATURE_NAME/` |
+| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
+| Test across features | `tests/` |
 | Code for several features | `shared/`, once a second feature needs it |"""

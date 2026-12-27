@@ -136,7 +136,19 @@ Commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Your project already has a check with that name. Keep it if it looks at your links.
 
-  To take the other files of this part, leave out that file and the note in `.parts/`, for example:
+  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
+
+  ```shell
+  git --git-dir=.git apply --index --check --exclude=.github/workflows/text.yml --exclude=.parts/text-check.toml ../template-draft/patches/text-check.patch
+  ```
+
+  This prints nothing. Then:
+
+  ```shell
+  git --git-dir=.git apply --check --summary --exclude=.github/workflows/text.yml --exclude=.parts/text-check.toml ../template-draft/patches/text-check.patch
+  ```
+
+  You see only the other files. Stop if you see `error`. Then add them:
 
   ```shell
   git --git-dir=.git apply --index --exclude=.github/workflows/text.yml --exclude=.parts/text-check.toml ../template-draft/patches/text-check.patch
@@ -145,7 +157,7 @@ Commit only these files.
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
 
 ## Remove it again
 

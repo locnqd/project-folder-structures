@@ -235,7 +235,7 @@ Only with `agents-file`, and with `operations`, `docs-user` or `docs-dev`: in `A
 | A page for people who change the project | `docs/dev/`, see its README |
 ```
 
-Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":
+Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" in the table under "Where new things go":
 
 ```text
 | Page | `app/FOLDER_NAME/page.tsx` |
@@ -244,13 +244,14 @@ Only with `code-folders` and `agents-file`: in `AGENTS.md`, put these rows in th
 | Other code | `lib/` |
 ```
 
-Only with `code-by-feature` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code":
+Only with `code-by-feature` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" in the table under "Where new things go":
 
 ```text
 | Address of a page | `app/FOLDER_NAME/page.tsx`, which shows a component of a feature |
 | Address that answers with data | `app/api/FOLDER_NAME/route.ts`, which calls code of a feature |
-| Component, code or test of one feature | `features/FEATURE_NAME/` |
-| Test across several features | `tests/` |
+| Component or code of one feature | `features/FEATURE_NAME/` |
+| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
+| Test across features | `tests/` |
 | Code for several features | `shared/`, once a second feature needs it |
 ```
 

@@ -690,8 +690,23 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         note(f"{label}: file in the way, {state}: refused, nothing added", code != 0 and "already exists in" in out and (repo / own[0]).read_text() == "mine\n" and names(repo) == {own[0]}, out)
         commit(repo)
     for key, folder in (("wrong", ""), ("many", f"{build.inside(take.eco)}/")):
-        for item in [item for item in steps.get(key, []) if isinstance(item, build.Do) and "--exclude" in item.run]:
-            leave_out(f"{label} in {folder or 'the top folder'}", take, item, remove, own_project(home / f"leave-{key}"), own, folder)
+        lines = [item.run for item in steps.get(key, []) if isinstance(item, build.Do) and "--exclude" in item.run]
+        if lines:
+            [*looks, line] = lines if key == "wrong" else [lines[0], lines[0].replace("--index --check", "--check --summary"), lines[0].replace(" --check", "")]
+            note(f"{label}: without one file, the page looks twice again before it adds", len(looks) == 2 and "--index --check" in looks[0] and "--check --summary" in looks[1] and "--check" not in line)
+            leave_out(f"{label} in {folder or 'the top folder'}", take, looks, line, remove, own_project(home / f"leave-{key}"), own, folder)
+            other = next((name for name in own if not (Path(own[0]).parent.is_relative_to(Path(name).parent) or Path(name).parent.is_relative_to(Path(own[0]).parent))), None)
+            if other:  # one file is there already, and the folder of another is a link
+                repo, there = own_project(home / f"left out, linked, {key}"), home / f"elsewhere-{key}"
+                (repo / folder / own[0]).parent.mkdir(parents=True, exist_ok=True)
+                (repo / folder / own[0]).write_text("mine\n")
+                there.mkdir()
+                (there / Path(other).name).write_text("mine\n")
+                link = repo / folder / Path(other).parent
+                link.parent.mkdir(parents=True, exist_ok=True)
+                link.symlink_to(there, target_is_directory=True)
+                code, out = run(looks[1], repo)
+                note(f"{label} in {folder or 'the top folder'}: without one file, and with a link: the look stops the reader", code != 0 and "is beyond a symbolic link" in out and (there / Path(other).name).read_text() == "mine\n", out)
     if "many" in steps:
         in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
 
@@ -1016,7 +1031,7 @@ def prepare(item: build.Edit, repo: Path) -> None:
         (repo / item.file).write_text(before)
 
 
-def leave_out(label: str, take: build.Take, item: build.Do, remove: build.Do, repo: Path, own: list[str], folder: str) -> None:
+def leave_out(label: str, take: build.Take, looks: list[str], line: str, remove: build.Do, repo: Path, own: list[str], folder: str) -> None:
     """The worst case: the file of the reader is the same as ours, so that Git would remove it without a word."""
     mine, both = repo / folder / own[0], {folder + name for name in own}
     run(f"{build.APPLY} {f'--directory={folder[:-1]} ' if folder else ''}{take.near}", repo)
@@ -1025,14 +1040,18 @@ def leave_out(label: str, take: build.Take, item: build.Do, remove: build.Do, re
     mine.parent.mkdir(parents=True, exist_ok=True)
     mine.write_bytes(ours)
     commit(repo)
-    code, out = run(item.run, repo)
+    for look in looks:
+        code, out = run(look, repo)
+        shown = {name.split()[-1] for name in out.splitlines()}
+        note(f"{label}: {look}", code == 0 and names(repo) == {folder + own[0]} and shown == (both - {folder + own[0]} if "--summary" in look else set()), out)
+    code, out = run(line, repo)
     note(f"{label}: the other files without that one, and no note that is not true", code == 0 and names(repo) == both, out)
     commit(repo)
     plain = build.aimed(remove.run, folder[:-1]).replace("--exclude=", f"--exclude={folder}") if folder else remove.run
     kept = {folder + own[0], *re.findall(r"--exclude=(\S+)", plain)}
     code, out = run(plain, repo)
     note(f"{label}: removing it without --exclude stops and keeps the file of the reader", code != 0 and names(repo) == both, out)
-    code, out = run(plain.replace("--index", f"--index {' '.join(re.findall(r'--exclude=[^ ]+', item.run))}"), repo)
+    code, out = run(plain.replace("--index", f"--index {' '.join(re.findall(r'--exclude=[^ ]+', line))}"), repo)
     note(f"{label}: removing it with --exclude keeps the file of the reader", code == 0 and names(repo) == kept, out)
 
 
@@ -1743,7 +1762,7 @@ def try_folders(name: str, components: list[build.Component], part: str) -> None
 
 
 def try_tests_by_kind(name: str, components: list[build.Component]) -> None:
-    """Tests with one name in both folders, and beside them. One folder alone can run. Then remove the part: the tests stay."""
+    """Tests in both folders, and beside them. One folder alone can run. Then remove the part: the tests stay."""
     for take in [take for take in build.added_after(components) if take.part == "tests-by-kind"]:
         label = f"{name}, {take} used"
         ticked = {other for part in components for other in part.ticked}
@@ -1753,13 +1772,11 @@ def try_tests_by_kind(name: str, components: list[build.Component]) -> None:
         from_its_page(label, project, take)
         app, python = project / take.folder, take.eco in ("python", "fastapi")
         words = "def test_one():\n    assert True\n" if python else 'import { expect, test } from "vitest";\n\ntest("one", () => {\n  expect(1).toBe(1);\n});\n'
-        if take.eco == "fastapi":  # without the settings of "first-test", and with a file that has the name of our folder
-            (app / "conftest.py").unlink()
+        if take.eco == "fastapi":  # with a file that has the name of our folder
             (app / "unit.py").write_text("MINE = True\n", encoding="utf-8")
             words = "from main import app\nfrom unit import MINE\n\n\ndef test_one():\n    assert app and MINE\n"
-        file = "test_same.py" if python else "same.test.ts"
-        for place in ("tests", "tests/unit", "tests/integration"):
-            (app / place / file).write_text(words, encoding="utf-8")
+        for place, file in {"tests": "price", "tests/unit": "price_rules", "tests/integration": "price_api"}.items():  # each has its own name, as our README.md says
+            (app / place / (f"test_{file}.py" if python else f"{file}.test.ts")).write_text(words, encoding="utf-8")
         said = (app / "tests/unit/README.md").read_text(encoding="utf-8")
         [alone] = re.findall(r"Run only them with `([^`]+)`", said)
         passed = r"(?m)^\s*Tests\s+1 passed|\b1 passed in "

@@ -430,7 +430,7 @@ def inside(eco: str | None) -> str:
 def replaced(item: dict, folder: str) -> str:
     """What a page calls the row of AGENTS.md whose place a part takes."""
     where = f" of `{folder}/`" if folder else ""
-    return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the row \"{item['replace'].split('|')[1].strip()}\"{where}:"
+    return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the row \"{item['replace'].split('|')[1].strip()}\"{where} in the table under \"{item['under']}\":"
 
 
 def undo_of(take: Take) -> list[str | Do]:
@@ -520,7 +520,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     changed = list(dict.fromkeys([*[item.file for item in fits], *blank]))
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
     finish = [step for take in takes for step in steps_of(take, alone=True)]
-    tools = [name for take in takes if "<<test_tool_ready>>" in str(PARTS[take.part].get("needs", "")) for name in manifests(take.eco)]
+    tools = [name for take in takes if "<<test_tool_ready>>" in PARTS[take.part].get("needs", "") for name in manifests(take.eco)]
     place = ""
     for step in finish:
         place = "" if step.run == "cd .." else step.run[3:] + "/" if step.run.startswith("cd ") else place
@@ -590,13 +590,14 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         trouble = [taken + (say(one, "exists") or f"Compare it with [the new one](../../{patch_name(*one.key)}) and copy what you miss.")]
         if parted:
             trouble += [
-                "  To take the other files of this part, leave out that file and the note in `.parts/`, for example:",
-                Do(f"{APPLY} --exclude={own[0]} --exclude=.parts/{one.part}.toml {near}", takes=tuple(takes), indent=True),
+                "  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:",
+                *[Do(f"{line} --exclude={own[0]} --exclude=.parts/{one.part}.toml {near}", after=after, takes=tuple(takes), indent=True) for line, after in (
+                    (FITS, "This prints nothing. Then:"), (LOOK, "You see only the other files. Stop if you see `error`. Then add them:"), (APPLY, ""))],
             ]
     else:
         rows = "".join(f" Leave out its row for `{name}` too, if it has one." for name in dict.fromkeys(item["file"] for item in changes if item["under"]))
-        trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if set(changed) - set(touched) else ''}.{rows} Then open its page from the list above." + "".join(f" Step [[blanks]] is for your own `{name}` too." for name in changed if name in touched)]
-    trouble += [*(["- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part)."] if one else []), LINKED, OUTSIDE, *([" ".join([IGNORED, *filter(None, [one and say(one, "ignored")])])] if changes or one and len(own) > 1 and changed else []), "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and repeat."]
+        trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if set(changed) - set(touched) else ''}, and begin again at step [[look]].{rows} Then open its page from the list above." + "".join(f" Step [[blanks]] is for your own `{name}` too." for name in changed if name in touched)]
+    trouble += [*(["- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part)."] if one else []), LINKED, OUTSIDE, *([" ".join([IGNORED, *filter(None, [one and say(one, "ignored")])])] if changes or one and len(own) > 1 and changed else []), "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and begin again at step [[look]]."]
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
@@ -624,8 +625,8 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
-            "For example, to leave out a file:" if len(own) > 1 else "For example:",
-            Do(aimed(APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
+            "For example, the first command of step [[look]] when you leave out a file:" if len(own) > 1 else "For example:",
+            Do(aimed(FITS if len(own) > 1 else APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
         ], step=False))
     return found
 

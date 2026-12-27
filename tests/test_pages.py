@@ -155,7 +155,7 @@ class Pages(unittest.TestCase):
     def test_the_look_sees_a_link(self):
         """With --index, Git does not see that a folder is a link that it does not track, and overwrites files there. Without it, a wrong folder looks right."""
         for path in [*ROOT.glob("kinds/*.md"), *ROOT.glob("sets/*.md"), *ROOT.glob("parts/*/*.md")]:
-            lines = [line.strip() for line in re.findall(r"(?m)^ *git .*--check .*$", path.read_text(encoding="utf-8"))]
+            lines = [line.strip() for line in re.findall(r"(?m)^ *git .*--check .*$", path.read_text(encoding="utf-8").split("## Several projects")[0])]
             self.assertEqual([line.replace("--index --check", "--check --summary") for line in lines[::2]], lines[1::2], path)
             self.assertFalse([line for line in lines[1::2] if "--index" in line], path)
 

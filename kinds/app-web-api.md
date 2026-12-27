@@ -15,79 +15,74 @@ This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part 
 my-project/
     .github/
         ISSUE_TEMPLATE/
-            bug.yml               [ ] issue-forms
-            config.yml            [ ] issue-forms
-            idea.yml              [ ] issue-forms
-        workflows/check.yml       [x] ci
-    .parts/                       notes on the parts you took
+            bug.yml                [ ] issue-forms
+            config.yml             [ ] issue-forms
+            idea.yml               [ ] issue-forms
+        workflows/check.yml        [x] ci
+    .parts/                        notes on the parts you took
     api/
-        .parts/                   notes on the parts you took
+        .parts/                    notes on the parts you took
         models/
-            __init__.py           [ ] code-folders
-            README.md             [ ] code-folders
+            __init__.py            [ ] code-folders
+            README.md              [ ] code-folders
         routers/
-            __init__.py           [ ] code-folders
-            health.py             [x] api-types
-            README.md             [ ] code-folders
+            __init__.py            [ ] code-folders
+            health.py              [x] api-types
+            README.md              [ ] code-folders
         services/
-            __init__.py           [ ] code-folders
-            README.md             [ ] code-folders
+            __init__.py            [ ] code-folders
+            README.md              [ ] code-folders
         tests/
-            integration/
-                __init__.py       [ ] tests-by-kind
-                README.md         [ ] tests-by-kind
-            unit/
-                __init__.py       [ ] tests-by-kind
-                README.md         [ ] tests-by-kind
-            __init__.py           [ ] tests-by-kind
-            test_main.py          [x] first-test
-        .env.example              [x] env-example
-        conftest.py               [x] first-test
-        main.py                   changed by [x] api-types
+            integration/README.md  [ ] tests-by-kind
+            unit/README.md         [ ] tests-by-kind
+            test_main.py           [x] first-test
+        .env.example               [x] env-example
+        conftest.py                [x] first-test
+        main.py                    changed by [x] api-types
         pyproject.toml
         README.md
         uv.lock
     docs/
-        decisions/README.md       [ ] decisions
+        decisions/README.md        [ ] decisions
         dev/
-            README.md             [x] docs-dev
-            releasing.md          [ ] changelog
-        operations/run.md         [x] operations
-        product/README.md         [ ] docs-product
-        user/README.md            [x] docs-user
-    scripts/README.md             [ ] scripts-folder
+            README.md              [x] docs-dev
+            releasing.md           [ ] changelog
+        operations/run.md          [x] operations
+        product/README.md          [ ] docs-product
+        user/README.md             [x] docs-user
+    scripts/README.md              [ ] scripts-folder
     web/
-        .parts/                   notes on the parts you took
+        .parts/                    notes on the parts you took
         api-types/
-            .gitignore            [x] api-types
-            api.d.ts              [x] api-types
-            package-lock.json     [x] api-types
-            package.json          [x] api-types
-            types.js              [x] api-types
-        e2e/start.e2e.ts          [ ] e2e
+            .gitignore             [x] api-types
+            api.d.ts               [x] api-types
+            package-lock.json      [x] api-types
+            package.json           [x] api-types
+            types.js               [x] api-types
+        e2e/start.e2e.ts           [ ] e2e
         public/
         src/
             assets/
-            components/README.md  [ ] code-folders
-            lib/README.md         [ ] code-folders
-            pages/README.md       [ ] code-folders
-            App.test.tsx          [x] first-test
+            components/README.md   [ ] code-folders
+            lib/README.md          [ ] code-folders
+            pages/README.md        [ ] code-folders
+            App.test.tsx           [x] first-test
             App.tsx
             ...
         index.html
         package.json
-        playwright.config.ts      [ ] e2e
-        vite.config.ts            changed by [x] api-types
+        playwright.config.ts       [ ] e2e
+        vite.config.ts             changed by [x] api-types
         ...
     work/
-        archive/README.md         [ ] work-tracker
-        items/README.md           [ ] work-tracker
-        README.md                 [ ] work-tracker
-    .gitignore                    [x] gitignore
-    AGENTS.md                     [x] agents-file
-    CHANGELOG.md                  [ ] changelog
-    CONTRIBUTING.md               [ ] contributing
-    SECURITY.md                   [ ] security-policy
+        archive/README.md          [ ] work-tracker
+        items/README.md            [ ] work-tracker
+        README.md                  [ ] work-tracker
+    .gitignore                     [x] gitignore
+    AGENTS.md                      [x] agents-file
+    CHANGELOG.md                   [ ] changelog
+    CONTRIBUTING.md                [ ] contributing
+    SECURITY.md                    [ ] security-policy
 ```
 
 Not in the tree: `code-by-feature` and `code-ports-adapters`. Each comes in the place of `code-folders`, as the list says.
@@ -391,7 +386,7 @@ Only with `api-types`: in `web/vite.config.ts`, replace the line `plugins: [reac
   server: { proxy: { '/api/': { target: 'http://127.0.0.1:8000', rewrite: (path) => path.replace('/api', '') } } }, // online, your host has to do the same
 ```
 
-Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/` in the table under "Where new things go":
 
 ```text
 | Page | `web/src/pages/PAGE_NAME.tsx` |
@@ -399,7 +394,7 @@ Only with `code-folders` in `web` and `agents-file`: in `AGENTS.md`, put these r
 | Other code of the web page | `web/src/lib/` |
 ```
 
-Only with `code-by-feature` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/`:
+Only with `code-by-feature` in `web` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `web/` in the table under "Where new things go":
 
 ```text
 | Page, component, other code or test of one feature | `web/src/features/FEATURE_NAME/` |
@@ -414,7 +409,7 @@ Only with `env-example` in `api`, but without `gitignore`: add this at the end o
 !.env.example
 ```
 
-Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
 | API route | `api/routers/TOPIC.py`, and `api/main.py` adds it |
@@ -422,15 +417,16 @@ Only with `code-folders` in `api` and `agents-file`: in `AGENTS.md`, put these r
 | The fields of your data | `api/models/TOPIC.py` |
 ```
 
-Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+Only with `code-by-feature` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
-| API route, code or test of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
-| Test across several features | `api/tests/` |
+| API route or code of one feature | `api/features/FEATURE_NAME/`, and `api/main.py` adds its routes |
+| Test of one feature, whatever it touches | `api/features/FEATURE_NAME/` |
+| Test across features | `api/tests/` |
 | Code for several features | `api/shared/`, once a second feature needs it |
 ```
 
-Only with `code-ports-adapters` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/`:
+Only with `code-ports-adapters` in `api` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Code" of `api/` in the table under "Where new things go":
 
 ```text
 | Rule of the app | `api/core/`, which never imports from `api/adapters/` |

@@ -100,11 +100,12 @@ This prints nothing.
 
 ## 5. Change a line in `AGENTS.md`
 
-In `AGENTS.md`, put these rows in the place of the row "Code":
+In `AGENTS.md`, put these rows in the place of the row "Code" in the table under "Where new things go":
 
 ```text
-| API route, code or test of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
-| Test across several features | `tests/` |
+| API route or code of one feature | `features/FEATURE_NAME/`, and `main.py` adds its routes |
+| Test of one feature, whatever it touches | `features/FEATURE_NAME/` |
+| Test across features | `tests/` |
 | Code for several features | `shared/`, once a second feature needs it |
 ```
 
@@ -130,7 +131,19 @@ Commit only these files.
 
 - `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/fastapi/code-by-feature.patch) and copy what you miss.
 
-  To take the other files of this part, leave out that file and the note in `.parts/`, for example:
+  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
+
+  ```shell
+  git --git-dir=.git apply --index --check --exclude=features/README.md --exclude=.parts/code-by-feature.toml ../template-draft/patches/fastapi/code-by-feature.patch
+  ```
+
+  This prints nothing. Then:
+
+  ```shell
+  git --git-dir=.git apply --check --summary --exclude=features/README.md --exclude=.parts/code-by-feature.toml ../template-draft/patches/fastapi/code-by-feature.patch
+  ```
+
+  You see only the other files. Stop if you see `error`. Then add them:
 
   ```shell
   git --git-dir=.git apply --index --exclude=features/README.md --exclude=.parts/code-by-feature.toml ../template-draft/patches/fastapi/code-by-feature.patch
@@ -139,7 +152,7 @@ Commit only these files.
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and repeat.
+- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
 
 ## Remove it again
 
@@ -174,10 +187,10 @@ Is your project in a folder such as `api`?
 - **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=api` after `apply`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
 - **Rows for `AGENTS.md`:** write `api/` before each file or folder in them.
 
-For example, to leave out a file:
+For example, the first command of step 3 when you leave out a file:
 
 ```shell
-git --git-dir=.git apply --directory=api --index --exclude=api/features/README.md --exclude=api/.parts/code-by-feature.toml ../template-draft/patches/fastapi/code-by-feature.patch
+git --git-dir=.git apply --directory=api --index --check --exclude=api/features/README.md --exclude=api/.parts/code-by-feature.toml ../template-draft/patches/fastapi/code-by-feature.patch
 ```
 
 `.parts/code-by-feature.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

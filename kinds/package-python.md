@@ -15,45 +15,40 @@ This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part 
 my-project/
     .github/
         ISSUE_TEMPLATE/
-            bug.yml          [ ] issue-forms
-            config.yml       [ ] issue-forms
-            idea.yml         [ ] issue-forms
-        workflows/check.yml  [x] ci
-    .parts/                  notes on the parts you took
+            bug.yml            [ ] issue-forms
+            config.yml         [ ] issue-forms
+            idea.yml           [ ] issue-forms
+        workflows/check.yml    [x] ci
+    .parts/                    notes on the parts you took
     docs/
-        decisions/README.md  [ ] decisions
+        decisions/README.md    [ ] decisions
         dev/
-            README.md        [ ] docs-dev
-            releasing.md     [ ] changelog
-        product/README.md    [ ] docs-product
-        user/README.md       [ ] docs-user
-    examples/quickstart.py   [x] example
-    scripts/README.md        [ ] scripts-folder
+            README.md          [ ] docs-dev
+            releasing.md       [ ] changelog
+        product/README.md      [ ] docs-product
+        user/README.md         [ ] docs-user
+    examples/quickstart.py     [x] example
+    scripts/README.md          [ ] scripts-folder
     src/my_project/
         __init__.py
         py.typed
     tests/
-        integration/
-            __init__.py      [ ] tests-by-kind
-            README.md        [ ] tests-by-kind
-        unit/
-            __init__.py      [ ] tests-by-kind
-            README.md        [ ] tests-by-kind
-        __init__.py          [ ] tests-by-kind
-        test_examples.py     [x] example
-        test_package.py      [x] first-test
+        integration/README.md  [ ] tests-by-kind
+        unit/README.md         [ ] tests-by-kind
+        test_examples.py       [x] example
+        test_package.py        [x] first-test
     work/
-        archive/README.md    [ ] work-tracker
-        items/README.md      [ ] work-tracker
-        README.md            [ ] work-tracker
+        archive/README.md      [ ] work-tracker
+        items/README.md        [ ] work-tracker
+        README.md              [ ] work-tracker
     .gitignore
     .python-version
-    AGENTS.md                [x] agents-file
-    CHANGELOG.md             [ ] changelog
-    CONTRIBUTING.md          [ ] contributing
+    AGENTS.md                  [x] agents-file
+    CHANGELOG.md               [ ] changelog
+    CONTRIBUTING.md            [ ] contributing
     pyproject.toml
     README.md
-    SECURITY.md              [ ] security-policy
+    SECURITY.md                [ ] security-policy
     uv.lock
 ```
 
