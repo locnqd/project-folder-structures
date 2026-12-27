@@ -42,7 +42,9 @@ run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWith
 
 # How a project of this kind starts. The page has made a new empty folder and gone into it.
 # Each choice is in the command, because the starter remembers the answers that somebody gave before.
+# writes: what the tree on the page shows of its files. "x/": a folder without its files. "...": there are more files beside these.
 [app]
+writes = [".gitignore", "package.json", "app/layout.tsx", "app/page.tsx", "app/...", "public/", "..."]
 ignored = [".env", ".env.*"] # the .gitignore of the starter covers these
 names = "Use only small letters, digits and `-`."
 start = [

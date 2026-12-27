@@ -5,21 +5,53 @@ You get a project whose code other people can install and import, or run as a co
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
-**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
+**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.
 
 ## Choose your parts
 
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: the official starter writes it. `...`: more of its files.
+
+```text
+my-project/
+    .github/
+        ISSUE_TEMPLATE/
+            bug.yml          [ ] issue-forms
+            config.yml       [ ] issue-forms
+            idea.yml         [ ] issue-forms
+        workflows/check.yml  [x] ci
+    .parts/                  notes on the parts you took
+    docs/
+        decisions/README.md  [ ] decisions
+        releasing.md         [ ] changelog
+    examples/quickstart.py   [x] example
+    src/my_project/
+        __init__.py
+        py.typed
+    tests/
+        test_examples.py     [x] example
+        test_package.py      [x] first-test
+    .gitignore
+    .python-version
+    AGENTS.md                [x] agents-file
+    CHANGELOG.md             [ ] changelog
+    CONTRIBUTING.md          [ ] contributing
+    pyproject.toml
+    README.md
+    SECURITY.md              [ ] security-policy
+    uv.lock
+```
+
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
-- [x] [`agents-file`](../parts/agents-file/python.md): One page that tells coding agents and new people your commands and where new things go. Files: `AGENTS.md`.
-- [x] [`first-test`](../parts/first-test/python.md): A small test that passes at once. It loads your code. Files: `tests/test_package.py`.
-- [x] [`ci`](../parts/ci/python.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. Files: `.github/workflows/check.yml`.
-- [x] [`example`](../parts/example/python.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it. Files: `examples/quickstart.py`, `tests/test_examples.py`.
-- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later. Files: `docs/decisions/README.md`.
-- [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. Files: `CHANGELOG.md`, `docs/releasing.md`.
-- [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. Files: `CONTRIBUTING.md`.
-- [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next. Files: `SECURITY.md`.
-- [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. Files: `.github/ISSUE_TEMPLATE/bug.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/idea.yml`.
+- [x] [`agents-file`](../parts/agents-file/python.md): One page that tells coding agents and new people your commands and where new things go.
+- [x] [`first-test`](../parts/first-test/python.md): A small test that passes at once. It loads your code.
+- [x] [`ci`](../parts/ci/python.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
+- [x] [`example`](../parts/example/python.md): A small example program, and a test that runs every program directly in `examples/`, but none in folders below it.
+- [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
+- [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself.
+- [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change.
+- [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next.
+- [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know.
 
 ## Before you start
 

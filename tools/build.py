@@ -747,6 +747,99 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     return found
 
 
+class Place(NamedTuple):
+    """A file or folder of the finished project, and the parts that bring it. Without a part, the starter writes it."""
+    name: str  # "x/": a folder without its files. "...": there are more files beside these
+    by: tuple[Take, ...] = ()
+
+    def holds(self, file: str) -> bool:
+        if self.name.endswith("/"):
+            return file.startswith(self.name)
+        return file == self.name or (self.name.endswith("...") and file.rpartition("/")[0] == self.name[:-3].rstrip("/"))
+
+
+def written_by(take: Take) -> list[str]:
+    """What the steps of a part write besides its files: the page tells the reader to choose it with Git."""
+    return [name for item in asked(*take.key, "steps") if item.get("alone") and item["run"].startswith("git add ") for name in item["run"].split()[2:]]
+
+
+def places(components: list[Component], patches: Patches) -> list[Place]:
+    """All that comes out if somebody takes every part of the page."""
+    takes = [*offered(components), *added_after(components)]
+
+    def at(folder: str, name: str) -> str:
+        return f"{folder}/{name}" if folder else name
+
+    return [
+        *[Place(at(part.folder, name)) for part in components if part.start for name in ECOSYSTEMS[part.eco][part.start].get("writes", [])],
+        *[Place(at(take.folder, name), (take,)) for take in takes for name in [*own_files(patches[take.key]), *written_by(take)]],
+        *[Place(at(folder, ".parts/"), tuple(take for take in takes if take.folder == folder)) for folder in dict.fromkeys(take.folder for take in takes)],
+    ]
+
+
+def tree(signs: dict[str, str]) -> list[str]:
+    """Folders first, each file with its sign. A folder that holds only one thing shares its line."""
+    top: dict = {}
+    for name, sign in signs.items():
+        *folders, last = re.findall(r"[^/]+/?$|[^/]+", name)
+        inner = top
+        for folder in folders:
+            inner = inner.setdefault(folder, {})
+        inner[last] = sign
+    found = [("my-project/", "")]
+
+    def walk(level: dict, depth: int) -> None:
+        for name, below in sorted(level.items(), key=lambda item: (item[0] == "...", isinstance(item[1], str) and not item[0].endswith("/"), item[0].lower())):
+            while isinstance(below, dict) and len(below) == 1:
+                [(only, below)] = below.items()
+                name += f"/{only}"
+            found.append(("    " * depth + name + ("/" if isinstance(below, dict) else ""), below if isinstance(below, str) else ""))
+            if isinstance(below, dict):
+                walk(below, depth + 1)
+
+    walk(top, 1)
+    wide = max(len(name) for name, _ in found) + 2
+    return [f"{name:{wide}}{sign}".rstrip() for name, sign in found]
+
+
+NOTES = "notes on the parts you took"
+
+
+def tree_to_choose(components: list[Component], sections: list[Section], patches: Patches) -> list[str]:
+    """The tree of a page, with the box that each part has in the list."""
+    ticked = {take for part in components for take in part.ticked}
+
+    def boxes(takes: Iterable[Take]) -> str:
+        return ", ".join(f"[{'x' if take in ticked else ' '}] {take.part}" for take in takes)
+
+    signs = {place.name: NOTES if place.name.endswith(".parts/") else boxes(place.by) for place in places(components, patches)}
+    changed: dict[str, list[Take]] = {}
+    for item in [item for section in sections for item in section.items if isinstance(item, Edit) and item.add and item.when.every]:
+        if signs.get(item.file) == "":
+            changed.setdefault(item.file, []).append(item.when.every[0])
+    return tree(signs | {file: f"changed by {boxes(dict.fromkeys(takes))}" for file, takes in changed.items()})
+
+
+def small_tree(components: list[Component], patches: Patches) -> list[str]:
+    """The tree of a project as its page prints it, with the names of the parts."""
+    ticked = {take for part in components for take in part.ticked}
+    return tree({place.name: NOTES if place.name.endswith(".parts/") else ", ".join(take.part for take in place.by) for place in places(components, patches) if not place.by or ticked & set(place.by)})
+
+
+def installs(part: str) -> bool:
+    return any(re.search(r"^npm .*\binstall\b", item["run"]) for item in PARTS[part].get("steps", []))
+
+
+def touches(part: str) -> str:
+    """What a part does to a project besides its new files."""
+    files = dict.fromkeys(item["file"] for item in PARTS[part].get("shared", []))
+    return " ".join(filter(None, [
+        f"Changes {listing(files, 'and')}." if files else "",
+        "Installs packages." if installs(part) else "",
+        "Installs a test tool, if you have none." if "<<test_tool_ready>>" in PARTS[part].get("needs", "") else "",
+    ]))
+
+
 def kind_page(name: str, components: list[Component], patches: Patches) -> bytes:
     kind = next(kind for kind in KINDS if name in pages_of(kind))
     data, ecos = KINDS[kind], [part.eco for part in components if part.start]
@@ -760,8 +853,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
             same = [take for take in some if take.part == part]
             page = page_name(*same[0].key) if len(same) == 1 else f"parts/{part}/README.md"
             where = listing([take.folder for take in same if take.folder], "and in")
-            files = [f"`{take.folder}/{file}`" if take.folder else f"`{file}`" for take in same for file in own_files(patches[take.key])]
-            found.append(f"- [{mark}] [`{part}`](../{page}){f' in {where}' if where else ''}: {say(same[0], 'what')} Files: {', '.join(files)}.")
+            found.append(f"- [{mark}] [`{part}`](../{page}){f' in {where}' if where else ''}: {say(same[0], 'what')}{' Installs packages.' if installs(part) else ''}")
         return found
 
     after = added_after(components)
@@ -770,10 +862,12 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
         MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
         "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",
         *([
-            "**Coding agents:** show the user the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
-            "## Choose your parts", "", f"The parts with a tick are in the commands below. No part is required. If you take none, skip steps {skip[0]} to {skip[-1]}.", "",
+            "**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
+            "## Choose your parts", "", "This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: the official starter writes it. `...`: more of its files.", "",
+            *text(*tree_to_choose(components, sections, patches)),
+            f"The parts with a tick are in the commands below. No part is required. If you take none, skip steps {skip[0]} to {skip[-1]}.", "",
             *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed], " "), "",
-            *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}): {PARTS[take.part]['title']}" for take in after], ""] if after else []),
+            *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}): {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
         "## Before you start", "", GIT, *[f"- {line}" for line in before], "",
     ]
@@ -799,12 +893,15 @@ def front_page(patches: Patches) -> bytes:
     kinds = ["| You want to build | Open |", "|---|---|"]
     for kind, data in KINDS.items():
         kinds.append(f"| {data['choose']} | " + ", ".join(f"[{' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
-    parts = ["| Part | What you get | Files |", "|---|---|---|"]
+    parts = ["| Part | What you get | Creates | Also |", "|---|---|---|---|"]
     for part, data in PARTS.items():
-        files = {name: None for eco in ecosystems_of(part) for name, _ in placed(patches[part, eco]) if not name.startswith(".parts/")}
-        parts.append(f"| [`{part}`](parts/{part}/README.md) | {data['what']} | {'<br>'.join(f'`{name}`' for name in files)} |")
+        files = {eco: "<br>".join(f"`{name}`" for name in [*own_files(patches[part, eco]), *written_by(Take(part, eco))]) for eco in ecosystems_of(part)}
+        same = len(set(files.values())) == 1
+        made = next(iter(files.values())) if same else "<br>".join(f"{ECOSYSTEMS[eco]['name']}:<br>{names}" for eco, names in files.items())
+        parts.append(f"| [`{part}`](parts/{part}/README.md) | {data['what']} | {made} | {touches(part)} |")
     sets = [f"- [{data['title']}](sets/{name}.md): {listing(data['parts'], 'and')}" for name, data in SETS.items()]
-    for name, table in (("kinds", kinds), ("sets", sets), ("parts", parts)):
+    shown = small_tree(pages_of("package")["package-python"], patches)
+    for name, table in (("tree", text(*shown)[:-1]), ("kinds", kinds), ("sets", sets), ("parts", parts)):
         start, end = f"<!-- {name}: written by tools/build.py -->\n", f"<!-- end of {name} -->"
         if start not in page or end not in page:
             raise Wrong(f"README.md lost its marks for the list {name}")
@@ -812,9 +909,24 @@ def front_page(patches: Patches) -> bytes:
     return page.encode()
 
 
+def check_names() -> None:
+    """A wrong name would only leave something out, and nobody would see it."""
+    for place, one, keys in [
+        *[(f"kinds/{kind}.toml", one, ("ticked", "listed", "after")) for kind, data in KINDS.items() for one in [data, *data.get("components", [])]],
+        *[(f"sets/{name}.toml", data, ("parts",)) for name, data in SETS.items()],
+    ]:
+        unknown = sorted({part for key in keys for part in one.get(key, [])} - set(PARTS))
+        if unknown:
+            raise Wrong(f"{place} names a part that does not exist: {', '.join(unknown)}")
+    for kind in KINDS:
+        if not pages_of(kind):
+            raise Wrong(f"kinds/{kind}.toml gets no page: no file in ecosystems/ says how it starts, in a table [{kind}]")
+
+
 def targets() -> dict[str, bytes]:
     """Every file that this script writes."""
     check_tracked()
+    check_names()
     patches = {(part, eco): build(part, eco) for part in PARTS for eco in ecosystems_of(part)}
     made = {patch_name(*key): patch for key, patch in patches.items()}
     for part, eco in patches:
@@ -853,9 +965,6 @@ def main() -> int:
     print(f"{len(PARTS)} parts, {len(ECOSYSTEMS)} ecosystems, {len(made)} files, {len(stale)} {'out of date' if check else 'written'}: {', '.join(stale) or '-'}")
     if extra:
         print(f"no longer written by this script, delete them: {', '.join(extra)}")
-    missing = sorted({part for data in KINDS.values() for one in [data, *data.get("components", [])] for key in ("ticked", "listed", "after") for part in one.get(key, [])} - set(PARTS))
-    if missing:
-        print(f"named in kinds/ but not here yet, so left out: {', '.join(missing)}")
     return 1 if extra or (check and stale) else 0
 
 

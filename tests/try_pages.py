@@ -758,6 +758,14 @@ def files_of(take: build.Take) -> set[str]:
     return {f"{take.folder}/{name}" if take.folder else name for name, _ in build.placed(PATCHES[take.key])}
 
 
+def like_the_tree(label: str, components: list[build.Component], chosen: set[build.Take], files: list[str]) -> None:
+    """The tree on the page says what comes out: each line is there, and nothing else is."""
+    shown = [place for place in build.places(components, PATCHES) if not place.by or chosen & set(place.by)]
+    empty = [place.name for place in shown if not any(place.holds(file) for file in files)]
+    unsaid = [file for file in files if not any(place.holds(file) for place in shown)]
+    note(f"{label}: the project looks like the tree on the page", not empty and not unsaid, f"only on the page: {empty}, only in the project: {unsaid}")
+
+
 def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None, inside: str = "") -> Path | None:
     running = Running()
     try:
@@ -879,6 +887,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         chosen = chosen | set(other["after"])
         before_commit(f"{label}, and more", folder, components, chosen, served)
     code, out = run("git ls-files", folder)
+    if way in ("as printed", "all parts", "no tests", "no part at all"):
+        like_the_tree(label, components, chosen, out.splitlines())
     for take in [*build.offered(components), *build.added_after(components)]:
         there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))

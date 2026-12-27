@@ -38,7 +38,9 @@ add = "npm install --save-dev vitest"
 setup = ["- uses: actions/setup-node@v7", "  with:", "    node-version: lts/*"]
 run = ["npm ci", "npm run lint --if-present", "npx --no -- vitest run --passWithNoTests", "npm run build"]
 
+# writes: what the tree on the page shows of its files. "x/": a folder without its files. "...": there are more files beside these.
 [web]
+writes = ["index.html", "package.json", "vite.config.ts", "src/App.tsx", "src/assets/", "src/...", "public/", "..."]
 ignore_lacks = [".env", ".env.*", "!.env.example"] # what the .gitignore of the starter does not know
 start = [
     { say = "The [official starter](https://vite.dev/guide/) of Vite writes the web page into `web`:", run = "npx --yes create-vite@latest <<folder>> --template react-ts --no-interactive", sees = "Done.", after = "Do not run the commands that it names." },

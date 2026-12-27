@@ -35,7 +35,9 @@ setup = ["- run: pipx install uv"]
 run = ["uv sync --locked", "uv run pytest || test $? -eq 5  # 5: there is no test yet"]
 
 # The starter calls `uv init`, which would write into a Python project in a folder above, and has no option against it.
+# writes: what the tree on the page shows of its files. "x/": a folder without its files. "...": there are more files beside these.
 [api]
+writes = ["README.md", "main.py", "pyproject.toml", "uv.lock"]
 first = { say = "Look for a Python project in the folders above. The starter of the API would change it:", run = "uv workspace dir", sees = "found in current directory or any parent directory", fails = true, after = "Go on if you see `found in current directory or any parent directory`. Stop if you see the name of a folder, and go to a folder outside it." }
 start = [
     { say = "The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes the API into `api` and installs its packages:", run = "uvx fastapi-new <<folder>>", sees = "Success!", after = "Do not run the commands that it names." },
