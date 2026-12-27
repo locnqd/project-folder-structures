@@ -643,7 +643,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
 def linked(patch: bytes) -> bool:
     """Whether a page of this part links to another file of it."""
     own = own_files(patch)
-    return any(os.path.normpath(Path(name).parent / link).replace(os.sep, "/") in own for name in own if name.endswith(".md") for link in re.findall(r"\]\(([^)#\s:]+)\)", "\n".join(added(patch, name))))
+    return any(os.path.normpath(Path(name).parent / link).replace(os.sep, "/") in own for name in own if name.endswith(".md") for link in re.findall(r"\]\(([^)#\s:]+)(?:#[^)]*)?\)", "\n".join(added(patch, name))))
 
 
 def blanks(patch: bytes) -> list[str]:

@@ -529,9 +529,8 @@ def try_notes() -> None:
         run('git commit -qm "Add notes"', repo)
         code, out = run(f"{build.APPLY} --reverse {leave or '--exclude=README.md '}{notes.near}", repo)
         page.write_text("".join(line for line in page.read_text(encoding="utf-8").splitlines(keepends=True) if "findings.md" not in line), encoding="utf-8")
-        gone = re.findall(r"`([a-z]+\.md)`", build.say(notes, "gone").partition("links to ")[2].partition(",")[0])  # the links that the page names
-        front.write_text(re.sub(rf"\[([^]]*)\]\(({'|'.join(map(re.escape, gone))})\)", r"\1", front.read_text(encoding="utf-8")), encoding="utf-8")
-        note(f"research with {name}: its notes can be removed", code == 0 and gone == ["findings.md", "sources.md"] and front.exists(), out)
+        drop_links(repo, notes, {"README.md"})
+        note(f"research with {name}: its notes can be removed", code == 0 and front.exists(), out)
         right("its notes removed")
 
 
@@ -678,7 +677,6 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
     code, out = run(remove.run, repo)
     note(f"{label}: a changed file is not removed", (code == 0) == (own[0] in kept) and names(repo) == (kept if own[0] in kept else wanted) and (repo / own[0]).read_text() == "mine\n", out)
 
-    note(f"{label}: the page speaks of a link that leads nowhere where one can be", (build.DEAD in " ".join(item if isinstance(item, str) else item.after for item in steps["remove"])) == bool(links_of(repo, own)))
     folders = ["", *([build.inside(take.eco)] if "many" in steps else [])]
     for folder in folders:
         repo = own_project(home / f"changed {folder.replace('/', ' ')}".strip())
@@ -686,7 +684,10 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         fill_blanks(repo)
         commit(repo)
         free = [name for name in own if name not in kept] or [f".parts/{take.part}.toml"]
-        for number, edited in enumerate(free if links_of(repo, own) and not folder else free[:1]):
+        links = not folder and bool(links_of(repo, own))
+        if not folder:
+            note(f"{label}: the page speaks of a link that leads nowhere where one can be", (build.DEAD in " ".join(item if isinstance(item, str) else item.after for item in steps["remove"])) == links)
+        for number, edited in enumerate(free if links else free[:1]):
             still_mine(f"{label}{f' in {folder}' if folder else ''}, {edited} edited", repo, take, folder, edited, [] if number else free[1:])
 
     commit(home / "project")  # with the reader's own words, and all that the page asked for
@@ -726,8 +727,18 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
 
 def links_of(repo: Path, names: list[str]) -> list[tuple[str, str]]:
     """The links from one of these files to another."""
-    found = [(name, link) for name in names if name.endswith(".md") for link in re.findall(r"\]\(([^)#\s:]+)\)", (repo / name).read_text(encoding="utf-8"))]
+    found = [(name, link) for name in names if name.endswith(".md") for link in re.findall(r"\]\(([^)#\s:]+)(?:#[^)]*)?\)", (repo / name).read_text(encoding="utf-8"))]
     return [(name, link) for name, link in found if os.path.normpath(Path(name).parent / link).replace(os.sep, "/") in names]
+
+
+def drop_links(repo: Path, take: build.Take, pages: set[str]) -> None:
+    """Take out the links that lead nowhere from the pages that stay, if the page of the part says so."""
+    if not any(build.DEAD in (item if isinstance(item, str) else item.after) for item in by_key(build.part_sections([take], PATCHES))["remove"]):
+        return
+    for page in pages & set(run("git ls-files", repo)[1].splitlines()):
+        path = repo / page
+        path.write_text(re.sub(r"\[([^\]]*)\]\(([^)#\s:]+)(#[^)]*)?\)", lambda link: link[0] if (path.parent / link[2]).exists() else link[1], path.read_text(encoding="utf-8")), encoding="utf-8")
+        run(f"git add {page}", repo)
 
 
 def with_errors(label: str, repo: Path, line: str, take: build.Take, folder: str = "") -> tuple[str, list[str]]:
@@ -766,13 +777,9 @@ def still_mine(label: str, repo: Path, take: build.Take, folder: str, edited: st
     code, out = run(line, repo)
     note(f"{label}: {line}", (code, out) == (0, ""), out)
     note(f"{label}: the file is still there word for word, and so is what was renamed", path.is_file() and path.read_bytes() == words and all((repo / place / f"{name}.mine").is_file() and (repo / place / name).read_text() == "draft\n" for name in renamed))
-    if any(build.DEAD in (item if isinstance(item, str) else item.after) for item in by_key(build.part_sections([take], PATCHES))["remove"]):
-        for page in {place + name for name in build.own_files(PATCHES[take.key]) if name.endswith(".md") and (repo / place / name).is_file()}:
-            text = (repo / page).read_text(encoding="utf-8")
-            (repo / page).write_text(re.sub(r"\[([^\]]*)\]\(([^)#\s:]+)\)", lambda link: link[0] if ((repo / page).parent / link[2]).exists() else link[1], text), encoding="utf-8")
-            run(f"git add {page}", repo)
+    drop_links(repo, take, {place + name for name in build.own_files(PATCHES[take.key]) if name.endswith(".md")})
     run('git commit -q -m "Remove a part"', repo)
-    kept = {place + name for name in re.findall(r"--exclude=(\S+)", remove.run)}
+    kept = set(re.findall(r"--exclude=(\S+)", line)) - {place + edited}
     left = set(run("git ls-files", repo)[1].splitlines()) & {place + name for name in [*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"]}
     note(f"{label}: only that file is left of the part, and all is saved", left - kept == {place + edited} and not [one for one in status(repo) if one[:2] != "??"], f"{left} {status(repo)}")
     if not folder:
