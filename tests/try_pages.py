@@ -636,7 +636,9 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
 def no_traces(label: str, folder: Path, take: build.Take) -> None:
     """The commit that removed a part took all of it: also what a tool had installed or written. The ignore file may name it, and the checks skip it."""
     word = build.PARTS[take.part].get("named")
-    held = [name for name in run("git ls-files", folder)[1].splitlines() if Path(name).name not in (".gitignore", "check.yml")] if word else []
+    touched = {f"{take.folder}/{item['file']}".lstrip("/") for item in build.shared(take)}
+    other = {file for path in (folder / ".parts").glob("*.toml") for file in (f".parts/{path.name}", *build.load(path)["files"])} - touched if (folder / ".parts").is_dir() else set()
+    held = [name for name in run("git ls-files", folder)[1].splitlines() if Path(name).name not in (".gitignore", "check.yml") and name not in other] if word else []
     # Lock files name packages that others could use.
     found = [name for name in held if word in name or not name.endswith("package-lock.json") and word.encode() in (folder / name).read_bytes()]
     note(f"{label}: nothing in the project still names {take}", not found, str(found))
