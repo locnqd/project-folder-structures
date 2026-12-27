@@ -1137,6 +1137,7 @@ ABOVE = {  # a project of somebody else in the folder above
     "pyproject.toml": '[project]\nname = "above"\nversion = "0"\nrequires-python = ">=3.11"\n',
     "package.json": '{"name": "above", "version": "0.0.0", "private": true}\n',
     "go.mod": "module above\n",
+    "Cargo.toml": '[workspace]\nresolver = "3"\nmembers = []\n',
 }
 
 
@@ -1169,7 +1170,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 if not note(f"{label}: {item.url} shows {item.shows}", *ask(item, running)):
                     return
                 continue
-            if inside and item.fails and item.run == "uv workspace dir":
+            if inside and item.fails and item.run in ("uv workspace dir", "cargo locate-project --workspace"):
                 code, out = run(item.run, folder)
                 note(f"{label}: the page stops the reader before anything is written", code == 0 and item.sees not in out and (home / inside).read_text() == kept and {p.name for p in home.iterdir()} == {inside}, out)
                 return

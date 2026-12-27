@@ -4,7 +4,6 @@ before = ["`cargo --version` shows a version number. Cargo builds and tests Rust
 lock = "Cargo.lock"
 trouble = [
     "`invalid package name`: Cargo names the code after your folder, and does not take this name. Start over with another one, such as `my-project`.",
-    "Cargo says `as member of workspace`: a folder above yours joins several Rust projects. Go to a folder outside it, and start over.",
 ]
 
 # Shown in AGENTS.md and on the pages.
@@ -36,8 +35,10 @@ run = ["cargo clippy --all-targets --locked -- --deny warnings", "cargo test --l
 
 [package]
 writes = [".gitignore", "Cargo.lock", "Cargo.toml", "src/lib.rs"]
+first = { say = "Look for a Rust project in the folders above. Cargo could change it:", run = "cargo locate-project --workspace", sees = "or any parent directory", fails = true, after = "Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project." }
 start = [
     { say = "Cargo writes the project and makes it a Git repository. It takes the name from the folder:", run = "cargo init --lib", sees = "Creating" },
+    { say = "Write `Cargo.lock`, the list of the exact packages that your project uses. The check on GitHub needs it:", run = "cargo generate-lockfile" },
 ]
 ignore_lacks = [".env", ".env.*", "!.env.example"] # the .gitignore that Cargo writes holds only /target
 
