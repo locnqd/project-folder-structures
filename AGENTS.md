@@ -8,7 +8,7 @@ This file is for work on the collection itself. The `AGENTS.md` that a project g
 1. **The frame is the point.** What people write in it, code or text, is theirs. We do not teach them how to write their program.
 2. **Easy to find.** A folder's name says what is in it, and a new file has an obvious place.
 3. **Nothing is required.** A part may be ticked beforehand, and everybody can leave it out. What remains still works.
-4. **No empty folders.** A folder comes with its first real file, never with a placeholder.
+4. **A folder may come without content.** Git does not keep an empty folder, so a short `README.md` in it says what belongs there. The rest is up to the people who use it.
 5. **Helper tools are welcome, the frame works without them.** To add parts, Git alone is enough.
 6. **For everybody.** The frame does not depend on one person's habits or one agent program. A part that needs one service, such as GitHub, says so and can be left out.
 
