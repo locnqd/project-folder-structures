@@ -471,7 +471,7 @@ def try_docs() -> None:
             run("git reset -q --hard", repo)
 
 
-def try_folders() -> None:
+def try_arrangements() -> None:
     """Each known arrangement alone, and all at once with the folders for documentation: no dead link, and AGENTS.md names only folders that are there."""
     repo = own_project(new_folder("folders") / "project")
     agents, check = build.Take("agents-file", "python"), build.Take("text-check", None)
@@ -493,7 +493,7 @@ def try_folders() -> None:
         fill_blanks(repo)
         code, out = run(build.say(check, "check"), repo)
         wrong += [out] if code or "Nothing is wrong" not in out else []
-        note(f"folders, {'all at once' if len(some) > 1 else f'only {some[0]}'}: AGENTS.md right, no dead link", not wrong, str(wrong))
+        note(f"arrangements, {'all at once' if len(some) > 1 else f'only {some[0]}'}: AGENTS.md right, no dead link", not wrong, str(wrong))
         run("git reset -q --hard", repo)
 
 
@@ -1529,7 +1529,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if "parts" in WHAT:
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,), (try_docs,), (try_folders,), (try_notes,)]
+        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_ignored,), (try_contributing,), (try_text,), (try_docs,), (try_arrangements,), (try_notes,)]
         tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco, build.PARTS[part].get("into", ""))]) for part, eco in PATCHES]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
