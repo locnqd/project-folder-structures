@@ -101,7 +101,8 @@ jobs:
           - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app }
           - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app-web-api }
     steps: *pages
-  # A rule for merging can ask for "whole round". A draft never has a check of that name, whatever has passed.
+  # A rule for merging can ask for "whole round": each job that is due has passed, and none was skipped. A draft gets no check of that name.
+  # Going back to a draft starts nothing, so a commit that passed the whole round before keeps that green check.
   whole:
     name: ${{ github.event.pull_request.draft && 'short round only, as for each draft' || 'whole round' }}
     needs: [sources, linux, others, mac-apps]
@@ -109,7 +110,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      - if: >-
+          needs.sources.result != 'success' || needs.linux.result != 'success'
+          || needs.others.result != (github.event.pull_request.draft && 'skipped' || 'success')
+          || needs.mac-apps.result != ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'success' || 'skipped')
         run: exit 1
   report:
     needs: whole
