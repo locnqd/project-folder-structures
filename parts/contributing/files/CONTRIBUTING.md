@@ -65,7 +65,7 @@ git status --short --untracked-files=all
 
 You see each file that the next command takes.
 
-**Stop if you see a file that holds a secret,** such as `.env`, or one that is not part of your change. If all is well, choose them all:
+**Stop if you see a file that holds a secret,** such as `.env`, or one that is not part of your change. `git --literal-pathspecs add -- 'FILE_PATH'` takes a single file instead. If all is well, choose them all:
 
 ```shell
 git add --all

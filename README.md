@@ -1,6 +1,6 @@
 # template-draft
 
-Starting structures for projects. Take a whole kind of project or a single part. To add parts you need only Git: you paste a few commands, and the files are yours.
+Starting structures for projects. Take a whole kind of project or a single part. To add a part, you paste a few commands, and the files are yours.
 
 **This is a draft.** It will change.
 
@@ -29,7 +29,7 @@ Add one of these to a project that you already have:
 | Part | What you get | Files |
 |---|---|---|
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |
-| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and the part `ci` fails when they differ. | `api/health.py`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
+| [`api-types`](parts/api-types/README.md) | `web/` gets its types from `api/`, and `ci` fails when they differ. | `api/health.py`<br>`web/api-types/.gitignore`<br>`web/api-types/package.json`<br>`web/api-types/types.js` |
 | [`changelog`](parts/changelog/README.md) | `CHANGELOG.md` tells your users what changed, and `docs/releasing.md` says how to release. Nothing is published by itself. | `CHANGELOG.md`<br>`docs/releasing.md` |
 | [`ci`](parts/ci/README.md) | GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI. | `.github/workflows/check.yml` |
 | [`contributing`](parts/contributing/README.md) | `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. | `CONTRIBUTING.md` |
@@ -69,14 +69,15 @@ Apart from that, stop and tell me if a command does not show what the page says.
 
 ## What is safe here
 
-- Nothing from this repository runs while you add a part. Git places plain text files. You can read them first: each part's page links to them.
-- Git refuses a part if one of its files exists in your project. Your file stays as it is.
+- Git adds a part as plain text files. You can read them first: each part's page links to them.
+- Git never overwrites a file of yours when you add a part. It refuses the part.
+- Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
 - Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
 
 ## Use it freely
 
-The [licence](LICENSE) is MIT-0. You need not name or credit this collection.
+The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
 
