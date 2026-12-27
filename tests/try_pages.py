@@ -96,7 +96,8 @@ def git(line: str, cwd: Path) -> str:
     A command that a page has the reader type never comes here, also when it stands inside a sentence: it runs in the shell under test, with works().
     """
     code, out = run(f"git {line}", cwd, "")
-    assert code == 0, f"git {line}, in {cwd}: exit code {code}\n{out}"
+    if code != 0:  # no assert: Python leaves those out when PYTHONOPTIMIZE is set
+        raise RuntimeError(f"git {line}, in {cwd}: exit code {code}\n{out}")
     return out
 
 
@@ -1165,10 +1166,10 @@ def only_text(folder: Path, commands_before: list[tuple[str, str, str]]) -> bool
     changed = [Path(name) for name in git("diff --no-renames --name-only HEAD~1 HEAD", folder).splitlines() if not name.startswith(".parts/")]
     if not all(TEXT.fullmatch(path.as_posix()) for path in changed) or table_of(folder / "AGENTS.md") != commands_before or (folder / "tests" / "check-text.sh").exists():
         return False
-    # Each project has several files called README.md, so that name counts only with its folder. Code can also put a path together from words in quotes, or ask for all pages.
+    # Large and small letters count as one, because macOS and Windows find the file either way. Each project has several files called README.md, so that name counts only with its folder. Code can also put a path together from words in quotes, or ask for all pages.
     words = {word for path in changed for word in ("/".join(path.parts[-2:]) if path.name == "README.md" else path.name, path.parent.as_posix()) if word != "."} | {"*.md"}
     words |= {word for path in changed for part in path.parts[:-1] for word in (f'"{part}"', f"'{part}'", f"{part}/*")}
-    code, out = run(f"git grep -lF {' '.join(f'-e {shlex.quote(word)}' for word in sorted(words))} -- . :!.parts :!*/.parts", folder, "")
+    code, out = run(f"git grep -liF {' '.join(f'-e {shlex.quote(word)}' for word in sorted(words))} -- . :!.parts :!*/.parts", folder, "")
     print(f"{folder.parent.name}: {', '.join(sorted(words))}: named in {', '.join(out.splitlines()) or 'no other file'}", flush=True)
     return (code, out) == (1, "")
 
@@ -1902,7 +1903,8 @@ def workflow_steps(folder: Path) -> list[tuple[str, Path]]:
         for step in re.findall(r"^      - ((?:.*\n)(?:        .*\n)*)", path.read_text(encoding="utf-8"), re.M):
             keys = dict(re.findall(r"^ *(if|run|working-directory): (.+)$", step, re.M))
             needs = re.fullmatch(r"hashFiles\('([^']+)'\) != ''", keys.get("if", ""))
-            assert needs or "if" not in keys, keys
+            if "if" in keys and not needs:
+                raise RuntimeError(str(keys))
             if "run" in keys and (not needs or (folder / needs[1]).exists()):
                 found.append((keys["run"], folder / keys.get("working-directory", usual[1] if usual else "")))
     return found
