@@ -11,3 +11,7 @@ check = "<<test>>"
 sees = "<<passed>>"
 exists = "You do not need this part."
 shared = []
+
+[needed]
+fastapi = "**Do you keep other tests?** They need `conftest.py` to import `main`. Then write `--exclude=conftest.py` after `--index`."
+nextjs = "**Do you keep other tests?** They need `vitest.config.mts` to import with `@/`. Then write `--exclude=vitest.config.mts` after `--index`."

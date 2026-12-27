@@ -119,7 +119,7 @@ Commit only these files.
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Copy the `Example` function if you want it.
+- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Copy the `Example` function if you want it, under a name that is not used yet, such as `Example_works`. It needs `fmt` among the imports of your file.
 - `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
 - `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
 - `'--index' outside a repository`: this is not the top folder of a Git repository.
@@ -135,7 +135,7 @@ git --git-dir=.git apply --index --reverse --exclude=example_test.go ../template
 
 This prints nothing.
 
-Was this the last test that `go test ./...` runs? Take its rows "Test" out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `go test ./...` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

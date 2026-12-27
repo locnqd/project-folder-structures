@@ -68,7 +68,7 @@ You see:
  create mode 100644 .parts/issue-forms.toml
 ```
 
-No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below.
+No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below. Skip a command that then has nothing left to do: `git apply` without a name, or `git add` of a file that you do not have.
 
 **Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
 

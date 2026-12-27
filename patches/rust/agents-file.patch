@@ -12,7 +12,7 @@ index 0000000..f25cfac
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..1e3b6ff
+index 0000000..cac0014
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,20 @@
@@ -32,7 +32,7 @@ index 0000000..1e3b6ff
 +| New thing | Goes in |
 +|---|---|
 +| Code | `src/` |
-+| Test | `src/`, at the end of the file with the code. `tests/NAME.rs` for a test that uses your code from outside, as other people do |
++| Test, if no other row fits | `src/`, at the end of the file with the code. `tests/NAME.rs` for a test that uses your code from outside, as other people do |
 +| Runnable example | `examples/EXAMPLE_NAME.rs`. Run it with `cargo run --example EXAMPLE_NAME` |
 +
 +Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

@@ -896,7 +896,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             code, out = run(f"git add {name}", repo)
             note(f"{label}, removed: git add {name}, without the section", code == 0, out)
             continue
-        page, word = repo / name, re.search(r"rows? .*?with `([^`]+)`|only those of `([^`]+)`", words)
+        page, word = repo / name, re.search(r"rows? .*?with `([^`]+)`|only that of `([^`]+)`", words)
         old = page.read_text(encoding="utf-8") if page.exists() else ""
         going = [line for line in old.splitlines() if line.startswith("| Test |" if last else "|") and (not word or (word[1] or word[2]) in line) and (last or f'"{line.split("|")[1].strip()}"' in words)]
         note(f"{label}, removed: {name} had the rows that the page names", bool(going) or not real)
@@ -918,7 +918,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     note(f"{label}: the page says that Git shows changed files too", "M  " not in {line[:3] for line in out.splitlines()} or "`M` before" in look.after, out)
     shown = [line for line in status(repo, EACH) if line[1] != " " and line not in before]
     if build.PARTS[take.part].get("ignores"):  # Git shows what it ignored before, and the page warns the reader
-        note(f"{label}: the page says that nothing keeps a .env out of Git now", "Git now shows `.env`" in look.after)
+        note(f"{label}: the page says that nothing keeps a .env out of Git now", "Git shows `.env`" in look.after)
         shown = [line for line in shown if not line.startswith("??")]
     note(f"{label}: nothing is left out of that commit", not shown, str(shown))
 

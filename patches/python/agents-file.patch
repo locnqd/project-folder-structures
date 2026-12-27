@@ -12,7 +12,7 @@ index 0000000..58bb49b
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..5435a94
+index 0000000..0e320de
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,20 @@
@@ -32,7 +32,7 @@ index 0000000..5435a94
 +| New thing | Goes in |
 +|---|---|
 +| Code | `src/PACKAGE_NAME/` |
-+| Test | `tests/test_MODULE_NAME.py` |
++| Test, if no other row fits | `tests/test_MODULE_NAME.py` |
 +| Runnable example | `examples/EXAMPLE_NAME.py` |
 +
 +Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

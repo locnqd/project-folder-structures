@@ -12,7 +12,7 @@ index 0000000..d6cb89d
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..58b050a
+index 0000000..31559f9
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,21 @@
@@ -33,7 +33,7 @@ index 0000000..58b050a
 +| New thing | Goes in |
 +|---|---|
 +| Code | `src/`, and `src/index.ts` for what users import |
-+| Test | `tests/NAME.test.ts` |
++| Test, if no other row fits | `tests/NAME.test.ts` |
 +| Runnable example | `examples/EXAMPLE_NAME.ts` |
 +
 +Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

@@ -1,5 +1,6 @@
 """Check tools/build.py with kinds and sets that this collection does not have yet, and what no page may say."""
 
+import itertools
 import re
 import sys
 import unittest
@@ -88,6 +89,45 @@ class Pages(unittest.TestCase):
         self.assertEqual(str(build.When(every=(agents,), some=(first, second))), "Only with `agents-file`, and with `docs-user` or `docs-dev`: ")
         self.assertEqual(str(build.When(some=(first, second), none=(agents,))), "Only with `docs-user` or `docs-dev`, but without `agents-file`: ")
         self.assertEqual(str(build.When(every=(agents, first))), "Only with `agents-file` and `docs-user`: ")
+
+    def test_one_place_for_each_test(self):
+        """Whatever a reader takes, in any order, and removes again: one row of AGENTS.md says where a test goes."""
+        for eco, whole, folder in (("nextjs", "nextjs", ""), ("fastapi", "vite-fastapi", "api")):
+            table = [line for line in build.added(PATCHES["agents-file", whole], "AGENTS.md") if line.startswith("|")]
+            table = [line for line in table if "test" in line.split("|")[1].lower() and "Goes in" not in line and "`npx " not in line and "`uv " not in line]
+            table = [line for line in table if not folder or f"`{folder}/" in line]
+            code = [line for line in build.added(PATCHES["agents-file", whole], "AGENTS.md") if line.startswith("| Code |") and (not folder or f"`{folder}/" in line)]
+            changes = {part: build.shared(build.Take(part, eco, folder))[0] for part in ("code-by-feature", "tests-by-kind")}
+
+            def right(rows: list[str]) -> None:
+                for feature, size in itertools.product((True, False), ("one piece", "several pieces")):
+                    names = [(line.split("|")[1], line.split("|")[2]) for line in rows if "test" in line.split("|")[1].lower()]
+                    named = [place for name, place in names if "one feature" in name and feature]
+                    rest = [place for name, place in names if "if no other row fits" in name and (size in name or "piece" not in name)]
+                    self.assertEqual(len(named or rest), 1, (names, feature, size))
+                    self.assertEqual(len(named) + len(rest), len(set(named + rest)), names)
+                    self.assertFalse([name for name, _ in names if "one feature" not in name and "if no other row fits" not in name], names)
+
+            for count in range(3):
+                for order, back in itertools.product(itertools.permutations(changes, count), itertools.permutations(changes, count)):
+                    if set(order) != set(back):
+                        continue
+                    rows = first = [*code, *table]
+                    right(rows)
+                    for part in order:
+                        self.assertIn(changes[part]["replace"], rows)
+                        rows = [new for line in rows for new in (changes[part]["add"].splitlines() if line == changes[part]["replace"] else [line])]
+                        right(rows)
+                    for part in back:
+                        text = "\n".join(rows)
+                        self.assertIn(changes[part]["add"], text)
+                        rows = text.replace(changes[part]["add"], changes[part]["replace"]).splitlines()
+                        right(rows)
+                    self.assertEqual(rows, first)
+        # Without tests, a reader deletes the command, never the place.
+        drops = [line for components in build.pages_of_all().values() for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) for line in item.drop]
+        self.assertTrue(drops)
+        self.assertFalse([line for line in drops if "if no other row fits" in line])
 
     def test_every_row_and_step_of_a_part_goes_with_it(self):
         """Its page names a word, and that word finds all of its rows and steps, but none of another part."""
