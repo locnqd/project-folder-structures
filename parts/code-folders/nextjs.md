@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
-- Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit.
+- Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit. A line `lib/` in your `.gitignore` would hide your own files in `lib/`: take it out first.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project

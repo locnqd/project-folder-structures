@@ -6,8 +6,8 @@ check = ""
 gone = "Your own files in these folders stay."
 
 [needs]
-vite = "Your code is in `src/`, where the official starter put it. If you moved it, this part does not fit."
-nextjs = "Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit."
+vite = "Your code is in `src/`, where the official starter put it. If you moved it, this part does not fit. A line `lib/` in your `.gitignore` would hide your own files in `src/lib/`: take it out first."
+nextjs = "Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit. A line `lib/` in your `.gitignore` would hide your own files in `lib/`: take it out first."
 fastapi = "Your code is in `main.py`, where the official starter put it, and you have no file `models.py`, `routers.py` or `services.py`: Python would load our folder instead."
 
 # Where the names come from:
