@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
-- Your project has its code in `src/`. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.
+- Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -136,6 +136,8 @@ Commit only these files.
 
 ## Remove it again
 
+**Do you keep `tests/examples.rs`, changed or not?** Then do not remove this part: the test needs a `.rs` file directly in `examples/`. Once you have one of your own there, you may delete `examples/quickstart.rs` and `git add` it.
+
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
@@ -143,6 +145,8 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/rust/exampl
 ```
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
 
 Was this the last test that `cargo test` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
@@ -152,9 +156,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
 
 ## Several projects in one repository
 

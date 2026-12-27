@@ -39,7 +39,7 @@ my-project/
     CHANGELOG.md               [ ] changelog
     CONTRIBUTING.md            [ ] contributing
     pyproject.toml
-    README.md
+    README.md                  not with --no-readme
     SECURITY.md                [ ] security-policy
     uv.lock                    once a package is installed
 ```

@@ -153,6 +153,8 @@ git --git-dir=.git apply --index --reverse ../template-draft/patches/operations-
 
 This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
 
+**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+
 Take the row "Steps for one job or failure, or a report on an outage" with `runbooks/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
@@ -161,9 +163,7 @@ Then:
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file, and `M` before those that you changed. Then commit.
-
-**If you see `error`, nothing was removed:** a file has changed. Remove the files by hand.
+You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
 
 ## Several projects in one repository
 

@@ -1,6 +1,6 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..81188f1
+index 0000000..f8d6d04
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,18 @@
@@ -20,8 +20,8 @@ index 0000000..81188f1
 +        with:
 +          persist-credentials: false
 +      - run: rustup update stable && rustup default stable
-+      - run: cargo clippy --all-targets --locked -- --deny warnings
-+      - run: cargo test --locked
++      - run: cargo clippy --workspace --all-targets --locked -- --deny warnings
++      - run: cargo test --workspace --locked
 diff --git a/.parts/ci.toml b/.parts/ci.toml
 new file mode 100644
 index 0000000..f0d2504

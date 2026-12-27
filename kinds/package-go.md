@@ -32,6 +32,7 @@ my-project/
     first_test.go            [x] first-test
     go.mod
     main.go                  in a program
+    myproject.go             in a library
     SECURITY.md              [ ] security-policy
 ```
 
@@ -225,7 +226,7 @@ go vet ./...
 
 It ends without an error.
 
-`go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or make that file.
+Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list.
 
 Your project is ready.
 

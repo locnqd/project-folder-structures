@@ -1,9 +1,9 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..f68c8cf
+index 0000000..5bf3549
 --- /dev/null
 +++ b/.github/workflows/check.yml
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,24 @@
 +name: check
 +on:
 +  pull_request:
@@ -26,10 +26,8 @@ index 0000000..f68c8cf
 +      - run: npm run lint --if-present
 +      - run: npx --no -- vitest run --passWithNoTests
 +      - run: npm run build
-+      - if: hashFiles('playwright.config.ts') != ''
-+        run: npx --no -- playwright install --with-deps chromium
-+      - if: hashFiles('playwright.config.ts') != ''
-+        run: npx --no -- playwright test
++      - run: if [ -f playwright.config.ts ]; then npx --no -- playwright install --with-deps chromium; fi
++      - run: if [ -f playwright.config.ts ]; then npx --no -- playwright test; fi
 diff --git a/.parts/ci.toml b/.parts/ci.toml
 new file mode 100644
 index 0000000..0fb76bf

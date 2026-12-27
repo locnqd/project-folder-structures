@@ -22,7 +22,7 @@ my-project/
     .python-version
     AGENTS.md                    agents-file
     pyproject.toml
-    README.md
+    README.md                    not with --no-readme
     uv.lock                      once a package is installed
 ```
 <!-- end of tree -->

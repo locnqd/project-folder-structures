@@ -12,7 +12,7 @@ index 0000000..9a03c2c
 +]
 diff --git a/first_test.go b/first_test.go
 new file mode 100644
-index 0000000..fced76c
+index 0000000..ec6a3f6
 --- /dev/null
 +++ b/first_test.go
 @@ -0,0 +1,7 @@
@@ -21,5 +21,5 @@ index 0000000..fced76c
 +import "testing"
 +
 +// First test: it passes when the code beside it compiles. Write your own check into it.
-+func TestFirst(t *testing.T) {
++func Test_itWorks(t *testing.T) {
 +}
