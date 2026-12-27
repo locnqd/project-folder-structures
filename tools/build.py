@@ -136,6 +136,7 @@ def values(eco: str) -> dict[str, str]:
         "test_tool_ready": " ".join(f"If {one['test_tool']['name']} is missing, {f'go into `{folder}`, ' if folder else ''}run `{one['test_tool']['add']}`, {CHANGED}" for folder, one in programs.items() if "add" in one["test_tool"]),
         **tables,
         "ci_first": f"Are your programs not in {listing([f'{folder}/' for folder in programs], 'and')}? Use your own folders instead, in all that follows." if several else "",
+        "in_folders": f"Your programs are in {listing([f'{folder}/' for folder in programs], 'and')}." if several else "",
         "ci_folder": "With other folders than these, write yours in each `working-directory` and each `hashFiles`." if several else "Is your project in a folder, such as `backend/`? Below `runs-on: ubuntu-latest`, add the line `defaults: { run: { working-directory: backend } }`, as far to the right. For several such projects, copy the whole job `check`, each with a name and a folder of its own.",
         "ci_setup": "\n".join(dict.fromkeys("\n".join(one["ci"]["setup"]) for one in programs.values())),
         "ci_run": "\n".join([
@@ -557,7 +558,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     edits: list[str | Do | Edit | Ask] = []  # changes to a file that another part of the set brings
     for number, item in enumerate(changes):
         if item["replace"] and item["under"]:
-            edit = Edit(item["file"], f"In `{item['file']}`, {replaced(item, one.folder if one else '')}", item["add"], item["under"], replace=item["replace"], after=f"{item['note'] + ' ' if 'note' in item else ''}A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. No `{item['file']}`? Skip this step.")
+            edit = Edit(item["file"], f"In `{item['file']}`, {replaced(item, one.folder if one else '')}", item["add"], item["under"], replace=item["replace"], after=f"A row that you worded yourself stays as you wrote it: add these below it. No such row? Say the same in your own words. {item['note'] + ' ' if 'note' in item else ''}No `{item['file']}`? Skip this step.")
         elif item["replace"]:
             edit = Edit(item["file"], f"In `{item['file']}`, look for the line `{item['replace'].strip()}`. Put this in its place:", item["add"], replace=item["replace"], after="Does your line hold more? Keep that, and add only what is new here.")
         elif item["under"]:
