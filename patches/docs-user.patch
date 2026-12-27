@@ -11,7 +11,7 @@ index 0000000..462e838
 +]
 diff --git a/docs/user/README.md b/docs/user/README.md
 new file mode 100644
-index 0000000..0e07583
+index 0000000..614cf16
 --- /dev/null
 +++ b/docs/user/README.md
 @@ -0,0 +1,10 @@
@@ -24,4 +24,4 @@ index 0000000..0e07583
 +| Look something up | `reference/`, such as `reference/settings.md` |
 +| Understand why it is so | `explanation/`, such as `explanation/two-accounts.md` |
 +
-+One page does one of these jobs. Name it after what the reader looks for, in small letters with hyphens. Create a folder when its first page comes.
++One page does one of these jobs. Name it after what the reader looks for, in small letters with hyphens. If a folder is not there yet, create it with its first page.
