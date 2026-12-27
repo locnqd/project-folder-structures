@@ -220,6 +220,17 @@ class Pages(unittest.TestCase):
                 self.assertIsInstance(items[place + 1], build.Ask, name)
             self.assertIn("Ctrl and C", "".join(item for item in items[serves[-1]:] if isinstance(item, str)), name)
 
+    def test_another_way_is_named_before_the_command_that_it_changes(self):
+        """Most starters stop in a folder that has a project already, so a reader in order would learn of it too late."""
+        late = {"python"}  # its page still says it afterwards
+        for name, components in build.pages_of("package").items():
+            data = build.ECOSYSTEMS[components[0].eco]["package"]
+            items = build.kind_sections(components, PATCHES)[0].items
+            for way in [way for way in data.get("ways", []) if "swap" in way and components[0].eco not in late]:
+                [said] = [number for number, item in enumerate(items) if isinstance(item, str) and way["say"] in item]
+                [start] = [number for number, item in enumerate(items) if isinstance(item, build.Do) and way["swap"][0] in item.run]
+                self.assertLess(said, start, name)
+
     def test_the_tree_has_every_file_with_the_box_of_its_part(self):
         """Of several ways to arrange the code, the tree shows one, and the page says so."""
         for name, components in build.pages_of_all().items():

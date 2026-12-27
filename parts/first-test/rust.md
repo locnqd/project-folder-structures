@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `first-test` to your project (Rust)
 
-A small test that passes at once. It loads your code.
+A small test that passes at once. It checks that your package builds.
 
 It adds `tests/first.rs`. [Read the files first](../../patches/rust/first-test.patch): lines with `+` land in your project.
 
@@ -13,7 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
-- Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`.
+- Your project has a `Cargo.toml` with a line `[package]` and without a line `autotests = false`, and your code is in `src/`.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -103,7 +103,7 @@ Then run:
 cargo test
 ```
 
-You see `test result: ok`.
+You see `test result: ok` in the last line.
 
 Commit only these files.
 

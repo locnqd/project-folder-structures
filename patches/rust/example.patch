@@ -1,49 +1,23 @@
 diff --git a/.parts/example.toml b/.parts/example.toml
 new file mode 100644
-index 0000000..8bb885d
+index 0000000..0ff7c15
 --- /dev/null
 +++ b/.parts/example.toml
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +part = "example"
 +ecosystem = "rust"
 +source = "https://github.com/nguyenquocduyloc/template-draft"
 +files = [
 +    "examples/quickstart.rs",
-+    "tests/examples.rs",
 +]
 diff --git a/examples/quickstart.rs b/examples/quickstart.rs
 new file mode 100644
-index 0000000..7fcf978
+index 0000000..0ca596b
 --- /dev/null
 +++ b/examples/quickstart.rs
 @@ -0,0 +1,5 @@
-+//! Shows how to use this package. Run it with `cargo run --example quickstart`.
++//! A placeholder: show here how to use your package. Run it with `cargo run --example quickstart`.
 +
 +fn main() {
 +    println!("It works");
-+}
-diff --git a/tests/examples.rs b/tests/examples.rs
-new file mode 100644
-index 0000000..f1b1624
---- /dev/null
-+++ b/tests/examples.rs
-@@ -0,0 +1,19 @@
-+//! Runs every .rs file directly in examples/, not in folders below it, so that none of them goes stale.
-+
-+use std::{fs, process::Command};
-+
-+#[test]
-+fn examples_run() {
-+    for file in fs::read_dir("examples").unwrap() {
-+        let path = file.unwrap().path();
-+        if path.extension().is_some_and(|ending| ending == "rs") {
-+            let name = path.file_stem().unwrap();
-+            let done = Command::new(env!("CARGO"))
-+                .args(["run", "--quiet", "--example"])
-+                .arg(name)
-+                .status()
-+                .unwrap();
-+            assert!(done.success(), "{} fails", path.display());
-+        }
-+    }
 +}

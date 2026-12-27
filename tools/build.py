@@ -130,6 +130,10 @@ def values(eco: str) -> dict[str, str]:
         "importable": data.get("first_test", {}).get("needs", f"Your project has its code in {data['places']['code']}."),
         "example_needs": data.get("example", {}).get("needs") or f"Your project has its code in {data['places']['code']}. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something.",
         "example_exists": data.get("example", {}).get("exists") or "Keep your own file. Take the other one, so that your examples are tested too.",
+        "first_test_checks": data.get("first_test", {}).get("checks", "It loads your code."),
+        "example_tested": data.get("example", {}).get("tested", "Your tests run it, so you see when it no longer works."),
+        "example_check": data.get("example", {}).get("check", data["commands"]["test"]),
+        "example_sees": data.get("example", {}).get("sees", data["test_tool"]["passed"]),
         "test_fit": data["test_tool"].get("fit", ""),
     }
     return {
@@ -317,6 +321,7 @@ class Do(NamedTuple):
     more: tuple[Take, ...] = ()  # ... or adds one of these
     indent: bool = False
     serves: bool = False  # it runs until the reader stops it
+    last: bool = False  # "sees" stands in the last line
 
 
 class Ask(NamedTuple):
@@ -371,7 +376,7 @@ def lines_of(item: str | Do | Edit | Ask) -> list[str]:
     lines += shell(item.run)
     if item.prints:
         lines += ["You see:", "", *text(*item.prints)]
-    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`." if item.sees and not item.fails else "", item.after]))
+    seen = " ".join(filter(None, ["This prints nothing." if item.silent and not item.run.startswith("cd ") else f"You see `{item.sees}`{' in the last line' if item.last else ''}." if item.sees and not item.fails else "", item.after]))
     lines += [seen, ""] if seen else []
     return [f"  {line}" if line else "" for line in lines] if item.indent else lines
 
@@ -393,6 +398,12 @@ def render(top: list[str], sections: list[Section], end: list[str]) -> bytes:
 def page_name(part: str, eco: str | None) -> str:
     """One page per ecosystem. A part with a single page has it as its README.md."""
     return f"parts/{part}/{eco if len(ecosystems_of(part)) > 1 else 'README'}.md"
+
+
+def has(take: Take, key: str) -> bool:
+    """Whether a part brings tests, a test tool and so on. A list names the languages in which it does."""
+    value = PARTS[take.part].get(key)
+    return take.eco in value if isinstance(value, list) else bool(value)
 
 
 def own_files(patch: bytes) -> list[str]:
@@ -442,6 +453,11 @@ def replaced(item: dict, folder: str) -> str:
     return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the row \"{item['replace'].split('|')[1].strip()}\"{where} in the table under \"{item['under']}\":"
 
 
+def ends_with_it(eco: str | None) -> bool:
+    """Whether the words for tests that passed count only in the last line."""
+    return ECOSYSTEMS.get(eco, {}).get("test_tool", {}).get("last", False)
+
+
 def undo_of(take: Take) -> list[str | Do]:
     """What the reader does to remove a part, after Git has taken out its files. All of it goes into one commit."""
     word, rows = PARTS[take.part].get("named"), [line for item in shared(take) if item["under"] and not item["replace"] for line in item["add"].splitlines()]
@@ -458,7 +474,7 @@ def undo_of(take: Take) -> list[str | Do]:
     return [
         *([Do(f"git add {' '.join(lines)}", f"In {listing(list(lines), 'and')}, change back what you did in step{'s' if len(lines) > 1 else ''} {' and '.join(lines.values())}. Then run:")] if lines else []),
         *[Do(item["run"], item["say"], item.get("sees", ""), after=item.get("after", "")) for item in asked(*take.key, "undo")],
-        *([named] if rows else []), *back, *sections, *([tests] if PARTS[take.part].get("tests") else []),
+        *([named] if rows else []), *back, *sections, *([tests] if has(take, "tests") else []),
     ]
 
 
@@ -593,7 +609,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     also = (f", and `A` or `M` before {listing(list(dict.fromkeys(always + perhaps)), 'and')} if you changed it" if changes else "") + (". The files from step [[finish]] are in the list too" if finish else "")
     found.append(Section("check", "Check the result", [
         Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}."),
-        *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.") for take in takes if say(take, "check")],
+        *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.", last=has(take, "tests") and ends_with_it(take.eco)) for take in takes if say(take, "check")],
         "Commit only these files.",
     ]))
     taken = "- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. "
@@ -637,7 +653,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
-            *([f"- **An `AGENTS.md` only in the top folder:** its rows \"Test\" and \"Test one member\" are for all projects. Take them out only with the last test of all, not of `{path}`."] if PARTS[one.part].get("tests") and path == "packages/ui" else []),
+            *([f"- **An `AGENTS.md` only in the top folder:** its rows \"Test\" and \"Test one member\" are for all projects. Take them out only with the last test of all, not of `{path}`."] if has(one, "tests") and path == "packages/ui" else []),
             "For example, the first command of step [[look]] when you leave out a file:" if len(own) > 1 else "For example:",
             Do(aimed(FITS if len(own) > 1 else APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
         ], step=False))
@@ -760,7 +776,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
 
     def those(folder: str, *keys: str) -> tuple[Take, ...]:
         """The parts that need something in this folder. One at the top, such as "ci", needs it in every folder, and the commands at the top reach every folder."""
-        return tuple(take for take in takes if (not folder or take.folder in ("", folder)) and any(PARTS[take.part].get(key) for key in keys))
+        return tuple(take for take in takes if (not folder or take.folder in ("", folder)) and any(has(take, key) for key in keys))
 
     create: list = [
         Do("git rev-parse --show-toplevel", "Open a terminal, the window where you type commands. Go to the folder with your projects. It must not be inside another project or a Git repository, a folder with a history:",
@@ -778,6 +794,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             unsaid = [words for words in [*way.get("swap", []), *way.get("also", []), *way.get("first_line", []), *way.get("write", []), *way.get("try", [])] if words not in way["say"]]
             if unsaid:
                 raise Wrong(f"ecosystems/{part.eco}.toml: a way does not say {unsaid}")
+        create += [way["say"] for way in data.get("ways", []) if way.get("early")]
         for item in data["start"]:
             when = item.get("when")
             if (item.get("git") and several) or (when == "tests" and not tools):
@@ -789,10 +806,10 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 continue
             line = item["run"].replace("<<folder>>", part.folder) if "<<folder>>" in item["run"] else within(part.folder, item["run"])
             create.append(Do(line, words, item.get("sees", ""), silent=item.get("silent", False), after=item.get("after", ""), when=only))
-        create += [f"- {note}" for note in [*[way["say"] for way in data.get("ways", [])], *data.get("notes", [])]]
+        create += [f"- {note}" for note in [*[way["say"] for way in data.get("ways", []) if not way.get("early")], *data.get("notes", [])]]
         final = data.get("check", ECOSYSTEMS[part.eco]["commands"].get("build", ECOSYSTEMS[part.eco]["commands"].get("check", "")))
         where = f" `{part.folder}`" if part.folder else " it"
-        found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests))] if tests else []
+        found = [Do(within(part.folder, ECOSYSTEMS[part.eco]["commands"]["test"]), f"run the tests{f' of `{part.folder}`' if part.folder else ''}:", sees=ECOSYSTEMS[part.eco]["test_tool"]["passed"], when=When(some=tests), last=ends_with_it(part.eco))] if tests else []
         verb = "build" if final == ECOSYSTEMS[part.eco]["commands"].get("build") else "check"
         if final:
             found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
@@ -855,7 +872,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             tests = " and ".join(dict.fromkeys(f'"{line.split("|")[1].strip()}"' for line in drop))
             which = f"{tests}{f' of `{folder}/`' if folder else ''}" if owner == "tests" else f"with `{PARTS[owner]['named']}`"
             owners = those(folder or take.folder, "tests") if owner == "tests" else tuple(other for other in takes if other.part == owner)
-            edits.append(Edit(f"{file}AGENTS.md", f"delete the {'row' if len(drop) == 1 else 'two rows' if len(drop) == 2 else 'rows'} {which} from `{file}AGENTS.md`.", drop=drop, when=When(every=(take,), none=owners)))
+            lead = next((ECOSYSTEMS[part.eco][part.start].get("tests_row", "") for part in programs if part.eco == take.eco), "") if owner == "tests" else ""
+            edits.append(Edit(f"{file}AGENTS.md", f"{lead}delete the {'row' if len(drop) == 1 else 'two rows' if len(drop) == 2 else 'rows'} {which} from `{file}AGENTS.md`.", drop=drop, when=When(every=(take,), none=owners)))
     finish = [step for take in takes for step in steps_of(take, alone=False)]
     found = [Section("create", "Create the project", create)]
     if takes:
@@ -1135,7 +1153,7 @@ def targets() -> dict[str, bytes]:
     made = {patch_name(*key): patch for key, patch in patches.items() if patch}
     for part, eco in patches:
         language = f" ({ECOSYSTEMS[eco]['name']})" if eco else ""
-        made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", PARTS[part]["what"], [Take(part, eco)], patches)
+        made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", f"{PARTS[part]['what']} {say(Take(part, eco), 'more')}".strip(), [Take(part, eco)], patches)
         if len(ecosystems_of(part)) > 1:
             made[f"parts/{part}/README.md"] = choice_page(f"Add `{part}` to your project", PARTS[part]["what"], {eco: f"{eco}.md" for eco in ecosystems_of(part)}, "../../", one_of(part, PARTS, "../../"))
     for kind in KINDS:

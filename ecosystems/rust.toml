@@ -20,16 +20,23 @@ tests = "`src/`, at the end of the file with the code. `tests/NAME.rs` for a tes
 examples = "`examples/EXAMPLE_NAME.rs`. Run it with `cargo run --example EXAMPLE_NAME`"
 
 [first_test]
-needs = "Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`."
+needs = "Your project has a `Cargo.toml` with a line `[package]` and without a line `autotests = false`, and your code is in `src/`."
+checks = "It checks that your package builds."
 
+# Cargo builds the examples with the tests, and runs none: https://doc.rust-lang.org/cargo/reference/cargo-targets.html#examples
 [example]
-needs = "Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`. The test runs every program directly in `examples/`, also those that you have already: make sure that none of them sends or deletes something."
+needs = "Your project has a `Cargo.toml` with a line `[package]`, and your code is in `src/`."
+tested = "`cargo test` builds it but does not run it, so you see when it no longer fits your code."
+check = "cargo run --example quickstart"
+sees = "It works"
+exists = "Keep your own file. You do not need this part."
 
 # Cargo brings its test tool, so there is no "add".
 [test_tool]
 name = "cargo test"
 manifest = "Cargo.toml"
 passed = "test result: ok" # the words to look for when all tests pass
+last = true # Cargo prints them for each file with tests, so also before a failure
 
 # Cargo's own documentation gets the newest Rust in this way. GitHub's computers have rustup.
 # --workspace: without it, Cargo tests only the package at the top and leaves out other members, without a word.
@@ -40,16 +47,21 @@ run = ["cargo clippy --workspace --all-targets --locked -- --deny warnings", "ca
 [package]
 writes = [".gitignore", "Cargo.lock", "Cargo.toml", "src/lib.rs", "src/main.rs"]
 only = { "src/lib.rs" = "in a library", "src/main.rs" = "in a program" }
+names = "Use only small letters, digits and `-`, and begin with a letter. Cargo names your code after the folder."
+check = "cargo build --all-targets" # the examples too
+tests_row = "did you make a program? Then " # Cargo gives a library a test of its own
 first = { say = "Look for a Rust project in the folders above. Cargo could change it:", run = "cargo locate-project --workspace", sees = "or any parent directory", fails = true, after = "Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project." }
 start = [
     { say = "Cargo writes the project and makes it a Git repository. It takes the name from the folder:", run = "cargo init --lib", sees = "Creating" },
     { say = "Write `Cargo.lock`, the list of the exact packages that your project uses. The check on GitHub needs it:", run = "cargo generate-lockfile" },
 ]
-ignore_lacks = [".env", ".env.*", "!.env.example"] # the .gitignore that Cargo writes holds only /target
+# The .gitignore that Cargo writes holds only /target. Many people have Cargo.lock in an ignore file for all their projects.
+ignore_lacks = [".env", ".env.*", "!.env.example", "!/Cargo.lock"]
 
-# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them. makes: a file that only this way writes.
+# Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them. makes: a file that only this way writes. early: the page says it before the first command.
 [[package.ways]]
-say = "For a program that people run as a command, write `--bin` instead of `--lib`. Then you get `src/main.rs`. Try it at the end with `cargo run`."
+early = true
+say = "The next command makes a library, code that other people use in theirs. For a program that people run as a command, write `--bin` instead of `--lib`. Then you get `src/main.rs`. Try it at the end with `cargo run`."
 swap = ["--lib", "--bin"]
 makes = "src/main.rs"
 try = ["cargo run"]

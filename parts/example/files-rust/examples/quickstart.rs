@@ -1,4 +1,4 @@
-//! Shows how to use this package. Run it with `cargo run --example quickstart`.
+//! A placeholder: show here how to use your package. Run it with `cargo run --example quickstart`.
 
 fn main() {
     println!("It works");

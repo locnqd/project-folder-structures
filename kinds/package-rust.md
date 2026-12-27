@@ -28,9 +28,7 @@ my-project/
     src/
         lib.rs               in a library
         main.rs              in a program
-    tests/
-        examples.rs          [x] example
-        first.rs             [x] first-test
+    tests/first.rs           [x] first-test
     .gitignore
     AGENTS.md                [x] agents-file
     Cargo.lock
@@ -82,7 +80,7 @@ cargo locate-project --workspace
 
 Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project.
 
-Make a new folder, with the name of your project instead of `my-project`:
+Make a new folder, with the name of your project instead of `my-project`. Use only small letters, digits and `-`, and begin with a letter. Cargo names your code after the folder.
 
 ```shell
 mkdir my-project
@@ -95,6 +93,8 @@ Go into it, and stay there:
 ```shell
 cd my-project
 ```
+
+The next command makes a library, code that other people use in theirs. For a program that people run as a command, write `--bin` instead of `--lib`. Then you get `src/main.rs`. Try it at the end with `cargo run`.
 
 Cargo writes the project and makes it a Git repository. It takes the name from the folder:
 
@@ -109,8 +109,6 @@ Write `Cargo.lock`, the list of the exact packages that your project uses. The c
 ```shell
 cargo generate-lockfile
 ```
-
-- For a program that people run as a command, write `--bin` instead of `--lib`. Then you get `src/main.rs`. Try it at the end with `cargo run`.
 
 ## 2. Download the parts next to your project
 
@@ -149,7 +147,6 @@ You see:
  create mode 100644 .parts/ci.toml
  create mode 100644 .parts/example.toml
  create mode 100644 examples/quickstart.rs
- create mode 100644 tests/examples.rs
 ```
 
 - To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
@@ -185,7 +182,7 @@ git grep FILL_ME_IN
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Only with `agents-file`, but without `first-test` and `example`: delete the row "Test" from `AGENTS.md`.
+Only with `agents-file`, but without `first-test`: did you make a program? Then delete the row "Test" from `AGENTS.md`.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
@@ -200,18 +197,18 @@ Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `de
 
 ## 6. Check the result
 
-Only with `first-test` or `example`: run the tests:
+Only with `first-test`: run the tests:
 
 ```shell
 cargo test
 ```
 
-You see `test result: ok`.
+You see `test result: ok` in the last line.
 
-Only without `first-test` and `example`: build it:
+Only without `first-test`: check it:
 
 ```shell
-cargo build
+cargo build --all-targets
 ```
 
 It ends without an error.
@@ -226,6 +223,7 @@ Add this at the end of `.gitignore`:
 .env
 .env.*
 !.env.example
+!/Cargo.lock
 ```
 
 A commit is a state that you can go back to. This lists its files:
