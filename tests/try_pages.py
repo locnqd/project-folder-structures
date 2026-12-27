@@ -1164,9 +1164,10 @@ def only_text(folder: Path, commands_before: list[tuple[str, str, str]]) -> bool
     changed = [Path(name) for name in git("diff --no-renames --name-only HEAD~1 HEAD", folder).splitlines() if not name.startswith(".parts/")]
     if not all(TEXT.fullmatch(path.as_posix()) for path in changed) or table_of(folder / "AGENTS.md") != commands_before or (folder / "tests" / "check-text.sh").exists():
         return False
-    # Each project has several files called README.md, so that name counts only with its folder.
-    words = {word for path in changed for word in ("/".join(path.parts[-2:]) if path.name == "README.md" else path.name, path.parent.as_posix()) if word != "."}
-    code, out = run(f"git grep -lF {' '.join(f'-e {word}' for word in sorted(words))} -- . :!.parts :!*/.parts", folder, "")
+    # Each project has several files called README.md, so that name counts only with its folder. Code can also put a path together from words in quotes, or ask for all pages.
+    words = {word for path in changed for word in ("/".join(path.parts[-2:]) if path.name == "README.md" else path.name, path.parent.as_posix()) if word != "."} | {"*.md"}
+    words |= {word for path in changed for part in path.parts[:-1] for word in (f'"{part}"', f"'{part}'", f"{part}/*")}
+    code, out = run(f"git grep -lF {' '.join(f'-e {shlex.quote(word)}' for word in sorted(words))} -- . :!.parts :!*/.parts", folder, "")
     print(f"{folder.parent.name}: {', '.join(sorted(words))}: named in {', '.join(out.splitlines()) or 'no other file'}", flush=True)
     return (code, out) == (1, "")
 
