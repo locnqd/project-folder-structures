@@ -1,4 +1,5 @@
 id = "work-tracker"
+group = "agents"
 title = "Work in hand"
 what = "`work/` has one file for each piece of work: its goal, who has it and the next step. People and agents see what is going on without another service."
 place = "root"

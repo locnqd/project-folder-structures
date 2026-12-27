@@ -1,4 +1,5 @@
 id = "operations"
+group = "docs"
 title = "How to run the app"
 what = "One page for the person who runs your app: start, stop, read the logs, go back and ask for help."
 place = "package"

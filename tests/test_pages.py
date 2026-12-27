@@ -199,11 +199,20 @@ class Pages(unittest.TestCase):
                 for file in [] if hidden else build.own_files(PATCHES[take.key]):
                     file = f"{take.folder}/{file}".lstrip("/")
                     self.assertTrue([path for path, sign in paths.items() if sign == box and (path == file or (path.endswith("/") and file.startswith(path)))], f"{name}: {file}")
-            self.assertEqual("Not in the tree: " in text, any(take not in build.in_place_of(takes) for take in takes), name)
+            self.assertEqual("The tree shows `code-folders`. The other" in text, any(take not in build.in_place_of(takes) for take in takes), name)
 
     def test_a_folder_with_one_thing_shares_its_line(self):
         lines = build.tree({"a/b/one.md": "[x] one", "c/two.md": "", "c/...": "", "d/": "", ".top": ""})
         self.assertEqual(lines, ["my-project/", "    a/b/one.md  [x] one", "    c/", "        two.md", "        ...", "    d/", "    .top"])
+
+    def test_files_of_one_part_share_the_line_of_their_folder(self):
+        """The folders stay, because they are what the reader looks for. A file of the starter or of another part keeps its own line."""
+        lines = build.tree({"a/1": "[ ] a", "a/2": "[ ] a", "b/1": "[ ] a", "b/2": "[x] b", "c/1": "", "c/2": "", "d/x/1": "[ ] a", "d/y/1": "[ ] a"})
+        self.assertEqual([" ".join(line.split()) for line in lines[1:]], ["a/ [ ] a", "b/", "1 [ ] a", "2 [x] b", "c/", "1", "2", "d/", "x/1 [ ] a", "y/1 [ ] a"])
+
+    def test_the_front_page_has_every_part_once(self):
+        found = re.findall(r"(?m)^\| \[`([^`]+)`\]\(parts/", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(found), sorted(build.PARTS))
 
     def test_what_the_tree_holds_back(self):
         for name, file, held in (("a/", "a/b/c", True), ("...", "x", True), ("...", "new/x", False), ("a/...", "a/x", True), ("a/...", "a/b/x", False), ("a/x", "a/x", True), ("a/x", "a/xy", False)):

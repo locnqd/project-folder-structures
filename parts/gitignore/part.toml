@@ -1,4 +1,5 @@
 id = "gitignore"
+group = "code"
 title = ".gitignore"
 what = "Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project."
 place = "package"

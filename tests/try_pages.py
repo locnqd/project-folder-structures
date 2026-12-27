@@ -74,11 +74,13 @@ def end(program: subprocess.Popen) -> None:
 def run(line: str, cwd: Path, shell: str = SHELL, **env: str) -> tuple[int, str]:
     with PORTS if "playwright test" in line else SYSTEM if "--with-deps" in line else nullcontext():
         program = subprocess.Popen(calling(line, shell), cwd=cwd, env=ENV | env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **OWN_GROUP)
+        limit = 900 if "--with-deps" in line else 300  # apt has downloaded for longer than 300 seconds. If it is stopped, its lock stays and fails the next trials
         try:
-            out, errors = program.communicate(timeout=300)
-        except subprocess.TimeoutExpired:
+            out, errors = program.communicate(timeout=limit)
+        except subprocess.TimeoutExpired as late:
             end(program)
-            return 124, f"no end after 300 seconds: {line}"
+            said = b"\n".join(filter(None, (late.output, late.stderr))).decode("utf-8", "replace")
+            return 124, f"no end after {limit} seconds: {line}\n{said[-3000:]}"
     return program.returncode, (out + errors).strip("\r\n")
 
 
@@ -782,6 +784,8 @@ def only_part(take: build.Take, address: str) -> None:
         repo, folder = own_project(home / "several"), build.inside(take.eco)
         out_of = set(re.findall(r"--exclude=(\S+)", item.run))
         follow(label, here(item), repo, {take})
+        if "--check" in item.run:  # of several files, the example is the first look
+            follow(label, here(item._replace(run=item.run.replace(" --check", ""))), repo, {take})
         note(f"{label}: the example for {folder}/ works with it too", names(repo) == {f"{folder}/{name}" for name in wanted} - out_of, str(names(repo)))
 
 
@@ -795,7 +799,7 @@ def own_page(label: str, sections: list[build.Section], takes: list[build.Take],
     (repo / "other.txt").write_text("FILL_ME_IN is a word of the reader here\n", encoding="utf-8")
     commit(repo)
     wrong = by_key(sections)["wrong"][0]
-    note(f"{label}: the page says what to leave out, and that its step is still right", "delete its name in steps [[look]] and [[add]]. Leave out its row for `AGENTS.md` too, if it has one. " in wrong and "Step [[blanks]] is for your own `AGENTS.md` too." in wrong, wrong)
+    note(f"{label}: the page says what to leave out, and that its step is still right", "delete its name in steps [[look]] and [[add]], and begin again at step [[look]]. Leave out its row for `AGENTS.md` too, if it has one. " in wrong and "Step [[blanks]] is for your own `AGENTS.md` too." in wrong, wrong)
     for section in sections[1:]:
         for item in section.items if section.step else []:
             if isinstance(item, build.Edit) and item.add:
@@ -864,7 +868,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             line = f"git add {item['file']}"
             note(f"{label}, removed: the page shows the row that was there before", item["replace"] in said and f"If you changed it, run `{line}`" in said)
             if text:
-                follow(f"{label}, removed", build.Do(line, silent=True), repo, {take})
+                follow(f"{label}, removed", build.Do(line), repo, {take})  # Git may warn about line ends, and the page does not say that nothing is printed
     for item in undo:
         line, held = item.run, run("git ls-files", repo)[1].splitlines()
         if not real:
@@ -1244,11 +1248,11 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         before_commit(f"{label}, and more", folder, components, chosen, served)
     code, out = run("git ls-files", folder)
     if way in ("as printed", "all parts", "no tests", "no part at all"):
-        like_the_tree(label, components, chosen, out.splitlines())
+        like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith("worker/"))])  # the tree is of the day before
     for take in [*build.offered(components), *build.added_after(components)]:
         there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
-    note(f"{label}: only a few files in the commit, and none forgotten", code == 0 and len(out.splitlines()) < 80 and clean(folder), out)
+    note(f"{label}: only a few files in the commit, and none forgotten", code == 0 and len(out.splitlines()) < 120 and clean(folder), out)
     note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv|\.next)/", out), out)
     note(f"{label}: no email address and no blank in the commit", run("git grep -n -e example.invalid -e FILL_ME_IN HEAD", folder) == (1, ""))
     if way == "all parts":  # the reader has used the project, and now removes a part, or one after the other

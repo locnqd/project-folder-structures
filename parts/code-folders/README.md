@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change the .toml file, not this page. -->
 # Add `code-folders` to your project
 
-Folders with a short `README.md` each, which says what belongs there. They hold no code.
+Folders for your code, each with a short `README.md` that says what belongs there. They hold no code.
 
 **These are different ways to arrange the same code. Take one of them, or none:**
 

@@ -1,4 +1,5 @@
 id = "code-by-feature"
+group = "code"
 title = "Folders for your code, by feature"
 what = "One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code."
 place = "package"

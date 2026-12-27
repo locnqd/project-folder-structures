@@ -1,4 +1,5 @@
 id = "code-ports-adapters"
+group = "code"
 title = "Folders for your code, by what is inside and outside"
 what = "For FastAPI: the rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code."
 place = "package"

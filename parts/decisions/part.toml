@@ -1,4 +1,5 @@
 id = "decisions"
+group = "docs"
 title = "Decision records"
 what = "One short page per decision that somebody will question later."
 place = "root"

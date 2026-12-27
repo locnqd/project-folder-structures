@@ -1,4 +1,5 @@
 id = "agents-file"
+group = "agents"
 title = "AGENTS.md"
 what = "One page that tells coding agents and new people your commands and where new things go."
 place = "package"

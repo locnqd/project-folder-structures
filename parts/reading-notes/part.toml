@@ -1,4 +1,5 @@
 id = "reading-notes"
+group = "research"
 title = "Notes on sources"
 what = "A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes)."
 place = "package"

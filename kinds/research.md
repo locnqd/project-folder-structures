@@ -32,11 +32,11 @@ The parts with a tick are in the commands below. No part is required. If you tak
 
 - [x] [`agents-file`](../parts/agents-file/research.md): One page that tells coding agents and new people your commands and where new things go.
 - [x] [`research-notes`](../parts/research-notes/README.md): The question with the answer so far, what you found and how sure it is, and where it comes from.
-- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load. It fits any project, also one with code. You can run it, and GitHub does so for each pull request and each push to your main branch.
+- [x] [`text-check`](../parts/text-check/README.md): Finds dead links between your own Markdown files, and skills that agents cannot load.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
-- [ ] [`experiments`](../parts/experiments/README.md): A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one: each has a folder with its day, as in [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424).
-- [ ] [`data-folders`](../parts/data-folders/README.md): Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/).
-- [ ] [`reading-notes`](../parts/reading-notes/README.md): A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. What a source says stays apart from what you conclude. The idea is that of [child notes in Zotero](https://www.zotero.org/support/notes).
+- [ ] [`experiments`](../parts/experiments/README.md): A folder for what you measure or try yourself, one folder for each trial with its results beside it.
+- [ ] [`data-folders`](../parts/data-folders/README.md): Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original.
+- [ ] [`reading-notes`](../parts/reading-notes/README.md): A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space.
 
 ## Before you start
 

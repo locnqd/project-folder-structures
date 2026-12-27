@@ -1,4 +1,5 @@
 id = "scripts-folder"
+group = "code"
 title = "Folder for scripts"
 what = "`scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it."
 place = "root"

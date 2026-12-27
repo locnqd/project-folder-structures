@@ -1,5 +1,6 @@
 # This part has no files: some agent programs load only AGENTS.md, so the reader puts the section there.
 id = "agent-limits"
+group = "agents"
 title = "Limits for coding agents"
 what = "A short section in `AGENTS.md` that says what coding agents may not do without your yes."
 place = "root"

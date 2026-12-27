@@ -1,4 +1,5 @@
 id = "security-policy"
+group = "community"
 title = "Security policy"
 what = "`SECURITY.md` tells people how to report a security hole in private and what happens next."
 place = "root"

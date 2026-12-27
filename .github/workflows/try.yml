@@ -52,8 +52,10 @@ jobs:
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app-web-api }
-          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app app-web-api }
-          - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app app-web-api }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: kinds app-web-api }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app-web-api }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices app }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices app-web-api }
     steps:

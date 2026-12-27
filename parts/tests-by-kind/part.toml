@@ -1,4 +1,5 @@
 id = "tests-by-kind"
+group = "code"
 title = "Folders for your tests"
 what = "Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. The folders have a short `README.md` each and hold no test."
 place = "package"

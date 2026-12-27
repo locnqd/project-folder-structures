@@ -9,15 +9,12 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 
 ## Choose your parts
 
-This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: step 1 makes it. `...`: more files.
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. After a folder, the box counts for all in it. No box: step 1 makes it. `...`: more files.
 
 ```text
 my-project/
     .github/
-        ISSUE_TEMPLATE/
-            bug.yml            [ ] issue-forms
-            config.yml         [ ] issue-forms
-            idea.yml           [ ] issue-forms
+        ISSUE_TEMPLATE/        [ ] issue-forms
         workflows/check.yml    [x] ci
     .parts/                    notes on the parts you took
     app/
@@ -37,15 +34,10 @@ my-project/
     e2e/start.e2e.ts           [ ] e2e
     lib/README.md              [ ] code-folders
     public/
-    scripts/README.md          [ ] scripts-folder
     tests/
         integration/README.md  [ ] tests-by-kind
         unit/README.md         [ ] tests-by-kind
         page.test.tsx          [x] first-test
-    work/
-        archive/README.md      [ ] work-tracker
-        items/README.md        [ ] work-tracker
-        README.md              [ ] work-tracker
     .env.example               [x] env-example
     .gitignore                 changed by [x] env-example
     AGENTS.md                  [x] agents-file
@@ -58,34 +50,28 @@ my-project/
     ...
 ```
 
-Not in the tree: `code-by-feature`. Each comes in the place of `code-folders`, as the list says.
-
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
 - [x] [`agents-file`](../parts/agents-file/nextjs.md): One page that tells coding agents and new people your commands and where new things go.
-- [x] [`first-test`](../parts/first-test/nextjs.md): A small test that passes at once. It loads your code.
-- [x] [`ci`](../parts/ci/nextjs.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
+- [x] [`first-test`](../parts/first-test/nextjs.md): A small test that passes at once.
+- [x] [`ci`](../parts/ci/nextjs.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
 - [x] [`env-example`](../parts/env-example/README.md): `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
-- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
-- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
-- [ ] [`code-folders`](../parts/code-folders/nextjs.md): Folders with a short `README.md` each, which says what belongs there. They hold no code.
-- [ ] [`code-by-feature`](../parts/code-by-feature/nextjs.md): One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code.
+- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
+- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
 
-**These are different ways to arrange the same code. Take one of them, or none:**
+**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows `code-folders`. The other comes in its place.
 
-- [`code-folders`](../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
-- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
+- [ ] [`code-folders`](../parts/code-folders/nextjs.md): for a small app, or one that follows the examples of its framework.
+- [ ] [`code-by-feature`](../parts/code-by-feature/nextjs.md): for an app where most changes stay inside one feature, such as billing or login.
 
-After step 7 you can add these, each from its own page:
+After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
 
 - [ ] [`tests-by-kind`](../parts/tests-by-kind/nextjs.md): Folders for your tests
 - [ ] [`e2e`](../parts/e2e/nextjs.md): Test in a browser. Installs packages.
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
-- [ ] [`work-tracker`](../parts/work-tracker/README.md): Work in hand
-- [ ] [`scripts-folder`](../parts/scripts-folder/README.md): Folder for scripts
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
 - [ ] [`security-policy`](../parts/security-policy/README.md): Security policy

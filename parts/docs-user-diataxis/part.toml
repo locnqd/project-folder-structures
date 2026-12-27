@@ -1,4 +1,5 @@
 id = "docs-user-diataxis"
+group = "docs"
 title = "Four folders for pages for users"
 what = "Four folders in `docs/user/` for people who use your project: lessons, steps, facts and explanations, instead of one pile of pages. The method is [Diátaxis](https://diataxis.fr/)."
 place = "root"

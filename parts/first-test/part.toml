@@ -1,4 +1,5 @@
 id = "first-test"
+group = "code"
 title = "First test"
 what = "A small test that passes at once. It loads your code."
 place = "package"

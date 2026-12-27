@@ -1,4 +1,5 @@
 id = "experiments"
+group = "research"
 title = "Experiments"
 what = "A folder for what you measure or try yourself, one folder for each trial with its results beside it. No run overwrites an earlier one: each has a folder with its day, as in [William Noble's guide](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000424)."
 place = "root"

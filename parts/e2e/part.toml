@@ -1,4 +1,5 @@
 id = "e2e"
+group = "code"
 title = "Test in a browser"
 what = "A test that starts the whole app, opens it in a real browser and looks for errors. This is called an end-to-end test, or e2e."
 place = "root"

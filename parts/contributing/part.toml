@@ -1,4 +1,5 @@
 id = "contributing"
+group = "community"
 title = "How to contribute"
 what = "`CONTRIBUTING.md` tells other people how to set up your project, test it and send a change."
 place = "root"

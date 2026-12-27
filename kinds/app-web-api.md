@@ -9,29 +9,22 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 
 ## Choose your parts
 
-This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: step 1 makes it. `...`: more files.
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. After a folder, the box counts for all in it. No box: step 1 makes it. `...`: more files.
 
 ```text
 my-project/
     .github/
-        ISSUE_TEMPLATE/
-            bug.yml                [ ] issue-forms
-            config.yml             [ ] issue-forms
-            idea.yml               [ ] issue-forms
+        ISSUE_TEMPLATE/            [ ] issue-forms
         workflows/check.yml        [x] ci
     .parts/                        notes on the parts you took
     api/
         .parts/                    notes on the parts you took
-        models/
-            __init__.py            [ ] code-folders
-            README.md              [ ] code-folders
+        models/                    [ ] code-folders
         routers/
             __init__.py            [ ] code-folders
             health.py              [x] api-types
             README.md              [ ] code-folders
-        services/
-            __init__.py            [ ] code-folders
-            README.md              [ ] code-folders
+        services/                  [ ] code-folders
         tests/
             integration/README.md  [ ] tests-by-kind
             unit/README.md         [ ] tests-by-kind
@@ -50,15 +43,9 @@ my-project/
         operations/run.md          [x] operations
         product/README.md          [ ] docs-product
         user/README.md             [x] docs-user
-    scripts/README.md              [ ] scripts-folder
     web/
         .parts/                    notes on the parts you took
-        api-types/
-            .gitignore             [x] api-types
-            api.d.ts               [x] api-types
-            package-lock.json      [x] api-types
-            package.json           [x] api-types
-            types.js               [x] api-types
+        api-types/                 [x] api-types
         e2e/start.e2e.ts           [ ] e2e
         public/
         src/
@@ -74,10 +61,6 @@ my-project/
         playwright.config.ts       [ ] e2e
         vite.config.ts             changed by [x] api-types
         ...
-    work/
-        archive/README.md          [ ] work-tracker
-        items/README.md            [ ] work-tracker
-        README.md                  [ ] work-tracker
     .gitignore                     [x] gitignore
     AGENTS.md                      [x] agents-file
     CHANGELOG.md                   [ ] changelog
@@ -85,37 +68,30 @@ my-project/
     SECURITY.md                    [ ] security-policy
 ```
 
-Not in the tree: `code-by-feature` and `code-ports-adapters`. Each comes in the place of `code-folders`, as the list says.
-
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
 - [x] [`agents-file`](../parts/agents-file/vite-fastapi.md): One page that tells coding agents and new people your commands and where new things go.
-- [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
+- [x] [`ci`](../parts/ci/vite-fastapi.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
 - [x] [`operations`](../parts/operations/README.md): One page for the person who runs your app: start, stop, read the logs, go back and ask for help.
-- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
-- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
+- [x] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
+- [x] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
 - [x] [`api-types`](../parts/api-types/README.md): `web/` gets its types from `api/`, and `ci` fails when they differ. Installs packages.
 - [x] [`gitignore`](../parts/gitignore/vite-fastapi.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
-- [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once. It loads your code.
+- [x] [`first-test`](../parts/first-test/README.md) in `web` and in `api`: A small test that passes at once.
 - [x] [`env-example`](../parts/env-example/README.md) in `api`: `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`.
-- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: Folders with a short `README.md` each, which says what belongs there. They hold no code.
-- [ ] [`code-by-feature`](../parts/code-by-feature/README.md) in `web` and in `api`: One place for each thing that your app does: its code and tests stay together. The folders have a short `README.md` each and hold no code.
-- [ ] [`code-ports-adapters`](../parts/code-ports-adapters/README.md) in `api`: For FastAPI: the rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. The folders have a short `README.md` each and hold no code.
 
-**These are different ways to arrange the same code. Take one of them, or none:**
+**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows `code-folders`. The others come in its place.
 
-- [`code-folders`](../parts/code-folders/README.md) is for a small app, or one that follows the examples of its framework.
-- [`code-by-feature`](../parts/code-by-feature/README.md) is for an app where most changes stay inside one feature, such as billing or login.
-- [`code-ports-adapters`](../parts/code-ports-adapters/README.md) is for a FastAPI app whose database or outside services may be exchanged.
+- [ ] [`code-folders`](../parts/code-folders/README.md) in `web` and in `api`: for a small app, or one that follows the examples of its framework.
+- [ ] [`code-by-feature`](../parts/code-by-feature/README.md) in `web` and in `api`: for an app where most changes stay inside one feature, such as billing or login.
+- [ ] [`code-ports-adapters`](../parts/code-ports-adapters/README.md) in `api`: for a FastAPI app whose database or outside services may be exchanged.
 
-After step 7 you can add these, each from its own page:
+After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
 
 - [ ] [`e2e`](../parts/e2e/vite-fastapi.md): Test in a browser. Installs packages.
 - [ ] [`docs-product`](../parts/docs-product/README.md): What the project is for
 - [ ] [`decisions`](../parts/decisions/README.md): Decision records
 - [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
-- [ ] [`work-tracker`](../parts/work-tracker/README.md): Work in hand
-- [ ] [`scripts-folder`](../parts/scripts-folder/README.md): Folder for scripts
 - [ ] [`changelog`](../parts/changelog/README.md): Changelog and release page
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
 - [ ] [`security-policy`](../parts/security-policy/README.md): Security policy

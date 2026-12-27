@@ -1,4 +1,5 @@
 id = "docs-dev"
+group = "docs"
 title = "Pages for people who change the project"
 what = "A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it."
 place = "root"

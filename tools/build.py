@@ -12,7 +12,8 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from functools import cache
 from pathlib import Path
 from typing import NamedTuple
 
@@ -156,6 +157,7 @@ def fill(text: str, eco: str | None, where: str) -> str:
     return MARKER.sub(one, text)
 
 
+@cache  # asked thousands of times in one run
 def sources(part: str, eco: str | None = None) -> dict[str, tuple[Path, str]]:
     """Name in the project -> (file here, mode). Only files that Git tracks have a mode."""
     folder, found = ROOT / "parts" / part, {}
@@ -910,7 +912,7 @@ def places(components: list[Component], patches: Patches) -> list[Place]:
 
 
 def tree(signs: dict[str, str]) -> list[str]:
-    """Folders first, each file with its sign. A folder that holds only one thing shares its line."""
+    """Folders first, each file with its sign. A folder that holds only one thing shares its line, and so do files of one part."""
     top: dict = {}
     for name, sign in signs.items():
         *folders, last = re.findall(r"[^/]+/?$|[^/]+", name)
@@ -925,6 +927,8 @@ def tree(signs: dict[str, str]) -> list[str]:
             while isinstance(below, dict) and len(below) == 1:
                 [(only, below)] = below.items()
                 name += f"/{only}"
+            if isinstance(below, dict) and len({*map(str, below.values())}) == 1 and isinstance(sign := next(iter(below.values())), str) and sign:
+                name, below = f"{name}/", sign
             found.append(("    " * depth + name + ("/" if isinstance(below, dict) else ""), below if isinstance(below, str) else ""))
             if isinstance(below, dict):
                 walk(below, depth + 1)
@@ -972,6 +976,11 @@ def touches(part: str) -> str:
     ]))
 
 
+def short(part: str) -> str:
+    """What a part is, in one sentence. Its page says the rest."""
+    return re.split(r"(?<=\.) (?=[A-Z`\[])", PARTS[part]["what"])[0]
+
+
 def kind_page(name: str, components: list[Component], patches: Patches) -> bytes:
     kind = next(kind for kind in KINDS if name in pages_of(kind))
     data, ecos = KINDS[kind], [part.eco for part in components if part.start]
@@ -981,32 +990,32 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
     skip = [f"[[{section.key}]]" for section in sections if section.step and skipped(components, section.key)]
     none = f"skip steps {skip[0]} to {skip[-1]}." if ecos and skip else "stop after step [[create]]: you have an empty Git repository."
 
-    def rows(some: list[Take], mark: str) -> list[str]:
+    def rows(some: list[Take], mark: str, words: Callable[[str], str] = short) -> list[str]:
         """One line per part, also if it is for two folders."""
         found = []
         for part in dict.fromkeys(take.part for take in some):
             same = [take for take in some if take.part == part]
             page = page_name(*same[0].key) if len(same) == 1 else f"parts/{part}/README.md"
             where = listing([take.folder for take in same if take.folder], "and in")
-            found.append(f"- [{mark}] [`{part}`](../{page}){f' in {where}' if where else ''}: {say(same[0], 'what')}{' Installs packages.' if installs(part) else ''}")
+            found.append(f"- [{mark}] [`{part}`](../{page}){f' in {where}' if where else ''}: {words(part)}{' Installs packages.' if installs(part) else ''}")
         return found
 
     after = added_after(components)
-    other = list(dict.fromkeys(take.part for take in takes if take not in in_place_of(takes)))
-    shown = [part for part in dict.fromkeys(take.part for take in in_place_of(takes)) if PARTS[part].get("one_of") in {PARTS[name]["one_of"] for name in other}]
+    shape = tree_to_choose(components, sections, patches)
+    ways = [take for take in takes if "one_of" in PARTS[take.part]]
+    shown = listing(dict.fromkeys(take.part for take in in_place_of(ways)), "and")
     before = list(dict.fromkeys(line for eco in ecos for line in ECOSYSTEMS[eco]["before"]))
     top = [
         MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
         "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",
         *([
             "**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
-            "## Choose your parts", "", " ".join(["This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add.", *([f"No box: step [[create]] makes it.{' `...`: more files.' if '...' in str(tree_to_choose(components, sections, patches)) else ''}"] if ecos else [])]), "",
-            *text(*tree_to_choose(components, sections, patches)),
-            *([f"Not in the tree: {listing(other, 'and')}. Each comes in the place of {listing(shown, 'and')}, as the list says.", ""] if other else []),
+            "## Choose your parts", "", " ".join(["This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add.", *(["After a folder, the box counts for all in it."] if re.search(r"/ +\[", "\n".join(shape)) else []), *([f"No box: step [[create]] makes it.{' `...`: more files.' if '...' in str(shape) else ''}"] if ecos else [])]), "",
+            *text(*shape),
             f"The parts with a tick are in the commands below. No part is required. If you take none, {none}", "",
-            *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed], " "), "",
-            *[line for part in {PARTS[take.part].get("one_of"): take.part for take in takes if "one_of" in PARTS[take.part]}.values() for line in one_of(part, dict.fromkeys(take.part for take in takes), "../")],
-            *(["After step [[save]] you can add these, each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
+            *rows([take for part in components for take in part.ticked], "x"), *rows([take for part in components for take in part.listed if take not in ways], " "), "",
+            *([f"**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code. The tree shows {shown}. {'The other comes' if len({take.part for take in ways}) == 2 else 'The others come'} in its place.", "", *rows(ways, " ", lambda part: f"for {PARTS[part]['suits']}."), ""] if ways else []),
+            *(["After step [[save]] you can add these, or others from the [list](../README.md#parts), each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
         "## Before you start", "", GIT, *[f"- {line}" for line in before], "",
     ]
@@ -1026,18 +1035,38 @@ def set_pages(name: str) -> dict[str, list[Take]]:
     return found
 
 
+# What a reader of README.md looks for. Each part.toml names one of them.
+GROUPS = {
+    "code": "Code and tests",
+    "docs": "Documentation",
+    "research": "Research, data and collections",
+    "agents": "Coding agents",
+    "community": "Users and contributors",
+}
+
+
+def creates(part: str, patches: Patches) -> str:
+    """The new files, with one name for several in one folder. The page of a part has them all."""
+    found = []
+    for eco in ecosystems_of(part):
+        names = [*own_files(patches[part, eco]), *written_by(Take(part, eco))]
+        above = [name.rpartition("/")[0] for name in names]
+        found.append("<br>".join(dict.fromkeys(f"`{folder}/`" if folder and above.count(folder) > 1 else f"`{name}`" for name, folder in zip(names, above))))
+    return found[0] if len(set(found)) == 1 else f"By language, such as<br>{found[0]}"
+
+
 def front_page(patches: Patches) -> bytes:
     """README.md with its lists renewed."""
     page = (ROOT / "README.md").read_text(encoding="utf-8")
     kinds = ["| People get | Open |", "|---|---|"]
     for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1]):  # those without a program last
         kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
-    parts = ["| Part | What you get | Creates | Also |", "|---|---|---|---|"]
-    for part, data in PARTS.items():
-        files = {eco: "<br>".join(f"`{name}`" for name in [*own_files(patches[part, eco]), *written_by(Take(part, eco))]) or brings(Take(part, eco), patches) for eco in ecosystems_of(part)}
-        same = len(set(files.values())) == 1
-        made = next(iter(files.values())) if same else "<br>".join(f"{ECOSYSTEMS[eco]['name']}:<br>{names}" for eco, names in files.items())
-        parts.append(f"| [`{part}`](parts/{part}/README.md) | {data['what']} | {made} | {touches(part)} |")
+    parts = []
+    for group, title in GROUPS.items():
+        parts += [f"### {title}", "", "| Part | What you get | Creates | Also |", "|---|---|---|---|"]
+        parts += [f"| [`{part}`](parts/{part}/README.md) | {short(part)} | {creates(part, patches)} | {touches(part)} |" for part, data in PARTS.items() if data["group"] == group]
+        parts.append("")
+    parts.pop()
     sets = [f"- [{data['title']}](sets/{name}.md): {listing(data['parts'], 'and')}" for name, data in SETS.items()]
     shown = small_tree(pages_of("package")["package-python"], patches)
     for name, table in (("tree", text(*shown)[:-1]), ("kinds", kinds), ("sets", sets), ("parts", parts)):
@@ -1050,6 +1079,9 @@ def front_page(patches: Patches) -> bytes:
 
 def check_names() -> None:
     """A wrong name would only leave something out, and nobody would see it."""
+    for part, data in PARTS.items():
+        if data.get("group") not in GROUPS:
+            raise Wrong(f"parts/{part}/part.toml needs a group, one of {', '.join(GROUPS)}")
     for place, one, keys in [
         *[(f"kinds/{kind}.toml", one, ("ticked", "listed", "after")) for kind, data in KINDS.items() for one in [data, *data.get("components", [])]],
         *[(f"sets/{name}.toml", data, ("parts",)) for name, data in SETS.items()],

@@ -1,4 +1,5 @@
 id = "docs-product"
+group = "docs"
 title = "What the project is for"
 what = "One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds."
 place = "root"

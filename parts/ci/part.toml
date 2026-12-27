@@ -1,4 +1,5 @@
 id = "ci"
+group = "code"
 title = "Checks on GitHub"
 what = "GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI."
 place = "root"

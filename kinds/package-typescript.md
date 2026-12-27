@@ -9,15 +9,12 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 
 ## Choose your parts
 
-This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: step 1 makes it.
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. After a folder, the box counts for all in it. No box: step 1 makes it.
 
 ```text
 my-project/
     .github/
-        ISSUE_TEMPLATE/
-            bug.yml            [ ] issue-forms
-            config.yml         [ ] issue-forms
-            idea.yml           [ ] issue-forms
+        ISSUE_TEMPLATE/        [ ] issue-forms
         workflows/check.yml    [x] ci
     .parts/                    notes on the parts you took
     docs/
@@ -28,17 +25,12 @@ my-project/
         product/README.md      [ ] docs-product
         user/README.md         [ ] docs-user
     examples/quickstart.ts     [x] example
-    scripts/README.md          [ ] scripts-folder
     src/index.ts
     tests/
         integration/README.md  [ ] tests-by-kind
         unit/README.md         [ ] tests-by-kind
         examples.test.ts       [x] example
         package.test.ts        [x] first-test
-    work/
-        archive/README.md      [ ] work-tracker
-        items/README.md        [ ] work-tracker
-        README.md              [ ] work-tracker
     .gitignore                 [x] gitignore
     AGENTS.md                  [x] agents-file
     CHANGELOG.md               [ ] changelog
@@ -53,22 +45,20 @@ my-project/
 The parts with a tick are in the commands below. No part is required. If you take none, skip steps 2 to 5.
 
 - [x] [`agents-file`](../parts/agents-file/typescript.md): One page that tells coding agents and new people your commands and where new things go.
-- [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once. It loads your code.
-- [x] [`ci`](../parts/ci/typescript.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
-- [x] [`example`](../parts/example/typescript.md): A small example for the people who use your code. Your tests run it, so you see when it no longer works.
+- [x] [`first-test`](../parts/first-test/typescript.md): A small test that passes at once.
+- [x] [`ci`](../parts/ci/typescript.md): GitHub tests every pull request, a change that somebody proposes, and every push to your main branch.
+- [x] [`example`](../parts/example/typescript.md): A small example for the people who use your code.
 - [x] [`gitignore`](../parts/gitignore/typescript.md): Keeps installed packages, build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
-- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project. Its `README.md` says where each kind of page goes and how to name it.
-- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project. Its `README.md` says where each kind of page goes and how to name it.
-- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do. An agent can check a wish against it before it builds.
+- [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
+- [ ] [`docs-dev`](../parts/docs-dev/README.md): A folder for pages that help people and agents change your project.
+- [ ] [`docs-product`](../parts/docs-product/README.md): One page that says who your project is for, which problem it solves and what it will not do.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
-- [ ] [`work-tracker`](../parts/work-tracker/README.md): `work/` has one file for each piece of work: its goal, who has it and the next step. People and agents see what is going on without another service.
-- [ ] [`scripts-folder`](../parts/scripts-folder/README.md): `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it.
-- [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release. Nothing is published by itself.
+- [ ] [`changelog`](../parts/changelog/README.md): `CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release.
 - [ ] [`contributing`](../parts/contributing/README.md): `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change.
 - [ ] [`security-policy`](../parts/security-policy/README.md): `SECURITY.md` tells people how to report a security hole in private and what happens next.
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know.
 
-After step 7 you can add these, each from its own page:
+After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
 
 - [ ] [`tests-by-kind`](../parts/tests-by-kind/typescript.md): Folders for your tests
 - [ ] [`agent-limits`](../parts/agent-limits/README.md): Limits for coding agents
@@ -194,8 +184,6 @@ You see:
   ../template-draft/patches/docs-dev.patch
   ../template-draft/patches/docs-product.patch
   ../template-draft/patches/decisions.patch
-  ../template-draft/patches/work-tracker.patch
-  ../template-draft/patches/scripts-folder.patch
   ../template-draft/patches/changelog.patch
   ../template-draft/patches/contributing.patch
   ../template-draft/patches/security-policy.patch
@@ -226,15 +214,13 @@ Only with `agents-file`, but without `first-test` and `example`: delete the two 
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product`, `decisions`, `work-tracker` or `scripts-folder`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `decisions`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
-| A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md`. No name under "Who", no start |
-| A script that somebody starts by hand | `scripts/`, with a row in its README |
 ```
 
 ## 6. Check the result

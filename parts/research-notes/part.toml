@@ -1,4 +1,5 @@
 id = "research-notes"
+group = "research"
 title = "Question, findings and sources"
 what = "The question with the answer so far, what you found and how sure it is, and where it comes from."
 place = "package"

@@ -1,4 +1,5 @@
 id = "changelog"
+group = "community"
 title = "Changelog and release page"
 what = "`CHANGELOG.md` tells your users what changed, and `docs/dev/releasing.md` says how to release. Nothing is published by itself."
 place = "package"
