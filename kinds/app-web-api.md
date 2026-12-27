@@ -284,7 +284,7 @@ Only with `api-types`: install the tool that writes the types:
 npm --prefix web/api-types install
 ```
 
-You see `added`. The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`.
+You see `added` or `up to date`. The tool is [openapi-typescript](https://github.com/openapi-ts/openapi-typescript). It works, but its makers no longer update it. To use another one later, you change only `web/api-types/`.
 
 Only with `api-types`: write the types:
 
