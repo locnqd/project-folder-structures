@@ -39,7 +39,7 @@ import build  # noqa: E402
 SHELL, CRLF = sys.argv[1:3]
 ONLY = [word for word in sys.argv[3:] if word in build.KINDS]
 WHAT = [word for word in sys.argv[3:] if word not in ONLY] or ["shell", "parts", "kinds", "choices"]
-AT_ONCE = 4
+AT_ONCE = int(os.environ.get("AT_ONCE", "4"))
 POWERSHELL = SHELL in ("powershell", "pwsh")
 PORTS = threading.Lock()  # an app has one address, so only one trial at a time may start it
 SYSTEM = threading.Lock()  # apt, which installs what a browser needs, runs only once at a time

@@ -7,6 +7,8 @@ on:
   schedule:
     - cron: "17 5 * * 1" # every Monday: the pages use the newest tools, so they can break without a change here
   workflow_dispatch:
+    inputs:
+      at_once: { type: string, default: "4" }
 permissions:
   contents: read
 concurrency:
@@ -69,6 +71,8 @@ jobs:
       - if: runner.os == 'Linux' && matrix.shell == 'zsh'
         run: sudo apt-get update && sudo apt-get install --yes zsh
       - name: Run the pages
+        env:
+          AT_ONCE: ${{ inputs.at_once || '4' }}
         run: python tests/try_pages.py ${{ matrix.shell }} ${{ matrix.crlf }} ${{ matrix.what }}
   others:
     name: *name
