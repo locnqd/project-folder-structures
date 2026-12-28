@@ -1108,7 +1108,10 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False, their
         line = f"{build.PART} remove {build.word_of(take)}"
         code, out = run(line, repo)
         note(f"{label}, removed: {line}", code == 0, out)
-        shown = [row for item in section if isinstance(item, build.Do) and item.run == line for row in item.prints]
+        free, page, typed = build.PARTS[take.part].get("free"), section, line
+        if free:  # its page asks for a path, and shows the files at the usual one
+            page, typed = by_key(build.free_sections(take.part, free["path"]))["remove"], f"{build.PART} remove {take.part}={free['path']}"
+        shown = [row for item in page if isinstance(item, build.Do) and item.run == typed for row in item.prints]
         unsaid = [row for row in (row.replace(f": {folder}", ": ", 1) for row in out.splitlines() if row.startswith(("removed: ", "kept, "))) if row not in shown and f"`{row}`" not in said]
         note(f"{label}, removed: the page shows each line that `remove` prints", not unsaid, str(unsaid))
         for name in re.findall(r"(?m)^kept, [^:]*: (.+)$", out):  # "If you do not need it, delete it and run `git add` with its name"
