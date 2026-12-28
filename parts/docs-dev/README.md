@@ -32,7 +32,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 

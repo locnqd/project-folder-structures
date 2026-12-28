@@ -44,7 +44,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. Choose the path
 
@@ -200,7 +200,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
   git status --short --untracked-files=all
   ```
 
-  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.`, `p`, `a`, `r`, `t`, `s`, `/`, `a`, `s`, `s`, `e`, `t`, `s`, `-`, `a`, `p`, `p`, `.`, `s`, `r`, `c`, `.`, `a`, `s`, `s`, `e`, `t`, `s`, `.`, `t`, `o`, `m` or `l` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/assets-app.src.assets.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
   git add src/assets/README.md src/assets/fonts/README.md src/assets/icons/README.md src/assets/images/README.md

@@ -34,7 +34,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -121,7 +121,7 @@ git commit -m "Add the files of first-test"
 
 ## Remove it again
 
-**Do you keep `tests/test_main.py`, changed or not?** Then do not remove this part: the test needs its `conftest.py`. **Do you keep only tests of your own?** They need that file to import `main`: after the next command, take it back with `git restore --staged --worktree conftest.py`.
+**Do you keep `tests/test_main.py`, changed or not?** Then do not remove this part. `remove` leaves `conftest.py`: your own tests may need it too, to import `main`.
 
 [Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/first-test.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
 
@@ -134,7 +134,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part remove fastapi/first-test
 You see:
 
 ```text
-removed: conftest.py
+kept, because your own code may need it: conftest.py
 removed: tests/test_main.py
 ```
 
@@ -175,7 +175,7 @@ Older pages of this collection added these files with `git apply`. Then your not
 In the top folder of your project, first look whether anybody changed one of them. This only reads:
 
 ```shell
-git --no-pager log --oneline --name-only -- conftest.py tests/test_main.py
+git --no-pager log --oneline --name-only -- tests/test_main.py
 ```
 
 A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
@@ -185,8 +185,10 @@ Take out of the next command each such name, and each file in which you or anybo
 **No `.parts/first-test.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
 
 ```shell
-git rm conftest.py tests/test_main.py .parts/first-test.toml
+git rm tests/test_main.py .parts/first-test.toml
 ```
+
+`conftest.py` is not in the command either: your own code may need it.
 
 Was this the last test that `uv run python -m pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 

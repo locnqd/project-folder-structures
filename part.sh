@@ -96,17 +96,25 @@ one() {  # one word, PART or PART=PATH. $run is dry to find every stop before an
   case $part in '' | *[!A-Za-z0-9_/-]* | /* | */ | */*/*) part='' ;; esac
   [ -n "$part" ] && { [ -f "$patch" ] || [ "$mode" = remove ]; } ||  # `remove` needs only the note
     stop "There is no part \`${1%%=*}\`. Look up its name in the list of parts. A path goes right behind its part, such as \`decisions=docs/adr\`."
+  low=$(printf '%s' "$part" | tr '[:upper:]' '[:lower:]')  # a Mac and Windows find a file by any spelling
+  [ "$part" = "$low" ] || stop "The names of parts have no capitals: write \`$low\`, not \`$part\`."
   [ -n "$raw" ] || { [ ! -f "$patch" ] || raw=$(header path); }
   [ -n "$raw" ] || stop "There is no part \`$part\` in the collection now. To remove it all the same, write its path too, as \`$part=PATH\`."
   p=${raw%/}
   [ "$p" = . ] || case /$p/ in
     *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;
     */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;; esac
-  ! listed_in "$part at $p" "$heads" || stop "You wrote \`$part\` twice for \`$p\`."
-  heads="$heads
-$part at $p"
+  ! printf '%s\n' "$heads" | grep -qxF -- "$part at $p" || stop "You wrote \`$part\` twice for \`$p\`."
   note=.parts/$(printf '%s' "$part" | tr / .).$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
   [ ${#note} -le 262 ] || stop "This path is too long: the name of its note would pass 255 bytes. Choose a shorter path."  # 262 with .parts/
+  ! printf '%s\n' "$heads" | grep -qixF -- "$note" || stop "Two paths that you wrote for \`$part\` would give the same note, \`$note\`. Add one of them, and choose another path for the other."
+  heads="$heads
+$part at $p
+$note"
+  if other_case .parts "${note#.parts/}"; then  # Git holds the note under its own spelling only
+    there=.parts/$(ls -a .parts | grep -ixF -- "${note#.parts/}" | head -n 1)
+    stop "The note \`$there\` has other capitals. Write \`$part=$(field path "$there")\`, as it is there."
+  fi
   [ ! -L "$note" ] || stop "\`$note\` is a link to another place. Delete that link, then run this again."  # before anything reads or writes it
   noted=$(field path "$note" 2>/dev/null)
   [ -z "$noted" ] || [ "$noted" = "$p" ] || stop "\`$note\` is the note for \`$noted\`, so \`$p\` cannot have one. Choose another path."
@@ -203,7 +211,7 @@ fi
 echo "Added. The note is $note."
 }
 in_turn() {  # each word in turn. $1: dry, each in a shell of its own, which a stop ends alone; or real
-  run=$1 claimed='' heads='' done_='' failed=0  # claimed: the files of the parts so far. heads: "PART at PATH" of each
+  run=$1 claimed='' heads='' done_='' failed=0  # claimed: the files of the parts so far. heads: "PART at PATH" and the note of each
   shift
   [ "$run" = dry ] || trap '[ "$?" = 0 ] || [ -z "$done_" ] || echo "stop: done before this one:$done_" >&2' EXIT
   for word; do
