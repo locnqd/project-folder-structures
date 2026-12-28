@@ -2320,7 +2320,7 @@ def try_free(part: str) -> None:
     home, repo = reader("without the row")
     add(home, repo, other, rows=False)
     code, out = run(one(other, "check", " check").run, repo)
-    note(f"{label}: without the row, check prints it", code == 0 and free["row"].replace("{}", other) in out.splitlines() and "does not name" in out, out)
+    note(f"{label}: without the row, check prints it and ends with an error", code == 1 and free["row"].replace("{}", other) in out.splitlines() and "does not name" in out, out)
 
     home, repo = reader("no AGENTS.md", agents=False)
     if says_it("No `AGENTS.md`? Skip this step and the command `part check`."):
@@ -2339,6 +2339,8 @@ def try_free(part: str) -> None:
     note(f"{label}: leaves out the README.md of a folder with a file of the reader", code == 0 and taken not in added and f"  leave out {taken}:" in out, out)
     if added:
         works(f"{label}, own file: add", one(path, "add", " add ").run, repo)
+        [row] = [item for item in steps(path)["row"] if isinstance(item, build.Edit)]
+        note(f"{label}, own file: AGENTS.md gets the row", edit(row, repo))
         commit(repo)
         write(repo / added[-1], "my own words\n")
         commit(repo)
