@@ -1,18 +1,10 @@
-diff --git a/.parts/first-test.toml b/.parts/first-test.toml
-new file mode 100644
-index 0000000..e64d1db
---- /dev/null
-+++ b/.parts/first-test.toml
-@@ -0,0 +1,6 @@
-+part = "first-test"
-+ecosystem = "python"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "tests/test_package.py",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/tests/test_package.py b/tests/test_package.py
 new file mode 100644
-index 0000000..4a3b852
+index 0000000000000000000000000000000000000000..4a3b8524f44690431114e01509e826902fb72dcd
 --- /dev/null
 +++ b/tests/test_package.py
 @@ -0,0 +1,17 @@

@@ -1,34 +1,26 @@
-diff --git a/.parts/data-folders.toml b/.parts/data-folders.toml
+row: | Data that several scripts or trials use | `{}/raw/` as it came, never changed. `{}/processed/` if a script made it |
+path: data
+also: ml/data datasets
+source: https://github.com/nguyenquocduyloc/template-draft
+diff --git a/processed/README.md b/processed/README.md
 new file mode 100644
-index 0000000..b614f70
+index 0000000000000000000000000000000000000000..f4814128e981ff129b071a0174490b553fdfd068
 --- /dev/null
-+++ b/.parts/data-folders.toml
-@@ -0,0 +1,6 @@
-+part = "data-folders"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "data/processed/README.md",
-+    "data/raw/README.md",
-+]
-diff --git a/data/processed/README.md b/data/processed/README.md
-new file mode 100644
-index 0000000..e050fab
---- /dev/null
-+++ b/data/processed/README.md
++++ b/processed/README.md
 @@ -0,0 +1,5 @@
 +# Processed data
 +
-+Data that a script made from `data/raw/`. Never change it by hand: change the script and run it again.
++Data that a script made from the files in the folder `raw/` beside this one. Never change it by hand: change the script and run it again.
 +
 +Name a file after what it holds, such as `rain-by-month.csv`, and write here which script makes it. What the script makes quickly can stay out of Git.
-diff --git a/data/raw/README.md b/data/raw/README.md
+diff --git a/raw/README.md b/raw/README.md
 new file mode 100644
-index 0000000..5217fec
+index 0000000000000000000000000000000000000000..f07043d037b74acaef20a7c7d962d25db4fa57dd
 --- /dev/null
-+++ b/data/raw/README.md
++++ b/raw/README.md
 @@ -0,0 +1,5 @@
 +# Raw data
 +
-+Data as it came. Never change a file here: whatever you clean or combine goes into `data/processed/`.
++Data as it came. Never change a file here: whatever you clean or combine goes into the folder `processed/` beside this one.
 +
 +Name a file after its source and the day you got it, such as `city-weather-2030-01-31.csv`. Keep large files and data about people out of Git: name them in `.gitignore`, and write here where to get them.

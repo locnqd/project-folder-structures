@@ -1,21 +1,10 @@
-diff --git a/.parts/api-types.toml b/.parts/api-types.toml
-new file mode 100644
-index 0000000..a4763b5
---- /dev/null
-+++ b/.parts/api-types.toml
-@@ -0,0 +1,9 @@
-+part = "api-types"
-+ecosystem = "vite-fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "api/routers/health.py",
-+    "web/api-types/.gitignore",
-+    "web/api-types/package.json",
-+    "web/api-types/types.js",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/api/routers/health.py b/api/routers/health.py
 new file mode 100644
-index 0000000..ee6b854
+index 0000000000000000000000000000000000000000..ee6b85482109fc51a4e8280c91476016f527cb27
 --- /dev/null
 +++ b/api/routers/health.py
 @@ -0,0 +1,15 @@
@@ -36,7 +25,7 @@ index 0000000..ee6b854
 +    return Health(status="ok")
 diff --git a/web/api-types/.gitignore b/web/api-types/.gitignore
 new file mode 100644
-index 0000000..126794b
+index 0000000000000000000000000000000000000000..126794be8eb646a88815b61f7edbd5b560304489
 --- /dev/null
 +++ b/web/api-types/.gitignore
 @@ -0,0 +1,4 @@
@@ -46,7 +35,7 @@ index 0000000..126794b
 +!package-lock.json
 diff --git a/web/api-types/package.json b/web/api-types/package.json
 new file mode 100644
-index 0000000..31bae2d
+index 0000000000000000000000000000000000000000..31bae2dc1655bc461c22f2e5490700745559140b
 --- /dev/null
 +++ b/web/api-types/package.json
 @@ -0,0 +1,11 @@
@@ -63,7 +52,7 @@ index 0000000..31bae2d
 +}
 diff --git a/web/api-types/types.js b/web/api-types/types.js
 new file mode 100644
-index 0000000..7177ee3
+index 0000000000000000000000000000000000000000..7177ee36b0f47f16c9b3ced1463dc88c0f068d18
 --- /dev/null
 +++ b/web/api-types/types.js
 @@ -0,0 +1,26 @@

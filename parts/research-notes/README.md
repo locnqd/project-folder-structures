@@ -3,17 +3,26 @@
 
 The question with the answer so far, what you found and how sure it is, and where it comes from.
 
-It adds `README.md`, `findings.md` and `sources.md`. [Read the files first](../../patches/research-notes.patch): lines with `+` land in your project.
+In the top folder you get this. [Read the files first](../../patches/research-notes.patch): lines with `+` land in your project.
 
-No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
+```text
+my-project/
+    findings.md
+    README.md
+    sources.md
+```
 
-**Coding agents:** run these commands as they are. If step 3 fails, leave out only this part. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+You choose the path, and you add only what you do not have: a file of yours is never overwritten.
+
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell and bash.
+
+**Coding agents:** run these commands as they are, with the path that the user chose. Stop at a line that begins with `stop:` or `error`. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
-- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 
 ## 1. Go to the top folder of your project
 
@@ -27,80 +36,90 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
 
-Skip step 2. Make a new folder:
+## 3. Choose the path
 
-```shell
-mkdir ../template-draft-research-notes
-```
+**Do you have a folder for this already? Then use its path below, in each command.** If not, take `.`, the top folder. Other paths:
 
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
+- `research`: the project is more than this question.
+- `docs/research`: you keep it with your other pages.
 
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
+`.` is the top folder itself. A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`.
 
-```shell
-curl -fsSL -o ../template-draft-research-notes/research-notes.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/research-notes.patch
-```
+## 4. See what will be added
 
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-research-notes/research-notes.patch` instead of `../template-draft/patches/research-notes.patch`. Keep the file: you need it to remove this part.
-
-## 3. See what will be added
-
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/research-notes.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/research-notes.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look research-notes=.
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/research-notes.toml
- create mode 100644 README.md
- create mode 100644 findings.md
- create mode 100644 sources.md
+research-notes at the top folder
+  add README.md
+  add findings.md
+  add sources.md
+Put these rows into the table "Where new things go" in AGENTS.md:
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
+| What you conclude, how sure it is and what shows it | `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+Do you have files there already? Then some lines differ, and all your files stay as they are:
 
-## 4. Add the files
+- `keep`: you have a file of that name. Keep your own page. If it is `README.md`, add the question, the answer so far and a link to `findings.md`.
+- `You have ... already`: you may keep these files in another folder. Then write that path instead.
+
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the rows that it printed, put them into `AGENTS.md` as in step 6. A link to a file of yours that Git does not hold leads nowhere for other people. If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
+
+## 5. Add the files
+
+Do not commit yet: the rows for `AGENTS.md` come first.
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/research-notes.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add research-notes=.
 ```
 
-This prints nothing.
-
-## 5. Add to `AGENTS.md`
-
-In `AGENTS.md`, add these rows at the end of the table under "Where new things go":
+You see:
 
 ```text
-| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+research-notes at the top folder
+  add README.md
+  add findings.md
+  add sources.md
+Put these rows into the table "Where new things go" in AGENTS.md:
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
+Added. The note is .parts/research-notes.top.toml.
+Now run `git commit`.
 ```
 
-No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
+## 6. Add rows to `AGENTS.md`
+
+Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.
+
+`add` printed rows. Add them at the end of the table under "Where new things go" in `AGENTS.md`:
+
+```text
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
+| What you conclude, how sure it is and what shows it | `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
+```
+
+Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step.
 
 Then run:
 
@@ -108,7 +127,9 @@ Then run:
 git add AGENTS.md
 ```
 
-## 6. Fill in the blanks
+This prints nothing.
+
+## 7. Fill in the blanks
 
 This shows where your own words belong:
 
@@ -116,83 +137,157 @@ This shows where your own words belong:
 git grep FILL_ME_IN -- README.md
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing. Did `add` keep a file of yours in its place? Then skip this command. If you changed that file, run the next one, and if not, skip it too.
 
-Then choose your changes, without a file that you left out:
+Then run:
 
 ```shell
 git add README.md
 ```
 
-## 7. Check the result
+This prints nothing.
+
+## 8. Check and save
+
+A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages.
+
+This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part check
+```
+
+You see:
+
+```text
+AGENTS.md contains the paths of research-notes at the top folder.
+```
+
+Did you add several parts this way? Then you see a line for each that has a row for `AGENTS.md`.
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
+You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it, and `M` before a file of yours that you changed.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of research-notes"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own page. If it is `README.md`, add the question, the answer so far and a link to `findings.md`.
-
-  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
-
-  ```shell
-  git --git-dir=.git apply --index --check --exclude=README.md --exclude=.parts/research-notes.toml ../template-draft/patches/research-notes.patch
-  ```
-
-  This prints nothing. Then:
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell
-  git --git-dir=.git apply --check --summary --exclude=README.md --exclude=.parts/research-notes.toml ../template-draft/patches/research-notes.patch
+  git status --short --untracked-files=all
   ```
 
-  You see only the other files. Stop if you see `error`. Then add them:
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.`, `p`, `a`, `r`, `t`, `s`, `/`, `r`, `e`, `s`, `e`, `a`, `r`, `c`, `h`, `-`, `n`, `o`, `t`, `e`, `s`, `.`, `t`, `o`, `p`, `.`, `t`, `o`, `m` or `l` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
-  git --git-dir=.git apply --index --exclude=README.md --exclude=.parts/research-notes.toml ../template-draft/patches/research-notes.patch
+  git add README.md findings.md sources.md
   ```
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+
+  ```shell
+  git rm -f README.md findings.md sources.md
+  ```
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/research-notes.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse --exclude=README.md ../template-draft/patches/research-notes.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove research-notes=.
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+kept, because you changed it or took it out of Git: README.md
+removed: findings.md
+removed: sources.md
+AGENTS.md still names it. If you added a row for it, take that row out yourself.
+```
 
-Take the rows "A source, as soon as you have read it" and "What you conclude, how sure it is and what shows it" and "The answer, when it changes" with `findings.md` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more. You filled in `README.md`, so it stays. If you do not need it, delete it and run `git add README.md`.
+
+Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.
+
+Take out of `AGENTS.md` only the rows that you added in step 6, and no other. Did you add none? Then change nothing. At the usual path, they are:
+
+```text
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
+| What you conclude, how sure it is and what shows it | `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
+```
+
+If you changed it, run:
+
+```shell
+git add AGENTS.md
+```
+
+This prints nothing.
+
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before each file that you changed here.
 
 Then:
 
 ```shell
-git status --short --untracked-files=no
+git commit -m "Remove the files of research-notes"
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. `README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add README.md`. Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays. Then commit.
+## Added it without a path?
 
-## Several projects in one repository
+Older pages of this collection, and its pages for a whole project, put the files at one fixed place. Then your note is `.parts/research-notes.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
 
-Is your project in a folder such as `packages/ui`?
-
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file, nor before a file in the top folder, such as the lock file of a workspace.
-
-For example, the first command of step 3 when you leave out a file:
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
 
 ```shell
-git --git-dir=.git apply --directory=packages/ui --index --check --exclude=packages/ui/README.md --exclude=packages/ui/.parts/research-notes.toml ../template-draft/patches/research-notes.patch
+git --no-pager log --oneline --name-only -- findings.md sources.md
 ```
 
-`.parts/research-notes.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command. `README.md` may hold your own words, so it is not in the command.
+
+**No `.parts/research-notes.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm findings.md sources.md .parts/research-notes.toml
+```
+
+Take out of `AGENTS.md` only the rows that came with `research-notes`, if they are there, and no other:
+
+```text
+| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| What you conclude, how sure it is and what shows it | `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+```
+
+If you changed it, run `git add AGENTS.md`.
+
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
+
+Then:
+
+```shell
+git commit -m "Remove the files of research-notes"
+```
+
+Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

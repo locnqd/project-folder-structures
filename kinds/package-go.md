@@ -125,61 +125,56 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+
 ## 3. See what will be added
 
 **You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/go/agents-file.patch ../template-draft/patches/go/first-test.patch ../template-draft/patches/go/ci.patch ../template-draft/patches/go/example.patch ../template-draft/patches/go/gitignore.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/go/agents-file.patch ../template-draft/patches/go/first-test.patch ../template-draft/patches/go/ci.patch ../template-draft/patches/go/example.patch ../template-draft/patches/go/gitignore.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look go/agents-file go/first-test go/ci go/example go/gitignore
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/agents-file.toml
- create mode 100644 AGENTS.md
- create mode 100644 .parts/first-test.toml
- create mode 100644 first_test.go
- create mode 100644 .github/workflows/check.yml
- create mode 100644 .parts/ci.toml
- create mode 100644 .parts/example.toml
- create mode 100644 example_test.go
- create mode 100644 .gitignore
- create mode 100644 .parts/gitignore.toml
+go/agents-file at the top folder
+  add AGENTS.md
+go/first-test at the top folder
+  add first_test.go
+go/ci at the top folder
+  add .github/workflows/check.yml
+go/example at the top folder
+  add example_test.go
+go/gitignore at the top folder
+  add .gitignore
+Nothing was changed.
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
 
   ```text
-  ../template-draft/patches/docs-user.patch
-  ../template-draft/patches/docs-dev.patch
-  ../template-draft/patches/docs-product.patch
-  ../template-draft/patches/decisions.patch
-  ../template-draft/patches/changelog.patch
-  ../template-draft/patches/contributing.patch
-  ../template-draft/patches/security-policy.patch
-  ../template-draft/patches/issue-forms.patch
+  docs-user
+  docs-dev
+  docs-product
+  decisions
+  changelog
+  contributing
+  security-policy
+  issue-forms
   ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/go/agents-file.patch ../template-draft/patches/go/first-test.patch ../template-draft/patches/go/ci.patch ../template-draft/patches/go/example.patch ../template-draft/patches/go/gitignore.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add go/agents-file go/first-test go/ci go/example go/gitignore
 ```
 
-This prints nothing.
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Fill in the blanks
 
@@ -207,6 +202,8 @@ Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `de
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
+
+Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
 
 ## 6. Check the result
 
@@ -274,8 +271,8 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists`: you did step 4 before.
-- `'--index' outside a repository`: you are not in the top folder of your project.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - A message names `go.work`: a folder above yours joins several Go projects with that file. Go to a folder outside it, and start over.
 - To start over, begin at step 1 with another name.

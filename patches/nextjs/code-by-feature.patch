@@ -1,19 +1,12 @@
-diff --git a/.parts/code-by-feature.toml b/.parts/code-by-feature.toml
-new file mode 100644
-index 0000000..375312d
---- /dev/null
-+++ b/.parts/code-by-feature.toml
-@@ -0,0 +1,7 @@
-+part = "code-by-feature"
-+ecosystem = "nextjs"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "features/README.md",
-+    "shared/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
+stay: __init__.py
 diff --git a/features/README.md b/features/README.md
 new file mode 100644
-index 0000000..e9327aa
+index 0000000000000000000000000000000000000000..e9327aafc78fb2e7ddd218a0502cd3d38cc6976c
 --- /dev/null
 +++ b/features/README.md
 @@ -0,0 +1,6 @@
@@ -25,7 +18,7 @@ index 0000000..e9327aa
 +- **Name:** the feature, in small letters. `app/page.tsx` imports from `../features/billing/` and the name of the file.
 diff --git a/shared/README.md b/shared/README.md
 new file mode 100644
-index 0000000..8a38ca0
+index 0000000000000000000000000000000000000000..8a38ca0bcf90cc9af79599ccf553ac64cf328a0a
 --- /dev/null
 +++ b/shared/README.md
 @@ -0,0 +1,4 @@

@@ -1,17 +1,10 @@
-diff --git a/.parts/contributing.toml b/.parts/contributing.toml
-new file mode 100644
-index 0000000..2dc9f2d
---- /dev/null
-+++ b/.parts/contributing.toml
-@@ -0,0 +1,5 @@
-+part = "contributing"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "CONTRIBUTING.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
 new file mode 100644
-index 0000000..d4db896
+index 0000000000000000000000000000000000000000..d4db8969c3ceca60fc3e6b154e9df45132801b6e
 --- /dev/null
 +++ b/CONTRIBUTING.md
 @@ -0,0 +1,104 @@

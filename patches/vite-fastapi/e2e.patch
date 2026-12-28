@@ -1,19 +1,10 @@
-diff --git a/.parts/e2e.toml b/.parts/e2e.toml
-new file mode 100644
-index 0000000..34bc988
---- /dev/null
-+++ b/.parts/e2e.toml
-@@ -0,0 +1,7 @@
-+part = "e2e"
-+ecosystem = "vite-fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "web/e2e/start.e2e.ts",
-+    "web/playwright.config.ts",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/web/e2e/start.e2e.ts b/web/e2e/start.e2e.ts
 new file mode 100644
-index 0000000..f42dca6
+index 0000000000000000000000000000000000000000..f42dca69b1111907164e6be2fb176dfcadadb83e
 --- /dev/null
 +++ b/web/e2e/start.e2e.ts
 @@ -0,0 +1,15 @@
@@ -34,7 +25,7 @@ index 0000000..f42dca6
 +})
 diff --git a/web/playwright.config.ts b/web/playwright.config.ts
 new file mode 100644
-index 0000000..5d1ddaf
+index 0000000000000000000000000000000000000000..5d1ddaf060c57b29687807acd4d2fa59d59def5d
 --- /dev/null
 +++ b/web/playwright.config.ts
 @@ -0,0 +1,17 @@

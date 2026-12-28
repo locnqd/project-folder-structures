@@ -5,6 +5,5 @@ A program that runs on without anybody asking it, such as a bot or a worker that
 choose = "A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own"
 
 ticked = ["agents-file", "code-folders", "first-test", "ci", "env-example", "gitignore", "operations", "docs-user", "docs-dev"]
-listed = ["code-by-feature", "code-ports-adapters", "decisions", "operations-pages"]
-anywhere = ["deploy", "queries"]
+listed = ["code-by-feature", "code-ports-adapters", "decisions", "operations-pages", "deploy", "queries"]
 after = ["tests-by-kind", "docs-product", "agent-limits", "changelog", "contributing", "security-policy", "issue-forms"]

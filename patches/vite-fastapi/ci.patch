@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..8b5a014
+index 0000000000000000000000000000000000000000..8b5a01439a1731d676009090a4e6574f0f54f6fd
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,43 @@
@@ -47,15 +51,3 @@ index 0000000..8b5a014
 +      - if: hashFiles('web/playwright.config.ts') != ''
 +        run: npx --no -- playwright test
 +        working-directory: web
-diff --git a/.parts/ci.toml b/.parts/ci.toml
-new file mode 100644
-index 0000000..2996598
---- /dev/null
-+++ b/.parts/ci.toml
-@@ -0,0 +1,6 @@
-+part = "ci"
-+ecosystem = "vite-fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".github/workflows/check.yml",
-+]

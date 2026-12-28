@@ -27,68 +27,56 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
-
-Skip step 2. Make a new folder:
-
-```shell
-mkdir ../template-draft-work-tracker
-```
-
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
-
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
-
-```shell
-curl -fsSL -o ../template-draft-work-tracker/work-tracker.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/work-tracker.patch
-```
-
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-work-tracker/work-tracker.patch` instead of `../template-draft/patches/work-tracker.patch`. Keep the file: you need it to remove this part.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
 
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/work-tracker.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/work-tracker.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look work-tracker
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/work-tracker.toml
- create mode 100644 work/README.md
- create mode 100644 work/archive/README.md
- create mode 100644 work/items/README.md
+work-tracker at the top folder
+  add work/README.md
+  add work/archive/README.md
+  add work/items/README.md
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- `keep`: you have a file of that name, and it stays as it is.
+
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 6 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/work-tracker.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add work-tracker
 ```
 
-This prints nothing.
+You see:
+
+```text
+work-tracker at the top folder
+  add work/README.md
+  add work/archive/README.md
+  add work/items/README.md
+Added. The note is .parts/work-tracker.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Add to `AGENTS.md`
 
@@ -112,57 +100,97 @@ git add AGENTS.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
+You see a single `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of work-tracker"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/work-tracker.patch) and copy what you miss.
-
-  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
-
-  ```shell
-  git --git-dir=.git apply --index --check --exclude=work/README.md --exclude=.parts/work-tracker.toml ../template-draft/patches/work-tracker.patch
-  ```
-
-  This prints nothing. Then:
-
-  ```shell
-  git --git-dir=.git apply --check --summary --exclude=work/README.md --exclude=.parts/work-tracker.toml ../template-draft/patches/work-tracker.patch
-  ```
-
-  You see only the other files. Stop if you see `error`. Then add them:
-
-  ```shell
-  git --git-dir=.git apply --index --exclude=work/README.md --exclude=.parts/work-tracker.toml ../template-draft/patches/work-tracker.patch
-  ```
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/work-tracker.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
+
+  ```shell
+  git add work/README.md work/archive/README.md work/items/README.md
+  ```
+
+  ```shell
+  git rm -f work/README.md work/archive/README.md work/items/README.md
+  ```
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/work-tracker.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/work-tracker.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove work-tracker
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+removed: work/README.md
+removed: work/archive/README.md
+removed: work/items/README.md
+```
+
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+
+Take the row "A piece of work, or an idea for later" with `work/items/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before those that you changed. Items of your own stay in `work/`. Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
+
+Then:
+
+```shell
+git commit -m "Remove the files of work-tracker"
+```
+
+## Added it without a path?
+
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/work-tracker.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).
+
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- work/README.md work/archive/README.md work/items/README.md
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/work-tracker.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm work/README.md work/archive/README.md work/items/README.md .parts/work-tracker.toml
+```
 
 Take the row "A piece of work, or an idea for later" with `work/items/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
 ```shell
-git status --short --untracked-files=no
+git commit -m "Remove the files of work-tracker"
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Items of your own stay in `work/`. Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays. Then commit.
-
-Several projects in one repository? Add this part once, at the top. `.parts/work-tracker.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/work-tracker.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

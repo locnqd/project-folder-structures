@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.github/ISSUE_TEMPLATE/bug.yml b/.github/ISSUE_TEMPLATE/bug.yml
 new file mode 100644
-index 0000000..c59b03e
+index 0000000000000000000000000000000000000000..c59b03e44aa9f417903b03acfa8f532a4cdd7990
 --- /dev/null
 +++ b/.github/ISSUE_TEMPLATE/bug.yml
 @@ -0,0 +1,50 @@
@@ -56,7 +60,7 @@ index 0000000..c59b03e
 +      render: text
 diff --git a/.github/ISSUE_TEMPLATE/config.yml b/.github/ISSUE_TEMPLATE/config.yml
 new file mode 100644
-index 0000000..909aa0e
+index 0000000000000000000000000000000000000000..909aa0e24fd04a43869b59125223be6aefdbae5d
 --- /dev/null
 +++ b/.github/ISSUE_TEMPLATE/config.yml
 @@ -0,0 +1,3 @@
@@ -65,7 +69,7 @@ index 0000000..909aa0e
 +blank_issues_enabled: true
 diff --git a/.github/ISSUE_TEMPLATE/idea.yml b/.github/ISSUE_TEMPLATE/idea.yml
 new file mode 100644
-index 0000000..abb41c1
+index 0000000000000000000000000000000000000000..abb41c17bc99dac53e3f995e631bde9fdd45312e
 --- /dev/null
 +++ b/.github/ISSUE_TEMPLATE/idea.yml
 @@ -0,0 +1,21 @@
@@ -90,16 +94,3 @@ index 0000000..abb41c1
 +    id: others
 +    attributes:
 +      label: What else did you try or think of?
-diff --git a/.parts/issue-forms.toml b/.parts/issue-forms.toml
-new file mode 100644
-index 0000000..07606b7
---- /dev/null
-+++ b/.parts/issue-forms.toml
-@@ -0,0 +1,7 @@
-+part = "issue-forms"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".github/ISSUE_TEMPLATE/bug.yml",
-+    ".github/ISSUE_TEMPLATE/config.yml",
-+    ".github/ISSUE_TEMPLATE/idea.yml",
-+]

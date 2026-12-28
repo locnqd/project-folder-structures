@@ -5,10 +5,11 @@ A part has `files/` for everybody and `files-<ecosystem>/` for one ecosystem. A 
 one with the same name in `files/`. A part that has such folders, or a <<marker>> in a file, gets one patch per
 ecosystem. Every other part gets a single patch. A kind of text has an ecosystem without commands.
 
-A part with a table [free] goes to any path: its patch in patches/folder/ has the paths from inside that folder and
-no receipt, for the script part.sh, and its page prints the commands of that script.
+Every page adds and removes with the script part.sh, which reads the patches. A part with a table [free] goes to
+any path: its files are named from inside that folder. Every other part has fixed places. `was` is the folder where older pages put such a part, and `older` says the same for parts that had other names.
 """
 
+import fnmatch
 import os
 import re
 import subprocess
@@ -22,11 +23,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://github.com/nguyenquocduyloc/template-draft"
-RAW = f"{SOURCE.replace('github.com', 'raw.githubusercontent.com')}/main"  # single files
 NEAR = "../template-draft"  # where a reader has the collection, seen from the project
-APPLY = "git --git-dir=.git apply --index"  # both options together make Git stop outside the top folder
-FITS = f"{APPLY} --check"  # with --index: Git stops in a wrong folder, and at a file that only the index has
-LOOK = "git --git-dir=.git apply --check --summary"  # without --index: only then does Git see that a folder is a link that it does not track
 RUNS = f"{SOURCE}/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess"
 MADE = "<!-- Written by tools/build.py. Change {}, not this page. -->"
 MARKER = re.compile(r"<<(\w+)>>")
@@ -208,22 +205,39 @@ def ecosystems_of(part: str) -> list[str | None]:
     return [eco for eco, data in ECOSYSTEMS.items() if eco in own or (marked and not own_code and not is_text(eco) and "in" not in data and part in data.get("only", [part]))] or [None]
 
 
+def in_whole_page(part: str) -> bool:
+    """A part that a page in kinds/ or sets/ adds too."""
+    listed = [one.get(key, []) for data in KINDS.values() for one in [data, *data.get("components", [])] for key in ("ticked", "listed", "after")]
+    return any(part in names for names in [*listed, *[data["parts"] for data in SETS.values()]])
+
+
 def patch_name(part: str, eco: str | None) -> str:
-    if "free" in PARTS.get(part, {}):
-        return f"patches/folder/{part}.patch"
+    """The patch that part.sh reads."""
     return f"patches/{eco}/{part}.patch" if eco else f"patches/{part}.patch"
 
 
-def before_files(part: str) -> bytes:
-    """The lines that part.sh reads in a patch, before its files."""
-    free = PARTS[part]["free"]
-    found = {"row": free["row"], "also": " ".join(free["also"]), "source": SOURCE, "top": "yes" if free.get("top") else "", "readme": "yes" if free.get("readme") else ""}
-    return "".join(f"{key}: {value}\n" for key, value in found.items() if value).encode()
+def before_files(part: str, eco: str | None) -> bytes:
+    """The lines that part.sh reads in a patch, before its files. A part with fixed places goes to the top folder."""
+    if "free" not in PARTS[part]:  # its README.md files are what the reader wants if they are all it has, or have blanks to fill in
+        found = sources(part, eco)
+        content = all(Path(name).name == "README.md" for name in found) or any(b"FILL_ME_IN" in path.read_bytes() for name, (path, _) in found.items() if Path(name).name == "README.md")
+        stay = " ".join(PARTS[part].get("stay", []))  # `remove` leaves these: the reader's own code may need them
+        lines = {"path": ".", "source": SOURCE, "top": "yes", "readme": "yes" if content else "", "ignored": "add", "stay": stay}
+    else:
+        free = PARTS[part]["free"]
+        lines = {"path": free["path"], "also": " ".join(free["also"]), "source": SOURCE, "top": "yes" if free.get("top") else "", "readme": "yes" if free.get("readme") else ""}
+    rows = [f"row: {line}\n" for line in free_rows(part)] if "free" in PARTS[part] else []
+    return "".join([*rows, *[f"{key}: {value}\n" for key, value in lines.items() if value]]).encode()
 
 
-def single(part: str, eco: str | None) -> str:
-    """Where a reader puts the patch who downloads only that: in a new folder, so that nothing is replaced. Two languages fit side by side."""
-    return f"{'-'.join([NEAR, *filter(None, [eco]), part])}/{part}.patch"
+def free_rows(part: str, path: str = "{}") -> list[str]:
+    """The rows for AGENTS.md of a free part, at a path. Some parts have none."""
+    return PARTS[part]["free"].get("row", "").replace("{}", path).replace("`./", "`").strip().splitlines()
+
+
+def at(folder: str, name: str) -> str:
+    """The name of a file in a folder, also in the top folder, "."."""
+    return name if folder in ("", ".") else f"{folder}/{name}"
 
 
 def check_tracked() -> None:
@@ -246,7 +260,7 @@ def git(*args: str, cwd: Path, env: dict[str, str], data: bytes | None = None) -
 
 
 def build(part: str, eco: str | None) -> bytes:
-    """Place the files and a receipt in an empty repository and return the difference. A part without files has none."""
+    """Place the files in an empty repository and return the difference. A part without files has none."""
     if not sources(part, eco):
         return b""
     with tempfile.TemporaryDirectory() as folder:
@@ -257,20 +271,13 @@ def build(part: str, eco: str | None) -> bytes:
         env = {**os.environ, "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1"}
         git("init", "-q", cwd=work, env=env)
 
-        def place(name: str, mode: str, data: bytes) -> None:
+        for name, (path, mode) in sources(part, eco).items():
+            data = path.read_bytes()
+            data = fill(data.decode(), eco, f"parts/{part}: {name}").encode() if eco and is_marked(data) else data
             blob = git("hash-object", "-w", "--stdin", cwd=work, env=env, data=data).decode().strip()
             git("update-index", "--add", "--cacheinfo", f"{mode},{blob},{name}", cwd=work, env=env)
-
-        found = sources(part, eco)
-        for name, (path, mode) in found.items():
-            data = path.read_bytes()
-            place(name, mode, fill(data.decode(), eco, f"parts/{part}: {name}").encode() if eco and is_marked(data) else data)
-        free = "free" in PARTS[part]
-        if not free:  # part.sh writes the note itself, with the path that the reader chose
-            lines = [f'part = "{part}"', *([f'ecosystem = "{eco}"'] if eco else []), f'source = "{SOURCE}"', "files = ["]
-            place(f".parts/{part}.toml", "100644", "\n".join([*lines, *[f'    "{name}",' for name in sorted(found)], "]", ""]).encode())
-        difference = git("diff", "--cached", "--binary", *(["--full-index"] if free else []), "--no-ext-diff", "--no-color", "--default-prefix", cwd=work, env=env)
-        return before_files(part) + difference if free else difference
+        difference = git("diff", "--cached", "--binary", "--full-index", "--no-ext-diff", "--no-color", "--default-prefix", cwd=work, env=env)
+        return before_files(part, eco) + difference
 
 
 def placed(patch: bytes) -> list[tuple[str, str]]:
@@ -306,8 +313,9 @@ class Take(NamedTuple):
         return self.part, self.eco
 
     @property
-    def near(self) -> str:
-        return f"{NEAR}/{patch_name(*self.key)}"
+    def word(self) -> str:
+        """The name that part.sh knows it by."""
+        return self.part if "free" in PARTS[self.part] or not self.eco else f"{self.eco}/{self.part}"
 
     def __str__(self) -> str:
         return f"`{self.part}`" + (f" in `{self.folder}`" if self.folder else "")
@@ -433,12 +441,27 @@ def own_files(patch: bytes) -> list[str]:
 
 def brings(take: Take, patches: Patches) -> str:
     """What the reader gets, in words."""
-    return listing(own_files(patches[take.key]), "and") or f"a section in {listing([item['file'] for item in shared(take)], 'and')}"
+    return listing(files_of(take, patches), "and") or f"a section in {listing([item['file'] for item in shared(take)], 'and')}"
 
 
-def preview(takes: Iterable[Take], patches: Patches) -> tuple[str, ...]:
-    """What Git prints for these parts."""
-    return tuple(f" create mode {mode} {take.folder + '/' if take.folder else ''}{name}" for take in takes for name, mode in placed(patches[take.key]))
+def base(take: Take) -> str:
+    """The folder into which the files of a part go on a page for several parts. A free part goes where older pages put it."""
+    free = PARTS[take.part].get("free")
+    if free and take.folder:
+        raise Wrong(f"{take.part}: a part with a path of the reader's choice is added at the top of a page, not in `{take.folder}/`")
+    return free.get("was", free["path"]) if free else take.folder
+
+
+def word_of(take: Take) -> str:
+    """What the reader writes behind `look` and `add` for this part."""
+    free = PARTS[take.part].get("free")
+    path = base(take)
+    return take.word if path in ("", free and free["path"]) else f"{take.word}={path}"
+
+
+def files_of(take: Take, patches: Patches) -> list[str]:
+    """The files of a part, where they are in the project."""
+    return [at(base(take), name) for name in own_files(patches[take.key])]
 
 
 def say(take: Take, key: str) -> str:
@@ -519,13 +542,9 @@ START = "git status --short --untracked-files=all"
 SAVED = f"- `{START}` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first{{}}, but never `.env`."
 CHOSEN = "git status --short --untracked-files=no"  # without the loose files of the reader
 IGNORED = "- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command."
-REFUSED = "**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name."
 DEAD = "Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays."
-LINKED = "- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name."
-OUTSIDE = "- `'--index' outside a repository`: this is not the top folder of a Git repository."
 STOPS = "Stop if one does not show what the page says."
 ENDS = "If step [[look]] fails, leave out only this part. Stop if any other step does not show what the page says."
-STOP = "**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong)."
 CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, write any name that is not taken yet, such as `{NEAR}-2`, here and in all later commands.")
 TOP = Do("git rev-parse --show-prefix", "Open a terminal, the window where you type commands. Go to your project and run:", after="You see an empty line. If not, go to the folder above and repeat.")
 PART = f"git -c alias.part='!sh {NEAR}/part.sh' part"  # the same line in PowerShell and in bash
@@ -539,30 +558,65 @@ SHIPS = [  # where a README.md would be published, built in or refused
     "[`Resources/`](https://docs.unity3d.com/Manual/LoadingResourcesatRuntime.html) and [`StreamingAssets/`](https://docs.unity3d.com/Manual/StreamingAssets.html) of Unity: their files go into the game.",
     "Resources of a [Swift package](https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package): several files named `README.md` can stop the build.",
 ]
+EDITS = "- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page."
+PRIVATE = "If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages."
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
-def only_this(take: Take) -> Section:
-    """One file instead of the collection. Not in a pipe: a download that breaks off could then place a part of the files."""
-    file = single(*take.key)
-    return Section("only", "Only this part?", [
-        Do(f"mkdir {file.rpartition('/')[0]}", "Skip step [[clone]]. Make a new folder:", after="**Stop if you see an error:** the name is taken. Write another one, here and in all later commands."),
-        Do(f"curl -fsSL -o {file} {RAW}/{patch_name(*take.key)}", "Download one file into it. On Windows, write `curl.exe` instead of `curl`:", silent=True,
-           after=f"**Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.\n\nIn all later commands, write `{file}` instead of `{take.near}`. Keep the file: you need it to remove this part."),
-    ], step=False)
+NO_STOP = "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do."
+NO_SCRIPT = f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command."
+SCRIPT = "The commands below run the script [`part.sh`]({}part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first."
 
 
-def aimed(line: str, folder: str) -> str:
-    """The command for a project in a folder, as its page says."""
-    return line.replace(" apply ", f" apply --directory={folder} ", 1)
+def note_of(word: str, folder: str = "") -> str:
+    """The note that part.sh writes."""
+    return f".parts/{word.replace('/', '.')}.{'top' if folder in ('', '.') else folder.replace('/', '.')}.toml"
+
+
+def looked(takes: Iterable[Take], patches: Patches, covered: dict[str, list[str]] = {}) -> tuple[str, ...]:
+    """What part.sh prints for these parts in a new project. `covered`: what the starter of each folder ignores."""
+    lines = []
+    for take in takes:
+        free = PARTS[take.part].get("free")
+        rows = free_rows(take.part, base(take)) if free and free.get("row") else []  # printed for an AGENTS.md that lacks them
+        names = files_of(take, patches)
+        ignored = [name for name in names if any(fnmatch.fnmatch(Path(name).name, pattern) for pattern in covered.get(take.folder, []))]
+        lines += [f"{take.word} at {'the top folder' if base(take) in ('', '.') else base(take)}", *[f"  add {name}" for name in names],
+                  *[f"  your .gitignore ignores {name}: Git holds it all the same, but would not take up a new file like it" for name in ignored],
+                  *([ADD_ROW.replace("this row", "these rows" if len(rows) > 1 else "this row"), *rows] if rows else [])]
+    return tuple(lines)
+
+
+def stopped(names: list[str], notes: list[str]) -> list[str | Do]:
+    return [
+        "- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:",
+        Do(START, indent=True),
+        f"  Choose them and take them out. {ONLY_YOURS} If it shows {'the note' if len(notes) == 1 else 'one of the notes'}, {listing(notes, 'or')} (with another path, its name holds your path), add that name to both commands too. Then begin again at step [[look]].",
+        Do(f"git add {' '.join(names)}", indent=True),
+        Do(f"git rm -f {' '.join(names)}", indent=True),
+    ]
+
+
+def without_a_path(name: str, names: list[str], filled: list[str], several: str = "") -> list[str | Do]:
+    """Take out with Git what an older page added, whose note is `.parts/<name>.toml`."""
+    gone = Do(f"git rm {' '.join([*names, f'.parts/{name}.toml'])}", "")
+    if not names:  # an empty list would show the log of every file
+        return [f"{several}{''.join(f'`{file}` may hold your own words, so keep it. ' for file in filled)}Only the note goes. **No `.parts/{name}.toml`?** Then skip the command.", gone]
+    return [
+        Do(f"git --no-pager log --oneline --name-only -- {' '.join(names)}", f"{several}In the top folder of your project, first look whether anybody changed one of them. This only reads:",
+           after="A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there."),
+        "Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command."
+        + "".join(f" `{file}` may hold your own words, so it is not in the command." for file in filled),
+        f"**No `.parts/{name}.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.",
+        gone,
+    ]
 
 
 def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     """How to add one part to a project, or several at once."""
     one = takes[0] if len(takes) == 1 else None
-    placing = tuple(take for take in takes if patches[take.key])  # the others only ask for a change to a file of the reader
-    near = " ".join(take.near for take in placing)
-    own = [name for take in takes for name in own_files(patches[take.key])]
+    placing = [take for take in takes if patches[take.key]]  # the others only ask for a change to a file of the reader
+    own = [name for take in takes for name in files_of(take, patches)]
     alone = one and PARTS[one.part]["place"] == "package" and "together" not in ECOSYSTEMS.get(one.eco, {})
     parted = one and len(own) > 1 and not PARTS[one.part].get("whole")  # it makes sense to take only some of its files
     changes: list[dict] = []
@@ -572,10 +626,10 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             same["add"] += "\n" + item["add"]
         else:
             changes.append(item)
-    blank = [name for take in takes for name in blanks(patches[take.key])]
+    blank = [at(base(take), name) for take in takes for name in blanks(patches[take.key])]
     fits = []
     for take in [take for take in takes if say(take, "fit")]:
-        name = next(name for name in own_files(patches[take.key]) if name.endswith(say(take, "fit_file")))
+        name = next(name for name in files_of(take, patches) if name.endswith(say(take, "fit_file")))
         fits.append(Edit(name, f"In `{name}`, {say(take, 'fit')}"))
     changed = list(dict.fromkeys([*[item.file for item in fits], *blank]))
     needs = [f"- {'' if one else f'For {take}: '}{say(take, 'needs')}" for take in takes if say(take, "needs")]
@@ -592,17 +646,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             *(["- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository)."] if alone else []),
         ], step=False),
         Section("top", "Go to the top folder of your project", [TOP]),
-        *([
-            Section("clone", "Download the parts next to your project", [*(["Do you want only this part? Skip this step, and [download one file](#only-this-part)."] if one else []), CLONE]),
-            *([only_this(one)] if one else []),
-            Section("look", "See what will be added", [
-                Do(f"{FITS} {near}", "This looks whether the files fit, and changes nothing:", silent=True, takes=placing),
-                Do(f"{LOOK} {near}", "This shows them, and changes nothing:", prints=preview(takes, patches), takes=placing),
-                *([] if one else ["No part is required. To leave one out, delete its name in both commands and in step [[add]], and skip what is for it below. Skip a command that then has nothing left to do: `git apply` without a name, or `git add` of a file that you do not have."]),
-                STOP,
-            ]),
-            Section("add", "Add the files", [Do(f"{APPLY} {near}", silent=True, takes=placing)]),
-        ] if placing else []),
+        *(add_sections(placing, patches) if placing else []),
     ]
     edits: list[str | Do | Edit | Ask] = []  # changes to a file that another part of the set brings
     for number, item in enumerate(changes):
@@ -615,11 +659,15 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             edit = Edit(item["file"], f"In `{item['file']}`, add {rows} at the end of the table under \"{item['under']}\":", item["add"], item["under"], after=f"{item['note'] + ' ' if 'note' in item else ''}No such table? Say the same in your own words." + ("" if item["file"] in changed else f" No `{item['file']}`? Skip this step."))
         else:
             edit = Edit(item["file"], f"Add this at the end of `{item['file']}`, or create the file:", item["add"], after=item.get("after", "").strip())
+        if not one and item["under"]:  # `add` prints the row of a free part by itself
+            twice = [take.part for take in placing if PARTS[take.part].get("free", {}).get("row") and item["file"] == "AGENTS.md"]
+            if twice:
+                edit = edit._replace(after=f"`add` printed the row for {listing(twice, 'and')} too: put it into the table only once. {edit.after}")
         if item["file"] in changed:
             edits.append(edit)
             continue
         found.append(Section(f"shared{number}", f"{'Change a line in' if item['replace'] else 'Add to'} `{item['file']}`", [edit, Do(f"git add {item['file']}", "Then run:")]))
-    if changed:  # what the reader changes after "git apply --index" has to be chosen again
+    if changed:  # what the reader changes after `add` has to be chosen again
         both = [name for name in changed if name in touched]
         title = "Fill in the blanks" if blank else "Make it fit your project"
         found.append(Section("blanks", f"Add to {listing(both, 'and')}, and {title[0].lower()}{title[1:]}" if both else title, [
@@ -637,57 +685,87 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
             *undo_of(takes[0]), Do(CHOSEN, "Then:", after=f"You see `M` before `{name}`, or `D`, for deleted. Then commit."),
         ], step=False)]
     always, perhaps = [item["file"] for item in changes if not item["under"]], [item["file"] for item in changes if item["under"]]
-    also = (f", and `A` or `M` before {listing(list(dict.fromkeys(always + perhaps)), 'and')} if you changed it" if changes else "") + (". The files from step [[finish]] are in the list too" if finish else "")
+    also = f" and before the note{'' if len(placing) == 1 else 's'}" + (f", and `A` or `M` before {listing(list(dict.fromkeys(always + perhaps)), 'and')} if you changed it" if changes else "") + (". The files from step [[finish]] are in the list too" if finish else "")
     found.append(Section("check", "Check the result", [
-        Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file from step [[look]]{also}."),
+        Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file that `add` named{also}."),
         *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.", last=ends_with_it(take.eco) if has(take, "tests") else "") for take in takes if say(take, "check")],
-        "Commit only these files.",
+        Do(f'git commit -m "Add the files of {one.part}"' if one else 'git commit -m "Add the parts"', "Save them in Git:"),
     ]))
-    taken = "- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. "
-    if one:
-        trouble = [taken + (say(one, "exists") or f"Compare it with [the new one](../../{patch_name(*one.key)}) and copy what you miss.")]
-        if parted:
-            trouble += [
-                "  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:",
-                *[Do(f"{line} --exclude={own[0]} --exclude=.parts/{one.part}.toml {near}", after=after, takes=tuple(takes), indent=True) for line, after in (
-                    (FITS, "This prints nothing. Then:"), (LOOK, "You see only the other files. Stop if you see `error`. Then add them:"), (APPLY, ""))],
-            ]
-    else:
-        rows = "".join(f" Leave out its row for `{name}` too, if it has one." for name in dict.fromkeys(item["file"] for item in changes if item["under"]))
-        trouble = [taken + f"Leave out the part that brings it: delete its name in steps [[look]] and [[add]]{', and its file in step [[blanks]]' if set(changed) - set(touched) else ''}, and begin again at step [[look]].{rows} Then open its page from the list above." + "".join(f" Step [[blanks]] is for your own `{name}` too." for name in changed if name in touched)]
-    trouble += [*(["- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part)."] if one else []), LINKED, OUTSIDE, *([" ".join([IGNORED, *filter(None, [one and say(one, "ignored")])])] if changes or one and len(own) > 1 and changed else []), "- `error` only in step [[add]]: files from step [[look]] may be there already. Remove the cause, move those files out of your project and begin again at step [[look]]."]
-    found.append(Section("wrong", "If something goes wrong", trouble, step=False))
+    notes = [note_of(take.word, base(take)) for take in placing]
+    ignored = "".join(f" {say(take, 'ignored')}" for take in takes if say(take, "ignored"))
+    found.append(Section("wrong", "If something goes wrong", [
+        "- A line that begins with `stop:` says what to do.", NO_SCRIPT,
+        *([f"- A line that says your `.gitignore` ignores a file of this part: the file is added all the same.{ignored}"] if ignored else []),
+        *([IGNORED] if changes or changed else []),
+        *stopped(own, notes),
+    ], step=False))
     if not one:
         return [*found, Section("remove", "Remove it again", ["Remove one part at a time. The page of each part, in the list above, says how."], step=False)]
-    gone = "".join(f" {words}" for words in (say(one, "gone"), DEAD if linked(patches[one.key]) else "") if words)
-    undo = undo_of(one)
-    out = [name for step in undo if isinstance(step, Do) and step.run.startswith("git rm ") for name in step.run.split(" ")[2:]]
-    # The page made the reader change these files. Git would not take them out, nor any other file with them.
-    used = [name for name in own if Path(name).name in PARTS[one.part].get("stay", [])]  # the reader's code may need them
-    kept = "".join(f" --exclude={name}" for name in [*changed, *used])
-    stay = [name for name in changed if name not in out]
-    stays = f" {listing(stay, 'and')} may hold your own words, so {'it stays' if len(stay) == 1 else 'they stay'}. If you do not need {'it' if len(stay) == 1 else 'them'}, delete {'it' if len(stay) == 1 else 'them'} and run `git add {' '.join(stay)}`." if stay else ""
-    stays += f" {listing(used, 'and')} stay. An empty one does no harm." if used else ""
-    also = ", and `M` before those that you changed" if undo else ""
-    found.append(Section("remove", "Remove it again", [
-        *([say(one, "needed")] if say(one, "needed") else []),
-        Do(f"{APPLY} --reverse{kept} {near}", "In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step [[clone]], or the `.patch` file that you kept.", silent=True, after="If you left out a file, write the same `--exclude` words after `--index`." if parted else "", takes=tuple(takes)),
-        REFUSED,
+    return [*found, *remove_sections(one, patches)]
+
+
+def add_sections(takes: list[Take], patches: Patches) -> list[Section]:
+    """Get the collection, look, and add with part.sh."""
+    words = " ".join(word_of(take) for take in takes)
+    one = takes[0] if len(takes) == 1 else None
+    exists = f" {say(one, 'exists')}" if one and say(one, "exists") else "" if one else " The page of its part says what to copy from ours."
+    seen = looked(takes, patches)
+    added: list[str] = []
+    for take in takes:
+        added += [*looked([take], patches), f"Added. The note is {note_of(take.word, base(take))}."]
+    return [
+        Section("clone", "Download the parts next to your project", [CLONE, SCRIPT.format("../../" if one else "../")]),
+        Section("look", "See what will be added", [
+            *([] if one else ["No part is required. To leave one out, delete its name here and in step [[add]], and skip what is for it below."]),
+            Do(f"{PART} look {words}", "This changes nothing:", prints=(*seen, "Nothing was changed."), takes=tuple(takes)),
+            f"- `keep`: you have a file of that name, and it stays as it is.{exists}",
+            "**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: " + ("skip all other steps." if one else "skip step [[add]], and what later steps say about new files."),
+            NO_STOP,
+        ]),
+        Section("add", "Add the files", [Do(f"{PART} add {words}", "Do not commit yet: step [[check]] comes first.", prints=(*added, "Now run `git commit`."), takes=tuple(takes))]),
+    ]
+
+
+def remove_sections(take: Take, patches: Patches) -> list[Section]:
+    """Take out one part with fixed places again, also if an older page added it."""
+    word, own = take.word, own_files(patches[take.key])
+    filled = blanks(patches[take.key])
+    used = [name for name in own if Path(name).name in PARTS[take.part].get("stay", [])]  # the reader's code may need them
+    kept = {name: "because your own code may need it" if name in used else "because you changed it or took it out of Git" for name in own if name in used or name in filled}
+    package = PARTS[take.part]["place"] == "package" and "together" not in ECOSYSTEMS.get(take.eco, {})
+    undo = undo_of(take)
+    gone = "".join(f" {words}" for words in (say(take, "gone"), DEAD if linked(patches[take.key]) else "") if words)
+    older = take.eco not in PARTS[take.part].get("new_in", [])  # a page without part.sh added it here once
+    found = [Section("remove", "Remove it again", [
+        *([say(take, "needed")] if say(take, "needed") else []),
+        f"[Check for saved work](#before-you-start). You need the folder from step [[clone]]. Has it gone? Do that step again." + (f" Is your note `.parts/{take.part}.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path)." if older else ""),
+        Do(f"{PART} remove {word}", "In the top folder of your project:", prints=(*[f"kept, {why}: {name}" for name, why in kept.items()], *[f"removed: {name}" for name in own if name not in kept])),
+        "A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.",
         *undo,
-        Do(CHOSEN, "Check the result:" if any(isinstance(step, Do) for step in undo) else "Then:" if undo else "", after=f"You see `D`, for deleted, before each file that you removed{also}.{stays}{gone} Then commit."),
-    ], step=False))
-    if alone:
-        path = inside(one.eco)
+        Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed and before the note{', and `M` before those that you changed' if undo else ''}.{gone}"),
+        Do(f'git commit -m "Remove the files of {take.part}"', "Then:"),
+    ], step=False)]
+    if package:
+        path = inside(take.eco)
         found.append(Section("many", "Several projects in one repository", [
-            f"Is your project in a folder such as `{path}`?",
-            f"- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory={path}` after `apply`, and `{path}/` before each file of your project, but not before the `.patch` file{('' if 'AGENTS.md' in own else ' or `AGENTS.md`') if path != 'packages/ui' else ', nor before a file in the top folder, such as the lock file of a workspace'}."
-            + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
-            *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
-            *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
-            *([f"- **An `AGENTS.md` in the top folder:** if its row \"Test\" is for all projects, take it and \"Test one member\" out only with the last test of all, not of `{path}`. Run `git add` for each `AGENTS.md` that you changed."] if has(one, "tests") and path == "packages/ui" else []),
-            "For example, the first command of step [[look]] when you leave out a file:" if len(own) > 1 else "For example:",
-            Do(aimed(FITS if len(own) > 1 else APPLY, path) + " " + (f"--exclude={path}/{own[0]} --exclude={path}/.parts/{one.part}.toml " if len(own) > 1 else "") + near, takes=tuple(takes)),
+            f"Is your project in a folder such as `{path}`? Write `={path}` right behind `{word}`, in `look`, `add` and `remove`:",
+            Do(f"{PART} look {word}={path}"),
+            f"- **Commands that begin with `git`:** run them in the top folder, and write `{path}/` before each file of your project{('' if 'AGENTS.md' in own else ' but `AGENTS.md`') if path != 'packages/ui' else ', but not before a file in the top folder, such as the lock file of a workspace'}.",
+            f"- **The note** is then `{note_of(word, path)}`.",
+            *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(take) if item["under"]] and path != "packages/ui" else []),
+            *([f"- **Other commands**, such as `{say(take, 'check')}`: run them in `{path}`."] if say(take, "check") and not say(take, "check").startswith("git ") else []),
+            *([f"- **An `AGENTS.md` in the top folder:** if its row \"Test\" is for all projects, take it and \"Test one member\" out only with the last test of all, not of `{path}`. Run `git add` for each `AGENTS.md` that you changed."] if has(take, "tests") and path == "packages/ui" else []),
         ], step=False))
+    inside_folder = f" Are they inside a folder of your project, such as `{inside(take.eco)}/`? Then write `{inside(take.eco)}/` before each name in the commands below." if package else ""
+    if not older:
+        return found
+    found.append(Section("older", "Added it without a path?", [
+        f"Older pages of this collection added these files with `git apply`. Then your note is `.parts/{take.part}.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}",
+        *without_a_path(take.part, [name for name in own if name not in kept], filled),
+        *([f"{listing(used, 'and')} {'is' if len(used) == 1 else 'are'} not in the command either: your own code may need {'it' if len(used) == 1 else 'them'}."] if used else []),
+        *undo,
+        Do(f'git commit -m "Remove the files of {take.part}"', "Then:"),
+    ], step=False))
     return found
 
 
@@ -709,102 +787,163 @@ def one_of(part: str, others: Iterable[str], up: str) -> list[str]:
     return ["**These are different ways to arrange the same code. Take one of them, or none:**", "", *lines, ""] if len(same) > 1 else []
 
 
-def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
+def older_notes(part: str) -> dict[str, str]:
+    """The notes without a path that a reader may have, by their names, each with the folder where its files are."""
+    free = PARTS[part]["free"]
+    return free.get("older", {part: free["was"]} if "was" in free else {})
+
+
+def older_rows_step(part: str, name: str) -> list[Edit]:
+    """Take out the rows that came with the older part, and no other: a row of another part may name the same file."""
+    rows = old_rows(part, name)
+    several = len(rows) > 1
+    return [Edit("AGENTS.md", f"Take out of `AGENTS.md` only the {'rows' if several else 'row'} that came with `{name}`, if {'they are' if several else 'it is'} there, and no other:",
+                 "\n".join(rows), drop=tuple(rows), after="If you changed it, run `git add AGENTS.md`.")] if rows else []
+
+
+def older_section(part: str) -> Section:
+    """For a reader whose note has no path: older pages and the pages in kinds/ and sets/ put the files at one place."""
+    found = older_notes(part)
+    inside_folder = f" Are they inside a folder of your project, such as `{inside(None)}/`? Then write `{inside(None)}/` before each name in the commands below." if PARTS[part]["place"] == "package" else ""
+    notes = " or ".join(f"`.parts/{name}.toml`" for name in found)
+    items: list[str | Do] = [
+        f"Older pages of this collection{', and its pages for a whole project,' if in_whole_page(part) else ''} put the files at one fixed place. Then your note is {notes}, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}"]
+    for name, was in found.items():
+        files = {at(was, file): path for file, (path, _) in sources(part).items()}
+        filled = [file for file, path in files.items() if b"FILL_ME_IN" in path.read_bytes()]
+        names = [file for file in files if file not in filled]
+        several = f"**The note `.parts/{name}.toml`, with the files in `{was}/`.** " if len(found) > 1 else ""
+        items += [
+            *without_a_path(name, names, filled, several),
+            *older_rows_step(part, name),
+            DEAD,
+            Do(f'git commit -m "Remove the files of {name}"', "Then:"),
+        ]
+    return Section("older", "Added it without a path?", items, step=False)
+
+
+def old_rows(part: str, name: str) -> list[str]:
+    """The rows for AGENTS.md that an older page gave a reader, whose note has this name."""
+    rows = PARTS[part]["free"].get("older_rows", {}).get(name)
+    shared_ = [line for item in PARTS[part].get("shared", []) for line in item["add"].splitlines()]
+    return rows.splitlines() if rows else shared_ or free_rows(part, PARTS[part]["free"]["was"])
+
+
+def free_sections(part: str, path: str = "") -> list[Section]:
     """How to add a part at a path that the reader chooses. The page prints the usual path; the trials try others too."""
     free = PARTS[part]["free"]
     path = path or free["path"]
-    own = own_files(patches[part, None])
-    names = [f"{path}/{name}" for name in own]
-    row, note = free["row"].replace("{}", path), f".parts/{part}.{path.replace('/', '.')}.toml"
-    seen = (f"{part} at {path}", *[f"  add {name}" for name in names], ADD_ROW, row)
-    readmes = [name for name in names if name.endswith("/README.md")]
+    own = list(sources(part))
+    names = [at(path, name) for name in own]
+    rows, note = free_rows(part, path), f".parts/{part}.{'top' if path == '.' else path.replace('/', '.')}.toml"
+    content = free.get("readme")  # its README.md is what the reader wants, not only words about a folder
+    filled = [at(path, name) for name, (file, _) in sources(part).items() if b"FILL_ME_IN" in file.read_bytes()]
+    these = "these rows" if len(rows) > 1 else "this row"
+    asked_row = [ADD_ROW.replace("this row", these), *rows] if rows else []
+    seen = (f"{part} at {'the top folder' if path == '.' else path}", *[f"  add {name}" for name in names], *asked_row)
+    readmes = [] if content else [name for name in names if name.rpartition("/")[2] == "README.md"]
     folders = "a folder" if len(readmes) == 1 else "each of these folders"
     script = "You need the folder from step [[clone]]. Has it gone? Do that step again."
+    needs = [f"- {say(Take(part, None), 'needs')}"] if say(Take(part, None), "needs") else []
     godot = [Section("godot", "Only with Godot", [
         f"Make an empty file named `.gdignore` in `{path}/`, with your editor, if there is none yet. Without it, Godot [tries to import](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html#ignoring-specific-folders) the files there. On Windows, the name may need a dot at the end too while you make it: `.gdignore.`",
         Do(f"git add {path}/.gdignore", "Then run:", silent=True),
     ])] if free.get("godot") else []
     ignored = [Do(f"git rm {path}/.gdignore", "Did you make `.gdignore`? It is yours, so `remove` leaves it. To take it out too, run:")] if free.get("godot") else []
+    either = "`.` is the top folder itself." if free.get("top") else ""
+    taken = [
+        "- `keep`: you have a file of that name." + (f" {free['keep']}" if "keep" in free else ""),
+        *([] if content else ["- `leave out`: our `README.md`, because the folder holds other files already."]),
+        *(["- `You have ... already`: you may keep these files in another folder. Then write that path instead."] if free["also"] else []),
+    ]
+    nothing = ((f" If you want the {'rows' if len(rows) > 1 else 'row'} that it printed, put {'them' if len(rows) > 1 else 'it'} into `AGENTS.md` as in step [[row]]." if rows else "")
+               + (" A link to a file of yours that Git does not hold leads nowhere for other people. " + PRIVATE if content else "")
+               + (" With Godot, do step [[godot]] too." if free.get("godot") else "") + (" Then run `git add` with the name of each file that you changed, commit, and skip all other steps." if rows else " You are done: skip all other steps."))
     return [
-        Section("before", "Before you start", [GIT, SAVED.format(", and `AGENTS.md` if it has `??`")], step=False),
+        Section("before", "Before you start", [GIT, SAVED.format(", and `AGENTS.md` if it has `??`" if rows else ""), EDITS, *needs], step=False),
         Section("top", "Go to the top folder of your project", [TOP]),
         Section("clone", "Download the parts next to your project", [
-            CLONE, "The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.",
+            CLONE, SCRIPT.format("../../"),
         ]),
         Section("path", "Choose the path", [
-            f"**Do you have a folder for this already? Then use its path below, in each command.** If not, take `{free['path']}`. Other paths:",
+            f"**Do you have a folder for this already? Then use its path below, in each command.** If not, take `{free['path']}`{', the top folder' if free['path'] == '.' else ''}. Other paths:",
             *[f"- `{other}`: {when}." for other, when in free["others"]],
-            "A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`.",
+            " ".join(filter(None, [either if free["path"] == "." else "", "A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`."])),
             *free.get("notes", []),
             *(["**Not in these places, while the `README.md` files are there:**", *[f"- {line}" for line in SHIPS]] if free.get("ships") else []),
         ]),
         Section("look", "See what will be added", [
-            Do(f"{PART} look {part} {path}", "This changes nothing:", prints=(*seen, "Nothing was changed.")),
+            Do(f"{PART} look {part}={path}", "This changes nothing:", prints=(*seen, "Nothing was changed.")),
             "Do you have files there already? Then some lines differ, and all your files stay as they are:",
-            "- `keep`: you have a file of that name.\n- `leave out`: our `README.md`, because the folder holds other files already.\n- `You have ... already`: you may keep these files in another folder. Then write that path instead.",
-            "**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step [[row]]." + (" With Godot, do step [[godot]] too." if free.get("godot") else "") + " Then commit what you changed, and skip all other steps.",
-            "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.",
+            "\n".join(taken),
+            f"**Does it end with `Nothing to add.`?** Then no note is written.{nothing}",
+            NO_STOP,
         ]),
         Section("add", "Add the files", [
-            Do(f"{PART} add {part} {path}", "Do not commit yet: the row for `AGENTS.md` comes first.", prints=(*seen, f"Added. The note is {note}. Now run `git commit`.")),
+            Do(f"{PART} add {part}={path}", f"Do not commit yet: the {'rows' if len(rows) > 1 else 'row'} for `AGENTS.md` {'come' if len(rows) > 1 else 'comes'} first." if rows else "", prints=(*seen, f"Added. The note is {note}.", "Now run `git commit`.")),
         ]),
-        Section("row", "Add a row to `AGENTS.md`", [
-            "Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.",
-            Edit("AGENTS.md", "`add` printed a row. Add it at the end of the table under \"Where new things go\" in `AGENTS.md`:", row, "Where new things go",
-                 after="With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step."),
+        *([Section("row", f"Add {'rows' if len(rows) > 1 else 'a row'} to `AGENTS.md`", [
+            "Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.",
+            Edit("AGENTS.md", f"`add` printed {'rows' if len(rows) > 1 else 'a row'}. Add {'them' if len(rows) > 1 else 'it'} at the end of the table under \"Where new things go\" in `AGENTS.md`:", "\n".join(rows), "Where new things go",
+                 after=f"Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step."),
             Do("git add AGENTS.md", "Then run:", silent=True),
-        ]),
+        ])] if rows else []),
         *godot,
+        *([Section("blanks", "Fill in the blanks", [
+            Do(f"git grep FILL_ME_IN -- {' '.join(filled)}", "This shows where your own words belong:", after=f"{BLANKS} Did `add` keep a file of yours in its place? Then skip this command. If you changed that file, run the next one, and if not, skip it too."),
+            Do(f"git add {' '.join(filled)}", "Then run:", silent=True),
+        ])] if filled else []),
         Section("check", "Check and save", [
-            Do(f"{PART} check", "This looks whether `AGENTS.md` names the folders that you added this way:", prints=(f"AGENTS.md names {part} at {path}.",), after="Did you add several parts this way? Then you see a line for each."),
-            Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note, and `A` or `M` before `AGENTS.md` if you changed it."),
-            Do(f'git commit -m "Add the folders of {part}"', "Save them in Git:"),
+            *(["A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. " + PRIVATE] if content else []),
+            *([Do(f"{PART} check", "This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.", prints=(f"AGENTS.md contains the paths of {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each that has a row for `AGENTS.md`.")] if rows else []),
+            Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}{', and `M` before a file of yours that you changed' if filled else ''}."),
+            Do(f'git commit -m "Add the files of {part}"', "Save them in Git:"),
         ]),
-        Section("readmes", "Take the README files out again", [
-            f"You may not want them. Do this only once {folders} holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it." + (" You may do this for some of the folders only: take the other names out of the command." if len(readmes) > 1 else ""),
+        *([Section("readmes", "Take the README files out again" if len(readmes) > 1 else "Take the README file out again", [
+            f"You may not want {'them' if len(readmes) > 1 else 'it'}. Do this only once {folders} holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it." + (" You may do this for some of the folders only: take the other names out of the command." if len(readmes) > 1 else ""),
             Do(f"git --no-pager log --oneline --name-only -- {' '.join(readmes)}", "First look whether anybody changed one of them. This only reads:",
                after="In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command. No name left? Then skip the next two commands."),
             LEAVE_OUT,
             Do(f"git rm {' '.join(readmes)}", ""),
             Do('git commit -m "Take out the README files"', "Then:"),
-            f"Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm {note}` and commit. With another path, take the name of the note that `add` printed.",
-        ], step=False),
+            f"Took {'them all' if len(readmes) > 1 else 'it'} out? Then " + (f"`part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm {note}` and commit. With another path, take the name of the note that `add` printed." if len(readmes) == len(names) else "the note still lists them, and `part remove` says `gone already` for them."),
+        ], step=False)] if readmes else []),
         Section("wrong", "If something goes wrong", [
             "- A line that begins with `stop:` says what to do.",
-            f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command.",
-            "- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:",
-            Do(START, indent=True),
-            f"  Choose them and take them out. {ONLY_YOURS} If it shows the note, `{note}` (with another path, its name holds your path), add that name to both commands too. Then begin again at step [[look]].",
-            Do(f"git add {' '.join(names)}", indent=True),
-            Do(f"git rm -f {' '.join(names)}", indent=True),
+            NO_SCRIPT,
+            *stopped(names, note),
         ], step=False),
         Section("remove", "Remove it again", [
-            f"[Check for saved work](#before-you-start). {script}",
-            Do(f"{PART} remove {part} {path}", "In the top folder of your project:", prints=(*[f"removed: {name}" for name in names], "AGENTS.md still names it. If you added a row for it, take that row out yourself.")),
-            "A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more.",
+            f"[Check for saved work](#before-you-start). {script}" + (f" Is your note {' or '.join(f'`.parts/{name}.toml`' for name in older_notes(part))}, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path)." if older_notes(part) else ""),
+            Do(f"{PART} remove {part}={path}", "In the top folder of your project:", prints=(*[f"kept, because you changed it or took it out of Git: {name}" for name in filled], *[f"removed: {name}" for name in names if name not in filled],
+                                                                                      *(["AGENTS.md still names it. If you added a row for it, take that row out yourself."] if rows else []))),
+            "A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more." + "".join(f" You filled in `{name}`, so it stays. If you do not need it, delete it and run `git add {name}`." for name in filled),
             "Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.",
             *ignored,
-            Edit("AGENTS.md", "Take out of `AGENTS.md` only the row that you added in step [[row]]. Did you add none? Then change nothing.", drop=(row,)),
-            Do("git add AGENTS.md", "If you changed it, run:", silent=True),
-            Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed{', before `.gdignore` if you took it out,' if free.get('godot') else ''} and before the note, and `M` before `AGENTS.md` if you changed it."),
-            Do(f'git commit -m "Remove the folders of {part}"', "Then:"),
+            *([Edit("AGENTS.md", f"Take out of `AGENTS.md` only the {'rows' if len(rows) > 1 else 'row'} that you added in step [[row]], and no other. Did you add none? Then change nothing. At the usual path, {'they are' if len(rows) > 1 else 'it is'}:", "\n".join(rows), drop=tuple(rows)),
+               Do("git add AGENTS.md", "If you changed it, run:", silent=True)] if rows else []),
+            DEAD,
+            Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed{', before `.gdignore` if you took it out,' if free.get('godot') else ''} and before the note, and `M` before each file that you changed{' here' if rows else ''}."),
+            Do(f'git commit -m "Remove the files of {part}"', "Then:"),
         ], step=False),
+        *([older_section(part)] if older_notes(part) else []),
     ]
 
 
-def free_page(part: str, patches: Patches) -> bytes:
+def free_page(part: str) -> bytes:
     """The page of a part whose path the reader chooses."""
     data = PARTS[part]
-    shown = tree({f"{data['free']['path']}/{name}": "" for name in own_files(patches[part, None])})
+    shown = tree({at(data["free"]["path"], name): "" for name in sources(part)})
+    where = "In the top folder" if data["free"]["path"] == "." else "At the usual path"
     top = [
-        MADE.format("part.toml"), f"# Add `{part}` to your project", "", data["what"], "",
-        f"At the usual path you get this. [Read the files first](../../{patch_name(part, None)}): lines with `+` land in your project.", "",
+        MADE.format("part.toml"), f"# Add `{part}` to your project", "", data["free"].get("what", data["what"]), "",
+        f"{where} you get this. [Read the files first](../../{patch_name(part, None)}): lines with `+` land in your project.", "",
         *text(*shown),
         "You choose the path, and you add only what you do not have: a file of yours is never overwritten.", "",
         "No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell and bash.", "",
         "**Coding agents:** run these commands as they are, with the path that the user chose. Stop at a line that begins with `stop:` or `error`. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.", "",
     ]
-    return render(top, free_sections(part, patches), [f"Files in `.parts/` are notes of what you took. {FREE.format('../../')}", ""])
+    return render(top, free_sections(part), [f"Files in `.parts/` are notes of what you took. {FREE.format('../../')}", ""])
 
 
 def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> bytes:
@@ -823,7 +962,7 @@ def part_page(title: str, what: str, takes: list[Take], patches: Patches) -> byt
         f"No project yet? [Start a new one]({up}README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.", "",
         f"**Coding agents:** run these commands as they are. {ENDS if one and patches[takes[0].key] else STOPS} Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.", "",
     ]
-    note = [f"`.parts/{takes[0].part}.toml` is a note of what you took."] if one and patches[takes[0].key] else []
+    note = [f"`{note_of(takes[0].word)}` is a note of what you took."] if one and patches[takes[0].key] else []
     root = ["Several projects in one repository? Add this part once, at the top."] if one and PARTS[takes[0].part]["place"] == "root" else []
     return render(top, part_sections(takes, patches), [" ".join([*root, *note, FREE.format(up)]), ""])
 
@@ -851,7 +990,7 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
     def program(one: dict, eco: str, start: str, folder: str = "") -> Component:
         writes = set(ECOSYSTEMS[eco][start].get("writes", [])) if start else set()  # a part that brings nothing more is not on the page
         without = ECOSYSTEMS[eco][start].get("without", []) if start else []
-        ticked, *others = ([take for take in here(one.get(key, []), eco or None, folder) if take.part not in without and (not (files := set(sources(*take.key))) or not files <= writes)] for key in ("ticked", "listed", "after"))
+        ticked, *others = ([take for take in here(one.get(key, []), eco or None, folder) if take.part not in without and (not (files := {at(PARTS[take.part].get("free", {}).get("was") or PARTS[take.part].get("free", {}).get("path", ""), name) for name in sources(*take.key)}) or not files <= writes)] for key in ("ticked", "listed", "after"))
         return Component(eco, start, folder, ticked, *others)
 
     if "components" not in data:
@@ -903,6 +1042,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     programs = [part for part in components if part.start]
     several = len(programs) > 1
     takes = offered(components)
+    covered = {part.folder: ECOSYSTEMS[part.eco][part.start].get("ignored", []) for part in programs}
     first = [ECOSYSTEMS[part.eco][part.start]["first"] for part in programs if "first" in ECOSYSTEMS[part.eco][part.start]]
     names = [ECOSYSTEMS[part.eco][part.start]["names"] for part in programs if "names" in ECOSYSTEMS[part.eco][part.start]]
 
@@ -955,15 +1095,13 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         listed = [take for part in components for take in part.listed if take.folder == folder]
         if not ticked:
             raise Wrong(f"tick at least one part{f' for {folder}' if folder else ''}, or list none")
-        names = " ".join([*([f"--directory={folder}"] if folder else []), *[take.near for take in ticked]])
-        where = f"For {f'`{folder}`' if folder else 'the top folder'}:" if several else ""
+        words = " ".join(word_of(take) for take in ticked)
         own = {"takes": tuple(ticked), "more": tuple(listed)}
-        look.append(Do(f"{FITS} {names}", where or "This looks whether the files fit, and changes nothing:", silent=True, **own))
-        look.append(Do(f"{LOOK} {names}", "This shows the files:" if several else "This shows them, and changes nothing:", prints=preview(ticked, patches), **own))
+        look.append(Do(f"{PART} look {words}", f"For {f'`{folder}`' if folder else 'the top folder'}:" if several else "This changes nothing:", prints=(*looked(ticked, patches, covered), "Nothing was changed."), **own))
         if listed:
-            look.append("\n".join(["- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:", "", *[f"  {line}" for line in text(*[take.near for take in listed])[:-1]]]))
-        add.append(Do(f"{APPLY} {names}", where, silent=True, **own))
-    names = [(take.folder, name) for take in takes for name in own_files(patches[take.key])]
+            look.append("\n".join(["- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step [[add]]:", "", *[f"  {line}" for line in text(*[word_of(take) for take in listed])[:-1]]]))
+        add.append(Do(f"{PART} add {words}", after="It names each file again, and asks you to commit. Wait with that: step [[save]] does it.", **own))
+    names = [name for take in takes for name in files_of(take, patches)]
     if len(names) != len(set(names)):
         raise Wrong(f"two parts on one page bring the same file: {sorted(name for name in set(names) if names.count(name) > 1)}")
     blank = tuple(take for take in takes if blanks(patches[take.key]))
@@ -985,6 +1123,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,))))
             elif not item.get("brought"):
                 tables = [other for other in takes if other.folder in ("", take.folder) and PARTS[other.part].get("commands")]
+                if tables and PARTS[take.part].get("free", {}).get("row"):
+                    edits.append(f"{When(every=(take,))}`add` prints the row for {take} too: put it into the table only once.")
                 for other in tables:  # the page may be in the folder of the part, or at the top for all folders
                     page, where = f"{other.folder}/{item['file']}".lstrip("/"), f"at the end of the table under \"{item['under']}\":"
                     words = replaced(item, take.folder if whole_of(take.eco) else "") if item["replace"] else f"add {'these rows' if chr(10) in item['add'] else 'this row'} {where}"
@@ -995,7 +1135,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                         old = edits[same]
                         edits[same] = old._replace(say=f"in `{page}`, add the rows for the parts that you took {where}", add=f"{old.add}\n{item['add']}", when=When(every=(other,), some=(*old.when.some, *[one for one in old.when.every if one != other], take)))
         if say(take, "fit_new"):
-            name = f"{file}{next(name for name in own_files(patches[take.key]) if name.endswith(say(take, 'fit_file')))}"
+            name = next(name for name in files_of(take, patches) if name.endswith(say(take, 'fit_file')))
             words = say(take, "fit_new")
             edits.append(f"{When(every=(take,))}{words if name in words else f'in `{name}`, {words}'}")
         rows = [row for row in rows_of(take.eco) if row.owner] if PARTS[take.part].get("commands") else []
@@ -1016,8 +1156,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     found = [Section("create", "Create the project", create)]
     if takes:
         found += [
-            Section("clone", "Download the parts next to your project", [CLONE]),
-            Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else ""), *look, STOP]),
+            Section("clone", "Download the parts next to your project", [CLONE, SCRIPT.format("../")]),
+            Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else ""), *look, NO_STOP]),
             Section("add", "Add the files", add),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]
@@ -1039,10 +1179,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),
     ]))
-    trouble = [
-        "- `already exists`: you did step [[add]] before.", "- `'--index' outside a repository`: you are not in the top folder of your project.",
-        "- `error` only in step [[add]]: some files may be missing. Start over.",
-    ] if takes else []
+    trouble = ["- A line that begins with `stop:` says what to do.", NO_SCRIPT, "- `error` only in step [[add]]: some files may be missing. Start over."] if takes else []
     trouble += [f"- {line}" for eco in dict.fromkeys(part.eco for part in programs) for line in ECOSYSTEMS[eco]["trouble"]]
     trouble.append("- To start over, begin at step [[create]] with another name.")
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
@@ -1084,8 +1221,8 @@ def places(components: list[Component], patches: Patches) -> list[Place]:
 
     return [
         *[Place(at(part.folder, name), only=data.get("only", {}).get(name, "")) for part in components if part.start for data in [ECOSYSTEMS[part.eco][part.start]] for name in data.get("writes", [])],
-        *[Place(at(take.folder, name), (take,)) for take in takes for name in [*own_files(patches[take.key]), *written_by(take)]],
-        *[Place(at(folder, ".parts/"), tuple(take for take in takes if take.folder == folder and patches[take.key])) for folder in dict.fromkeys(take.folder for take in takes)],
+        *[Place(name, (take,)) for take in takes for name in [*files_of(take, patches), *[at(take.folder, other) for other in written_by(take)]]],
+        Place(".parts/", tuple(take for take in takes if patches[take.key])),
     ]
 
 
@@ -1129,7 +1266,7 @@ def made(components: list[Component], sections: list[Section], patches: Patches)
     return found
 
 
-def tree_to_choose(components: list[Component], sections: list[Section], patches: Patches, free: Iterable[str] = ()) -> list[str]:
+def tree_to_choose(components: list[Component], sections: list[Section], patches: Patches) -> list[str]:
     """The tree of a page, with the box that each part has in the list."""
     ticked = {take for part in components for take in part.ticked}
 
@@ -1142,7 +1279,6 @@ def tree_to_choose(components: list[Component], sections: list[Section], patches
         if signs.get(item.file) == "":
             changed.setdefault(item.file, []).append(item.when.every[0])
     signs |= made(components, sections, patches)
-    signs |= {f"{PARTS[part]['free']['path']}/": f"[ ] {part}" for part in free}
     return tree(signs | {file: f"changed by {boxes(dict.fromkeys(takes))}" for file, takes in changed.items()})
 
 
@@ -1158,7 +1294,7 @@ def installs(part: str) -> bool:
 
 def touches(part: str) -> str:
     """What a part does to a project besides its new files."""
-    files = dict.fromkeys([item["file"] for item in PARTS[part].get("shared", [])] + (["AGENTS.md"] if "free" in PARTS[part] else []))
+    files = dict.fromkeys([item["file"] for item in PARTS[part].get("shared", [])] + (["AGENTS.md"] if PARTS[part].get("free", {}).get("row") else []))
     return " ".join(filter(None, [
         f"Changes {listing(files, 'and')}." if files else "",
         "Installs packages." if installs(part) else "",
@@ -1191,8 +1327,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
         return found
 
     after = added_after(components)
-    free = data.get("anywhere", [])  # parts whose path the reader chooses
-    shape = tree_to_choose(components, sections, patches, free)
+    shape = tree_to_choose(components, sections, patches)
     ticked = [take for part in components for take in part.ticked]
     ways = [take for take in takes if "one_of" in PARTS[take.part]]
     taken = [take for take in ways if take in ticked]
@@ -1213,7 +1348,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
             f"The parts with a tick are in the commands below. No part is required. If you take none, {none}", "",
             *rows([take for take in ticked if take not in ways], "x"), *rows([take for part in components for take in part.listed if take not in ways], " "), "",
             *([f"**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code.{swap} The tree shows {shown}. {'The other comes' if len({take.part for take in ways}) == 2 else 'The others come'} in its place.{own}", "", *rows(taken, "x", lambda part: f"for {PARTS[part]['suits']}."), *rows([take for take in ways if take not in taken], " ", lambda part: f"for {PARTS[part]['suits']}."), ""] if ways else []),
-            *(["After step [[save]] you can add these, or others from the [list](../README.md#parts), each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], *[f"- [ ] [`{part}`](../{page_name(part, None)}): {PARTS[part]['title']}. You choose its path." for part in free], ""] if after or free else []),
+            *(["After step [[save]] you can add these, or others from the [list](../README.md#parts), each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
         "## Before you start", "", GIT, *[f"- {line}" for line in before], "",
     ]
@@ -1247,7 +1382,10 @@ GROUPS = {
 def creates(part: str, patches: Patches) -> str:
     """The new files, with one name for several in one folder. The page of a part has them all."""
     if "free" in PARTS[part]:
-        return f"`{PARTS[part]['free']['path']}/`, or your path"
+        path = PARTS[part]["free"]["path"]
+        if path != ".":
+            return f"`{path}/`, or your path"
+        return ", ".join(dict.fromkeys(f"`{name.split('/')[0]}/`" if "/" in name else f"`{name}`" for name in sources(part))) + ", or in your folder"
     found = []
     for eco in ecosystems_of(part):
         names = [*own_files(patches[part, eco]), *written_by(Take(part, eco))]
@@ -1265,7 +1403,7 @@ def front_page(patches: Patches) -> bytes:
     parts = []
     for group, title in GROUPS.items():
         parts += [f"### {title}", "", "| Part | What you get | Creates | Also |", "|---|---|---|---|"]
-        parts += [f"| [`{part}`](parts/{part}/README.md) | {short(part)} | {creates(part, patches)} | {touches(part)} |" for part, data in PARTS.items() if data["group"] == group]
+        parts += [f"| [`{part}`](parts/{part}/README.md) | {data.get('free', {}).get('what') or short(part)} | {creates(part, patches)} | {touches(part)} |" for part, data in PARTS.items() if data["group"] == group]
         parts.append("")
     parts.pop()
     sets = [f"- [{data['title']}](sets/{name}.md): {listing(data['parts'], 'and')}" for name, data in SETS.items()]
@@ -1284,7 +1422,7 @@ def check_names() -> None:
         if data.get("group") not in GROUPS:
             raise Wrong(f"parts/{part}/part.toml needs a group, one of {', '.join(GROUPS)}")
     for place, one, keys in [
-        *[(f"kinds/{kind}.toml", one, ("ticked", "listed", "after", "anywhere")) for kind, data in KINDS.items() for one in [data, *data.get("components", [])]],
+        *[(f"kinds/{kind}.toml", one, ("ticked", "listed", "after")) for kind, data in KINDS.items() for one in [data, *data.get("components", [])]],
         *[(f"sets/{name}.toml", data, ("parts",)) for name, data in SETS.items()],
     ]:
         unknown = sorted({part for key in keys for part in one.get(key, [])} - set(PARTS))
@@ -1304,7 +1442,7 @@ def targets() -> dict[str, bytes]:
     for part, eco in patches:
         language = f" ({ECOSYSTEMS[eco]['name']})" if eco else ""
         if "free" in PARTS[part]:
-            made[page_name(part, eco)] = free_page(part, patches)
+            made[page_name(part, eco)] = free_page(part)
             continue
         made[page_name(part, eco)] = part_page(f"Add `{part}` to your project{language}", f"{PARTS[part]['what']} {say(Take(part, eco), 'more')}".strip(), [Take(part, eco)], patches)
         if len(ecosystems_of(part)) > 1:

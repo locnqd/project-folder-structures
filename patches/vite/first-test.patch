@@ -1,18 +1,10 @@
-diff --git a/.parts/first-test.toml b/.parts/first-test.toml
-new file mode 100644
-index 0000000..219ddbd
---- /dev/null
-+++ b/.parts/first-test.toml
-@@ -0,0 +1,6 @@
-+part = "first-test"
-+ecosystem = "vite"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "src/App.test.tsx",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/src/App.test.tsx b/src/App.test.tsx
 new file mode 100644
-index 0000000..8c7beb7
+index 0000000000000000000000000000000000000000..8c7beb7646c645616b80d48e5291ceec82d04bf6
 --- /dev/null
 +++ b/src/App.test.tsx
 @@ -0,0 +1,8 @@
