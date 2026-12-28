@@ -1042,7 +1042,7 @@ def finds_assets(label: str, folder: Path) -> None:
     write(repo / "assets" / "textures" / "hero.txt", "found\n")
     for place in ("", "game"):
         code, out = run("cargo run -p game", repo / place)
-        note(f"{label}: the game finds a file in assets/, started in {place or 'the top folder'}", code == 0 and out.rstrip().endswith("found"), out)
+        note(f"{label}: the game finds a file in assets/, started in {place or 'the top folder'}", code == 0 and "found" in out.splitlines(), out)
     works(f"{label}: cargo build --release", "cargo build --release", repo)
     sent = new_folder(f"sent game {label}") / "a game"  # a folder with a space
     name = "game.exe" if os.name == "nt" else "game"
