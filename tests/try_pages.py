@@ -2242,7 +2242,7 @@ FREE_AGENTS = "# Mine\n\n## Where new things go\n\n| Thing | Place |\n|---|---|\
 def try_free(part: str) -> None:
     """A page whose reader chooses the path: at the usual one, at another one, and twice in one project."""
     free, label = build.PARTS[part]["free"], f"free part {part}"
-    same_commands(label, build.page_name(part, None), build.free_sections(part, PATCHES))
+    same_commands(label, build.page_name(part, None), build.free_sections(part))
     page = (ROOT / build.page_name(part, None)).read_text(encoding="utf-8")
     own, other = list(build.sources(part)), free["others"][0][0]
     at, content = build.at, free.get("readme")
@@ -2259,10 +2259,10 @@ def try_free(part: str) -> None:
         return name.rpartition("/")[0] + "/" if "/" in name else name
     # The page prints what each command says at the usual path. For another path, only build.py can tell.
     shown, compared = said_output(page), set()
-    printing = {item.run for section in build.free_sections(part, PATCHES) for item in section.items if isinstance(item, build.Do) and item.prints}
+    printing = {item.run for section in build.free_sections(part) for item in section.items if isinstance(item, build.Do) and item.prints}
     note(f"{label}: the page shows what each of these commands prints", set(shown) == printing, str(set(shown) ^ printing))
 
-    usual = {item.run: item for section in build.free_sections(part, PATCHES) for item in section.items if isinstance(item, build.Do)}
+    usual = {item.run: item for section in build.free_sections(part) for item in section.items if isinstance(item, build.Do)}
 
     def expected(item: build.Do, line: str) -> list[str]:
         if usual.get(line) != item or line not in shown:  # another path: `check` is the same command there
@@ -2293,7 +2293,7 @@ def try_free(part: str) -> None:
         return out
 
     def steps(path: str) -> dict[str, list]:
-        return by_key(build.free_sections(part, PATCHES, path))
+        return by_key(build.free_sections(part, path))
 
     def one(path: str, key: str, start: str) -> build.Do:
         return next(item for item in steps(path)[key] if isinstance(item, build.Do) and start in item.run)
