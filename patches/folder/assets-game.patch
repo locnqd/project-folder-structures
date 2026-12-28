@@ -3,10 +3,10 @@ also: data content media src/assets
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a3fa57b1a8a45a18f393e3c575643492264d6908
+index 0000000000000000000000000000000000000000..0c9e80dfe47bb4ba95bf94ea255fe3ebc001dd88
 --- /dev/null
 +++ b/README.md
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,11 @@
 +# Assets
 +
 +Files that the game loads while it runs. The files that artists edit, such as `.blend` or `.psd` files, go elsewhere, for example into `assets-source/`.
@@ -14,7 +14,8 @@ index 0000000000000000000000000000000000000000..a3fa57b1a8a45a18f393e3c575643492
 +- In a folder of one type, make one folder for each thing, such as `textures/player/`.
 +- Add folders such as `videos/`, `levels/` or `ui/` when you need them.
 +- Let your code look for these files from where the game is, not from the folder from which the program was started. Many engines do this for you.
-+- When you give your game to others, send this folder along.
++- With an engine of your own: start at the program file (in Rust, `std::env::current_exe()`) and go up, folder by folder, until one holds this folder, at its path from the top of your project. A path alone, such as `assets/player.png`, works only when the game is started from the top folder.
++- When you give your game to others, send this folder along. With an engine of your own, put it beside the program, at the same path.
 +- Does your code load all files of a folder? Let it choose them by their ending, such as `.ogg`, or it also gets the `README.md`.
 +- GitHub blocks files larger than 100 MiB. Decide whether you use [Git LFS](https://git-lfs.com) before you add your first large file.
 diff --git a/fonts/README.md b/fonts/README.md

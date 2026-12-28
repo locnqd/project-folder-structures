@@ -1,0 +1,11 @@
+title = "Start a new game with your own engine, in <<name>>"
+what = """A game whose engine you write too: the engine is the code that draws, plays sound and reads keys. Both are in one Git repository, a library `engine` and a program `game` that uses it.
+
+For a game in Godot or Unity, this is the wrong page: begin with a new project in their editor."""
+choose = "A **game with an engine of your own**: you also write the code that draws, plays sound and reads keys"
+link = "Rust"
+
+ticked = ["agents-file", "ci", "gitignore", "docs-dev"]
+placed = ["assets-game"]
+listed = ["docs-user", "decisions"]
+anywhere = ["assets-source"]

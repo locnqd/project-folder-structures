@@ -279,10 +279,11 @@ def edit(item: build.Edit, folder: Path) -> bool:
         done = len(lines) - len(kept) == len(item.drop)
         lines = kept
     elif item.replace:
-        found = [number for number, line in enumerate(lines) if line.strip() == item.replace.strip()]
+        old = [line.strip() for line in item.replace.strip().splitlines()]
+        found = [number for number in range(len(lines)) if [line.strip() for line in lines[number:number + len(old)]] == old]
         done = len(found) == 1
         for number in found[:1]:
-            lines[number:number + 1] = item.add.splitlines()
+            lines[number:number + len(old)] = item.add.splitlines()
     elif item.under:
         done = f"## {item.under}" in lines
         place = lines.index(f"## {item.under}") + 1 if done else 0
@@ -1024,9 +1025,33 @@ def locks_kept(label: str, folder: Path) -> None:
 def rust_only(label: str, folder: Path) -> None:
     """What the page says about the row "Test": it stays exactly when there is a test."""
     if is_ours(folder / "AGENTS.md"):
-        tests = [path for path in [*folder.glob("src/*.rs"), *folder.glob("tests/*.rs")] if "#[test]" in path.read_text(encoding="utf-8")]
+        tests = [path for path in [*folder.glob("src/*.rs"), *folder.glob("tests/*.rs"), *folder.glob("*/src/*.rs")] if "#[test]" in path.read_text(encoding="utf-8")]
         rows = [line for line in (folder / "AGENTS.md").read_text(encoding="utf-8").splitlines() if line.startswith("| Test | `")]
         note(f"{label}: AGENTS.md has the row Test exactly if there is a test", bool(tests) == bool(rows), f"{tests} {rows}")
+
+
+def finds_assets(label: str, folder: Path) -> None:
+    """The README of the assets says how a game with an engine of its own finds them. Here the engine does that."""
+    said = (folder / "assets" / "README.md").read_text(encoding="utf-8")
+    if not note(f"{label}: assets/README.md says where the search starts", "`std::env::current_exe()`" in said, said):
+        return
+    repo = copy_of(folder, f"finds assets {label}")
+    with (repo / "engine" / "src" / "lib.rs").open("a", encoding="utf-8") as file:
+        file.write('\npub fn find(name: &str) -> std::path::PathBuf {\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}\n')
+    write(repo / "game" / "src" / "main.rs", 'fn main() {\n    print!("{}", std::fs::read_to_string(engine::find("assets").join("textures/hero.txt")).unwrap());\n}\n')
+    write(repo / "assets" / "textures" / "hero.txt", "found\n")
+    for place in ("", "game"):
+        code, out = run("cargo run -p game", repo / place)
+        note(f"{label}: the game finds a file in assets/, started in {place or 'the top folder'}", code == 0 and out.rstrip().endswith("found"), out)
+    works(f"{label}: cargo build --release", "cargo build --release", repo)
+    sent = new_folder(f"sent game {label}") / "a game"  # a folder with a space
+    name = "game.exe" if os.name == "nt" else "game"
+    sent.mkdir()
+    shutil.copy2(repo / "target" / "release" / name, sent / name)
+    shutil.copytree(repo / "assets", sent / "assets")
+    shutil.rmtree(repo / "target")  # nothing of the project is left to find
+    done = subprocess.run([str(sent / name)], cwd=sent.parent, env=ENV, capture_output=True, text=True)
+    note(f"{label}: the program and assets/ side by side work elsewhere", done.returncode == 0 and done.stdout == "found\n", done.stdout + done.stderr)
 
 
 def try_rust_example() -> None:
@@ -1518,11 +1543,12 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
 # Where private keys must stay out of Git. Written here: the file under trial does not say.
 KEEP_KEYS = ("fastapi", "go")  # our part "gitignore" for these names them
 PAGE_KEEPS_KEYS = ("python-app",)  # the page itself has the reader add the lines, with or without parts
+KEEP_STARTS = ("engine",)  # here our part "gitignore" for Rust names them
 
 
 def keeps_keys(components: list[build.Component]) -> bool:
     """Whether a reader of this page must end up with private keys out of Git."""
-    return any(take.part == "gitignore" and take.eco in KEEP_KEYS for take in build.offered(components)) or any(part.eco in PAGE_KEEPS_KEYS for part in components)
+    return any(take.part == "gitignore" and take.eco in KEEP_KEYS or take.part == "gitignore" and any(part.start in KEEP_STARTS for part in components) for take in build.offered(components)) or any(part.eco in PAGE_KEEPS_KEYS for part in components)
 
 
 def alembic(label: str, folder: Path, words: str) -> None:
@@ -1758,6 +1784,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         before_commit(f"{label}, and more", folder, components, chosen, served)
     if (folder / "Cargo.toml").exists():
         rust_only(label, folder)
+        if way == "as printed" and (folder / "engine").is_dir():
+            finds_assets(label, folder)
     locks_kept(label, folder)
     if way in ("as printed", "all but .gitignore"):
         still_works(f"{label}, saved", folder)
@@ -1980,7 +2008,8 @@ JOINS = {  # what a page says about a program that joins later
 
 def walks(name: str, components: list[build.Component]) -> list[tuple]:
     """The ways through a page: as printed, some choices that have steps of their own, and each other way that it offers."""
-    ticked, every = {take for part in components for take in part.ticked}, set(build.in_place_of(build.offered(components)))
+    placed = {take for part in components for take in part.placed}
+    ticked, every = {take for part in components for take in part.ticked} | placed, set(build.in_place_of(build.offered(components))) | placed
     after = build.added_after(components)
 
     def having(*keys: str) -> set[build.Take]:

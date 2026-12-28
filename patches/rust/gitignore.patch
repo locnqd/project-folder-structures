@@ -1,13 +1,18 @@
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..40aaf61
+index 0000000..1d94e52
 --- /dev/null
 +++ b/.gitignore
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,9 @@
 +/target/
++# The list of the exact packages: Git must keep it, also if your list for all projects leaves it out
++!/Cargo.lock
 +.env
 +.env.*
 +!.env.example
++# Private keys
++*.pem
++*.key
 diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
 new file mode 100644
 index 0000000..19dd2c7

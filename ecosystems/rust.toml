@@ -65,3 +65,57 @@ say = "The next command makes a library, code that other people use in theirs. F
 swap = ["--lib", "--bin"]
 makes = "src/main.rs"
 try = ["cargo run"]
+
+# A game whose engine the maker writes too: a library "engine" and a program "game" that uses it, in one workspace.
+# Cargo has no command that makes the file of a workspace, so the reader pastes its two lines. `cargo new` then adds
+# each package to it, and writes no .gitignore there. resolver "3" needs Cargo 1.84.
+[engine]
+writes = ["Cargo.lock", "Cargo.toml", "engine/Cargo.toml", "engine/src/lib.rs", "game/Cargo.toml", "game/src/main.rs"]
+before = ["`cargo --version` shows 1.84 or a higher number. Cargo builds and tests Rust code, and comes with it. Missing, or older? [Install Rust](https://rust-lang.org/tools/install), or run `rustup update stable`."]
+names = "Write a name without spaces. Keep the names `engine` and `game` in the commands below."
+trouble = []
+keeps_tests = true # Cargo writes a test into the engine
+check = "cargo test --workspace"
+must_ignore = ["target/"]
+must_ignore_hold = "what Cargo builds"
+first = { say = "Look for a Rust project in the folders above. It would take your new one in:", run = "cargo locate-project --workspace", sees = "or any parent directory", fails = true, after = "Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project." }
+start = [
+    { say = "Make it a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
+    { say = "Make the file `Cargo.toml` in this folder, with a text editor, and put these two lines into it. They say that the packages in this folder belong together, which Cargo calls a workspace:", file = "Cargo.toml", add = """
+[workspace]
+resolver = "3"""" },
+    { say = "Look that Cargo reads the file:", run = "cargo locate-project --workspace", sees = "Cargo.toml\"}", after = "**Stop if you see an error:** the file has another name, such as `Cargo.toml.txt`, or other lines." },
+    { say = "Make the engine as a library, which is code that another program uses:", run = "cargo new engine --lib", sees = "as member of workspace" },
+    { say = "Make the game, the program:", run = "cargo new game", sees = "as member of workspace" },
+    { say = "Let the game use the engine:", run = "cargo add -p game --path engine", sees = "Adding engine" },
+]
+runs = [
+    { say = "Start the game:", run = "cargo run -p game", sees = "Hello, world!", after = "Cargo may warn that `engine` is not used: your game does not call it yet." },
+    { say = "Look for common mistakes with Clippy, as the check on GitHub does:", run = "cargo clippy --workspace --all-targets --locked -- --deny warnings", sees = "Finished" },
+]
+notes = [
+    "The game uses the engine, and the engine never uses the game.",
+    "A shader that the engine cannot do without belongs into `engine/`, built into the program with `include_str!` or `include_bytes!`.",
+    "Your code finds `assets/` from its program file, not from the folder where you start it: `assets/README.md`, if you have it, says how.",
+    "To send the game to somebody, run `cargo build --release`. Put the program from `target/release/` and the whole folder `assets/` side by side.",
+]
+shared = [
+    { file = "AGENTS.md", under = "Commands", replace = """
+| Install | `cargo fetch` |
+| Test | `cargo test` |
+| Check | `cargo clippy --all-targets -- --deny warnings` |
+| Build | `cargo build` |""", add = """
+| Install | `cargo fetch` |
+| Start | `cargo run -p game` |
+| Test | `cargo test --workspace` |
+| Check | `cargo clippy --workspace --all-targets -- --deny warnings` |
+| Build | `cargo build --workspace` |""" },
+    { file = "AGENTS.md", under = "Where new things go", replace = """
+| Code | `src/` |
+| Test, if no other row fits | `src/`, at the end of the file with the code. `tests/NAME.rs` for a test that uses your code from outside, as other people do |
+| Runnable example | `examples/EXAMPLE_NAME.rs`. Run it with `cargo run --example EXAMPLE_NAME` |""", add = """
+| Code of the engine: what draws, plays sound and reads keys | `engine/src/`. It never uses code of the game |
+| Code of the game | `game/src/`. It uses the engine |
+| Test, if no other row fits | At the end of the file with the code. `engine/tests/NAME.rs` for a test that uses the engine from outside, as the game does |
+| Runnable example of the engine | `engine/examples/EXAMPLE_NAME.rs`. Run it with `cargo run -p engine --example EXAMPLE_NAME` |""" },
+]

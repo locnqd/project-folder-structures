@@ -1,4 +1,9 @@
 /target/
+# The list of the exact packages: Git must keep it, also if your list for all projects leaves it out
+!/Cargo.lock
 .env
 .env.*
 !.env.example
+# Private keys
+*.pem
+*.key
