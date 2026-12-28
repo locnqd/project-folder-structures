@@ -590,7 +590,12 @@ def note_of(word: str, folder: str = "") -> str:
 
 def looked(takes: Iterable[Take], patches: Patches) -> tuple[str, ...]:
     """What part.sh prints for these parts in a new project."""
-    return tuple(line for take in takes for line in [f"{take.word} at {take.folder or '.'}", *[f"  add {at(take.folder, name)}" for name in own_files(patches[take.key])]])
+    lines = []
+    for take in takes:
+        free = PARTS[take.part].get("free")
+        rows = free_rows(take.part, free["path"]) if free and free.get("row") else []  # printed for an AGENTS.md that lacks them
+        lines += [f"{take.word} at {take.folder or '.'}", *[f"  add {at(take.folder, name)}" for name in own_files(patches[take.key])], *([ADD_ROW, *rows] if rows else [])]
+    return tuple(lines)
 
 
 def stopped(names: list[str], note: str) -> list[str | Do]:
@@ -1188,6 +1193,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,))))
             elif not item.get("brought"):
                 tables = [other for other in takes if other.folder in ("", take.folder) and PARTS[other.part].get("commands")]
+                if moved and tables and PARTS[take.part].get("free", {}).get("row"):
+                    edits.append(f"{When(every=(take,))}`add` prints the row for {take} too: put it into the table only once.")
                 for other in tables:  # the page may be in the folder of the part, or at the top for all folders
                     page, where = f"{other.folder}/{item['file']}".lstrip("/"), f"at the end of the table under \"{item['under']}\":"
                     words = replaced(item, take.folder if "in" in ECOSYSTEMS.get(take.eco, {}) else "") if item["replace"] else f"add {'these rows' if chr(10) in item['add'] else 'this row'} {where}"

@@ -194,6 +194,8 @@ Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `de
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 
+Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
+
 ## 6. Check the result
 
 Only with `first-test` or `example`: run the tests:
