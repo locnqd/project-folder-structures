@@ -827,7 +827,8 @@ def try_page(label: str, path: str, take: build.Take) -> None:
 
     if "many" in steps:
         in_folder(label, sections, reader_of(home, "several"), take)
-    try_older_fixed(label, steps["older"], reader_of(home, "without a path"), take)
+    if "older" in steps:  # not for a part that no older page added here
+        try_older_fixed(label, steps["older"], reader_of(home, "without a path"), take)
 
 
 def try_older_fixed(label: str, section: list, repo: Path, take: build.Take) -> None:
