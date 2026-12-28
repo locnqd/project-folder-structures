@@ -55,7 +55,7 @@ check() {
 mode=${1:-}
 case $mode in
   check) check ;;
-  look | add | remove) [ "$(git config --type=bool core.sparseCheckout)" != true ] || stop "Git shows only some of the folders here. Run \`git sparse-checkout disable\` first, then run this again." ;;
+  look | add | remove) [ "$(git config --bool core.sparseCheckout)" != true ] || stop "Git shows only some of the folders here. Run \`git sparse-checkout disable\` first, then run this again." ;;
   *) stop "Write look, add, remove or check after \`part\`." ;;
 esac
 part=${2:-} raw=${3:-}
