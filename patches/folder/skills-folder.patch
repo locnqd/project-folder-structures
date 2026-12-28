@@ -1,3 +1,4 @@
+path: .agents/skills
 also: .agents/skills .claude/skills skills
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md

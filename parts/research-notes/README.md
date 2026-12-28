@@ -58,7 +58,7 @@ The commands below run the script [`part.sh`](../../part.sh) from that folder. I
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look research-notes .
+git -c alias.part='!sh ../template-draft/part.sh' part look research-notes=.
 ```
 
 You see:
@@ -89,7 +89,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the rows for `AGENTS.md` come first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add research-notes .
+git -c alias.part='!sh ../template-draft/part.sh' part add research-notes=.
 ```
 
 You see:
@@ -103,7 +103,8 @@ Put these rows into the table "Where new things go" in AGENTS.md:
 | A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
 | The answer, when it changes | `README.md`. It must agree with the findings page |
-Added. The note is .parts/research-notes.top.toml. Now run `git commit`.
+Added. The note is .parts/research-notes.top.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add rows to `AGENTS.md`
@@ -203,7 +204,7 @@ git commit -m "Add the files of research-notes"
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove research-notes .
+git -c alias.part='!sh ../template-draft/part.sh' part remove research-notes=.
 ```
 
 You see:

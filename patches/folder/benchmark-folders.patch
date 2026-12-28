@@ -1,4 +1,5 @@
 row: | A task, a system to compare, or the result of a benchmark run | `{}/tasks/`, `{}/systems/` or `{}/results/` |
+path: .
 also: benchmark benchmarks
 source: https://github.com/nguyenquocduyloc/template-draft
 top: yes

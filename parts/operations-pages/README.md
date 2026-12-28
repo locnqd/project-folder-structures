@@ -59,7 +59,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look operations-pages docs/operations
+git -c alias.part='!sh ../template-draft/part.sh' part look operations-pages=docs/operations
 ```
 
 You see:
@@ -88,7 +88,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add operations-pages docs/operations
+git -c alias.part='!sh ../template-draft/part.sh' part add operations-pages=docs/operations
 ```
 
 You see:
@@ -99,7 +99,8 @@ operations-pages at docs/operations
   add docs/operations/runbooks/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
 | Steps for one job or failure, or a report on an outage | `docs/operations/runbooks/` or `docs/operations/postmortems/` |
-Added. The note is .parts/operations-pages.docs.operations.toml. Now run `git commit`.
+Added. The note is .parts/operations-pages.docs.operations.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
@@ -203,7 +204,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove operations-pages docs/operations
+git -c alias.part='!sh ../template-draft/part.sh' part remove operations-pages=docs/operations
 ```
 
 You see:

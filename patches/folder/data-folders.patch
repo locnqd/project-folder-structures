@@ -1,4 +1,5 @@
 row: | Data that several scripts or trials use | `{}/raw/` as it came, never changed. `{}/processed/` if a script made it |
+path: data
 also: ml/data datasets
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/processed/README.md b/processed/README.md

@@ -1,4 +1,5 @@
 row: | Picture, icon or font that the app shows | `{}/`, in the folder of its type |
+path: src/assets
 also: assets img images src/images
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md

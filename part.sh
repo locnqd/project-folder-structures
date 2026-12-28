@@ -1,8 +1,8 @@
 #!/bin/sh
 # Adds a part of this collection to your project, or takes it out, with Git's own tools. It asks nothing. Run it there:
-#   git -c alias.part='!sh ../template-draft/part.sh' part look|add|remove PART PATH  (or: part check)
-# It never changes a file that you have. Before its files, a patch may say: row (for AGENTS.md), also (usual other folders), source,
-# top (it may go into `.`), readme (its README.md is content, so add it beside other files too).
+#   git -c alias.part='!sh ../template-draft/part.sh' part look|add|remove PART[=PATH]...  (or: part check)
+# It never changes a file that you have. Before its files, a patch may say: path (the usual one), row (for AGENTS.md), also (usual
+# other folders), source, top (it may go into `.`), readme (its README.md is content, so add it beside other files too).
 set -eu
 export LC_ALL=C
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE  # Git finds the repository from the folder, never another one
@@ -29,6 +29,17 @@ lacks() {  # the names of one row, still with {}, that AGENTS.md does not hold
 }
 absent() {  # each line of the row, still with {}, of which AGENTS.md does not hold every name
   header row | while IFS= read -r line; do [ -z "$(lacks "$line")" ] || printf '%s\n' "$line"; done
+}
+listed_in() { case "
+$2
+" in *"
+$1
+"* | *"
+$1/"*) return 0 ;; *) return 1 ;; esac; }  # whether the list $2, a name per line, holds $1 or something in it
+foreign() {  # what the folder $1 holds that no earlier part of this command brings
+  ls -A "$1" 2>/dev/null | grep -vxF .DS_Store | while IFS= read -r entry; do
+    case $1 in .) listed_in "$entry" "$claimed" || echo "$entry" ;; *) listed_in "$1/$entry" "$claimed" || echo "$entry" ;; esac
+  done
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
   rest=$1/ at=''
@@ -67,27 +78,25 @@ check() {
   exit "$missing"
 }
 
-mode=${1:-}
-case $mode in
-  check) check ;;
-  look | add | remove) [ "$(git config --bool core.sparseCheckout)" != true ] || stop "Git shows only some of the folders here. Run \`git sparse-checkout disable\` first, then run this again." ;;
-  *) stop "Write look, add, remove or check after \`part\`." ;;
-esac
-part=${2:-} raw=${3:-}
-[ -n "$part" ] && [ -n "$raw" ] && [ $# = 3 ] || stop "Write one part and one path, such as \`part $mode decisions docs/decisions\`."
-patch=$here/patches/folder/$part.patch
-case $part in *[!A-Za-z0-9_-]*) mode='' ;; esac
-[ -n "$mode" ] && { [ -f "$patch" ] || [ "$mode" = remove ]; } || stop "There is no part \`$part\`. Look up its name in the list of parts."  # `remove` needs only the note
-p=${raw%/}
-[ "$p" = . ] || case /$p/ in
-  *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;
-  */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;; esac
-folders .parts
-note=.parts/$part.$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
-[ ${#note} -le 262 ] || stop "This path is too long: the name of its note would pass 255 bytes. Choose a shorter path."  # 262 with .parts/
-[ ! -L "$note" ] || stop "\`$note\` is a link to another place. Delete that link, then run this again."  # before anything reads or writes it
-noted=$(field path "$note" 2>/dev/null)
-[ -z "$noted" ] || [ "$noted" = "$p" ] || stop "\`$note\` is the note for \`$noted\`, so \`$p\` cannot have one. Choose another path."
+one() {  # one word, PART or PART=PATH. $run is dry to find every stop before anything changes. It runs in a shell of its own
+  part=${1%%=*} raw=''
+  case $1 in *=*) raw=${1#*=}; [ -n "$raw" ] || stop "Write a path after \`$part=\`, or leave out the \`=\`." ;; esac
+  patch=$here/patches/folder/$part.patch
+  case $part in '' | *[!A-Za-z0-9_/-]* | /* | */ | */*/*) part='' ;; esac
+  [ -n "$part" ] && { [ -f "$patch" ] || [ "$mode" = remove ]; } ||  # `remove` needs only the note
+    stop "There is no part \`${1%%=*}\`. Look up its name in the list of parts. A path goes right behind its part, such as \`decisions=docs/adr\`."
+  [ -n "$raw" ] || { [ ! -f "$patch" ] || raw=$(header path); }
+  [ -n "$raw" ] || stop "There is no part \`$part\` in the collection now. To remove it all the same, write its path too, as \`$part=PATH\`."
+  p=${raw%/}
+  [ "$p" = . ] || case /$p/ in
+    *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;
+    */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;; esac
+  ! listed_in "$part at $p" "$heads" || stop "You wrote \`$part\` twice for \`$p\`."
+  note=.parts/$(printf '%s' "$part" | tr / .).$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
+  [ ${#note} -le 262 ] || stop "This path is too long: the name of its note would pass 255 bytes. Choose a shorter path."  # 262 with .parts/
+  [ ! -L "$note" ] || stop "\`$note\` is a link to another place. Delete that link, then run this again."  # before anything reads or writes it
+  noted=$(field path "$note" 2>/dev/null)
+  [ -z "$noted" ] || [ "$noted" = "$p" ] || stop "\`$note\` is the note for \`$noted\`, so \`$p\` cannot have one. Choose another path."
 
 if [ "$mode" = remove ]; then
   [ -n "$noted" ] || stop "No note says that \`$part\` is at \`$p\`. The files in \`.parts/\` say where each part is."
@@ -110,6 +119,7 @@ if [ "$mode" = remove ]; then
 $list
 END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
+  [ "$run" != dry ] || exit 0
   git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
   rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
   if [ -f "$patch" ]; then names=$(header row | words | grep -vxF '`README.md`') || :  # most projects name that file anyway
@@ -127,9 +137,11 @@ for file in $(files); do
   target=$(in_dir "$file")
   dir=$(dirname -- "$target")
   folders "$dir"
-  if [ -e "$target" ] || [ -L "$target" ] || other_case "$dir" "${target##*/}" || [ -n "$(git ls-files -- "$target")" ]; then
+  if listed_in "$target" "$claimed"; then
+    kept="$kept  keep $target: an earlier part of this command brings it\\n"
+  elif [ -e "$target" ] || [ -L "$target" ] || other_case "$dir" "${target##*/}" || [ -n "$(git ls-files -- "$target")" ]; then
     kept="$kept  keep $target: you have a file of that name\\n"
-  elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(ls -A "$dir" 2>/dev/null | grep -vxF .DS_Store)" ]; then
+  elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(foreign "$dir")" ]; then
     kept="$kept  leave out $target: the folder holds other files already\\n"
   else
     ! git check-ignore -q -- "$target" || stop "Git ignores \`$target\`, so it would not be saved. Choose another path."
@@ -154,7 +166,7 @@ fi
 [ -n "$new" ] || { echo "Nothing to add."; exit 0; }
 [ "$p" = . ] || set -- "$@" "--directory=$p"
 git apply --index --check --whitespace=nowarn "$@" "$patch" || stop "Git cannot add these files here. Its message is above. Nothing was changed."
-[ "$mode" = add ] || { echo "Nothing was changed."; exit 0; }
+[ "$run" = real ] && [ "$mode" = add ] || exit 0
 
 git apply --index --whitespace=nowarn "$@" "$patch" || stop "Git could not add the files. Its message is above."
 if ! { mkdir -p .parts && {
@@ -167,4 +179,46 @@ if ! { mkdir -p .parts && {
   git apply --index --reverse --whitespace=nowarn "$@" "$patch"
   stop "The note could not be written, so nothing was added.$([ ! -e "$note" ] || echo " Delete \`$note\`, which is left over.")"
 fi
-echo "Added. The note is $note. Now run \`git commit\`."
+echo "Added. The note is $note."
+}
+in_turn() {  # each word in its own shell, which stops only that one. $1: dry or real
+  run=$1 claimed='' heads='' done_='' failed=0
+  shift
+  for word; do
+    set +e
+    out=$(set -e; one "$word")
+    status=$?
+    set -e
+    [ -z "$out" ] || [ "$run/$mode" = dry/add ] || [ "$run/$mode" = dry/remove ] || printf '%s\n' "$out"
+    if [ "$status" != 0 ]; then
+      failed=1
+      [ "$run" = dry ] || { [ -z "$done_" ] || echo "stop: done before this one:$done_" >&2; exit 1; }
+      continue
+    fi
+    done_="$done_ $word"
+    heads="$heads
+$(printf '%s\n' "$out" | sed -n 1p)"
+    claimed="$claimed
+$(printf '%s\n' "$out" | sed -n 's/^  add //p')"
+  done
+}
+
+mode=${1:-}
+case $mode in
+  check) check ;;
+  look | add | remove) [ "$(git config --bool core.sparseCheckout)" != true ] || stop "Git shows only some of the folders here. Run \`git sparse-checkout disable\` first, then run this again." ;;
+  *) stop "Write look, add, remove or check after \`part\`." ;;
+esac
+shift
+[ $# -gt 0 ] || stop "Write the parts after \`$mode\`, such as \`part $mode python/ci decisions=docs/adr\`."
+folders .parts
+in_turn dry "$@"
+[ "$failed" = 0 ] || { [ $# = 1 ] || [ "$mode" = look ] || echo "stop: nothing was changed, for none of the parts." >&2; exit 1; }
+if [ "$mode" = look ]; then
+  case $claimed in *[!"
+"]*) echo "Nothing was changed." ;; esac
+  exit 0
+fi
+in_turn real "$@"
+case $mode/$claimed in add/*[!"
+"]*) echo "Now run \`git commit\`." ;; esac

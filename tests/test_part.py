@@ -60,7 +60,9 @@ class Autocrlf(unittest.TestCase):
         target.write_bytes((head + difference).encode())
 
     def part(self, *args, cwd=None, script="../template-draft/part.sh"):
-        """The line that a page prints."""
+        """The line that a page prints. Here a part and its path may stand as two words."""
+        if len(args) == 3 and args[1] in ("sample", "content", "bare", "top", "choices", "notes", "../sample", "nothing") and "=" not in args[2]:
+            args = (args[0], f"{args[1]}={args[2]}")
         return subprocess.run(["git", "-c", f"alias.part=!sh {script}", "part", *args], cwd=cwd or self.project, env=self.env, capture_output=True, text=True, timeout=60)
 
     def ok(self, *args, **how):
@@ -479,7 +481,7 @@ class Autocrlf(unittest.TestCase):
         path = "/".join(["0" * 125] * 2)  # the note would be `sample.<251 bytes>.toml`
         self.write("docs/mine.md")
         for mode in ("look", "add"):
-            self.stops("This path is too long", mode, "sample", path)
+            self.stops("This path is too long", mode, "sample=" + path)
 
     def test_remove_with_a_hash_that_is_none(self):
         self.ok("add", "sample", "docs/decisions")
@@ -518,6 +520,70 @@ class Autocrlf(unittest.TestCase):
         self.assertEqual(done.stderr, "")
         self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
         self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md contains the paths of sample at docs/decisions."])
+
+    # --- several parts with one command
+
+    def two(self):
+        self.patch("first", {"a.md": "a\n", "same.txt": "first\n"}, "path: one\n")
+        self.patch("second", {"b.md": "b\n", "same.txt": "second\n"}, "path: one\n")
+        self.patch("language/third", {"c.md": "c\n"}, "path: .\ntop: yes\n")
+
+    def test_several_parts_go_to_their_usual_paths_or_to_the_written_one(self):
+        self.two()
+        out = self.ok("add", "first", "second=two", "language/third")
+        self.assertEqual(self.staged(), [".parts/first.one.toml", ".parts/language.third.top.toml", ".parts/second.two.toml", "c.md", "one/a.md", "one/same.txt", "two/b.md", "two/same.txt"])
+        self.assertEqual((out.count("Now run `git commit`."), out.splitlines()[-1]), (1, "Now run `git commit`."))
+        self.assertEqual(self.note("language.third.top")["part"], "language/third")
+        self.commit()
+        out = self.ok("remove", "first", "second=two", "language/third")
+        self.assertEqual(sorted(self.staged()), [".parts/first.one.toml", ".parts/language.third.top.toml", ".parts/second.two.toml", "c.md", "one/a.md", "one/same.txt", "two/b.md", "two/same.txt"])
+
+    def test_a_file_that_two_parts_bring_is_the_first_ones(self):
+        self.two()
+        said = "keep one/same.txt: an earlier part of this command brings it"
+        looked = self.ok("look", "first", "second")
+        self.assertIn(said, looked)
+        self.assertEqual(looked.count("Nothing was changed."), 1)
+        self.assertEqual(self.staged(), [])
+        self.assertIn(said, self.ok("add", "first", "second"))
+        self.assertEqual((self.project / "one/same.txt").read_text(), "first\n")
+        self.assertNotIn("same.txt", self.note("second.one")["files"])
+
+    def test_a_readme_of_ours_is_not_left_out_because_of_an_earlier_part(self):
+        self.patch("pages", {"note.md": "n\n", "sub/x.md": "x\n"}, "path: one\n")
+        self.patch("folder", {"README.md": "r\n"}, "path: one\n")
+        for mode in ("look", "add"):
+            self.assertIn("add one/README.md", self.ok(mode, "pages", "folder"))
+        self.assertTrue((self.project / "one/README.md").exists())
+        self.write("two/mine.md")
+        self.assertIn("leave out two/README.md", self.ok("look", "pages=two", "folder=two"))
+
+    def test_one_stop_stops_all_before_anything_is_written(self):
+        self.two()
+        for mode in ("add", "remove"):
+            if mode == "remove":
+                self.ok("add", "first")
+            done = self.stops("There is no part `nothing`", mode, "first", "nothing", "language/third")
+            self.assertIn("stop: nothing was changed, for none of the parts.", done.stderr)
+        done = self.stops("You wrote `second` twice for `one`.", "add", "second", "second=one")
+
+    def test_look_goes_through_all_parts(self):
+        self.two()
+        done = self.part("look", "nothing", "first", "second=no!", "language/third")
+        self.assertNotEqual(done.returncode, 0)
+        for words in ("first at one", "language/third at ."):
+            self.assertIn(words, done.stdout)
+        for words in ("There is no part `nothing`.", "Write the path like"):
+            self.assertIn(words, done.stderr)
+
+    def test_a_failure_after_the_first_part_says_which_are_in(self):
+        self.two()
+        script = self.collection / "part.sh"
+        script.write_text(script.read_text(encoding="utf-8").replace('git apply --index --whitespace=nowarn "$@" "$patch" ||', '{ [ "$part" != second ] && git apply --index --whitespace=nowarn "$@" "$patch"; } ||'), encoding="utf-8", newline="")
+        done = self.part("add", "first", "second", "language/third")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("stop: done before this one: first", done.stderr)
+        self.assertEqual(self.staged(), [".parts/first.one.toml", "one/a.md", "one/same.txt"])
 
     # --- the rule of `check`: exact text of the names that a row printed, and nothing else
 
@@ -604,9 +670,9 @@ class Autocrlf(unittest.TestCase):
     def test_wrong_words(self):
         self.stops("Write look, add, remove or check", "ad", "sample", "docs")
         self.stops("Write look, add, remove or check")
-        self.stops("Write one part and one path", "add")
-        self.stops("Write one part and one path", "add", "sample")
-        self.stops("Write one part and one path", "add", "sample", "docs", "more")
+        self.stops("Write the parts after `add`", "add")
+        self.stops("A path goes right behind its part", "add", "sample", "docs/decisions", "more")
+        self.stops("Write a path after `sample=`", "add", "sample=")
         self.stops("There is no part `nothing`.", "add", "nothing", "docs")
         shutil.copy(self.collection / "patches/folder/sample.patch", self.collection / "patches/outside.patch")
         self.stops("There is no part `../outside`.", "add", "../outside", "docs")
@@ -614,12 +680,12 @@ class Autocrlf(unittest.TestCase):
     def test_paths_that_are_not_plain(self):
         for path in ("/docs", "C:/docs", "a\\b", "..", "a/../b", "../a", "./docs", "a/./b", "a//b", "docs//", "-docs", "a b", "a*", "a?", "a[1]", "docs.", "a./b", "~a", "é"):
             with self.subTest(path=path):
-                self.stops("Write the path like `docs/decisions`", "add", "sample", path)
+                self.stops("Write the path like `docs/decisions`", "add", "sample=" + path)
 
     def test_git_folder(self):
         for path in (".git", ".GIT/x", "a/.Git"):
             with self.subTest(path=path):
-                self.stops("`.git` belongs to Git.", "add", "sample", path)
+                self.stops("`.git` belongs to Git.", "add", "sample=" + path)
 
     def test_a_link_in_the_path(self):
         (self.dir / "outside").mkdir()

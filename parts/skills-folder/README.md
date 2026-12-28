@@ -62,7 +62,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look skills-folder .agents/skills
+git -c alias.part='!sh ../template-draft/part.sh' part look skills-folder=.agents/skills
 ```
 
 You see:
@@ -86,7 +86,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 ## 5. Add the files
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add skills-folder .agents/skills
+git -c alias.part='!sh ../template-draft/part.sh' part add skills-folder=.agents/skills
 ```
 
 You see:
@@ -94,7 +94,8 @@ You see:
 ```text
 skills-folder at .agents/skills
   add .agents/skills/README.md
-Added. The note is .parts/skills-folder..agents.skills.toml. Now run `git commit`.
+Added. The note is .parts/skills-folder..agents.skills.toml.
+Now run `git commit`.
 ```
 
 ## 6. Check and save
@@ -164,7 +165,7 @@ Took it out? Then `part remove` finds no file and says `None of its files is at 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove skills-folder .agents/skills
+git -c alias.part='!sh ../template-draft/part.sh' part remove skills-folder=.agents/skills
 ```
 
 You see:

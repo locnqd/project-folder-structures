@@ -223,7 +223,7 @@ def patch_name(part: str, eco: str | None) -> str:
 def before_files(part: str) -> bytes:
     """The lines that part.sh reads in a patch, before its files."""
     free = PARTS[part]["free"]
-    found = {"also": " ".join(free["also"]), "source": SOURCE, "top": "yes" if free.get("top") else "", "readme": "yes" if free.get("readme") else ""}
+    found = {"path": free["path"], "also": " ".join(free["also"]), "source": SOURCE, "top": "yes" if free.get("top") else "", "readme": "yes" if free.get("readme") else ""}
     return "".join([*[f"row: {line}\n" for line in free_rows(part)], *[f"{key}: {value}\n" for key, value in found.items() if value]]).encode()
 
 
@@ -823,14 +823,14 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             *(["**Not in these places, while the `README.md` files are there:**", *[f"- {line}" for line in SHIPS]] if free.get("ships") else []),
         ]),
         Section("look", "See what will be added", [
-            Do(f"{PART} look {part} {path}", "This changes nothing:", prints=(*seen, "Nothing was changed.")),
+            Do(f"{PART} look {part}={path}", "This changes nothing:", prints=(*seen, "Nothing was changed.")),
             "Do you have files there already? Then some lines differ, and all your files stay as they are:",
             "\n".join(taken),
             f"**Does it end with `Nothing to add.`?** Then no note is written.{nothing}",
             "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.",
         ]),
         Section("add", "Add the files", [
-            Do(f"{PART} add {part} {path}", f"Do not commit yet: the {'rows' if len(rows) > 1 else 'row'} for `AGENTS.md` {'come' if len(rows) > 1 else 'comes'} first." if rows else "", prints=(*seen, f"Added. The note is {note}. Now run `git commit`.")),
+            Do(f"{PART} add {part}={path}", f"Do not commit yet: the {'rows' if len(rows) > 1 else 'row'} for `AGENTS.md` {'come' if len(rows) > 1 else 'comes'} first." if rows else "", prints=(*seen, f"Added. The note is {note}.", "Now run `git commit`.")),
         ]),
         *([Section("row", f"Add {'rows' if len(rows) > 1 else 'a row'} to `AGENTS.md`", [
             "Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.",
@@ -869,7 +869,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         ], step=False),
         Section("remove", "Remove it again", [
             f"[Check for saved work](#before-you-start). {script}" + (f" Is your note {' or '.join(f'`.parts/{name}.toml`' for name in older_notes(part))}, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path)." if older_notes(part) else ""),
-            Do(f"{PART} remove {part} {path}", "In the top folder of your project:", prints=(*[f"kept, because you changed it or took it out of Git: {name}" for name in filled], *[f"removed: {name}" for name in names if name not in filled],
+            Do(f"{PART} remove {part}={path}", "In the top folder of your project:", prints=(*[f"kept, because you changed it or took it out of Git: {name}" for name in filled], *[f"removed: {name}" for name in names if name not in filled],
                                                                                       *(["AGENTS.md still names it. If you added a row for it, take that row out yourself."] if rows else []))),
             "A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more." + "".join(f" You filled in `{name}`, so it stays. If you do not need it, delete it and run `git add {name}`." for name in filled),
             "Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.",

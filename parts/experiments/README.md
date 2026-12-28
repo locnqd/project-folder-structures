@@ -56,7 +56,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look experiments experiments
+git -c alias.part='!sh ../template-draft/part.sh' part look experiments=experiments
 ```
 
 You see:
@@ -84,7 +84,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add experiments experiments
+git -c alias.part='!sh ../template-draft/part.sh' part add experiments=experiments
 ```
 
 You see:
@@ -94,7 +94,8 @@ experiments at experiments
   add experiments/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
 | Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` if there is one |
-Added. The note is .parts/experiments.experiments.toml. Now run `git commit`.
+Added. The note is .parts/experiments.experiments.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
@@ -198,7 +199,7 @@ Took it out? Then `part remove` finds no file and says `None of its files is at 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove experiments experiments
+git -c alias.part='!sh ../template-draft/part.sh' part remove experiments=experiments
 ```
 
 You see:

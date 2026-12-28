@@ -68,7 +68,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look assets-app src/assets
+git -c alias.part='!sh ../template-draft/part.sh' part look assets-app=src/assets
 ```
 
 You see:
@@ -99,7 +99,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add assets-app src/assets
+git -c alias.part='!sh ../template-draft/part.sh' part add assets-app=src/assets
 ```
 
 You see:
@@ -112,7 +112,8 @@ assets-app at src/assets
   add src/assets/images/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
 | Picture, icon or font that the app shows | `src/assets/`, in the folder of its type |
-Added. The note is .parts/assets-app.src.assets.toml. Now run `git commit`.
+Added. The note is .parts/assets-app.src.assets.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
@@ -216,7 +217,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove assets-app src/assets
+git -c alias.part='!sh ../template-draft/part.sh' part remove assets-app=src/assets
 ```
 
 You see:

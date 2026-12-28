@@ -59,7 +59,7 @@ Do your scripts look for the data in another folder? Then write that path.
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look data-folders data
+git -c alias.part='!sh ../template-draft/part.sh' part look data-folders=data
 ```
 
 You see:
@@ -88,7 +88,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add data-folders data
+git -c alias.part='!sh ../template-draft/part.sh' part add data-folders=data
 ```
 
 You see:
@@ -99,7 +99,8 @@ data-folders at data
   add data/raw/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
 | Data that several scripts or trials use | `data/raw/` as it came, never changed. `data/processed/` if a script made it |
-Added. The note is .parts/data-folders.data.toml. Now run `git commit`.
+Added. The note is .parts/data-folders.data.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
@@ -203,7 +204,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove data-folders data
+git -c alias.part='!sh ../template-draft/part.sh' part remove data-folders=data
 ```
 
 You see:
