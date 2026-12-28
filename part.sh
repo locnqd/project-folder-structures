@@ -24,10 +24,6 @@ named() {  # whether AGENTS.md speaks of the folder $p, or of the file $1 if the
   [ "$p" != . ] || word=$1
   [ -f AGENTS.md ] && grep -qE "(^|[^A-Za-z0-9._/-])$(printf '%s' "$word" | sed 's/\./\\./g')" AGENTS.md
 }
-prune() {  # take away the folders above $1 that are empty now
-  d=$(dirname -- "$1")
-  while [ "$d" != . ] && rmdir "$d" 2>/dev/null; do d=$(dirname -- "$d"); done
-}
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
   rest=$1/ at=''
   while [ -n "$rest" ]; do
@@ -66,8 +62,8 @@ esac
 part=${2:-} raw=${3:-}
 [ -n "$part" ] && [ -n "$raw" ] && [ $# = 3 ] || stop "Write one part and one path, such as \`part $mode decisions docs/decisions\`."
 patch=$here/patches/folder/$part.patch
-case $part in *[!A-Za-z0-9_-]*) stop "There is no part \`$part\`. Look up its name in the list of parts." ;; esac
-[ "$mode" = remove ] || [ -f "$patch" ] || stop "There is no part \`$part\`. Look up its name in the list of parts."
+case $part in *[!A-Za-z0-9_-]*) patch='' ;; esac
+[ -f "$patch" ] || stop "There is no part \`$part\`. Look up its name in the list of parts."
 p=${raw%/}
 [ "$p" = . ] || case /$p/ in
   *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;
@@ -75,11 +71,8 @@ p=${raw%/}
 esac
 folders "$p"
 folders .parts
-slug=$p
-[ "$p" != . ] || slug=top
-note=.parts/$part.$(printf '%s' "$slug" | tr / .).toml
-noted=''
-[ ! -f "$note" ] || noted=$(field path "$note")
+note=.parts/$part.$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
+noted=$(field path "$note" 2>/dev/null)
 [ -z "$noted" ] || [ "$noted" = "$p" ] || stop "\`$note\` is the note for \`$noted\`, so \`$p\` cannot have one. Choose another path."
 
 if [ "$mode" = remove ]; then
@@ -92,22 +85,17 @@ if [ "$mode" = remove ]; then
     folders "$(dirname -- "$target")"
     [ -e "$target" ] || [ -L "$target" ] || { echo "gone already: $target"; continue; }
     found=1
-    staged=$(git ls-files -s -- "$target" | cut -d ' ' -f 2)
-    if [ ! -L "$target" ] && [ "$(git hash-object -- "$target")" = "$hash" ] && [ "${staged:-$hash}" = "$hash" ]; then
-      git rm -q --cached --ignore-unmatch -f -- "$target"
-      rm -f -- "$target"
-      prune "$target"
+    if [ ! -L "$target" ] && [ "$(git hash-object -- "$target")" = "$hash" ] && [ "$(git rev-parse -q --verify ":$target")" = "$hash" ]; then
+      git rm -q -f -- "$target"  # takes away the empty folders above it too
       echo "removed: $target"
     else
-      echo "kept, because you changed it: $target"
+      echo "kept, because you changed it or took it out of Git: $target"
     fi
   done <<END
 $list
 END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
-  git rm -q --cached --ignore-unmatch -f -- "$note"
-  rm -f -- "$note"
-  prune "$note"
+  git rm -q -f --ignore-unmatch -- "$note" && rm -f -- "$note"
   ! named "$(printf '%s' "$list" | sed -n '1s/^[^ ]* //p')" || echo "AGENTS.md still names it. Take its row out yourself."
   exit 0
 fi
@@ -122,11 +110,9 @@ for file in $(files); do
   dir=$(dirname -- "$target")
   folders "$dir"
   if [ -e "$target" ] || [ -L "$target" ] || other_case "$dir" "${target##*/}" || [ -n "$(git ls-files -- "$target")" ]; then
-    kept="$kept  keep $target: you have a file of that name
-"
+    kept="$kept  keep $target: you have a file of that name\\n"
   elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(ls -A "$dir" 2>/dev/null | grep -vx .DS_Store)" ]; then
-    kept="$kept  leave out $target: the folder holds other files already
-"
+    kept="$kept  leave out $target: the folder holds other files already\\n"
   else
     ! git check-ignore -q -- "$target" || stop "Git ignores \`$target\`, so it would not be saved. Choose another path."
     new="$new $target"
@@ -137,45 +123,27 @@ done
 
 echo "$part at $p"
 for target in $new; do echo "  add $target"; done
-printf '%s' "$kept"
-if [ "$mode" = look ]; then
-  for other in $(header also); do
-    [ "$other" = "$p" ] || [ ! -d "$other" ] || echo "You have \`$other/\` already. Is that your folder for this? Then write it as the path."
-  done
-fi
+printf '%b' "$kept"
+for other in $(header also); do
+  [ "$other" = "$p" ] || [ ! -d "$other" ] || echo "You have \`$other/\` already. Is that your folder for this? Then write it as the path."
+done
 if [ -n "$(row)" ] && ! named "$(files | head -n 1)"; then
   printf 'Put this row into the table "Where new things go" in AGENTS.md:\n%s\n' "$(row)"
 fi
-[ ! -e "$(git rev-parse --git-path index.lock)" ] || stop "Git is busy here: \`.git/index.lock\` is there. Close the other Git program first."
-if [ -n "$new" ]; then
-  [ "$p" = . ] || set -- "$@" "--directory=$p"
-  git apply --index --check --whitespace=nowarn "$@" "$patch" || stop "Git cannot add these files here. Its message is above. Nothing was changed."
-fi
-[ "$mode" = add ] || { echo "Nothing was changed."; exit 0; }
 [ -n "$new" ] || { echo "Nothing to add."; exit 0; }
+[ "$p" = . ] || set -- "$@" "--directory=$p"
+git apply --index --check --whitespace=nowarn "$@" "$patch" || stop "Git cannot add these files here. Its message is above. Nothing was changed."
+[ "$mode" = add ] || { echo "Nothing was changed."; exit 0; }
 
-made=$(for target in $new "$note"; do  # the folders that are not there yet
-  d=$(dirname -- "$target")
-  while [ ! -d "$d" ]; do echo "$d"; d=$(dirname -- "$d"); done
-done)
-undo() {  # nothing of a part may stay if a step fails: none of these files was there before
-  for target in $new "$note"; do
-    git rm -q --cached --ignore-unmatch -f -- "$target" || :
-    rm -f -- "$target"
-  done
-  for d in $made; do rmdir "$d" 2>/dev/null || :; done
-  echo "stop: Something failed, and nothing was added." >&2
-}
-trap undo EXIT
-trap 'exit 1' HUP INT TERM
-git apply --index --whitespace=nowarn "$@" "$patch"
-mkdir -p .parts
-{
+git apply --index --whitespace=nowarn "$@" "$patch" || stop "Git could not add the files. Its message is above."
+if ! { mkdir -p .parts && {
   printf 'part = "%s"\npath = "%s"\nsource = "%s"\n' "$part" "$p" "$(header source)"
   [ ! -e "$here/.git" ] || echo "commit = \"$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git -C "$here" rev-parse HEAD)\""
   printf '\n[files]\n'
   for target in $new; do echo "\"${target#"$p/"}\" = \"$(git rev-parse ":$target")\""; done
-} > "$note"
-git add -- "$note"
-trap - EXIT
+} > "$note" && git add -- "$note"; }; then
+  rm -f -- "$note"
+  git apply --index --reverse --whitespace=nowarn "$@" "$patch"
+  stop "The note could not be written, so nothing was added."
+fi
 echo "Added. The note is $note. Now run \`git commit\`."
