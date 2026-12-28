@@ -78,9 +78,7 @@ check() {
   exit "$missing"
 }
 
-one() {  # one word, PART or PART=PATH. $run is dry to find every stop before anything changes. It runs in a shell of its own.
-  # It prints for the reader at once. What the next word has to know goes back to in_turn, through 4.
-  exec 4>&1 1>&3
+one() {  # one word, PART or PART=PATH. $run is dry to find every stop before anything changes
   part=${1%%=*} raw=''
   case $1 in *=*) raw=${1#*=}; [ -n "$raw" ] || stop "Write a path after \`$part=\`, or leave out the \`=\`." ;; esac
   patch=$here/patches/folder/$part.patch
@@ -94,6 +92,8 @@ one() {  # one word, PART or PART=PATH. $run is dry to find every stop before an
     *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;
     */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;; esac
   ! listed_in "$part at $p" "$heads" || stop "You wrote \`$part\` twice for \`$p\`."
+  heads="$heads
+$part at $p"
   note=.parts/$(printf '%s' "$part" | tr / .).$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
   [ ${#note} -le 262 ] || stop "This path is too long: the name of its note would pass 255 bytes. Choose a shorter path."  # 262 with .parts/
   [ ! -L "$note" ] || stop "\`$note\` is a link to another place. Delete that link, then run this again."  # before anything reads or writes it
@@ -121,13 +121,13 @@ if [ "$mode" = remove ]; then
 $list
 END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
-  [ "$run" != dry ] || exit 0
+  [ "$run" != dry ] || return 0
   git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
   rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
   if [ -f "$patch" ]; then names=$(header row | words | grep -vxF '`README.md`') || :  # most projects name that file anyway
   else names=$(printf '%s\n' "$list" | sed -n 's/^[^ ]* \(.*\)\/[^/]*$/\1/p' | while IFS= read -r name; do echo "\`$(in_dir "$name")/\`"; done); fi  # no patch: its folders
   [ -z "$names" ] || ! printf '%s\n' "$names" | has || echo "AGENTS.md still names it. If you added a row for it, take that row out yourself."
-  exit 0
+  return 0
 fi
 
 [ ! -e "$note" ] && [ -z "$(git ls-files -- "$note")" ] || stop "\`$part\` was added at \`$p\` before. Remove it first, or take back a deleted file with Git."
@@ -154,8 +154,8 @@ for file in $(files); do
 done
 
 echo "$part at $p"
-echo "head $part at $p" >&4
-for target in $new; do echo "  add $target"; echo "add $target" >&4; done
+for target in $new; do echo "  add $target"; claimed="$claimed
+$target"; done
 printf '%b' "$kept"
 for other in $(header also); do
   [ "$other" = "$p" ] || [ ! -d "$other" ] || echo "You have \`$other/\` already. Is that your folder for this? Then write it as the path."
@@ -166,10 +166,10 @@ if [ -n "$lack" ]; then
   [ -z "$(printf '%s\n' "$lack" | sed 1d)" ] || these='these rows'
   printf 'Put %s into the table "Where new things go" in AGENTS.md:\n%s\n' "$these" "$(printf '%s\n' "$lack" | fill)"
 fi
-[ -n "$new" ] || { echo "Nothing to add."; exit 0; }
+[ -n "$new" ] || { echo "Nothing to add."; return 0; }
 [ "$p" = . ] || set -- "$@" "--directory=$p"
 git apply --index --check --whitespace=nowarn "$@" "$patch" || stop "Git cannot add these files here. Its message is above. Nothing was changed."
-[ "$run" = real ] && [ "$mode" = add ] || exit 0
+[ "$run" = real ] && [ "$mode" = add ] || return 0
 
 git apply --index --whitespace=nowarn "$@" "$patch" || stop "Git could not add the files. Its message is above."
 if ! { mkdir -p .parts && {
@@ -184,25 +184,27 @@ if ! { mkdir -p .parts && {
 fi
 echo "Added. The note is $note."
 }
-in_turn() {  # each word in its own shell, which stops only that one. $1: dry or real
-  run=$1 claimed='' heads='' done_='' failed=0
+in_turn() {  # each word in turn. $1: dry, each in a shell of its own, which a stop ends alone; or real
+  run=$1 claimed='' heads='' done_='' failed=0  # claimed: the files of the parts so far. heads: "PART at PATH" of each
   shift
+  [ "$run" = dry ] || trap '[ "$?" = 0 ] || [ -z "$done_" ] || echo "stop: done before this one:$done_" >&2' EXIT
   for word; do
-    case $run/$mode in dry/add | dry/remove) exec 3>/dev/null ;; *) exec 3>&1 ;; esac
-    set +e
-    out=$(set -e; one "$word")
-    status=$?
-    set -e
-    if [ "$status" != 0 ]; then
-      failed=1
-      [ "$run" = dry ] || { [ -z "$done_" ] || echo "stop: done before this one:$done_" >&2; exit 1; }
+    if [ "$run" = real ]; then
+      one "$word"
+      done_="$done_ $word"
       continue
     fi
-    done_="$done_ $word"
-    heads="$heads
-$(printf '%s\n' "$out" | sed -n 's/^head //p')"
-    claimed="$claimed
-$(printf '%s\n' "$out" | sed -n 's/^add //p')"
+    case $mode in look) exec 3>&1 ;; *) exec 3>/dev/null ;; esac  # add and remove: only the stops, the rest comes in the real turn
+    set +e
+    out=$(exec 4>&1 1>&3; set -e; one "$word"; printf '%s\n/\n%s' "$claimed" "$heads" >&4)  # what the next word has to know
+    status=$?
+    set -e
+    [ "$status" = 0 ] || { failed=1; continue; }
+    claimed=${out%%"
+/
+"*} heads=${out#*"
+/
+"}
   done
 }
 
