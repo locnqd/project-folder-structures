@@ -12,12 +12,12 @@ index 0000000..280b4ed
 +]
 diff --git a/jobs/README.md b/jobs/README.md
 new file mode 100644
-index 0000000..15be219
+index 0000000..01e1396
 --- /dev/null
 +++ b/jobs/README.md
 @@ -0,0 +1,5 @@
 +# Jobs
 +
 +- **Here:** what the clock starts, such as a report every morning.
-+- **Not here:** the work itself. Put it in `services/`, so that other code can call it too.
++- **Not here:** the work itself. If you have the folder `services/`, put it there, so that other code can call it too.
 +- **Name:** what the job does, in small letters, such as `daily_report.py`. Import it with `from jobs import daily_report`, without a dot before `jobs`.

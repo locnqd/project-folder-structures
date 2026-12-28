@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change kinds/service.toml or ecosystems/, not this page. -->
 # Start a new Python service
 
-A service: a program that runs on by itself in the background. It has no web page, and it does not wait for requests. For example a bot, a worker that does jobs one after the other, or a program that wakes up every hour.
+A service: a program that runs on by itself in the background. It has no web page. For example a bot, a worker that does jobs one after the other, or a program that wakes up every hour. A service may wait for messages, such as those of a chat.
 
-A program that waits for requests from other programs, an API, is a [backend](../README.md#start-a-new-project).
+An API is different: other programs send it requests at an address. For an API, start a [backend](../README.md#start-a-new-project).
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
@@ -112,12 +112,14 @@ uv init --no-workspace --author-from none --no-package
 
 You see `Initialized project`.
 
-uv's `.gitignore` does not name `.env`, the file for passwords and keys. Before you make such a file, add these lines at the end of `.gitignore`:
+uv's `.gitignore` does not name `.env`, the file for passwords and keys, or files with private keys, such as `*.pem` and `*.key`. Before you make or copy such a file into your project, add these lines at the end of `.gitignore`:
 
 ```text
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 ```
 
 Only with `first-test` or `ci`: install pytest, the tool that runs the tests:
@@ -130,7 +132,7 @@ You see `+ pytest`.
 
 - A server stops a program with the signal SIGTERM, not with Ctrl and C. It ends a Python program at once, in the middle of its work. To finish the work first, handle the signal with [`signal`](https://docs.python.org/3/library/signal.html).
 - Nobody watches such a program. Write what it does with [`logging`](https://docs.python.org/3/library/logging.html): what `print` writes into a file can come much later, or be lost.
-- Python reads no `.env` file by itself: start with `uv run --env-file .env main.py`. Your program gets each setting with `os.environ`.
+- Python reads no `.env` file by itself. If you have a `.env` file, start with `uv run --env-file .env main.py`. Your program gets each setting with `os.environ`.
 - In `docs/operations/run.md`, if you have it, write how somebody sees that the program still runs, such as a message once an hour, and where its messages go.
 
 ## 2. Download the parts next to your project
@@ -240,7 +242,7 @@ Start the program:
 uv run main.py
 ```
 
-You see `Hello from`. The name of your folder follows these words. Then the program ends. Your work goes into `main()`, and a program that runs on has a loop there. To stop such a program, press the keys Ctrl and C together: Python then shows `KeyboardInterrupt`, which is right.
+You see `Hello from`. The name of your project follows these words. Then the program ends. Your work goes into `main()`, and a program that runs on has a loop there. To stop such a program, press the keys Ctrl and C together: Python then shows `KeyboardInterrupt`, which is right.
 
 Your project is ready.
 

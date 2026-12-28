@@ -12,12 +12,12 @@ index 0000000..235bce8
 +]
 diff --git a/handlers/README.md b/handlers/README.md
 new file mode 100644
-index 0000000..e61cd39
+index 0000000..c76d87c
 --- /dev/null
 +++ b/handlers/README.md
 @@ -0,0 +1,5 @@
 +# Handlers
 +
 +- **Here:** what happens when a message or an event comes in, such as a command to a bot.
-+- **Not here:** the work itself. Put it in `services/`, so that other code can call it too.
++- **Not here:** the work itself. If you have the folder `services/`, put it there, so that other code can call it too.
 +- **Name:** the topic, in small letters, such as `orders.py`. Import it with `from handlers import orders`, without a dot before `handlers`.

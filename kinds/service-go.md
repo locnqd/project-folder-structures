@@ -1,9 +1,9 @@
 <!-- Written by tools/build.py. Change kinds/service.toml or ecosystems/, not this page. -->
 # Start a new Go service
 
-A service: a program that runs on by itself in the background. It has no web page, and it does not wait for requests. For example a bot, a worker that does jobs one after the other, or a program that wakes up every hour.
+A service: a program that runs on by itself in the background. It has no web page. For example a bot, a worker that does jobs one after the other, or a program that wakes up every hour. A service may wait for messages, such as those of a chat.
 
-A program that waits for requests from other programs, an API, is a [backend](../README.md#start-a-new-project).
+An API is different: other programs send it requests at an address. For an API, start a [backend](../README.md#start-a-new-project).
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
@@ -275,7 +275,7 @@ go run ./cmd/my-project
 
 You see `Running`. Wait until you see `Running`. Then press the keys Ctrl and C together: you see `Stopped`.
 
-`go build ./cmd/my-project` puts the finished program into the top folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list. Write `/` before the name, as in `/my-project` (on Windows `/my-project.exe`): without it, Git would leave out the folder `cmd/my-project/` too.
+`go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them.
 
 Your project is ready.
 
@@ -287,6 +287,9 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 *.exe
 *.test
 *.out
+
+# Programs built with `go build -o bin/`
+/bin/
 .env
 .env.*
 !.env.example

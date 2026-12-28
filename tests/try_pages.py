@@ -1515,12 +1515,14 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
             (folder / place / name).write_text("KEY=dummy\n")
 
 
-KEEP_KEYS = ("fastapi", "go")  # our .gitignore for these must keep private keys out. Written here: the file under trial does not say
+# Where private keys must stay out of Git. Written here: the file under trial does not say.
+KEEP_KEYS = ("fastapi", "go")  # our part "gitignore" for these names them
+PAGE_KEEPS_KEYS = ("python-app",)  # the page itself has the reader add the lines, with or without parts
 
 
 def keeps_keys(components: list[build.Component]) -> bool:
     """Whether a reader of this page must end up with private keys out of Git."""
-    return any(take.part == "gitignore" and take.eco in KEEP_KEYS for take in build.offered(components))
+    return any(take.part == "gitignore" and take.eco in KEEP_KEYS for take in build.offered(components)) or any(part.eco in PAGE_KEEPS_KEYS for part in components)
 
 
 def alembic(label: str, folder: Path, words: str) -> None:
@@ -1538,6 +1540,40 @@ def alembic(label: str, folder: Path, words: str) -> None:
     works(f"{label}: a first change of the tables", f'{before} alembic revision -m "first"', folder)
     status, out = run(f"{before} alembic upgrade head --sql", folder)
     note(f"{label}: Alembic reads the address from .env and writes the SQL", status == 0 and "CREATE TABLE alembic_version" in out, out)
+
+
+def env_file(label: str, folder: Path, words: str) -> None:
+    """The command that the page names for a project with a .env file hands the program what stands in that file."""
+    said = re.findall(r"If you have a `\.env` file, start with `([^`]+)`", words)
+    if not note(f"{label}: the page names the command for a .env file", len(said) == 1, str(said)):
+        return
+    rows = [line for name, _, line in table_of(folder / "AGENTS.md") if name.startswith("Start,")] if is_ours(folder / "AGENTS.md") else said
+    note(f"{label}: the page and AGENTS.md name the same command for a .env file", rows == said, f"{said} {rows}")
+    program, kept = folder / "main.py", (folder / "main.py").read_bytes()
+    program.write_bytes(kept + b'\nimport os\n\nprint(os.environ.get("TRIAL_VALUE", "not set"))\n')
+    write(folder / ".env", "TRIAL_VALUE=from-the-env-file\n")
+    code, out = run(said[0], folder)
+    note(f"{label}: {said[0]} gives the program the values of .env", code == 0 and "from-the-env-file" in out, out)
+    program.write_bytes(kept)
+    (folder / ".env").unlink()
+
+
+def ends_on_sigterm(label: str, folder: Path, item: build.Do) -> None:
+    """A server stops the built program with SIGTERM: it has to say its last word and end well."""
+    built = folder / "bin" / "my-project"
+    if not note(f"{label}: there is a built program", built.exists(), str(built)):
+        return
+    program = subprocess.Popen([str(built)], cwd=folder, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        first = program.stdout.readline()  # it listens for the signal before it writes this
+        program.send_signal(signal.SIGTERM)
+        rest = program.communicate(timeout=30)[0]
+        note(f"{label}: the built program ends well on SIGTERM", item.sees in first and item.stops in rest and program.returncode == 0, f"{program.returncode} {first}{rest}")
+    except subprocess.TimeoutExpired:
+        note(f"{label}: the built program ends well on SIGTERM", False, "it runs on")
+    finally:
+        program.kill()
+        program.wait()
 
 
 def no_secrets(label: str, folder: Path, places: list[str], keys: bool = False) -> None:
@@ -1685,12 +1721,21 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 built = names(folder / "bin") if (folder / "bin").exists() else set()
                 seen = status(folder, EACH)
                 note(f"{label}: Git does not see the program that {build_line} writes", code == 0 and any(one.startswith("my-project") for one in built) and not [one for one in seen if " bin/" in one], f"{out} {built} {seen}")
+            says = " ".join(item for part in sections for item in part.items if isinstance(item, str))  # the notes too
+            if any(part.eco == "python-app" for part in components):
+                env_file(label, folder, says)
+            if any(isinstance(item, build.Do) and item.stops for item in section.items) and (folder / "cmd/my-project/main.go").exists():
+                named = re.findall(r"such as the message `([^`]+)`", says)
+                code = (folder / "cmd/my-project/main.go").read_text(encoding="utf-8")
+                note(f"{label}: the program writes the message that the page names", len(named) == 1 and f'log.Println("{named[0]}")' in code, str(named))
+                if os.name != "nt":  # Windows has no SIGTERM
+                    ends_on_sigterm(label, folder, next(item for item in section.items if isinstance(item, build.Do) and item.stops))
             for line in other.get("try", []):
                 works(f"{label}: {line}", line, folder)
     if not chosen and not programs:
         note(f"{label}: an empty Git repository, as the page says", not names(folder) and may_start(folder) and (folder / ".git").is_dir())
         return None
-    no_secrets(label, folder, places, keeps_keys(components) and any(take.part == "gitignore" for take in chosen))  # .git/info/exclude is not in a copy
+    no_secrets(label, folder, places, keeps_keys(components) and (any(take.part == "gitignore" for take in chosen) or any(part.eco in PAGE_KEEPS_KEYS for part in components)))  # .git/info/exclude is not in a copy
     if "uv add alembic" in other.get("also", []):
         note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
     if "later" in other:
