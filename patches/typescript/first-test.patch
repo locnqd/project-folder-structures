@@ -2,6 +2,7 @@ path: .
 source: https://github.com/nguyenquocduyloc/template-draft
 top: yes
 ignored: add
+stay: conftest.py vitest.config.mts
 diff --git a/tests/package.test.ts b/tests/package.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..271acfba0b6689483e2c3fffbd019b8d37575b48

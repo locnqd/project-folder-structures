@@ -676,8 +676,11 @@ def reader_of(home: Path, name: str) -> Path:
     return repo
 
 
-def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take], theirs: bool = False) -> None:
-    """Every step after "add", as the page says. `theirs`: the reader kept a file of their own, so nothing in it has to fit."""
+def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take], theirs: bool = False, left: frozenset[str] = frozenset()) -> None:
+    """Every step after "add", as the page says. `theirs`: the reader kept a file of their own, so nothing in it has to fit.
+
+    `left`: the files of parts that the reader left out. The reader takes their names out of each command of Git.
+    """
     for section in sections[sections.index(next(section for section in sections if section.key == "add")) + 1:]:
         if not section.step or section.key == "finish":
             continue  # "finish" installs a tool, and that needs a real project: try_choices has one
@@ -685,10 +688,13 @@ def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: se
             if isinstance(item, build.Do) and " grep " in item.run and run(item.run, repo) == (1, ""):
                 note(f"{label}: no blank to fill", True)  # a file of the reader stayed in place of ours
             elif isinstance(item, build.Do) and (section.key != "check" or item.run.startswith("git ")):  # the other checks need a real project too
-                follow(label, item, repo, chosen)
+                line = " ".join(word for word in item.run.split(" ") if word not in left) if item.run.startswith("git ") else ""
+                if line.endswith((" add", " --")):
+                    continue  # no name left
+                follow(label, item, repo, chosen, line)
                 if "FILL_ME_IN" in item.run:
                     fill_blanks(repo)
-                    note(f"{label}: no blank is left", run(item.run, repo) == (1, ""))
+                    note(f"{label}: no blank is left", run(line, repo) == (1, ""))
             elif isinstance(item, build.Edit) and (item.add or item.drop or not theirs):
                 prepare(item, repo)
                 note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
@@ -748,8 +754,9 @@ def try_page(label: str, path: str, take: build.Take) -> None:
     works(f"{label}: added", add.run, repo)
     fill_blanks(repo)
     commit(repo)
-    edited = own[0]
-    renamed = own[1:][-1:]
+    free = [name for name in own if name not in stay_names(take)]
+    edited = free[0]
+    renamed = free[1:][-1:]
     (repo / edited).write_bytes((repo / edited).read_bytes() + b"# My own words\n")
     words = (repo / edited).read_bytes()
     for name in renamed:  # and a file of the reader where one of ours was
@@ -767,6 +774,19 @@ def try_page(label: str, path: str, take: build.Take) -> None:
         unlink(label, repo, {name for name in own if name.endswith(".md")})
     if [line for line in status(repo) if line[0] not in " ?"]:
         works(f"{label}: git commit", 'git commit -q -m "Remove a part"', repo)
+
+    for edited in free[1:] if linked else []:  # with links between the files, each one may be the one that stays
+        repo = reader_of(home, f"changed {edited}")
+        works(f"{label}: added", add.run, repo)
+        fill_blanks(repo)
+        commit(repo)
+        write(repo / edited, (repo / edited).read_bytes() + b"# My own words\n")
+        words = (repo / edited).read_bytes()
+        commit(repo)
+        code, out = run(remove.run, repo)
+        note(f"{label}, {edited} changed: it stays, word for word", code == 0 and f"kept, because you changed it or took it out of Git: {edited}" in out.splitlines() and (repo / edited).read_bytes() == words, out)
+        note(f"{label}, {edited} changed: no other file of the part is left", not [name for name in free if name != edited and (repo / name).exists()], str(names(repo)))
+        unlink(f"{label}, {edited} changed", repo, {name for name in own if name.endswith(".md")})
 
     for state in ("not committed", "committed", "only in Git", "the same as ours"):  # a file of the reader in the way
         repo = reader_of(home, f"taken, {state}")
@@ -804,6 +824,31 @@ def try_page(label: str, path: str, take: build.Take) -> None:
 
     if "many" in steps:
         in_folder(label, sections, reader_of(home, "several"), take)
+    try_older_fixed(label, steps["older"], reader_of(home, "without a path"), take)
+
+
+def try_older_fixed(label: str, section: list, repo: Path, take: build.Take) -> None:
+    """An older page added the files with `git apply`, and the reader follows "Added it without a path?"."""
+    label, note_file = f"{label}, without a path", f".parts/{take.part}.toml"
+    files = {build.at(".", name): file.read_bytes() for name, (file, _) in build.sources(*take.key).items()}
+    for name, data in {**files, note_file: b"files = []\n"}.items():
+        write(repo / name, data)
+    filled = {name for name, data in files.items() if b"FILL_ME_IN" in data}
+    fill_blanks(repo)
+    commit(repo)
+    *look, gone = [item for item in section if isinstance(item, build.Do) and item.run.startswith(("git --no-pager log ", "git rm "))]
+    theirs = next((name for name in files if name not in filled and name in gone.run.split(" ")), None)
+    if theirs:  # somebody has written in one of the files since
+        write(repo / theirs, "the words of a teammate\n")
+        commit(repo)
+    for item in look:
+        code, out = run(item.run, repo)
+        note(f"{label}: the look shows which file was changed", code == 0 and [name for name in files if out.splitlines().count(name) > 1] == ([theirs] if theirs else []), out)
+    works(f"{label}: git rm", " ".join(word for word in gone.run.split(" ") if word != theirs), repo)
+    works(f"{label}: git commit", f'git commit -q -m "Remove the files of {take.part}"', repo)
+    stay = {*filled, *stay_names(take), *([theirs] if theirs else [])}
+    wrong = [name for name in files if (repo / name).is_file() != (name in stay)]
+    note(f"{label}: only files with somebody's words, and those that stay, are left", not wrong and not (repo / note_file).exists() and not status(repo), f"{wrong} {status(repo)}")
 
 
 def try_set(label: str, path: str, takes: list[build.Take]) -> None:
@@ -833,6 +878,8 @@ def try_set(label: str, path: str, takes: list[build.Take]) -> None:
             works(f"{label}: {with_parts(item, some)}", with_parts(item, some), repo)
         left = {name for take in chosen - some for name in files_of(take)} - {name for take in some for name in files_of(take)}
         note(f"{label}: without {next(iter(chosen - some))}: none of its files is there", not left & names(repo), str(left & names(repo)))
+        steps_done(f"{label}, without {next(iter(chosen - some))}", sections, repo, some, left=frozenset(left))
+        note(f"{label}: without {next(iter(chosen - some))}: all is saved", not status(repo), str(status(repo)))
 
     bring = [take for take in takes if "AGENTS.md" in build.own_files(PATCHES[take.key])]
     if bring:  # a reader who has an AGENTS.md
@@ -1220,9 +1267,6 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     if not stay or path.name != Path(name).name:  # part.sh keeps each file that was changed
         _, *undo, _ = [item for item in section if isinstance(item, build.Do) and not item.run.startswith("git commit ")]
         works(f"{label}: part remove", adds(take, action="remove"), folder)
-        for more in re.findall(r"\*\*Do you keep [^?]*\?\*\* [^*]*?`(git restore [^`]+)`", said):
-            *start, last = more.split(" ")
-            works(f"{label}: {more}", " ".join([*start, f"{place}{last}"]), folder)
         for item in undo:
             follow(label, item, folder, {take})
         works(f"{label}: git commit", 'git commit -m "Remove a part"', folder)
@@ -1309,9 +1353,17 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, take: build
                     fill_blanks(repo)
     note(f"{label} in {folder}: all files and the note are there and saved", all((repo / folder / name).is_file() for name in wanted) and (repo / build.note_of(take.word, folder)).is_file() and not status(repo), str(status(repo)))
     loose_kept(f"{label} in {folder}", repo)
-    works(f"{label} in {folder}: removed", f"{build.PART} remove {word}", repo)
     theirs = [*build.blanks(PATCHES[take.key]), *[item.file for section in sections for item in section.items if isinstance(item, build.Edit)]]
-    left = [name for name in wanted if name not in theirs and Path(name).name not in build.PARTS[take.part].get("stay", []) and (repo / folder / name).exists()]
+    mine = next((name for name in wanted if name not in theirs and Path(name).name not in build.PARTS[take.part].get("stay", [])), None)
+    if mine:
+        write(repo / folder / mine, (repo / folder / mine).read_bytes() + b"# My own words\n")
+        words = (repo / folder / mine).read_bytes()
+        commit(repo)
+    code, out = run(f"{build.PART} remove {word}", repo)
+    note(f"{label} in {folder}: removed", code == 0, out)
+    if mine:
+        note(f"{label} in {folder}: a changed file stays, word for word", f"kept, because you changed it or took it out of Git: {folder}/{mine}" in out.splitlines() and (repo / folder / mine).read_bytes() == words, out)
+    left = [name for name in wanted if name != mine and name not in theirs and Path(name).name not in build.PARTS[take.part].get("stay", []) and (repo / folder / name).exists()]
     note(f"{label} in {folder}: only the files with the reader's words are left", not left, str(left))
 
 

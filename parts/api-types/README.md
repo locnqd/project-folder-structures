@@ -33,7 +33,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -222,7 +222,7 @@ In `api/main.py` and `web/vite.config.ts`, change back what you did in steps 5 a
 git add api/main.py web/vite.config.ts
 ```
 
-Take out what the steps above wrote:
+Did `add` name a file of `web/api-types/` with `keep`? It is yours: take its name out of this command. Then take out what the steps above wrote:
 
 ```shell
 git rm web/api-types/package-lock.json web/api-types/api.d.ts
@@ -272,7 +272,7 @@ In `api/main.py` and `web/vite.config.ts`, change back what you did in steps 5 a
 git add api/main.py web/vite.config.ts
 ```
 
-Take out what the steps above wrote:
+Did `add` name a file of `web/api-types/` with `keep`? It is yours: take its name out of this command. Then take out what the steps above wrote:
 
 ```shell
 git rm web/api-types/package-lock.json web/api-types/api.d.ts

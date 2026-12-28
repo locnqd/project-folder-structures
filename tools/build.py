@@ -557,9 +557,10 @@ PRIVATE = "If others may see that file, add it with `git add` and its name. If i
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
+KEPT = "**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them."
 NO_STOP = "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do."
 NO_SCRIPT = f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command."
-SCRIPT = "The commands below run the script [`part.sh`]({}part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first."
+SCRIPT = "The commands below run the script [`part.sh`]({}part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute."
 
 
 def note_of(word: str, folder: str = "") -> str:
@@ -666,6 +667,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         title = "Fill in the blanks" if blank else "Make it fit your project"
         found.append(Section("blanks", f"Add to {listing(both, 'and')}, and {title[0].lower()}{title[1:]}" if both else title, [
             *edits, *fits,
+            KEPT,
             *([Do(f"git grep FILL_ME_IN -- {' '.join(blank)}", "This shows where your own words belong:", after=BLANKS)] if blank else []),
             Do(f"git add {' '.join(changed)}", "Then choose your changes, without a file that you left out:" if parted or not one else "Then choose your changes for the next commit:"),
         ]))
@@ -707,13 +709,17 @@ def add_sections(takes: list[Take], patches: Patches) -> list[Section]:
     added: list[str] = []
     for take in takes:
         added += [*looked([take], patches), f"Added. The note is {note_of(take.word, base(take))}."]
+    skip = "skip all other steps." if one else "skip step [[add]], and what later steps say about new files."
+    guards = [say(take, "check") for take in takes if any(item["file"] == ".gitignore" for item in shared(take))]  # they protect a secret
+    if guards:
+        skip = f"skip step [[add]] and what later steps say about new files. **Still do what they say about `.gitignore` and `{guards[0]}`:** that keeps your `.env` out of Git, whoever wrote the files."
     return [
         Section("clone", "Download the parts next to your project", [CLONE, SCRIPT.format("../../" if one else "../")]),
         Section("look", "See what will be added", [
             *([] if one else ["No part is required. To leave one out, delete its name here and in step [[add]], and skip what is for it below."]),
             Do(f"{PART} look {words}", "This changes nothing:", prints=(*seen, "Nothing was changed."), takes=tuple(takes)),
             f"- `keep`: you have a file of that name, and it stays as it is.{exists}",
-            "**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: " + ("skip all other steps." if one else "skip step [[add]], and what later steps say about new files."),
+            "**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: " + skip,
             NO_STOP,
         ]),
         Section("add", "Add the files", [Do(f"{PART} add {words}", "Do not commit yet: step [[check]] comes first.", prints=(*added, "Now run `git commit`."), takes=tuple(takes))]),
@@ -881,7 +887,8 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         ])] if rows else []),
         *godot,
         *([Section("blanks", "Fill in the blanks", [
-            Do(f"git grep FILL_ME_IN -- {' '.join(filled)}", "This shows where your own words belong:", after=f"{BLANKS} Did `add` keep a file of yours in its place? Then skip this command. If you changed that file, run the next one, and if not, skip it too."),
+            KEPT,
+            Do(f"git grep FILL_ME_IN -- {' '.join(filled)}", "This shows where your own words belong:", after=BLANKS),
             Do(f"git add {' '.join(filled)}", "Then run:", silent=True),
         ])] if filled else []),
         Section("check", "Check and save", [
@@ -902,7 +909,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         Section("wrong", "If something goes wrong", [
             "- A line that begins with `stop:` says what to do.",
             NO_SCRIPT,
-            *stopped(names, note),
+            *stopped(names, [note]),
         ], step=False),
         Section("remove", "Remove it again", [
             f"[Check for saved work](#before-you-start). {script}" + (f" Is your note {' or '.join(f'`.parts/{name}.toml`' for name in older_notes(part))}, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path)." if older_notes(part) else ""),
@@ -1094,6 +1101,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         raise Wrong(f"two parts on one page bring the same file: {sorted(name for name in set(names) if names.count(name) > 1)}")
     blank = tuple(take for take in takes if blanks(patches[take.key]))
     if blank:
+        edits.append(f"{When(some=blank)}**Did `add` name a file with `keep`?** It is yours: do not fill it in. Step [[save]] chooses all files, so first move one that must stay private out of the folder.")
         edits.append(Do("git grep FILL_ME_IN", "some words only you know. This shows where they belong:", after=BLANKS, when=When(some=blank)))
     ignoring = tuple(take for take in takes if PARTS[take.part].get("ignores"))
     known = {line for part in programs for line in ECOSYSTEMS[part.eco][part.start].get("ignored", [])}
