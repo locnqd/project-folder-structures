@@ -22,13 +22,13 @@ spot() { [ "$p" = . ] && echo 'the top folder' || printf '%s\n' "$p"; }  # "at .
 other_case() { ! ls -a "$1" 2>/dev/null | grep -qxF -- "$2" && ls -a "$1" 2>/dev/null | grep -qixF -- "$2"; }
 # Whether AGENTS.md has a row is told by exact text only: a script cannot tell whether prose speaks of a folder. So a link
 # `(./docs/adr)` or a path without its last `/` gets a no, and "never use `docs/adr/`" gets a yes. Add no more forms.
-words() { grep -o '`[^`]*`' | grep -F '{}' | fill | grep -vxF '`README.md`'; }  # the names of a row that held {}, with their marks
+words() { grep -o '`[^`]*`' | grep -F '{}' | fill; }  # the names of a row that held {}, with their marks
 has() { [ -f AGENTS.md ] && grep -qF -f - AGENTS.md; }  # whether it holds one of the lines that come in
-absent() {  # each line of the row, still with {}, of which AGENTS.md holds no name; a line without a name is looked for whole
-  header row | while IFS= read -r line; do
-    names=$(printf '%s\n' "$line" | words) || names=$(printf '%s\n' "$line" | fill)
-    printf '%s\n' "$names" | has || printf '%s\n' "$line"
-  done
+lacks() {  # the names of one row, still with {}, that AGENTS.md does not hold
+  printf '%s\n' "$1" | words | while IFS= read -r name; do printf '%s\n' "$name" | has || printf '%s\n' "$name"; done
+}
+absent() {  # each line of the row, still with {}, of which AGENTS.md does not hold every name
+  header row | while IFS= read -r line; do [ -z "$(lacks "$line")" ] || printf '%s\n' "$line"; done
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
   rest=$1/ at=''
@@ -57,9 +57,9 @@ check() {
     [ -n "$lack" ] || { echo "AGENTS.md contains the paths of $part at $(spot)."; continue; }
     missing=1
     printf '%s\n' "$lack" | while IFS= read -r line; do
-      names=$(printf '%s\n' "$line" | words | tr '\n' ' ' | sed 's/ $//; s/` `/` or `/g')
-      if [ -n "$names" ]; then echo "AGENTS.md does not contain $names, written with these marks. Put in this row, or write the path that way in your own text:"
-      else echo "AGENTS.md does not contain this row, which has no path to look for. Put it in:"; fi
+      names=$(lacks "$line" | tr '\n' ' ' | sed 's/ $//; s/` `/`, `/g; s/\(.*\)`, `/\1` or `/')
+      case $names in (*'` or `'*) those='the paths' ;; (*) those='the path' ;; esac
+      echo "AGENTS.md does not contain $names, written with these marks. Put in this row, or write $those that way in your own text:"
       printf '%s\n' "$line" | fill
     done
   done
@@ -112,7 +112,7 @@ END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
   git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
   rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
-  if [ -f "$patch" ]; then names=$(header row | words) || :
+  if [ -f "$patch" ]; then names=$(header row | words | grep -vxF '`README.md`') || :  # most projects name that file anyway
   else names=$(printf '%s\n' "$list" | sed -n 's/^[^ ]* \(.*\)\/[^/]*$/\1/p' | while IFS= read -r name; do echo "\`$(in_dir "$name")/\`"; done); fi  # no patch: its folders
   [ -z "$names" ] || ! printf '%s\n' "$names" | has || echo "AGENTS.md still names it. If you added a row for it, take that row out yourself."
   exit 0
