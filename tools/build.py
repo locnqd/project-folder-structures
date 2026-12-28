@@ -582,7 +582,8 @@ def looked(takes: Iterable[Take], patches: Patches, covered: dict[str, list[str]
         free = PARTS[take.part].get("free")
         rows = free_rows(take.part, base(take)) if free and free.get("row") else []  # printed for an AGENTS.md that lacks them
         names = files_of(take, patches)
-        ignored = [name for name in names if any(fnmatch.fnmatch(Path(name).name, pattern) for pattern in covered.get(take.folder, []))]
+        # The last line that matches decides, as in Git: `!name` takes a file back.
+        ignored = [name for name in names if [line[0] for line in covered.get(take.folder, []) if fnmatch.fnmatch(Path(name).name, line.removeprefix("!"))][-1:] not in ([], ["!"])]
         lines += [f"{take.word} at {'the top folder' if base(take) in ('', '.') else base(take)}", *[f"  add {name}" for name in names],
                   *[f"  your .gitignore ignores {name}: Git holds it all the same, but would not take up a new file like it" for name in ignored],
                   *([ADD_ROW.replace("this row", "these rows" if len(rows) > 1 else "this row"), *rows] if rows else [])]

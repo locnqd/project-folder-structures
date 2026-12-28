@@ -166,7 +166,6 @@ python-app/ci at the top folder
   add .github/workflows/check.yml
 env-example at the top folder
   add .env.example
-  your .gitignore ignores .env.example: Git holds it all the same, but would not take up a new file like it
 operations at the top folder
   add docs/operations/run.md
 docs-dev at the top folder
