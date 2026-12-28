@@ -61,7 +61,7 @@ No part is required. Each page shows all folders first, and you leave out what y
 
 ## Parts
 
-Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A part with files of its own also puts a small note into `.parts/`, if you take all of them. Where a page lets you choose the path, a script of this collection, [`part.sh`](part.sh), adds the files. It writes the note also when you have some of them already.
+Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A script of this collection, [`part.sh`](part.sh), adds the files, and it needs only Git. It writes a small note into `.parts/`, so that it can take the part out again.
 
 <!-- parts: written by tools/build.py -->
 ### Code and tests
@@ -175,8 +175,8 @@ Stop and tell me if a command does not show what the page says.
 
 ## What is safe here
 
-- Git adds a part as plain text files. You can read them first: each part's page links to them.
-- Adding a part never overwrites a file of yours. Git refuses the part. Or, where you choose the path, `part.sh` leaves your file as it is and adds the others.
+- A part is plain text files. You can read them first: each part's page links to them.
+- Adding a part never overwrites a file of yours. `part.sh` leaves your file as it is and adds the others.
 - `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
