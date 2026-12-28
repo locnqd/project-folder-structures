@@ -1,0 +1,495 @@
+"""Tries part.sh in real repositories, with core.autocrlf off and on. It makes its own collection and patches."""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ROW = "| A choice that somebody will question later | `{}/`, see its README |"
+HEAD = f"row: {ROW}\nalso: doc/adr docs/adr adr\nsource: https://example.invalid/collection\n"
+FILES = {"README.md": "# Decisions\n", "template.md": "Name, date, reason.\n", "old/one.md": "One.\n"}
+ADDED = ["docs/decisions/README.md", "docs/decisions/old/one.md", "docs/decisions/template.md"]
+
+
+class Autocrlf(unittest.TestCase):
+    crlf = "false"
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(temp.cleanup)
+        self.dir = Path(temp.name).resolve()
+        config = self.dir / "config"
+        config.write_text(f"[user]\n\tname = t\n\temail = t@example.invalid\n[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = {self.crlf}\n", encoding="utf-8")
+        self.env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1"}
+        self.collection = self.dir / "template-draft"
+        self.collection.mkdir()
+        shutil.copy(os.environ.get("PART_SH", ROOT / "part.sh"), self.collection / "part.sh")
+        self.patch("sample", FILES, HEAD)
+        self.project = self.repo("project")
+
+    # --- helpers
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", *args], cwd=cwd or self.project, env=self.env, check=True, capture_output=True, text=True).stdout
+
+    def write(self, name, text="mine\n", cwd=None):
+        path = (cwd or self.project) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def repo(self, name):
+        folder = self.dir / name
+        folder.mkdir(parents=True)
+        self.git("init", "-q", cwd=folder)
+        return folder
+
+    def patch(self, part, files, head=""):
+        made = self.repo(f"made-{part}")
+        for name, text in files.items():
+            (made / name).parent.mkdir(parents=True, exist_ok=True)
+            (made / name).write_bytes(text.encode())
+        self.git("-c", "core.autocrlf=false", "add", ".", cwd=made)
+        difference = self.git("diff", "--cached", "--default-prefix", "--no-color", cwd=made)
+        target = self.collection / "patches" / "folder" / f"{part}.patch"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((head + difference).encode())
+
+    def part(self, *args, cwd=None, script="../template-draft/part.sh"):
+        """The line that a page prints."""
+        return subprocess.run(["git", "-c", f"alias.part=!sh {script}", "part", *args], cwd=cwd or self.project, env=self.env, capture_output=True, text=True, timeout=60)
+
+    def ok(self, *args, **how):
+        done = self.part(*args, **how)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        return done.stdout
+
+    def stops(self, words, *args, **how):
+        """It ends with one plain sentence, and the project is as before."""
+        folder = how.get("cwd") or self.project
+        before = self.state(folder)
+        done = self.part(*args, **how)
+        self.assertNotEqual(done.returncode, 0, done.stdout)
+        self.assertIn(words, done.stderr)
+        self.assertEqual(self.state(folder), before)
+        return done
+
+    def state(self, folder):
+        found = {}
+        for top, folders, files in os.walk(folder):
+            folders[:] = [name for name in folders if name != ".git"]
+            for name in [*folders, *files]:
+                path = Path(top) / name
+                found[path.relative_to(folder).as_posix()] = path.read_bytes() if path.is_file() else None
+        listed = subprocess.run(["git", "ls-files", "-s"], cwd=folder, env=self.env, capture_output=True, text=True).stdout
+        return found, listed
+
+    def staged(self):
+        return self.git("diff", "--cached", "--name-only").split()
+
+    def note(self, name="sample.docs.decisions"):
+        return tomllib.loads((self.project / ".parts" / f"{name}.toml").read_text(encoding="utf-8"))
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "c")
+
+    def link(self, target, name):
+        try:
+            os.symlink(target, self.project / name, target_is_directory=target.is_dir())
+        except OSError:
+            self.skipTest("this computer allows no links")
+
+    # --- look and add
+
+    def test_look_changes_nothing(self):
+        before = self.state(self.project)
+        out = self.ok("look", "sample", "docs/decisions")
+        self.assertEqual(out.splitlines(), ["sample at docs/decisions", *[f"  add {name}" for name in ADDED],
+                                            'Put this row into the table "Where new things go" in AGENTS.md:', ROW.format("docs/decisions"), "Nothing was changed."])
+        self.assertEqual(self.state(self.project), before)
+
+    def test_add_in_a_repository_without_a_commit(self):
+        out = self.ok("add", "sample", "docs/decisions")
+        self.assertIn("Added. The note is .parts/sample.docs.decisions.toml.", out)
+        self.assertEqual(self.staged(), [".parts/sample.docs.decisions.toml", *ADDED])
+        note = self.note()
+        self.assertEqual((note["part"], note["path"], note["source"]), ("sample", "docs/decisions", "https://example.invalid/collection"))
+        self.assertEqual(note["files"], {name: self.git("rev-parse", f":docs/decisions/{name}").strip() for name in FILES})
+        self.assertEqual(self.git("diff", "--name-only"), "")  # an unchanged file counts as unchanged
+
+    def test_a_slash_at_the_end(self):
+        self.ok("add", "sample", "docs/decisions/")
+        self.assertEqual(self.note()["path"], "docs/decisions")
+
+    def test_other_changes_of_the_reader_stay_as_they_are(self):
+        self.write("code.txt", "1\n")
+        self.commit()
+        self.write("code.txt", "2\n")
+        self.git("add", "code.txt")
+        self.write("code.txt", "3\n")
+        self.write("loose.txt")
+        self.ok("add", "sample", "docs/decisions")
+        self.ok("remove", "sample", "docs/decisions")
+        self.assertEqual(self.git("status", "--porcelain").splitlines(), ["MM code.txt", "?? loose.txt"])
+
+    def test_a_file_of_the_reader_is_left(self):
+        self.write("docs/decisions/template.md")
+        out = self.ok("add", "sample", "docs/decisions")
+        self.assertIn("keep docs/decisions/template.md: you have a file of that name", out)
+        self.assertEqual((self.project / "docs/decisions/template.md").read_text(), "mine\n")
+        self.assertNotIn("template.md", self.note()["files"])
+        self.assertNotIn("docs/decisions/template.md", self.staged())
+
+    def test_a_link_of_a_files_name_is_left(self):
+        self.write("kept.md")
+        (self.project / "docs/decisions").mkdir(parents=True)
+        self.link(self.dir / "nowhere.md", "docs/decisions/template.md")
+        self.assertIn("keep docs/decisions/template.md", self.ok("add", "sample", "docs/decisions"))
+        self.assertFalse((self.dir / "nowhere.md").exists())
+
+    def test_a_file_that_only_git_still_has_is_left(self):
+        self.write("docs/decisions/template.md")
+        self.git("add", ".")
+        (self.project / "docs/decisions/template.md").unlink()
+        self.assertIn("keep docs/decisions/template.md", self.ok("add", "sample", "docs/decisions"))
+        self.assertFalse((self.project / "docs/decisions/template.md").exists())
+
+    def test_our_readme_stays_out_of_a_folder_with_other_files(self):
+        self.write("docs/decisions/0001.md")
+        out = self.ok("add", "sample", "docs/decisions")
+        self.assertIn("leave out docs/decisions/README.md: the folder holds other files already", out)
+        self.assertFalse((self.project / "docs/decisions/README.md").exists())
+        self.assertTrue((self.project / "docs/decisions/old/one.md").exists())
+
+    def test_a_readme_that_is_content_comes_along(self):
+        self.patch("content", FILES, "readme: yes\n")
+        self.write("notes/other.md")
+        self.assertIn("add notes/README.md", self.ok("add", "content", "notes"))
+
+    def test_a_name_with_other_capitals_is_left(self):
+        self.write("docs/decisions/readme.md")
+        out = self.ok("add", "sample", "docs/decisions")
+        self.assertIn("keep docs/decisions/README.md: you have a file of that name", out)
+        self.assertEqual(sorted(os.listdir(self.project / "docs/decisions")), ["old", "readme.md", "template.md"])
+        self.assertEqual((self.project / "docs/decisions/readme.md").read_text(), "mine\n")
+
+    def test_nothing_to_add_writes_no_note(self):
+        for name in ADDED:
+            self.write(name)
+        self.assertIn("Nothing to add.", self.ok("add", "sample", "docs/decisions"))
+        self.assertFalse((self.project / ".parts").exists())
+
+    def test_reminds_of_a_usual_other_folder(self):
+        self.write("doc/adr/1.md")
+        for mode in ("look", "add"):
+            self.assertIn("You have `doc/adr/` already.", self.ok(mode, "sample", "docs/decisions"))
+
+    def test_does_not_remind_of_the_chosen_folder(self):
+        self.write("doc/adr/1.md")
+        self.assertNotIn("already. Is that", self.ok("look", "sample", "doc/adr"))
+
+    def test_no_row_when_agents_md_has_it(self):
+        self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
+        self.assertNotIn("Put this row", self.ok("add", "sample", "docs/decisions"))
+        self.assertEqual((self.project / "AGENTS.md").read_text(), ROW.format("docs/decisions") + "\n")
+
+    def test_a_longer_path_in_agents_md_is_not_this_one(self):
+        self.write("AGENTS.md", "`old-docs/decisions/` and `docsXdecisions/`\n")
+        self.assertIn("Put this row", self.ok("look", "sample", "docs/decisions"))
+
+    def test_a_dot_in_the_path_is_only_a_dot(self):
+        self.write("AGENTS.md", "`axb/`\n")
+        self.assertIn("Put this row", self.ok("look", "sample", "a.b"))
+
+    def test_agents_md_is_never_changed(self):
+        self.write("AGENTS.md", "# About\n")
+        self.ok("add", "sample", "docs/decisions")
+        self.ok("remove", "sample", "docs/decisions")
+        self.assertEqual((self.project / "AGENTS.md").read_text(), "# About\n")
+
+    def test_add_twice(self):
+        self.ok("add", "sample", "docs/decisions")
+        self.stops("`sample` was added at `docs/decisions` before.", "add", "sample", "docs/decisions")
+        self.commit()
+        (self.project / ".parts/sample.docs.decisions.toml").unlink()
+        self.stops("was added at `docs/decisions` before.", "add", "sample", "docs/decisions")
+
+    def test_the_same_part_at_two_paths(self):
+        self.ok("add", "sample", "a/decisions")
+        self.ok("add", "sample", "b/decisions")
+        self.ok("remove", "sample", "a/decisions")
+        self.assertFalse((self.project / "a").exists())
+        self.assertTrue((self.project / "b/decisions/template.md").exists())
+
+    def test_two_paths_with_one_note_name(self):
+        self.ok("add", "sample", "a/b")
+        for mode in ("look", "add", "remove"):
+            self.stops("`.parts/sample.a.b.toml` is the note for `a/b`, so `a.b` cannot have one.", mode, "sample", "a.b")
+
+    def test_nothing_stays_when_the_note_cannot_be_written(self):
+        self.write(".gitattributes", "*.toml filter=no\n")
+        self.git("config", "filter.no.clean", "false")
+        self.git("config", "filter.no.required", "true")
+        self.write("docs/mine.md")
+        self.git("add", "docs")
+        before = self.state(self.project)
+        done = self.part("add", "sample", "docs/decisions")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("nothing was added", done.stderr)
+        self.assertEqual(self.state(self.project)[1], before[1])
+        self.assertEqual([name for name, data in self.state(self.project)[0].items() if data is not None], [".gitattributes", "docs/mine.md"])
+
+    def test_the_top_folder_only_for_a_part_that_allows_it(self):
+        self.patch("bare", {"README.md": "x\n"})
+        self.stops("This part needs a folder of its own.", "add", "bare", ".")
+        self.patch("top", {"notes.md": "x\n", "README.md": "y\n"}, "top: yes\nrow: | Notes | `{}/notes.md` |\n")
+        out = self.ok("add", "top", ".")
+        self.assertIn("add notes.md", out)
+        self.assertIn("| Notes | `notes.md` |", out)
+        self.assertEqual(self.note("top.top")["path"], ".")
+        self.ok("remove", "top", ".")
+        self.assertEqual(self.staged(), [])
+
+    def test_a_collection_in_another_place_with_a_space(self):
+        self.write(".gitattributes", (ROOT / ".gitattributes").read_text(encoding="utf-8"), cwd=self.collection)
+        self.git("init", "-q", cwd=self.collection)
+        self.git("add", ".", cwd=self.collection)
+        self.git("commit", "-qm", "c", cwd=self.collection)
+        clone = self.dir / "far away" / "copy"
+        self.git("clone", "-q", str(self.collection), str(clone))
+        self.assertNotIn(b"\r", (clone / "part.sh").read_bytes())
+        self.ok("add", "sample", "docs/decisions", script=f'"{(clone / "part.sh").as_posix()}"')
+        self.assertEqual(self.note()["commit"], self.git("rev-parse", "HEAD", cwd=clone).strip())
+
+    def test_a_linked_worktree(self):
+        self.write("a")
+        self.commit()
+        self.git("init", "-q", cwd=self.collection)
+        self.git("add", ".", cwd=self.collection)
+        self.git("commit", "-qm", "c", cwd=self.collection)
+        other = self.dir / "other"
+        self.git("worktree", "add", "-q", str(other))
+        self.ok("add", "sample", "docs/decisions", cwd=other)
+        note = tomllib.loads((other / ".parts/sample.docs.decisions.toml").read_text(encoding="utf-8"))
+        self.assertEqual(note["commit"], self.git("rev-parse", "HEAD", cwd=self.collection).strip())
+        self.ok("remove", "sample", "docs/decisions", cwd=other)
+        self.assertFalse((other / "docs").exists())
+
+    # --- remove
+
+    def test_remove(self):
+        self.ok("add", "sample", "docs/decisions")
+        self.write("docs/decisions/mine.md")
+        self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
+        out = self.ok("remove", "sample", "docs/decisions")
+        for name in ADDED:
+            self.assertIn(f"removed: {name}", out)
+        self.assertIn("AGENTS.md still names it.", out)
+        self.assertEqual(sorted(self.state(self.project)[0]), ["AGENTS.md", "docs", "docs/decisions", "docs/decisions/mine.md"])
+        self.assertEqual(self.staged(), [])
+
+    def test_remove_after_a_commit_and_a_fresh_clone(self):
+        self.ok("add", "sample", "docs/decisions")
+        self.commit()
+        self.git("clone", "-q", str(self.project), str(self.dir / "clone"))
+        clone = self.dir / "clone"
+        self.assertEqual(b"\r\n" in (clone / "docs/decisions/template.md").read_bytes(), self.crlf == "true")
+        out = self.ok("remove", "sample", "docs/decisions", cwd=clone)
+        self.assertNotIn("kept", out)
+        self.assertFalse((clone / "docs").exists())
+        self.assertFalse((clone / ".parts").exists())
+
+    def test_remove_keeps_a_changed_file(self):
+        self.ok("add", "sample", "docs/decisions")
+        self.write("docs/decisions/template.md")
+        out = self.ok("remove", "sample", "docs/decisions")
+        self.assertIn("kept, because you changed it or took it out of Git: docs/decisions/template.md", out)
+        self.assertNotIn("still names it", out)
+        self.assertEqual((self.project / "docs/decisions/template.md").read_text(), "mine\n")
+
+    def test_remove_keeps_a_change_that_is_only_staged(self):
+        self.ok("add", "sample", "docs/decisions")
+        path = self.project / "docs/decisions/template.md"
+        was = path.read_bytes()
+        self.write("docs/decisions/template.md")
+        self.git("add", ".")
+        path.write_bytes(was)
+        self.assertIn("kept", self.ok("remove", "sample", "docs/decisions"))
+        self.assertEqual(self.git("show", ":docs/decisions/template.md"), "mine\n")
+
+    def test_remove_keeps_a_file_taken_out_of_git(self):
+        self.ok("add", "sample", "docs/decisions")
+        self.git("rm", "-q", "--cached", "docs/decisions/template.md")
+        self.assertIn("kept", self.ok("remove", "sample", "docs/decisions"))
+        self.assertTrue((self.project / "docs/decisions/template.md").exists())
+
+    def test_remove_says_what_is_gone_already(self):
+        self.ok("add", "sample", "docs/decisions")
+        (self.project / "docs/decisions/template.md").unlink()
+        self.assertIn("gone already: docs/decisions/template.md", self.ok("remove", "sample", "docs/decisions"))
+
+    def test_remove_after_the_folder_was_renamed(self):
+        self.ok("add", "sample", "docs/decisions")
+        (self.project / "docs/decisions").rename(self.project / "docs/adr")
+        self.stops("None of its files is at `docs/decisions`.", "remove", "sample", "docs/decisions")
+
+    def test_remove_without_a_note(self):
+        self.stops("No note says that `sample` is at `docs/decisions`.", "remove", "sample", "docs/decisions")
+
+    def test_remove_does_not_leave_the_folder(self):
+        self.ok("add", "sample", "docs/decisions")
+        note = self.project / ".parts/sample.docs.decisions.toml"
+        self.write("docs/mine.md", "x\n")
+        blob = self.git("hash-object", "docs/mine.md").strip()
+        self.git("add", "docs/mine.md")
+        note.write_text(note.read_text() + f'"../mine.md" = "{blob}"\n')
+        done = self.part("remove", "sample", "docs/decisions")
+        self.assertIn("which is outside the folder", done.stderr)
+        self.assertTrue((self.project / "docs/mine.md").exists())
+
+    def test_remove_follows_no_link(self):
+        self.ok("add", "sample", "docs/decisions")
+        outside = self.dir / "outside"
+        (self.project / "docs/decisions/old").rename(outside)
+        self.link(outside, "docs/decisions/old")
+        done = self.part("remove", "sample", "docs/decisions")
+        self.assertIn("`docs/decisions/old` is a link to another place.", done.stderr)
+        self.assertTrue((outside / "one.md").exists())
+
+    # --- check
+
+    def test_check(self):
+        self.assertIn("AGENTS.md names every part", self.ok("check"))
+        self.write(".parts/old.toml", 'part = "sample"\nfiles = [\n    "a",\n]\n')  # the note of a page
+        self.ok("add", "sample", "docs/decisions")
+        done = self.part("check")
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not name sample at docs/decisions. Its row:", ROW.format("docs/decisions")])
+        self.assertEqual(done.stderr, "")
+        self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
+        self.assertIn("AGENTS.md names every part", self.ok("check"))
+
+    # --- stops
+
+    def test_no_git_repository(self):
+        folder = self.dir / "plain"
+        folder.mkdir()
+        self.env["GIT_CEILING_DIRECTORIES"] = str(self.dir)
+        done = self.part("add", "sample", "docs", cwd=folder)
+        self.assertIn("This is not a Git repository.", done.stderr)
+        self.assertEqual(os.listdir(folder), [])
+
+    def test_below_the_top_folder(self):
+        (self.project / "below").mkdir()
+        for args in (["add", "sample", "docs"], ["check"]):
+            done = self.part(*args, cwd=self.project / "below")
+            self.assertIn("Go to the top folder of your project", done.stderr)
+        self.assertEqual(os.listdir(self.project / "below"), [])
+
+    def test_wrong_words(self):
+        self.stops("Write look, add, remove or check", "ad", "sample", "docs")
+        self.stops("Write look, add, remove or check")
+        self.stops("Write one part and one path", "add")
+        self.stops("Write one part and one path", "add", "sample")
+        self.stops("Write one part and one path", "add", "sample", "docs", "more")
+        self.stops("There is no part `nothing`.", "add", "nothing", "docs")
+        shutil.copy(self.collection / "patches/folder/sample.patch", self.collection / "patches/outside.patch")
+        self.stops("There is no part `../outside`.", "add", "../outside", "docs")
+
+    def test_paths_that_are_not_plain(self):
+        for path in ("/docs", "C:/docs", "a\\b", "..", "a/../b", "../a", "./docs", "a/./b", "a//b", "docs//", "-docs", "a b", "a*", "a?", "a[1]", "docs.", "a./b", "~a", "é"):
+            with self.subTest(path=path):
+                self.stops("Write the path like `docs/decisions`", "add", "sample", path)
+
+    def test_git_folder(self):
+        for path in (".git", ".GIT/x", "a/.Git"):
+            with self.subTest(path=path):
+                self.stops("`.git` belongs to Git.", "add", "sample", path)
+
+    def test_a_link_in_the_path(self):
+        (self.dir / "outside").mkdir()
+        self.link(self.dir / "outside", "docs")
+        self.stops("`docs` is a link to another place.", "add", "sample", "docs/decisions")
+        self.assertEqual(os.listdir(self.dir / "outside"), [])
+
+    def test_a_link_inside_the_part(self):
+        (self.dir / "outside").mkdir()
+        (self.project / "docs").mkdir()
+        self.link(self.dir / "outside", "docs/old")
+        self.stops("`docs/old` is a link to another place.", "add", "sample", "docs")
+        self.assertEqual(os.listdir(self.dir / "outside"), [])
+
+    @unittest.skipUnless(sys.platform == "win32", "only Windows has junctions")
+    def test_a_junction_in_the_path(self):
+        import _winapi
+        (self.dir / "outside").mkdir()
+        _winapi.CreateJunction(str(self.dir / "outside"), str(self.project / "docs"))
+        self.stops("`docs` is a link to another place.", "add", "sample", "docs/decisions")
+        self.assertEqual(os.listdir(self.dir / "outside"), [])
+
+    def test_a_link_as_parts_folder(self):
+        (self.dir / "outside").mkdir()
+        self.link(self.dir / "outside", ".parts")
+        self.stops("`.parts` is a link to another place.", "add", "sample", "docs")
+
+    def test_a_file_in_the_path(self):
+        self.write("docs")
+        self.stops("`docs` is a file.", "add", "sample", "docs/decisions")
+
+    def test_a_file_that_git_holds_in_the_path(self):
+        self.write("docs")
+        self.git("add", "docs")
+        (self.project / "docs").unlink()
+        for mode in ("look", "add"):
+            self.stops("`docs` is a repository of its own, or a file that Git holds.", mode, "sample", "docs/decisions")
+
+    def test_a_repository_of_its_own(self):
+        self.repo("project/sub")
+        self.stops("`sub` is a repository of its own", "add", "sample", "sub/docs")
+
+    def test_a_submodule_that_is_not_there(self):
+        self.git("commit", "-qm", "c", "--allow-empty")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{self.git('rev-parse', 'HEAD').strip()},sub")
+        (self.project / "sub").mkdir()
+        self.stops("`sub` is a repository of its own", "add", "sample", "sub")
+
+    def test_other_capitals_in_the_path(self):
+        self.write("Docs/mine.md")
+        self.stops("A name like `docs` is there with other capitals.", "add", "sample", "docs/decisions")
+
+    def test_an_ignored_folder(self):
+        self.write(".gitignore", "docs/\n")
+        for mode in ("look", "add"):
+            self.stops("Git ignores `docs/decisions/README.md`", mode, "sample", "docs/decisions")
+
+    def test_one_ignored_file(self):
+        self.write(".gitignore", "template.md\n")
+        self.stops("Git ignores `docs/decisions/template.md`", "add", "sample", "docs/decisions")
+
+    def test_an_ignored_note(self):
+        self.write(".gitignore", ".parts/\n")
+        for mode in ("look", "add"):
+            self.stops("Git ignores `.parts/sample.docs.decisions.toml`", mode, "sample", "docs/decisions")
+
+    def test_look_refuses_what_git_refuses(self):
+        patch = self.collection / "patches/folder/sample.patch"
+        patch.write_bytes(patch.read_bytes().replace(b"@@ -0,0 +1 @@", b"@@ -0,0 +1,9 @@", 1))
+        for mode in ("look", "add"):
+            self.stops("Git cannot add these files here.", mode, "sample", "docs/decisions")
+
+    def test_a_locked_index(self):
+        (self.project / ".git/index.lock").write_bytes(b"")
+        self.stops("Git could not add the files.", "add", "sample", "docs/decisions")
+
+
+class AutocrlfOn(Autocrlf):
+    crlf = "true"
+
+
+if __name__ == "__main__":
+    unittest.main()

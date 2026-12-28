@@ -69,7 +69,6 @@ p=${raw%/}
   *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;
   */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;;
 esac
-folders "$p"
 folders .parts
 note=.parts/$part.$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
 noted=$(field path "$note" 2>/dev/null)
