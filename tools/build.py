@@ -563,7 +563,7 @@ PRIVATE = "If others may see that file, add it with `git add` and its name. If i
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
-KEPT = "**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them."
+KEPT = "**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says."
 NO_STOP = "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do."
 NO_SCRIPT = f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command."
 SCRIPT = "The commands below run the script [`part.sh`]({}part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute."
@@ -643,7 +643,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     touched = list(dict.fromkeys([*[item["file"] for item in changes], *tools]))  # files of the reader that this page changes
     found = [
         Section("before", "Before you start", [
-            GIT, *[f"- {say(take, 'first')}" for take in takes if say(take, "first")], SAVED.format(f", and {listing(touched, 'and')} if {'it has' if len(touched) == 1 else 'they have'} `??`" if touched else ""), *needs,
+            GIT, *[f"- {say(take, 'first')}" for take in takes if say(take, "first")], SAVED.format(f", and {listing(touched, 'and')} if {'it has' if len(touched) == 1 else 'they have'} `??`" if touched else ""), EDITS, *needs,
             *(["- Several projects in one repository? See [how the commands change](#several-projects-in-one-repository)."] if alone else []),
         ], step=False),
         Section("top", "Go to the top folder of your project", [TOP]),
@@ -673,7 +673,6 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         title = "Fill in the blanks" if blank else "Make it fit your project"
         found.append(Section("blanks", f"Add to {listing(both, 'and')}, and {title[0].lower()}{title[1:]}" if both else title, [
             *edits, *fits,
-            KEPT,
             *([Do(f"git grep FILL_ME_IN -- {' '.join(blank)}", "This shows where your own words belong:", after=BLANKS)] if blank else []),
             Do(f"git add {' '.join(changed)}", "Then choose your changes, without a file that you left out:" if parted or not one else "Then choose your changes for the next commit:"),
         ]))
@@ -728,7 +727,7 @@ def add_sections(takes: list[Take], patches: Patches) -> list[Section]:
             "**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: " + skip,
             NO_STOP,
         ]),
-        Section("add", "Add the files", [Do(f"{PART} add {words}", "Do not commit yet: step [[check]] comes first.", prints=(*added, "Now run `git commit`."), takes=tuple(takes))]),
+        Section("add", "Add the files", [Do(f"{PART} add {words}", "Do not commit yet: step [[check]] comes first.", prints=(*added, "Now run `git commit`."), takes=tuple(takes)), KEPT]),
     ]
 
 
@@ -887,6 +886,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         ]),
         Section("add", "Add the files", [
             Do(f"{PART} add {part}={path}", f"Do not commit yet: the {'rows' if len(rows) > 1 else 'row'} for `AGENTS.md` {'come' if len(rows) > 1 else 'comes'} first." if rows else "", prints=(*seen, f"Added. The note is {note}.", "Now run `git commit`.")),
+            KEPT,
         ]),
         *([Section("row", f"Add {'rows' if len(rows) > 1 else 'a row'} to `AGENTS.md`", [
             "Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.",
@@ -896,7 +896,6 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         ])] if rows else []),
         *godot,
         *([Section("blanks", "Fill in the blanks", [
-            KEPT,
             Do(f"git grep FILL_ME_IN -- {' '.join(filled)}", "This shows where your own words belong:", after=BLANKS),
             Do(f"git add {' '.join(filled)}", "Then run:", silent=True),
         ])] if filled else []),
@@ -1113,7 +1112,6 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         raise Wrong(f"two parts on one page bring the same file: {sorted(name for name in set(names) if names.count(name) > 1)}")
     blank = tuple(take for take in takes if blanks(patches[take.key]))
     if blank:
-        edits.append(f"{When(some=blank)}**Did `add` name a file with `keep`?** It is yours: do not fill it in. Step [[save]] chooses all files, so first move one that must stay private out of the folder.")
         edits.append(Do("git grep FILL_ME_IN", "some words only you know. This shows where they belong:", after=BLANKS, when=When(some=blank)))
     ignoring = tuple(take for take in takes if PARTS[take.part].get("ignores"))
     known = {line for part in programs for line in ECOSYSTEMS[part.eco][part.start].get("ignored", [])}
@@ -1166,7 +1164,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         found += [
             Section("clone", "Download the parts next to your project", [CLONE, SCRIPT.format("../")]),
             Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else ""), *look, NO_STOP]),
-            Section("add", "Add the files", add),
+            Section("add", "Add the files", [*add, KEPT, "Step [[save]] chooses all files of the folder: first move one that must stay private out of it.", EDITS]),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]
     found.append(Section("check", "Check the result", [*check, "Your project is ready."]))
