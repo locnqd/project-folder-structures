@@ -2288,10 +2288,10 @@ def try_free(part: str) -> None:
         note(f"{label}: all of {path} is chosen for the commit", all(line[:2] in ("A ", "M ") for line in chosen) and {f"{path}/{name}" for name in own} <= {line[3:] for line in chosen}, str(chosen))
         do(repo, one(path, "check", "git commit"))
 
-    def remove(repo: Path, path: str, kept: tuple[str, ...] = (), never: str = "") -> None:
+    def remove(repo: Path, path: str, kept: tuple[str, ...] = (), never: tuple[str, ...] = ()) -> None:
         item = one(path, "remove", " remove ")
         code, out = run(item.run, repo, in_order=True)
-        said = [line for line in item.prints if not line.startswith("removed: ") or line[9:] not in (*kept, never)]
+        said = [line for line in item.prints if not line.startswith("removed: ") or line[9:] not in (*kept, *never)]
         note(f"{label}: {item.run}", code == 0 and sorted(line for line in out.splitlines() if not line.startswith("kept")) == sorted(said), out)
         note(f"{label}: names each file that it keeps at {path}", all(f"kept, because you changed it or took it out of Git: {name}" in out.splitlines() for name in kept), out)
         for item in steps(path)["remove"]:
@@ -2344,7 +2344,7 @@ def try_free(part: str) -> None:
         commit(repo)
         write(repo / added[-1], "my own words\n")
         commit(repo)
-        remove(repo, path, kept=(added[-1],), never=taken)
+        remove(repo, path, kept=(added[-1],), never=tuple(f"{path}/{name}" for name in own if f"{path}/{name}" not in added))
         note(f"{label}: the file and the words of the reader stay", (repo / mine).read_text() == "mine\n" and (repo / added[-1]).read_text() == "my own words\n")
 
     # Take the README files out, and remove the note that is left.
