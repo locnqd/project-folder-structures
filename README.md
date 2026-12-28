@@ -81,11 +81,11 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`example`](parts/example/README.md) | A small example for the people who use your code. | By language, such as<br>`example_test.go` | Installs a test tool, if you have none. |
 | [`first-test`](parts/first-test/README.md) | A small test that passes at once. | By language, such as<br>`conftest.py`<br>`tests/test_main.py` | Installs a test tool, if you have none. |
 | [`gitignore`](parts/gitignore/README.md) | Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |  |
-| [`handlers-folder`](parts/handlers-folder/README.md) | For a service in Python: a folder `handlers/` for what your program does when a message or an event comes in, with a short `README.md`. | `handlers/` | Changes `AGENTS.md`. |
-| [`jobs-folder`](parts/jobs-folder/README.md) | For a service in Python: a folder `jobs/` for what your program does at a time of its own, such as every hour, with a short `README.md`. | `jobs/` | Changes `AGENTS.md`. |
+| [`handlers-folder`](parts/handlers-folder/README.md) | For a service in Python: a folder `handlers/` for what your program does when a message or an event comes in, with a short `README.md`. | `handlers/README.md` | Changes `AGENTS.md`. |
+| [`jobs-folder`](parts/jobs-folder/README.md) | For a service in Python: a folder `jobs/` for what your program does at a time of its own, such as every hour, with a short `README.md`. | `jobs/README.md` | Changes `AGENTS.md`. |
 | [`queries`](parts/queries/README.md) | A folder for the SQL files of your program, one query in each. | `queries/`, or your path | Changes `AGENTS.md`. |
 | [`scripts-folder`](parts/scripts-folder/README.md) | `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it. | `scripts/README.md` | Changes `AGENTS.md`. |
-| [`services-folder`](parts/services-folder/README.md) | For a service in Python: a folder `services/` for the work of your program, with a short `README.md`. | `services/` | Changes `AGENTS.md`. |
+| [`services-folder`](parts/services-folder/README.md) | For a service in Python: a folder `services/` for the work of your program, with a short `README.md`. | `services/README.md` | Changes `AGENTS.md`. |
 | [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. | `tests/integration/README.md`<br>`tests/unit/README.md` | Changes `AGENTS.md`. |
 | [`workspace-folders`](parts/workspace-folders/README.md) | `packages/` for code that others use and `apps/` for programs, each with a short `README.md` that says what belongs there. | `apps/README.md`<br>`packages/README.md` | Changes `AGENTS.md`. |
 

@@ -31,10 +31,10 @@ my-project/
             run.md                 [x] operations
         product/README.md          [ ] docs-product
         user/README.md             [ ] docs-user
-    handlers/                      [ ] handlers-folder
-    jobs/                          [ ] jobs-folder
+    handlers/README.md             [ ] handlers-folder
+    jobs/README.md                 [ ] jobs-folder
     queries/                       [ ] queries
-    services/                      [ ] services-folder
+    services/README.md             [ ] services-folder
     tests/test_main.py             [x] first-test
     .env.example                   [x] env-example
     .gitignore

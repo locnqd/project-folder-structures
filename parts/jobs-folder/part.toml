@@ -5,11 +5,10 @@ what = "For a service in Python: a folder `jobs/` for what your program does at 
 place = "package"
 named = "jobs/"
 check = ""
-stay = ["__init__.py"]
 gone = "Your own files in this folder stay."
 
 [needs]
-python-app = "You have no file `jobs.py`: Python would load our folder instead."
+python-app = "You have no file `jobs.py`: Python would load that file, and not the folder."
 
 [[shared]]
 only = "python-app"
