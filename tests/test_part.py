@@ -362,6 +362,9 @@ class Autocrlf(unittest.TestCase):
         done = self.part("remove", "sample", "docs/decisions")
         self.assertIn("which is outside the folder", done.stderr)
         self.assertTrue((self.project / "docs/mine.md").exists())
+        for name in ADDED:
+            self.assertTrue((self.project / name).exists(), name)  # the bad line is last, and nothing went before it
+        self.assertNotIn("removed", done.stdout)
 
     def test_remove_follows_no_link(self):
         self.ok("add", "sample", "docs/decisions")
@@ -371,19 +374,54 @@ class Autocrlf(unittest.TestCase):
         done = self.part("remove", "sample", "docs/decisions")
         self.assertIn("`docs/decisions/old` is a link to another place.", done.stderr)
         self.assertTrue((outside / "one.md").exists())
+        self.assertTrue((self.project / "docs/decisions/README.md").exists())  # it stands before old/ in the note
+
+    def test_remove_with_a_note_that_git_does_not_hold(self):
+        self.ok("add", "sample", "docs/decisions")
+        self.git("rm", "-q", "--cached", ".parts/sample.docs.decisions.toml")
+        self.ok("remove", "sample", "docs/decisions")
+        self.assertFalse((self.project / ".parts/sample.docs.decisions.toml").exists())
+        self.assertEqual(self.staged(), [])
+
+    def test_remove_says_nothing_is_removed_when_git_cannot(self):
+        self.ok("add", "sample", "docs/decisions")
+        (self.project / ".git/index.lock").write_bytes(b"")
+        done = self.stops("Git could not take the files out.", "remove", "sample", "docs/decisions")
+        self.assertNotIn("removed", done.stdout)
+
+    def test_a_note_that_is_a_link(self):
+        (self.project / ".parts").mkdir()
+        self.link(self.dir / "outside.toml", ".parts/sample.d.toml")  # it leads to nothing
+        for mode in ("look", "add", "remove"):
+            self.stops("`.parts/sample.d.toml` is a link to another place.", mode, "sample", "d")
+        self.assertFalse((self.dir / "outside.toml").exists())
+
+    def test_another_repository_in_the_environment(self):
+        other = self.repo("other")
+        self.env["GIT_DIR"] = "../other/.git"
+        self.env["GIT_INDEX_FILE"] = str(other / ".git/index")
+        self.ok("add", "sample", "docs/decisions")
+        del self.env["GIT_DIR"], self.env["GIT_INDEX_FILE"]
+        self.assertEqual(self.staged(), [".parts/sample.docs.decisions.toml", *ADDED])
+        self.assertEqual(self.git("ls-files", cwd=other), "")
+
+    def test_a_name_that_only_looks_like_ds_store(self):
+        self.write("docs/decisions/xDS_Store")
+        self.assertIn("leave out docs/decisions/README.md", self.ok("look", "sample", "docs/decisions"))
 
     # --- check
 
     def test_check(self):
-        self.assertIn("AGENTS.md names every part", self.ok("check"))
+        self.assertIn("Nothing to check", self.ok("check"))
         self.write(".parts/old.toml", 'part = "sample"\nfiles = [\n    "a",\n]\n')  # the note of a page
+        self.assertIn("Nothing to check", self.ok("check"))
         self.ok("add", "sample", "docs/decisions")
         done = self.part("check")
         self.assertEqual(done.returncode, 1)
         self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not name sample at docs/decisions. Its row:", ROW.format("docs/decisions")])
         self.assertEqual(done.stderr, "")
         self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
-        self.assertIn("AGENTS.md names every part", self.ok("check"))
+        self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md names sample at docs/decisions."])
 
     # --- stops
 

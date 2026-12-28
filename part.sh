@@ -1,12 +1,12 @@
 #!/bin/sh
 # Adds one part of this collection to your project, or takes it out again. Run it from your project:
-#   git -c alias.part='!sh ../template-draft/part.sh' part look|add|remove PART PATH
-#   git -c alias.part='!sh ../template-draft/part.sh' part check
+#   git -c alias.part='!sh ../template-draft/part.sh' part look|add|remove PART PATH  (or: part check)
 # It uses only Git and the tools that come with it. It asks nothing and never changes a file that you have.
 # Before its files, a patch may say: row (for AGENTS.md), also (usual other folders), source,
 # top (it may go into `.`), readme (its README.md is content, so add it beside other files too).
 set -eu
 export LC_ALL=C
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE  # Git finds the repository from the folder, never another one
 stop() { echo "stop: $1" >&2; exit 1; }
 
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
@@ -42,14 +42,14 @@ folders() {  # stop unless each step of the folder $1 is missing, or a plain fol
 field() { tr -d '\r' < "$2" | sed -n "s/^$1 = \"\(.*\)\"\$/\1/p"; }  # a line of a note, also with CRLF
 listed() { tr -d '\r' < "$1" | sed -n 's/^"\(.*\)" = "\(.*\)"$/\2 \1/p'; }  # "hash name" for each file of a note
 check() {
-  missing=0
+  missing=0 seen=''
   for note in .parts/*.toml; do
     [ -f "$note" ] || continue
     part=$(field part "$note") p=$(field path "$note") patch=$here/patches/folder/$(field part "$note").patch
-    [ -n "$p" ] && [ -f "$patch" ] && [ -n "$(row)" ] || continue  # a note without a path is from a page
-    named "$(listed "$note" | sed -n '1s/^[^ ]* //p')" || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
+    [ -n "$p" ] && [ -f "$patch" ] && [ -n "$(row)" ] || continue; seen=1  # a note without a path is from a page
+    named "$(listed "$note" | sed -n '1s/^[^ ]* //p')" && echo "AGENTS.md names $part at $p." || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
   done
-  [ "$missing" = 1 ] || echo "AGENTS.md names every part that the notes list."
+  [ -n "$seen" ] || echo "Nothing to check: no note here is of a part that you added at a path and that has a row."
   exit "$missing"
 }
 
@@ -67,16 +67,17 @@ case $part in *[!A-Za-z0-9_-]*) mode='' ;; esac
 p=${raw%/}
 [ "$p" = . ] || case /$p/ in
   *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;
-  */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;;
-esac
+  */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;; esac
 folders .parts
 note=.parts/$part.$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
+[ ! -L "$note" ] || stop "\`$note\` is a link to another place. Delete that link, then run this again."  # before anything reads or writes it
 noted=$(field path "$note" 2>/dev/null)
 [ -z "$noted" ] || [ "$noted" = "$p" ] || stop "\`$note\` is the note for \`$noted\`, so \`$p\` cannot have one. Choose another path."
 
 if [ "$mode" = remove ]; then
   [ -n "$noted" ] || stop "No note says that \`$part\` is at \`$p\`. The files in \`.parts/\` say where each part is."
   list=$(listed "$note") found=0
+  set --  # read the whole list first, so that a stop leaves all as it was; then Git takes the files out at once
   while read -r hash file; do
     [ -n "$file" ] || continue
     case /$file/ in */../* | //*) stop "A note names \`$file\`, which is outside the folder. Repair the note." ;; esac
@@ -85,8 +86,7 @@ if [ "$mode" = remove ]; then
     [ -e "$target" ] || [ -L "$target" ] || { echo "gone already: $target"; continue; }
     found=1
     if [ ! -L "$target" ] && [ "$(git hash-object -- "$target")" = "$hash" ] && [ "$(git rev-parse -q --verify ":$target")" = "$hash" ]; then
-      git rm -q -f -- "$target"  # takes away the empty folders above it too
-      echo "removed: $target"
+      set -- "$@" "$target"
     else
       echo "kept, because you changed it or took it out of Git: $target"
     fi
@@ -94,7 +94,8 @@ if [ "$mode" = remove ]; then
 $list
 END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
-  git rm -q -f --ignore-unmatch -- "$note" && rm -f -- "$note"
+  git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
+  rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
   ! named "$(printf '%s' "$list" | sed -n '1s/^[^ ]* //p')" || echo "AGENTS.md still names it. Take its row out yourself."
   exit 0
 fi
@@ -110,7 +111,7 @@ for file in $(files); do
   folders "$dir"
   if [ -e "$target" ] || [ -L "$target" ] || other_case "$dir" "${target##*/}" || [ -n "$(git ls-files -- "$target")" ]; then
     kept="$kept  keep $target: you have a file of that name\\n"
-  elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(ls -A "$dir" 2>/dev/null | grep -vx .DS_Store)" ]; then
+  elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(ls -A "$dir" 2>/dev/null | grep -vxF .DS_Store)" ]; then
     kept="$kept  leave out $target: the folder holds other files already\\n"
   else
     ! git check-ignore -q -- "$target" || stop "Git ignores \`$target\`, so it would not be saved. Choose another path."
@@ -137,7 +138,7 @@ git apply --index --check --whitespace=nowarn "$@" "$patch" || stop "Git cannot 
 git apply --index --whitespace=nowarn "$@" "$patch" || stop "Git could not add the files. Its message is above."
 if ! { mkdir -p .parts && {
   printf 'part = "%s"\npath = "%s"\nsource = "%s"\n' "$part" "$p" "$(header source)"
-  [ ! -e "$here/.git" ] || echo "commit = \"$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git -C "$here" rev-parse HEAD)\""
+  [ ! -e "$here/.git" ] || echo "commit = \"$(git -C "$here" rev-parse HEAD)\""
   printf '\n[files]\n'
   for target in $new; do echo "\"${target#"$p/"}\" = \"$(git rev-parse ":$target")\""; done
 } > "$note" && git -c core.safecrlf=false add -- "$note"; }; then
