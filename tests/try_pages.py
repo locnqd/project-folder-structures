@@ -967,7 +967,7 @@ def try_go_names() -> None:
         code, out = run(line, repo)
         note(f"go names: {line}, beside an example of the reader", code == 0, out)
     # The page of the part "gitignore" says which line keeps a built program out. The program is called "x".
-    code, out = run(f"{build.APPLY} {build.Take('gitignore', 'go').near}", repo)
+    code, out = run(adds(build.Take("gitignore", "go")), repo)
     note("go names, gitignore: added", code == 0, out)
     rule = re.search(r"as in `(/PROGRAM_NAME)` \(on Windows `(/PROGRAM_NAME\.exe)`\)", build.say(build.Take("gitignore", "go"), "fit"))
     with (repo / ".gitignore").open("a", encoding="utf-8") as file:
@@ -2211,8 +2211,8 @@ def try_own_test() -> None:
     """
     folder = new_folder("own test")
     git("init -q", folder)
-    near = [build.Take(part, "fastapi").near for part in ("ci", "agents-file")]
-    for line in ("uvx fastapi-new", "uv add --dev pytest", f"git clone -q {build.SOURCE} {build.NEAR}", f"{build.APPLY} {' '.join(near)}"):
+    takes = [build.Take(part, "fastapi") for part in ("ci", "agents-file")]
+    for line in ("uvx fastapi-new", "uv add --dev pytest", f"git clone -q {build.SOURCE} {build.NEAR}", adds(*takes)):
         works(f"own test: {line}", line, folder)
     write(folder / "tests" / "test_main.py", build.sources("first-test", "fastapi")["tests/test_main.py"][0].read_bytes())
     failed_step = run_workflow(folder, workflow_steps(folder))
