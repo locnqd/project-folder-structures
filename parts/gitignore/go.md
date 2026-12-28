@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `gitignore` to your project (Go)
 
-Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project.
+Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Is your project a program? Build it with `go build -o bin/ .`, or with `./cmd/PROGRAM_NAME` instead of `.` if it is in that folder. This file leaves `bin/` out. A plain `go build` puts the program into the folder where you run it, and Git would take it.
 
 It adds `.gitignore`. [Read the files first](../../patches/go/gitignore.patch): lines with `+` land in your project.
 
@@ -89,17 +89,7 @@ git --git-dir=.git apply --index ../template-draft/patches/go/gitignore.patch
 
 This prints nothing.
 
-## 5. Make it fit your project
-
-In `.gitignore`, add the name of your program, if you have one, with `/` before it, as in `/PROGRAM_NAME` (on Windows `/PROGRAM_NAME.exe`): `go build` puts the program into the folder where you run it, here the folder of your project. Without `/`, Git would also leave out each folder and file with that name. Is your program in `cmd/PROGRAM_NAME/`? Then add no line: build it with `go build -o bin/ ./cmd/PROGRAM_NAME`, and this file leaves `bin/` out.
-
-Then choose your changes for the next commit:
-
-```shell
-git add .gitignore
-```
-
-## 6. Check the result
+## 5. Check the result
 
 ```shell
 git status --short --untracked-files=no
@@ -122,7 +112,7 @@ Commit only these files.
 In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
 
 ```shell
-git --git-dir=.git apply --index --reverse --exclude=.gitignore ../template-draft/patches/go/gitignore.patch
+git --git-dir=.git apply --index --reverse ../template-draft/patches/go/gitignore.patch
 ```
 
 This prints nothing.
@@ -133,7 +123,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that you removed. `.gitignore` may hold your own words, so it stays. If you do not need it, delete it and run `git add .gitignore`. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
+You see `D`, for deleted, before each file that you removed. Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own. Then commit.
 
 ## Several projects in one repository
 

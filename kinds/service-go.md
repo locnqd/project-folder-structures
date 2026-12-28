@@ -82,7 +82,7 @@ git rev-parse --show-toplevel
 
 Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
 
-Make a new folder, with the name of your project instead of `my-project`:
+Make a new folder, with the name of your project instead of `my-project`. Use only small letters, digits and `-`, and begin with a letter.
 
 ```shell
 mkdir my-project
