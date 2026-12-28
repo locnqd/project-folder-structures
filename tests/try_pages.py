@@ -699,7 +699,7 @@ def reader_of(home: Path, name: str) -> Path:
     return repo
 
 
-def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take], theirs: bool = False, left: frozenset[str] = frozenset()) -> None:
+def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take], theirs: bool = False, left: frozenset[str] = frozenset(), omitted: frozenset[build.Take] = frozenset()) -> None:
     """Every step after "add", as the page says. `theirs`: the reader kept a file of their own, so nothing in it has to fit.
 
     `left`: the files of parts that the reader left out. The reader takes their names out of each command of Git.
@@ -721,6 +721,11 @@ def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: se
             elif isinstance(item, build.Edit) and item.file in left and not (repo / item.file).exists():
                 continue  # "No such file? Skip this step.": it came with a part that the reader left out
             elif isinstance(item, build.Edit) and (item.add or item.drop or not theirs):
+                if item.add:  # "To leave one out ... skip what is for it below"
+                    owners = {take for take in chosen | omitted for one in build.shared(take) if set(one["add"].splitlines()) & set(item.add.splitlines())}
+                    item = rows_for(item, chosen) if item.under and not item.replace else item
+                    if not item.add or owners and not owners & chosen:
+                        continue
                 prepare(item, repo)
                 note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
 
@@ -864,7 +869,11 @@ def try_older_fixed(label: str, section: list, repo: Path, take: build.Take) -> 
     commit(repo)
     look = [item for item in section if isinstance(item, build.Do) and item.run.startswith("git --no-pager log ")]
     [gone] = [item for item in section if isinstance(item, build.Do) and item.run.startswith("git rm ") and note_file in item.run.split(" ")]
-    theirs = next((name for name in files if name not in filled and name in gone.run.split(" ")), None)
+    named = [name for name in files if name in gone.run.split(" ")]
+    said = " ".join(item if isinstance(item, str) else item.say for item in section)
+    words = ["Take out of the next command each such name", "Older pages told some readers to leave it out"] if named else ["Only the note goes"]
+    note(f"{label}: the page guards the files of the reader before it takes them out", len(look) == bool(named) and all(one in said for one in words) and (not named or section.index(look[0]) < section.index(gone)), said)
+    theirs = next((name for name in named if name not in filled), None)
     if theirs:  # somebody has written in one of the files since
         write(repo / theirs, "the words of a teammate\n")
         commit(repo)
@@ -905,8 +914,13 @@ def try_set(label: str, path: str, takes: list[build.Take]) -> None:
             works(f"{label}: {with_parts(item, some)}", with_parts(item, some), repo)
         left = {name for take in chosen - some for name in files_of(take)} - {name for take in some for name in files_of(take)}
         note(f"{label}: without {next(iter(chosen - some))}: none of its files is there", not left & names(repo), str(left & names(repo)))
-        steps_done(f"{label}, without {next(iter(chosen - some))}", sections, repo, some, left=frozenset(left))
+        steps_done(f"{label}, without {next(iter(chosen - some))}", sections, repo, some, left=frozenset(left), omitted=frozenset(chosen - some))
         note(f"{label}: without {next(iter(chosen - some))}: all is saved", not status(repo), str(status(repo)))
+        lines = {line for take in takes for item in build.shared(take) for line in item["add"].splitlines() if line.startswith(("|", "- "))}
+        kept = {line for take in some for item in build.shared(take) for line in item["add"].splitlines()}
+        unwanted = {line for take in chosen - some for item in build.shared(take) for line in item["add"].splitlines()} & lines - kept
+        there = [line for file in git("ls-files", repo).splitlines() for line in (repo / file).read_text(encoding="utf-8", errors="replace").splitlines() if line in unwanted]
+        note(f"{label}: without {next(iter(chosen - some))}: no row or point of it was added", not there, str(there))
 
     bring = [take for take in takes if "AGENTS.md" in build.own_files(PATCHES[take.key])]
     if bring:  # a reader who has an AGENTS.md
@@ -1300,7 +1314,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     path = folder / place / name
     text = path.read_text(encoding="utf-8").replace('"../app/page"', '"@/app/page"') + f"{'#' if name.endswith('.py') else '//'} My own words\n"
     if reader == "a test of their own":
-        if take.part == "example" and not re.search("only tests of your own", said) and stay:  # the test of the part runs the reader's own files
+        if take.part == "example":  # the test of the part runs the reader's own files
             [ending] = re.findall(r"the test needs a `?(.+?)`? file directly in `examples/`", said) or [".md"]
             (folder / place / f"examples/mine{ending}").write_text('export const mine = "mine";\n', encoding="utf-8")
             [gone] = re.findall(r"you may delete `([^`]+)` and `git add` it", said)
@@ -2584,7 +2598,7 @@ def try_free(part: str) -> None:
             note(f"{label}, own page: AGENTS.md gets the row", edit(row, repo))
         git("add AGENTS.md", repo)
         write(repo / front, "# My question\n\nSee the findings.\n")
-        if says_it("blanks", "unless you changed it as this page says"):
+        if says_it("add", "unless it is saved in Git, is no link, and you want in it what a step says"):
             do(repo, one(free["path"], "blanks", "git add"))
         works(f"{label}, own page: commit", one(free["path"], "check", "git commit").run, repo)
         note(f"{label}: the commit holds the words that the reader wrote into their own page", not status(repo, " --untracked-files=no") and "See the findings." in git(f"show HEAD:{front}", repo), str(status(repo)))

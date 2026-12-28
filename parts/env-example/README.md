@@ -13,6 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `.gitignore` if it has `??`, but never `.env`.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 - `git ls-files .env`, run in the folder that gets the files, prints nothing. If it prints `.env`, replace those secrets where they were issued: Git history keeps the old ones. Then add `.env` to `.gitignore` (skip that step below), run `git add .gitignore` and `git rm --cached .env`, and commit. A line such as `.env*` in `.gitignore` needs `!.env.example` below it, committed.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
@@ -75,6 +76,8 @@ Added. The note is .parts/env-example.top.toml.
 Now run `git commit`.
 ```
 
+**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
+
 ## 5. Add to `.gitignore`
 
 Add this at the end of `.gitignore`, or create the file:
@@ -92,8 +95,6 @@ git add .gitignore
 ```
 
 ## 6. Fill in the blanks
-
-**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 This shows where your own words belong:
 

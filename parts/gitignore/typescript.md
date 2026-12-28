@@ -14,6 +14,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 - `git --version` shows a version number. Git keeps the history of your files.
 - A line with `!` in this `.gitignore` can bring back a file that you ignore on purpose. To keep just that file ignored, write its path relative to this `.gitignore`, starting with `/`, after that line. Then run `git add .gitignore`.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
 
 ## 1. Go to the top folder of your project
@@ -74,6 +75,8 @@ typescript/gitignore at the top folder
 Added. The note is .parts/typescript.gitignore.top.toml.
 Now run `git commit`.
 ```
+
+**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
 
 ## 5. Check the result
 

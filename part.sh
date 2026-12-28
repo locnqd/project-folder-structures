@@ -53,12 +53,14 @@ foreign() {  # what the folder $1 holds, in it or below, that is not in the list
   done
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
-  rest=$1/ at=''
+  rest=$1/ at='' depth=0
   while [ -n "$rest" ]; do
     name=${rest%%/*} rest=${rest#*/}
     [ "$name" != . ] || continue
     ! other_case "${at:-.}" "$name" || stop "A name like \`$name\` is there with other capitals. Write the path as it is on your disk."
-    at=${at:+$at/}$name
+    at=${at:+$at/}$name depth=$((depth + 1))
+    planned=$(printf '%s\n' "${claimed:-}" | cut -d/ -f"1-$depth" | grep -ixF -- "$at" | grep -vxF -- "$at" | head -n 1)
+    [ -z "$planned" ] || stop "An earlier part of this command makes \`$planned\`, with other capitals than \`$at\`. Write both with the same capitals."
     [ ! -L "$at" ] || stop "\`$at\` is a link to another place. Choose a path without links."
     [ ! -e "$at" ] || { [ -d "$at" ] && [ -w "$at" ] && [ -x "$at" ]; } || stop "\`$at\` is a file, or a folder that you cannot open and write to. Repair that, or choose another path."
     ! { [ -e "$at/.git" ] || git ls-files -s -- "$at" | grep -q "	$at\$"; } ||  # Git holds a file or a submodule
@@ -72,7 +74,7 @@ check() {
   missing=0 seen=''
   for note in .parts/*.toml; do
     [ -f "$note" ] || continue
-    part=$(field part "$note") p=$(field path "$note") patch=$here/patches/$(field part "$note").patch
+    part=$(field part "$note") p=$(field path "$note") patch=$here/patches/$(field part "$note" | tr '[:upper:]' '[:lower:]').patch
     [ -n "$p" ] && { [ ! -f "$patch" ] || [ -n "$(row)" ]; } || continue; seen=1  # a note without a path is from a page
     [ -f "$patch" ] || { echo "$part at $(spot): this part is no longer in the collection, so its row cannot be shown."; continue; }
     lack=$(absent)
@@ -92,12 +94,14 @@ check() {
 one() {  # one word, PART or PART=PATH. $run is dry to find every stop before anything changes
   part=${1%%=*} raw=''
   case $1 in *=*) raw=${1#*=}; [ -n "$raw" ] || stop "Write a path after \`$part=\`, or leave out the \`=\`." ;; esac
-  patch=$here/patches/$part.patch
   case $part in '' | *[!A-Za-z0-9_/-]* | /* | */ | */*/*) part='' ;; esac
+  # A Mac and Windows find a file by any spelling. Git does not, and Linux does not.
+  low=$(printf '%s' "$part" | tr '[:upper:]' '[:lower:]')
+  [ "$mode" = remove ] || [ "$part" = "$low" ] ||  # `remove` takes the spelling of the note, also one of an earlier version
+    stop "The names of parts have no capitals: write \`$low\`, not \`$part\`."
+  patch=$here/patches/$low.patch
   [ -n "$part" ] && { [ -f "$patch" ] || [ "$mode" = remove ]; } ||  # `remove` needs only the note
     stop "There is no part \`${1%%=*}\`. Look up its name in the list of parts. A path goes right behind its part, such as \`decisions=docs/adr\`."
-  low=$(printf '%s' "$part" | tr '[:upper:]' '[:lower:]')  # a Mac and Windows find a file by any spelling
-  [ "$part" = "$low" ] || stop "The names of parts have no capitals: write \`$low\`, not \`$part\`."
   [ -n "$raw" ] || { [ ! -f "$patch" ] || raw=$(header path); }
   [ -n "$raw" ] || stop "There is no part \`$part\` in the collection now. To remove it all the same, write its path too, as \`$part=PATH\`."
   p=${raw%/}
@@ -113,7 +117,7 @@ $part at $p
 $note"
   if other_case .parts "${note#.parts/}"; then  # Git holds the note under its own spelling only
     there=.parts/$(ls -a .parts | grep -ixF -- "${note#.parts/}" | head -n 1)
-    stop "The note \`$there\` has other capitals. Write \`$part=$(field path "$there")\`, as it is there."
+    stop "The note \`$there\` has other capitals than what you wrote. It is the note of \`$(field part "$there")=$(field path "$there")\`: write that, as it is there, to remove it."
   fi
   [ ! -L "$note" ] || stop "\`$note\` is a link to another place. Delete that link, then run this again."  # before anything reads or writes it
   noted=$(field path "$note" 2>/dev/null)
