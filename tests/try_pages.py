@@ -1519,7 +1519,7 @@ def no_secrets(label: str, folder: Path, places: list[str]) -> None:
     write_secrets(copy, covered)
     for place in covered:  # keys too, where the ignore file that the copy got names them
         ignore = copy / place / ".gitignore" if (copy / place / ".gitignore").exists() else copy / ".gitignore"
-        if "\n*.pem\n" in ignore.read_text(encoding="utf-8"):
+        if {"*.pem", "*.key"} <= set(ignore.read_text(encoding="utf-8").splitlines()):  # a starter may name only the first
             write_secrets(copy, [place], KEYS)
     out = git("status --short --untracked-files=all", copy)
     note(f"{label}: in a fresh copy, no .env is shown in {covered}", not out, out)
