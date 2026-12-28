@@ -244,6 +244,7 @@ class Autocrlf(unittest.TestCase):
         done = self.part("add", "sample", "docs/decisions")
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("nothing was added", done.stderr)
+        self.assertNotIn("left over", done.stderr)
         self.assertEqual(self.state(self.project)[1], before[1])
         self.assertEqual([name for name, data in self.state(self.project)[0].items() if data is not None], [".gitattributes", "docs/mine.md"])
 
@@ -256,8 +257,10 @@ class Autocrlf(unittest.TestCase):
         (self.dir / "bin/rm").chmod(0o755)
         self.env["PATH"] = f"{self.dir / 'bin'}{os.pathsep}{self.env['PATH']}"
         done = self.part("add", "sample", "docs/decisions")
-        self.assertIn("nothing was added", done.stderr)
+        self.assertIn("nothing was added. Delete `.parts/sample.docs.decisions.toml`, which is left over.", done.stderr)
         self.assertEqual(self.staged(), [])
+        left = [name for name, data in self.state(self.project)[0].items() if data is not None]
+        self.assertEqual(left, [".gitattributes", ".parts/sample.docs.decisions.toml"])
 
     def test_the_top_folder_only_for_a_part_that_allows_it(self):
         self.patch("bare", {"README.md": "x\n"})

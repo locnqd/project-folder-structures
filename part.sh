@@ -145,6 +145,6 @@ if ! { mkdir -p .parts && {
 } > "$note" && git -c core.safecrlf=false add -- "$note"; }; then
   rm -f -- "$note" || :  # the way back runs whatever `rm` says
   git apply --index --reverse --whitespace=nowarn "$@" "$patch"
-  stop "The note could not be written, so nothing was added."
+  stop "The note could not be written, so nothing was added.$([ ! -e "$note" ] || echo " Delete \`$note\`, which is left over.")"
 fi
 echo "Added. The note is $note. Now run \`git commit\`."
