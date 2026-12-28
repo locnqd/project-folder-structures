@@ -594,7 +594,7 @@ def looked(takes: Iterable[Take], patches: Patches) -> tuple[str, ...]:
     for take in takes:
         free = PARTS[take.part].get("free")
         rows = free_rows(take.part, free["path"]) if free and free.get("row") else []  # printed for an AGENTS.md that lacks them
-        lines += [f"{take.word} at {take.folder or '.'}", *[f"  add {at(take.folder, name)}" for name in own_files(patches[take.key])], *([ADD_ROW, *rows] if rows else [])]
+        lines += [f"{take.word} at {free['path'] if free else take.folder or '.'}", *[f"  add {at(take.folder, name)}" for name in own_files(patches[take.key])], *([ADD_ROW, *rows] if rows else [])]
     return tuple(lines)
 
 
