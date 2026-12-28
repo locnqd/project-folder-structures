@@ -1225,7 +1225,7 @@ def still_works(label: str, folder: Path, **env: str) -> None:
             note(f"{label}: a fresh copy passes its own checks", failed is None, str(failed))
             continue
         for name, place, line in table_of(copy / "AGENTS.md"):
-            if name != "Start" and "_NAME" not in line:  # the browser test starts the app
+            if not name.startswith("Start") and "_NAME" not in line:  # the browser test starts the app
                 works(f"{label}: a fresh copy, AGENTS.md, in {place or 'the top folder'}: {line}", line, copy / place, **env)
 
 
@@ -1823,6 +1823,8 @@ def before_commit(label: str, folder: Path, components: list[build.Component], c
             where = (Path(take.folder) / place).as_posix()
             if name == "Start":
                 note(f"{label}: AGENTS.md names the command that was started, in {where}: {line}", build.within("" if where == "." else where, line) in served, str(served))
+            elif name.startswith("Start,"):  # it serves until it is stopped: try_own_test runs it, with a .env
+                note(f"{label}: AGENTS.md starts with .env what was started, in {where}: {line}", build.within("" if where == "." else where, line.replace("--env-file .env ", "")) in served, str(served))
             elif "_NAME" not in line:
                 works(f"{label}: AGENTS.md, in {where}: {line}", line, folder / where)
 
@@ -2235,13 +2237,29 @@ def try_first_tests() -> None:
 
 
 def try_own_test() -> None:
-    """A backend of FastAPI whose reader writes the first test himself: the workflow passes without our conftest.py."""
-    folder = repository(new_folder("own test"))
-    for line in ("uvx fastapi-new", "uv add --dev pytest", f"git clone -q {build.SOURCE} {build.NEAR}", f"{build.APPLY} {build.Take('ci', 'fastapi').near}"):
+    """A backend of FastAPI whose reader writes the first test himself: the workflow passes without our conftest.py.
+
+    And the command of AGENTS.md for a project with a .env file.
+    """
+    folder = new_folder("own test")
+    git("init -q", folder)
+    near = [build.Take(part, "fastapi").near for part in ("ci", "agents-file")]
+    for line in ("uvx fastapi-new", "uv add --dev pytest", f"git clone -q {build.SOURCE} {build.NEAR}", f"{build.APPLY} {' '.join(near)}"):
         works(f"own test: {line}", line, folder)
     write(folder / "tests" / "test_main.py", build.sources("first-test", "fastapi")["tests/test_main.py"][0].read_bytes())
     failed_step = run_workflow(folder, workflow_steps(folder))
     note("own test: the workflow runs it without a conftest.py", not failed_step, str(failed_step))
+    write(folder / ".env", "NAME=value\n")
+    [line] = [line for name, _, line in table_of(folder / "AGENTS.md") if name.startswith("Start,")]
+    answer = build.ECOSYSTEMS["fastapi"]["answer"]
+    running = Running()
+    try:
+        if note("own test: the address is free", wait_until_free(answer["url"])):
+            running.start(line, folder)
+            note(f"own test: {line}", *ask(build.Ask(answer["url"], answer["shows"], ""), running))
+    finally:
+        running.stop()
+        wait_until_free(answer["url"])
 
 
 def timed(function: Callable, *rest: object, **env: str) -> None:
