@@ -1,0 +1,19 @@
+id = "diataxis"
+group = "docs"
+title = "Four folders for documentation"
+what = "Four folders for pages: lessons, steps, facts and explanations, instead of one pile of pages. Put them where their readers look. The method is [Diátaxis](https://diataxis.fr/)."
+place = "root"
+needs = ""
+check = ""
+
+[free] # the reader chooses the path: the page and patches/folder/diataxis.patch come from this
+path = "docs/user"
+older = { docs-user-diataxis = "docs/user", docs-dev-diataxis = "docs/dev" } # the notes of the two parts that this one replaces
+others = [
+    ["docs/dev", "the pages are for people who change the project"],
+    ["docs", "one set of these folders for everybody is enough"],
+]
+older_rows = { docs-user-diataxis = "| For people who use the project: a lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/user` |", docs-dev-diataxis = "| For people who change the project: a lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/dev` |" }
+also = ["doc", "documentation"]
+notes = ["Do you make a website from these pages with a tool such as [MkDocs](https://www.mkdocs.org/user-guide/writing-your-docs/) or [Docusaurus](https://docusaurus.io/docs/create-doc)? It may publish each `README.md` as the first page of its folder. [Take them out](#take-the-readme-files-out-again) once you have pages of your own."]
+row = "| For people who use or change the project: a lesson, the steps to a goal, facts to look up, or how something works | `{}/tutorials/`, `{}/how-to/`, `{}/reference/` or `{}/explanation/` |"

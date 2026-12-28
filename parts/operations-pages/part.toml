@@ -5,10 +5,14 @@ what = "Two folders for an app that several people keep running: the steps for e
 place = "package"
 needs = "Several people keep your app running. For one person, the part `operations` is enough."
 check = ""
-named = "runbooks/"
-exists = "Keep your own page."
 
-[[shared]]
-file = "AGENTS.md"
-under = "Where new things go"
-add = "| Steps for one job or failure, or a report on an outage | `docs/operations/runbooks/` or `docs/operations/postmortems/` |"
+[free] # the reader chooses the path: the page and patches/folder/operations-pages.patch come from this
+path = "docs/operations"
+was = "docs/operations" # where older pages put it
+top = true
+others = [
+    ["docs", "you want `runbooks/` and `postmortems/` right in `docs/`"],
+    [".", "you want them in the top folder"],
+]
+also = ["docs/ops"]
+row = "| Steps for one job or failure, or a report on an outage | `{}/runbooks/` or `{}/postmortems/` |"

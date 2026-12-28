@@ -14,14 +14,21 @@ top=$(git rev-parse --show-toplevel 2>/dev/null) || stop "This is not a Git repo
 cd "$top"
 
 header() { sed -n "/^diff --git /q; s/^$1: //p" "$patch"; }  # the lines of a patch before its files
-row() { header row | sed "s|{}|$p|g; s|\`\./|\`|g"; }
+fill() { sed "s|{}|$p|g; s|\`\./|\`|g"; }  # a row for the path $p
+row() { header row | fill; }
 files() { sed -n 's|^diff --git a/.* b/||p' "$patch"; }
 in_dir() { case $p in .) printf '%s\n' "$1" ;; *) printf '%s\n' "$p/$1" ;; esac; }
+spot() { [ "$p" = . ] && echo 'the top folder' || printf '%s\n' "$p"; }  # "at .." would read as a slip
 other_case() { ! ls -a "$1" 2>/dev/null | grep -qxF -- "$2" && ls -a "$1" 2>/dev/null | grep -qixF -- "$2"; }
-named() {  # whether AGENTS.md speaks of the folder $p, or of the file $1 if the part is in the top folder
-  word=$p/
-  [ "$p" != . ] || word=$1
-  [ -f AGENTS.md ] && grep -qE "(^|[^A-Za-z0-9._/-])$(printf '%s' "$word" | sed 's/\./\\./g')" AGENTS.md
+# Whether AGENTS.md has a row is told by exact text only: a script cannot tell whether prose speaks of a folder. So a link
+# `(./docs/adr)` or a path without its last `/` gets a no, and "never use `docs/adr/`" gets a yes. Add no more forms.
+words() { grep -o '`[^`]*`' | grep -F '{}' | fill; }  # the names of a row that held {}, with their marks
+has() { [ -f AGENTS.md ] && grep -qF -f - AGENTS.md; }  # whether it holds one of the lines that come in
+lacks() {  # the names of one row, still with {}, that AGENTS.md does not hold
+  printf '%s\n' "$1" | words | while IFS= read -r name; do printf '%s\n' "$name" | has || printf '%s\n' "$name"; done
+}
+absent() {  # each line of the row, still with {}, of which AGENTS.md does not hold every name
+  header row | while IFS= read -r line; do [ -z "$(lacks "$line")" ] || printf '%s\n' "$line"; done
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
   rest=$1/ at=''
@@ -45,8 +52,16 @@ check() {
     [ -f "$note" ] || continue
     part=$(field part "$note") p=$(field path "$note") patch=$here/patches/folder/$(field part "$note").patch
     [ -n "$p" ] && { [ ! -f "$patch" ] || [ -n "$(row)" ]; } || continue; seen=1  # a note without a path is from a page
-    [ -f "$patch" ] || { echo "$part at $p: this part is no longer in the collection, so its row cannot be shown."; continue; }
-    named "$(listed "$note" | sed -n '1s/^[^ ]* //p')" && echo "AGENTS.md names $part at $p." || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
+    [ -f "$patch" ] || { echo "$part at $(spot): this part is no longer in the collection, so its row cannot be shown."; continue; }
+    lack=$(absent)
+    [ -n "$lack" ] || { echo "AGENTS.md contains the paths of $part at $(spot)."; continue; }
+    missing=1
+    printf '%s\n' "$lack" | while IFS= read -r line; do
+      names=$(lacks "$line" | tr '\n' ' ' | sed 's/ $//; s/` `/`, `/g; s/\(.*\)`, `/\1` or `/')
+      case $names in (*'` or `'*) those='the paths' ;; (*) those='the path' ;; esac
+      echo "AGENTS.md does not contain $names, written with these marks. Put in this row, or write $those that way in your own text:"
+      printf '%s\n' "$line" | fill
+    done
   done
   [ -n "$seen" ] || echo "Nothing to check: no note here is of a part that you added at a path and that has a row."
   exit "$missing"
@@ -97,7 +112,9 @@ END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
   git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
   rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
-  ! named "$(printf '%s' "$list" | sed -n '1s/^[^ ]* //p')" || echo "AGENTS.md still names it. If you added a row for it, take that row out yourself."
+  if [ -f "$patch" ]; then names=$(header row | words | grep -vxF '`README.md`') || :  # most projects name that file anyway
+  else names=$(printf '%s\n' "$list" | sed -n 's/^[^ ]* \(.*\)\/[^/]*$/\1/p' | while IFS= read -r name; do echo "\`$(in_dir "$name")/\`"; done); fi  # no patch: its folders
+  [ -z "$names" ] || ! printf '%s\n' "$names" | has || echo "AGENTS.md still names it. If you added a row for it, take that row out yourself."
   exit 0
 fi
 
@@ -111,7 +128,9 @@ for file in $(files); do
   dir=$(dirname -- "$target")
   folders "$dir"
   if [ -e "$target" ] || [ -L "$target" ] || other_case "$dir" "${target##*/}" || [ -n "$(git ls-files -- "$target")" ]; then
-    kept="$kept  keep $target: you have a file of that name\\n"
+    says='you have a file of that name'
+    ! other_case "$dir" "${target##*/}" || says='your file has other capitals in its name, so a link to this name may lead nowhere. Rename your file, or change the links'
+    kept="$kept  keep $target: $says\\n"
   elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(ls -A "$dir" 2>/dev/null | grep -vxF .DS_Store)" ]; then
     kept="$kept  leave out $target: the folder holds other files already\\n"
   else
@@ -128,8 +147,11 @@ printf '%b' "$kept"
 for other in $(header also); do
   [ "$other" = "$p" ] || [ ! -d "$other" ] || echo "You have \`$other/\` already. Is that your folder for this? Then write it as the path."
 done
-if [ -n "$(row)" ] && ! named "$(files | head -n 1)"; then
-  printf 'Put this row into the table "Where new things go" in AGENTS.md:\n%s\n' "$(row)"
+lack=$(absent)
+if [ -n "$lack" ]; then
+  these='this row'
+  [ -z "$(printf '%s\n' "$lack" | sed 1d)" ] || these='these rows'
+  printf 'Put %s into the table "Where new things go" in AGENTS.md:\n%s\n' "$these" "$(printf '%s\n' "$lack" | fill)"
 fi
 [ -n "$new" ] || { echo "Nothing to add."; exit 0; }
 [ "$p" = . ] || set -- "$@" "--directory=$p"

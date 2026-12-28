@@ -7,3 +7,17 @@ needs = ""
 check = ""
 exists = "Keep your own page."
 shared = []
+
+[free] # the reader chooses the path: the page and patches/folder/skills-folder.patch come from this
+path = ".agents/skills"
+was = "skills" # where older pages put it
+what = "A folder for skills, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification)."
+others = [
+    [".claude/skills", "you work with Claude Code"],
+    ["skills", "you write skills to share them with other people, and no agent has to load them in this project"],
+]
+also = [".agents/skills", ".claude/skills", "skills"]
+notes = [
+    "**Which path fits your agent?** An agent finds a skill by itself only in folders that its maker names (looked up in December 2026):",
+    "- `.agents/skills`: named by [Codex](https://developers.openai.com/codex/skills), [OpenCode](https://opencode.ai/docs/skills/), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/) and [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills).\n- `.claude/skills`: named by [Claude Code](https://code.claude.com/docs/en/skills), OpenCode and GitHub Copilot. Claude Code's page does not name `.agents/skills`.\n- `skills`: none of these pages names it as a folder of a project.",
+]

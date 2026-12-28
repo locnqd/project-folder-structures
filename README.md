@@ -86,27 +86,26 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 
 | Part | What you get | Creates | Also |
 |---|---|---|---|
-| [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/README.md` | Changes `AGENTS.md`. |
+| [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/`, or your path | Changes `AGENTS.md`. |
+| [`diataxis`](parts/diataxis/README.md) | Four folders for pages: lessons, steps, facts and explanations, instead of one pile of pages. | `docs/user/`, or your path | Changes `AGENTS.md`. |
 | [`docs-dev`](parts/docs-dev/README.md) | A folder for pages that help people and agents change your project. | `docs/dev/README.md` | Changes `AGENTS.md`. |
-| [`docs-dev-diataxis`](parts/docs-dev-diataxis/README.md) | Four folders in `docs/dev/` for people who change your project: lessons, steps, facts and explanations, instead of one pile of pages. | `docs/dev/explanation/README.md`<br>`docs/dev/how-to/README.md`<br>`docs/dev/reference/README.md`<br>`docs/dev/tutorials/README.md` | Changes `AGENTS.md`. |
 | [`docs-map`](parts/docs-map/README.md) | One page that says which folder in `docs/` a page goes in, by who reads it. | `docs/README.md` | Changes `AGENTS.md`. |
 | [`docs-product`](parts/docs-product/README.md) | One page that says who your project is for, which problem it solves and what it will not do. | `docs/product/README.md` | Changes `AGENTS.md`. |
 | [`docs-user`](parts/docs-user/README.md) | A folder for pages that help people use your project. | `docs/user/README.md` | Changes `AGENTS.md`. |
-| [`docs-user-diataxis`](parts/docs-user-diataxis/README.md) | Four folders in `docs/user/` for people who use your project: lessons, steps, facts and explanations, instead of one pile of pages. | `docs/user/explanation/README.md`<br>`docs/user/how-to/README.md`<br>`docs/user/reference/README.md`<br>`docs/user/tutorials/README.md` | Changes `AGENTS.md`. |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` | Changes `AGENTS.md`. |
-| [`operations-pages`](parts/operations-pages/README.md) | Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. | `docs/operations/postmortems/README.md`<br>`docs/operations/runbooks/README.md` | Changes `AGENTS.md`. |
+| [`operations-pages`](parts/operations-pages/README.md) | Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. | `docs/operations/`, or your path | Changes `AGENTS.md`. |
 | [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. | `.github/workflows/text.yml`<br>`tests/check-text.sh` | Changes `AGENTS.md`. |
 
 ### Research, data and collections
 
 | Part | What you get | Creates | Also |
 |---|---|---|---|
-| [`benchmark-folders`](parts/benchmark-folders/README.md) | Three folders for a comparison that others can repeat: the tasks, the systems that are compared, and the results. | `results/README.md`<br>`systems/README.md`<br>`tasks/README.md` | Changes `AGENTS.md`. |
+| [`benchmark-folders`](parts/benchmark-folders/README.md) | Three folders for a comparison that others can repeat: the tasks, the systems that are compared, and the results. | `results/`, `systems/`, `tasks/`, or in your folder | Changes `AGENTS.md`. |
 | [`collection-readme`](parts/collection-readme/README.md) | The front page of a collection on GitHub: what it is, a table of what is in it, and how to take one. | `README.md` |  |
-| [`data-folders`](parts/data-folders/README.md) | Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. | `data/processed/README.md`<br>`data/raw/README.md` | Changes `AGENTS.md`. |
-| [`experiments`](parts/experiments/README.md) | A folder for what you measure or try yourself, one folder for each trial with its results beside it. | `experiments/README.md` | Changes `AGENTS.md`. |
+| [`data-folders`](parts/data-folders/README.md) | Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. | `data/`, or your path | Changes `AGENTS.md`. |
+| [`experiments`](parts/experiments/README.md) | A folder for what you measure or try yourself, one folder for each trial with its results beside it. | `experiments/`, or your path | Changes `AGENTS.md`. |
 | [`reading-notes`](parts/reading-notes/README.md) | A folder with one file for each source that you read in depth, when one row in `sources.md` is not enough space. | `notes/README.md` | Changes `AGENTS.md`. |
-| [`research-notes`](parts/research-notes/README.md) | The question with the answer so far, what you found and how sure it is, and where it comes from. | `README.md`<br>`findings.md`<br>`sources.md` | Changes `AGENTS.md`. |
+| [`research-notes`](parts/research-notes/README.md) | The question with the answer so far, what you found and how sure it is, and where it comes from. | `README.md`, `findings.md`, `sources.md`, or in your folder | Changes `AGENTS.md`. |
 
 ### Coding agents
 
@@ -114,7 +113,7 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 |---|---|---|---|
 | [`agent-limits`](parts/agent-limits/README.md) | A short section in `AGENTS.md` that says what coding agents may not do without your yes. |  | Changes `AGENTS.md`. |
 | [`agents-file`](parts/agents-file/README.md) | One page that tells coding agents and new people your commands and where new things go. | `AGENTS.md` |  |
-| [`skills-folder`](parts/skills-folder/README.md) | The folder `skills/`, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification). | `skills/README.md` |  |
+| [`skills-folder`](parts/skills-folder/README.md) | A folder for skills, with a page that says where a skill lies, what it consists of and how to name it, after the rules of [Agent Skills](https://agentskills.io/specification). | `.agents/skills/`, or your path |  |
 | [`work-tracker`](parts/work-tracker/README.md) | `work/` has one file for each piece of work: its goal, who has it and the next step. | `work/README.md`<br>`work/archive/README.md`<br>`work/items/README.md` | Changes `AGENTS.md`. |
 
 ### Users and contributors
@@ -193,7 +192,7 @@ You need Python 3.11 or newer.
 
 | To | Do |
 |---|---|
-| Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py`. A part with `[free]` in its `part.toml` goes to any path |
+| Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py`. A part with `[free]` in its `part.toml` goes to any path: its files lie right in `files/`, without the folders of a path |
 | Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test`, `example` and, if the starter writes no `.gitignore`, `gitignore`. `git add` them, then run `python3 tools/build.py` |
 | Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app`. For the pages where you choose the path, add `free` |
 | Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
@@ -202,18 +201,18 @@ You need Python 3.11 or newer.
 
 ### Add a folder of your own
 
-The part `decisions` is a good example. It is two files:
+The part `docs-dev` is a good example. It is two files:
 
 ```text
-parts/decisions/
+parts/docs-dev/
     part.toml
-    files/docs/decisions/README.md    a project gets it as docs/decisions/README.md
+    files/docs/dev/README.md    a project gets it as docs/dev/README.md
 ```
 
 To offer a folder `docs/meetings/` in the same way:
 
 1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
 2. In the new `README.md`, say in a few lines what belongs in the folder.
-3. In the new `part.toml`, write your own words and `meetings` in place of `decisions`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
+3. In the new `part.toml`, write your own words, with `meetings` in place of `docs-dev` and `docs/meetings` in place of `docs/dev`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
 4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml` or `kinds/app-web-api.toml`.
 5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.

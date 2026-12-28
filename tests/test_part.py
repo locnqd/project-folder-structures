@@ -177,7 +177,7 @@ class Autocrlf(unittest.TestCase):
     def test_a_name_with_other_capitals_is_left(self):
         self.write("docs/decisions/readme.md")
         out = self.ok("add", "sample", "docs/decisions")
-        self.assertIn("keep docs/decisions/README.md: you have a file of that name", out)
+        self.assertIn("keep docs/decisions/README.md: your file has other capitals in its name", out)
         self.assertEqual(sorted(os.listdir(self.project / "docs/decisions")), ["old", "readme.md", "template.md"])
         self.assertEqual((self.project / "docs/decisions/readme.md").read_text(), "mine\n")
 
@@ -514,10 +514,75 @@ class Autocrlf(unittest.TestCase):
         self.ok("add", "sample", "docs/decisions")
         done = self.part("check")
         self.assertEqual(done.returncode, 1)
-        self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not name sample at docs/decisions. Its row:", ROW.format("docs/decisions")])
+        self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not contain `docs/decisions/`, written with these marks. Put in this row, or write the path that way in your own text:", ROW.format("docs/decisions")])
         self.assertEqual(done.stderr, "")
         self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
-        self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md names sample at docs/decisions."])
+        self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md contains the paths of sample at docs/decisions."])
+
+    # --- the rule of `check`: exact text of the names that a row printed, and nothing else
+
+    def says(self, row, code):
+        with self.subTest(row=row):
+            self.write("AGENTS.md", row + "\n")
+            done = self.part("check")
+            self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+
+    def test_check_looks_for_the_exact_name(self):
+        self.patch("choices", {"README.md": "a\n"}, f"row: {ROW}\n")
+        self.ok("add", "choices", "docs/adr")
+        for row in ("`docs/adr/`", "our choices are in `docs/adr/`.", "| x | `docs/adr/`, see it |", "Never use `docs/adr/`"):
+            self.says(row, 0)
+        for row in ("docs/adr/", "`docs/adr`", "(./docs/adr)", "(docs/adr/)", "`./docs/adr/`", "[all](docs/adr/README.md)", "`docs/adr/sub/`", "`docs/adr-old/`",
+                    "`old/docs/adr/`", "see docs/adr.", "with its results", "`docs/`"):
+            self.says(row, 1)
+        done = self.part("check")
+        self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not contain `docs/adr/`, written with these marks. Put in this row, or write the path that way in your own text:", ROW.format("docs/adr")])
+
+    def test_check_tries_each_row_and_two_paths(self):
+        rows = ["| Found | `{}/findings.md` |", "| Read | `{}/sources.md` or `{}/notes/` |", "| Answer | `{}/README.md`. It agrees with `findings.md` |"]
+        self.patch("notes", {"README.md": "a\n", "findings.md": "b\n"}, "".join(f"row: {row}\n" for row in rows) + "top: yes\nreadme: yes\n")
+        top = [row.replace("{}/", "") for row in rows]
+        out = self.ok("add", "notes", ".")
+        self.assertIn("\n".join(["Put these rows into the table \"Where new things go\" in AGENTS.md:", *top]), out)
+        for row in ("findings.md.bak `findings.md.bak`", "`sources.md5`", "`research/findings.md`", "see findings.md", "[Findings](./findings.md)", "`README.md`"):
+            self.says(row, 1)
+        self.says("`findings.md` `sources.md` `notes/` `README.md`", 0)
+        self.says("`findings.md` `sources.md` `README.md`", 1)  # each name of a row, not one of them
+        self.assertEqual(self.part("check").stdout.splitlines(), ["AGENTS.md does not contain `notes/`, written with these marks. Put in this row, or write the path that way in your own text:", top[1]])
+        self.says("`findings.md` `README.md`", 1)
+        self.assertIn("AGENTS.md does not contain `sources.md` or `notes/`, written with these marks. Put in this row, or write the paths that way", self.part("check").stdout)
+        self.says("`findings.md` `sources.md` `notes/`", 1)  # README.md is a name like any other
+        self.write("AGENTS.md", "`research/findings.md` `research/README.md`\n")
+        out = self.ok("add", "notes", "research")
+        self.assertIn("Put this row into", out)  # only the row that is not there
+        self.assertIn("| Read | `research/sources.md`", out)
+        self.assertNotIn("| Found |", out)
+        self.ok("add", "notes", "research/sub")
+        for row in ("`research/sub/findings.md`", "`research/AI/findings.md`", "`docs/research/readme-old.txt`", "`old-research/findings.md`", "`research/`", "research/sources.md"):
+            self.write("AGENTS.md", row + "\n")
+            self.assertNotIn("contains the paths of notes at research.\n", self.part("check").stdout, row)
+
+    def test_remove_says_when_a_name_is_left(self):
+        said = "AGENTS.md still names it."
+        self.write("AGENTS.md", "`docs/decisions/old/` and docs/decisions/\n")
+        self.ok("add", "sample", "docs/decisions")
+        self.assertNotIn(said, self.ok("remove", "sample", "docs/decisions"))
+        self.write("AGENTS.md", "`docs/decisions/`\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "out")
+        self.ok("add", "sample", "docs/decisions")
+        self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
+        self.git("commit", "-qm", "out again", "--allow-empty")
+        self.ok("add", "sample", "docs/decisions")
+        (self.dir / "template-draft/patches/folder/sample.patch").unlink()  # no row any more: the folders of the note
+        self.write("AGENTS.md", "`docs/decisions/old/`\n")
+        self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
+        self.patch("notes", {"findings.md": "b\n"}, "row: | Answer | `{}/README.md` |\ntop: yes\n")  # that name alone says little
+        self.write("AGENTS.md", "`README.md`\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "notes")
+        self.ok("add", "notes", ".")
+        self.assertNotIn(said, self.ok("remove", "notes", "."))
 
     # --- stops
 

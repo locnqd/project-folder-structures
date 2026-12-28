@@ -89,7 +89,7 @@ This prints nothing.
 
 ## 5. Fill in the blanks
 
-In `README.md`, add a row for each skill, such as `| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text in plain words |`.
+In `README.md`, add a row for each skill, with a link to where its `SKILL.md` is, such as `| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text in plain words |`.
 
 This shows where your own words belong:
 

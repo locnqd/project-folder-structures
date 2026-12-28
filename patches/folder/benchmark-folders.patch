@@ -1,0 +1,37 @@
+row: | A task, a system to compare, or the result of a benchmark run | `{}/tasks/`, `{}/systems/` or `{}/results/` |
+also: benchmark benchmarks
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+diff --git a/results/README.md b/results/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..958718f9839f8f0b187613d65a0ad1e37ed5ba2b
+--- /dev/null
++++ b/results/README.md
+@@ -0,0 +1,5 @@
++# Results
++
++What came out: one folder for each run, named after the day and the system, such as `2030-01-31-sqlite-3.50/`. Note the machine and the command in it.
++
++Never change a result by hand. Repeat the run, and keep the old one.
+diff --git a/systems/README.md b/systems/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..411c4ca5e1dc518e8d301c0252da250047cf68f5
+--- /dev/null
++++ b/systems/README.md
+@@ -0,0 +1,5 @@
++# Systems
++
++What is compared: one folder for each system, with its version, its settings and how to run it on a task.
++
++Name it after the system and its version, such as `sqlite-3.50/`. What it achieved belongs in `results/`.
+diff --git a/tasks/README.md b/tasks/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..88191021786d0990666b5b4bfb9c1debbff7bf30
+--- /dev/null
++++ b/tasks/README.md
+@@ -0,0 +1,5 @@
++# Tasks
++
++What every system has to do: one folder for each task, with its input and how the answer is scored.
++
++A changed task makes old results wrong, so give it a new name, such as `sort-names-v2/`. No results here: they belong in `results/`.
