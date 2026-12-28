@@ -362,7 +362,7 @@ class Pages(unittest.TestCase):
             [before] = [item for item in build.part_sections([build.Take("e2e", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
         for eco, wanted in (("nextjs", "package-lock.json"), ("vite", "package-lock.json"), ("fastapi", "uv.lock")):
-            before = build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items[1]
+            [before] = [item for item in build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
 
 
