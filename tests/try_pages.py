@@ -2543,7 +2543,7 @@ def try_free(part: str) -> None:
     add(home, repo, second)
     if table:
         code, out = run(one(free["path"], "check", " check").run, repo)
-        says_it("check", "Then you see a line for each.")
+        says_it("check", "Then you see a line for each that has a row for `AGENTS.md`.")
         note(f"{label}: check names both paths", code == 0 and len(out.splitlines()) == 2 and "does not contain" not in out, out)
     remove(repo, second)
     note(f"{label}: the first path stays when the second goes", all((repo / at(free["path"], name)).exists() for name in own) and not any((repo / at(second, name)).exists() for name in own if name not in filled))

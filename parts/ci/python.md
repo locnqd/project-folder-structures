@@ -46,7 +46,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part look python/ci
 You see:
 
 ```text
-python/ci at .
+python/ci at the top folder
   add .github/workflows/check.yml
 Nothing was changed.
 ```
@@ -68,7 +68,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part add python/ci
 You see:
 
 ```text
-python/ci at .
+python/ci at the top folder
   add .github/workflows/check.yml
 Added. The note is .parts/python.ci.top.toml.
 Now run `git commit`.

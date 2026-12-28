@@ -179,7 +179,7 @@ class Autocrlf(unittest.TestCase):
     def test_a_name_with_other_capitals_is_left(self):
         self.write("docs/decisions/readme.md")
         out = self.ok("add", "sample", "docs/decisions")
-        self.assertIn("keep docs/decisions/README.md: you have a file of that name", out)
+        self.assertIn("keep docs/decisions/README.md: your file has other capitals in its name", out)
         self.assertEqual(sorted(os.listdir(self.project / "docs/decisions")), ["old", "readme.md", "template.md"])
         self.assertEqual((self.project / "docs/decisions/readme.md").read_text(), "mine\n")
 
@@ -558,6 +558,31 @@ class Autocrlf(unittest.TestCase):
         self.write("two/mine.md")
         self.assertIn("leave out two/README.md", self.ok("look", "pages=two", "folder=two"))
 
+    def test_our_noted_files_do_not_make_a_folder_the_readers(self):
+        self.patch("log", {"docs/dev/releasing.md": "r\n"}, "path: .\ntop: yes\n")
+        self.patch("dev", {"docs/dev/README.md": "d\n"}, "path: .\ntop: yes\n")
+        for first, second in (("log", "dev"), ("dev", "log")):
+            with self.subTest(first=first):
+                self.ok("add", first)
+                self.commit()
+                self.assertIn("add docs/dev/", self.ok("add", second))
+                self.commit()
+                self.assertTrue((self.project / "docs/dev/README.md").exists() and (self.project / "docs/dev/releasing.md").exists())
+                self.ok("remove", first, second)
+                self.commit()
+        self.ok("add", "log")
+        self.commit()
+        for mine in ("docs/dev/mine.md", "docs/dev/deeper/mine.md"):  # beside ours, and in a folder of its own
+            self.write(mine)
+            self.assertIn("leave out docs/dev/README.md: the folder holds other files already", self.ok("look", "dev"))
+            (self.project / mine).unlink()
+
+    def test_a_noted_file_of_a_folder_path_counts_too(self):
+        self.patch("log", {"releasing.md": "r\n"})
+        self.patch("dev", {"README.md": "d\n"})
+        self.ok("add", "log=docs/dev")
+        self.assertIn("add docs/dev/README.md", self.ok("add", "dev=docs/dev"))
+
     def test_one_stop_stops_all_before_anything_is_written(self):
         self.two()
         for mode in ("add", "remove"):
@@ -571,7 +596,7 @@ class Autocrlf(unittest.TestCase):
         self.two()
         done = self.part("look", "nothing", "first", "second=no!", "language/third")
         self.assertNotEqual(done.returncode, 0)
-        for words in ("first at one", "language/third at ."):
+        for words in ("first at one", "language/third at the top folder"):
             self.assertIn(words, done.stdout)
         for words in ("There is no part `nothing`.", "Write the path like"):
             self.assertIn(words, done.stderr)

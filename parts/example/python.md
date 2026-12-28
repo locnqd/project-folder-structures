@@ -47,7 +47,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part look python/example
 You see:
 
 ```text
-python/example at .
+python/example at the top folder
   add examples/quickstart.py
   add tests/test_examples.py
 Nothing was changed.
@@ -70,7 +70,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part add python/example
 You see:
 
 ```text
-python/example at .
+python/example at the top folder
   add examples/quickstart.py
   add tests/test_examples.py
 Added. The note is .parts/python.example.top.toml.

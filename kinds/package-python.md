@@ -136,13 +136,13 @@ git -c alias.part='!sh ../template-draft/part.sh' part look python/agents-file p
 You see:
 
 ```text
-python/agents-file at .
+python/agents-file at the top folder
   add AGENTS.md
-python/first-test at .
+python/first-test at the top folder
   add tests/test_package.py
-python/ci at .
+python/ci at the top folder
   add .github/workflows/check.yml
-python/example at .
+python/example at the top folder
   add examples/quickstart.py
   add tests/test_examples.py
 Nothing was changed.

@@ -36,9 +36,19 @@ $2
 $1
 "* | *"
 $1/"*) return 0 ;; *) return 1 ;; esac; }  # whether the list $2, a name per line, holds $1 or something in it
-foreign() {  # what the folder $1 holds that no earlier part of this command brings
+noted_files() {  # every file that a note in .parts/ lists
+  for note in .parts/*.toml; do
+    [ -f "$note" ] || continue
+    at=$(field path "$note")
+    listed "$note" | while read -r _ name; do case $at in '' | .) printf '\n%s' "$name" ;; *) printf '\n%s' "$at/$name" ;; esac; done
+  done
+}
+foreign() {  # what the folder $1 holds, in it or below, that is not in the list $2 of our files
   ls -A "$1" 2>/dev/null | grep -vxF .DS_Store | while IFS= read -r entry; do
-    case $1 in .) listed_in "$entry" "$claimed" || echo "$entry" ;; *) listed_in "$1/$entry" "$claimed" || echo "$entry" ;; esac
+    case $1 in .) ;; *) entry=$1/$entry ;; esac
+    if ! listed_in "$entry" "$2"; then echo "$entry"
+    elif [ -d "$entry" ] && [ ! -L "$entry" ]; then foreign "$entry" "$2"
+    fi
   done
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
@@ -142,8 +152,10 @@ for file in $(files); do
   if listed_in "$target" "$claimed"; then
     kept="$kept  keep $target: an earlier part of this command brings it\\n"
   elif [ -e "$target" ] || [ -L "$target" ] || other_case "$dir" "${target##*/}" || [ -n "$(git ls-files -- "$target")" ]; then
-    kept="$kept  keep $target: you have a file of that name\\n"
-  elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(foreign "$dir")" ]; then
+    says='you have a file of that name'
+    ! other_case "$dir" "${target##*/}" || says='your file has other capitals in its name, so a link to this name may lead nowhere. Rename your file, or change the links'
+    kept="$kept  keep $target: $says\\n"
+  elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(foreign "$dir" "$claimed$(noted_files)")" ]; then
     kept="$kept  leave out $target: the folder holds other files already\\n"
   else
     ! git check-ignore -q -- "$target" || stop "Git ignores \`$target\`, so it would not be saved. Choose another path."
@@ -153,7 +165,7 @@ for file in $(files); do
   set -- "$@" "--exclude=$target"
 done
 
-echo "$part at $p"
+echo "$part at $(spot)"
 for target in $new; do echo "  add $target"; claimed="$claimed
 $target"; done
 printf '%b' "$kept"

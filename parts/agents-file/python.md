@@ -46,7 +46,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part look python/agents-file
 You see:
 
 ```text
-python/agents-file at .
+python/agents-file at the top folder
   add AGENTS.md
 Nothing was changed.
 ```
@@ -68,7 +68,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part add python/agents-file
 You see:
 
 ```text
-python/agents-file at .
+python/agents-file at the top folder
   add AGENTS.md
 Added. The note is .parts/python.agents-file.top.toml.
 Now run `git commit`.

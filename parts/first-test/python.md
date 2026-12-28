@@ -47,7 +47,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part look python/first-test
 You see:
 
 ```text
-python/first-test at .
+python/first-test at the top folder
   add tests/test_package.py
 Nothing was changed.
 ```
@@ -69,7 +69,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part add python/first-test
 You see:
 
 ```text
-python/first-test at .
+python/first-test at the top folder
   add tests/test_package.py
 Added. The note is .parts/python.first-test.top.toml.
 Now run `git commit`.
