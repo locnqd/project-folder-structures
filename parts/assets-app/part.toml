@@ -1,0 +1,14 @@
+id = "assets-app"
+group = "assets"
+title = "Assets of an app"
+what = "Folders for the pictures, icons and fonts that your app shows."
+
+[free] # the reader chooses the path: the page and patches/folder/assets-app.patch come from this
+path = "src/assets"
+others = [ # other usual paths, and when each is right
+    ["assets", "with Expo, or if your app has no `src/` folder"],
+    ["web/src/assets", "your web page is in the folder `web/`"],
+]
+also = ["assets", "img", "images", "src/images"] # folders that `look` reminds of, as the reader may keep these files there
+row = "| Picture, icon or font that the app shows | `{}/`, in the folder of its type |"
+ships = true # these files go out with the program, so some folders are wrong for a README.md

@@ -1,0 +1,13 @@
+id = "assets-source"
+group = "assets"
+title = "Working files of artists"
+what = "One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files. The program does not load them."
+
+[free] # the reader chooses the path: the page and patches/folder/assets-source.patch come from this
+path = "assets-source"
+others = [ # other usual paths, and when each is right
+    ["game/assets-source", "your game is in the folder `game/` of your project"],
+]
+also = ["art", "assets_dev", "assets-src", "source-assets"] # folders that `look` reminds of, as the reader may keep these files there
+row = "| A file that an artist edits, such as a `.blend` or `.psd` file | `{}/` |"
+godot = true

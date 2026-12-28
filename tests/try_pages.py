@@ -1,8 +1,9 @@
 """Run the commands that are printed on the pages, in a real shell, in throwaway folders.
 
-Usage: try_pages.py <bash|zsh|pwsh|powershell> <autocrlf: true|false> [shell] [parts] [kinds] [choices] [name of a kind ...]
+Usage: try_pages.py <bash|zsh|pwsh|powershell> <autocrlf: true|false> [shell] [parts] [free] [kinds] [choices] [name of a kind ...]
   shell  the way in which this script calls the shell: a command that fails must be seen
   parts  every page of a part or a set: add, look, remove; and what happens in the wrong folder or with a file in the way
+  free   only the pages of parts whose path the reader chooses; "parts" has them too
   kinds  every page of a kind, from an empty folder to the first commit: as printed, and each way that the page
          offers to leave something out or to do it differently. An app is started, asked once, and stopped
   choices  every part alone, every part missing, none, and all; then what the part "ci" would run on GitHub
@@ -2224,6 +2225,176 @@ def begin(*trial: object, **env: str) -> None:
     TRIALS.append(POOL.submit(timed, *trial, **env))
 
 
+FREE_AGENTS = "# Mine\n\n## Where new things go\n\n| Thing | Place |\n|---|---|\n| Code | `src/` |\n\n## Other\n"
+
+
+def try_free(part: str) -> None:
+    """A page whose reader chooses the path: at the usual one, at another one, and twice in one project."""
+    free, label = build.PARTS[part]["free"], f"free part {part}"
+    same_commands(label, build.page_name(part, None), build.free_sections(part, PATCHES))
+    page = (ROOT / build.page_name(part, None)).read_text(encoding="utf-8")
+    own, other = build.own_files(PATCHES[part, None]), free["others"][0][0]
+
+    def says_it(words: str) -> bool:
+        """A step that the trial takes only because the page asks for it."""
+        return note(f"{label}: the page says: {words}", words in page)
+
+    def reader(name: str, agents: bool = True) -> tuple[Path, Path]:
+        home = new_folder(f"{label}, {name}")
+        repo = own_project(home / "project")
+        if agents:
+            write(repo / "AGENTS.md", FREE_AGENTS)
+        commit(repo)
+        return home, repo
+
+    def do(repo: Path, item: build.Do, line: str = "") -> str:
+        line = line or item.run
+        code, out = run(line, repo, in_order=True)
+        good = code == 0 and not (item.silent and out) and (not item.prints or out.splitlines() == list(item.prints))
+        note(f"{label}: {line}", good, out)
+        return out
+
+    def steps(path: str) -> dict[str, list]:
+        return by_key(build.free_sections(part, PATCHES, path))
+
+    def one(path: str, key: str, start: str) -> build.Do:
+        return next(item for item in steps(path)[key] if isinstance(item, build.Do) and start in item.run)
+
+    def add(home: Path, repo: Path, path: str, rows: bool = True) -> None:
+        """Each step of the page, from the download to the commit."""
+        found = steps(path)
+        if not (home / "template-draft").exists():
+            [clone] = [item for item in found["clone"] if isinstance(item, build.Do)]
+            do(repo, clone)
+        before = names(repo)
+        do(repo, found["look"][1])
+        note(f"{label}: look at {path} changes nothing", names(repo) == before and not status(repo), str(status(repo)))
+        says_it("Do not commit yet: the row for `AGENTS.md` comes first.")
+        do(repo, one(path, "add", " add "))
+        for key in ("row", "godot"):
+            for item in found.get(key, []):
+                if isinstance(item, build.Edit) and rows:
+                    note(f"{label}: AGENTS.md gets the row for {path}", edit(item, repo))
+                elif isinstance(item, build.Do) and (rows or key != "row"):
+                    if ".gdignore" in item.run and says_it(f"Make an empty file named `.gdignore` in `{path}/`"):
+                        write(repo / path / ".gdignore", "")
+                    do(repo, item)
+        if rows:
+            do(repo, one(path, "check", " check"))
+        chosen = status(repo, " --untracked-files=no")
+        do(repo, one(path, "check", "git status"))
+        note(f"{label}: all of {path} is chosen for the commit", all(line[:2] in ("A ", "M ") for line in chosen) and {f"{path}/{name}" for name in own} <= {line[3:] for line in chosen}, str(chosen))
+        do(repo, one(path, "check", "git commit"))
+
+    def remove(repo: Path, path: str, kept: tuple[str, ...] = ()) -> None:
+        item = one(path, "remove", " remove ")
+        code, out = run(item.run, repo, in_order=True)
+        said = [line for line in item.prints if not line.startswith("removed: ") or line[9:] not in kept]
+        note(f"{label}: {item.run}", code == 0 and sorted(line for line in out.splitlines() if not line.startswith("kept")) == sorted(said), out)
+        note(f"{label}: names each file that it keeps at {path}", all(f"kept, because you changed it or took it out of Git: {name}" in out.splitlines() for name in kept), out)
+        for item in steps(path)["remove"]:
+            if isinstance(item, build.Edit):
+                note(f"{label}: the row of {path} can be taken out", edit(item, repo))
+            elif isinstance(item, build.Do) and " remove " not in item.run:
+                if ".gdignore" not in item.run or (repo / path / ".gdignore").exists():
+                    do(repo, item)
+
+    for path in (free["path"], other):
+        home, repo = reader(path.replace("/", " "))
+        add(home, repo, path)
+        loose_kept(f"{label} at {path}", repo)
+        remove(repo, path)
+        note(f"{label}: nothing of {path} is left, and the row is gone", not (repo / path).exists() and (repo / "AGENTS.md").read_text(encoding="utf-8") == FREE_AGENTS and not status(repo), str(status(repo)))
+
+    home, repo = reader("two paths")
+    add(home, repo, free["path"])
+    add(home, repo, other)
+    code, out = run(one(free["path"], "check", " check").run, repo)
+    note(f"{label}: check names both paths", code == 0 and len(out.splitlines()) == 2 and "does not name" not in out, out)
+    remove(repo, other)
+    note(f"{label}: the first path stays when the second goes", all((repo / free["path"] / name).exists() for name in own) and not (repo / other).exists())
+
+    home, repo = reader("without the row")
+    add(home, repo, other, rows=False)
+    code, out = run(one(other, "check", " check").run, repo)
+    note(f"{label}: without the row, check prints it", code == 0 and free["row"].replace("{}", other) in out.splitlines() and "does not name" in out, out)
+
+    home, repo = reader("no AGENTS.md", agents=False)
+    if says_it("No `AGENTS.md`? Skip this step and the command `part check`."):
+        add(home, repo, free["path"], rows=False)
+
+    # The reader has a file in one folder, and writes into one README.md.
+    path, mine = free["path"], f"{free['path']}/{Path(own[-1]).parent.as_posix()}/mine.bin".replace("/./", "/")
+    home, repo = reader("own file")
+    write(repo / mine, "mine\n")
+    commit(repo)
+    [clone] = [item for item in steps(path)["clone"] if isinstance(item, build.Do)]
+    do(repo, clone)
+    code, out = run(one(path, "look", " look ").run, repo)
+    added = [line[6:] for line in out.splitlines() if line.startswith("  add ")]
+    taken = f"{Path(mine).parent.as_posix()}/README.md"
+    note(f"{label}: leaves out the README.md of a folder with a file of the reader", code == 0 and taken not in added and f"  leave out {taken}:" in out, out)
+    if added:
+        works(f"{label}, own file: add", one(path, "add", " add ").run, repo)
+        commit(repo)
+        write(repo / added[-1], "my own words\n")
+        commit(repo)
+        remove(repo, path, kept=(added[-1],))
+        note(f"{label}: the file and the words of the reader stay", (repo / mine).read_text() == "mine\n" and (repo / added[-1]).read_text() == "my own words\n")
+
+    # Take the README files out, and remove the note that is left.
+    home, repo = reader("README files out")
+    add(home, repo, path)
+    if says_it("holds a file of yours: Git keeps no empty folder"):
+        for name in own:
+            write(repo / path / Path(name).parent / "mine.bin", "mine\n")
+        commit(repo)
+    words = f"{path}/{own[0]}"
+    write(repo / words, "my own words\n")
+    commit(repo)
+    [rm, save] = [item for item in steps(path)["readmes"] if isinstance(item, build.Do)]
+    line = rm.run
+    if says_it(build.LEAVE_OUT):
+        line = line.replace(f" {words}", "")
+    if line != "git rm":
+        do(repo, rm, line)
+        do(repo, save)
+    note(f"{label}: the README files are gone, and the files of the reader stay", (repo / words).read_text() == "my own words\n" and not [name for name in own[1:] if (repo / path / name).exists()])
+    if len(own) == 1:
+        (repo / words).write_bytes((ROOT / "parts" / part / "files" / own[0]).read_bytes())
+        commit(repo)
+    do(repo, rm, f"git rm {words}")
+    works(f"{label}: save", "git commit -qm out", repo)
+    code, out = run(one(path, "remove", " remove ").run, repo)
+    note(f"{label}: with all README files out, remove stops", code != 0 and f"None of its files is at `{path}`" in out, out)
+    note_file = f".parts/{part}.{path.replace('/', '.')}.toml"
+    if says_it(f"run `git rm {note_file}` and commit"):
+        works(f"{label}: git rm {note_file}", f"git rm {note_file}", repo)
+        note(f"{label}: no note is left", not (repo / note_file).exists())
+
+    # A stop in the middle of "add": files are there, some chosen, with no note.
+    home, repo = reader("stopped")
+    [clone] = [item for item in steps(path)["clone"] if isinstance(item, build.Do)]
+    do(repo, clone)
+    there = [f"{path}/{name}" for name in own[:2]]
+    for name in there:
+        write(repo / name, "half\n")
+    git(f"add {there[0]}", repo)
+    [shows, choose, drop] = [item for item in steps(path)["wrong"] if isinstance(item, build.Do)]
+    out = do(repo, shows)
+    if says_it(build.ONLY_YOURS):
+        shown = [name for name in there if any(line.endswith(f" {name}") for line in out.splitlines())]
+        note(f"{label}: git status shows each file that a stop has left", shown == there, out)
+        for item in (choose, drop):
+            do(repo, item, " ".join([*item.run.split()[:2 if item is choose else 3], *shown]))
+    note(f"{label}: after that the project is as before", not status(repo) and not (repo / path).exists(), str(status(repo)))
+    do(repo, one(path, "look", " look "))
+    do(repo, one(path, "add", " add "))
+
+    code, out = run(one(path, "check", " check").run.replace(build.NEAR, "../nothere"), repo)
+    note(f"{label}: a wrong place of the collection shows an error that names part.sh", code != 0 and "part.sh" in out and "stop:" not in out and says_it("An error that names `part.sh`, without `stop:`"), out)
+
+
 def main() -> int:
     global BASE, ENV, PATCHES, POOL
     PATCHES = {(part, eco): (ROOT / build.patch_name(part, eco)).read_bytes() if build.sources(part, eco) else b"" for part in build.PARTS for eco in build.ecosystems_of(part)}
@@ -2232,9 +2403,11 @@ def main() -> int:
         tasks.append((try_shell,))
     if "parts" in WHAT:
         tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
-        tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES]
-        tasks += [(try_only, f"{take} {take.eco or ''}".strip(), take) for take in [build.Take(*key) for key, patch in PATCHES.items() if patch]]
+        tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES if "free" not in build.PARTS[part]]
+        tasks += [(try_only, f"{take} {take.eco or ''}".strip(), take) for take in [build.Take(*key) for key, patch in PATCHES.items() if patch and "free" not in build.PARTS[key[0]]]]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
+    if "parts" in WHAT or "free" in WHAT:
+        tasks += [(try_free, part) for part, data in build.PARTS.items() if "free" in data]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
         if "kinds" in WHAT:
             tasks.append((try_inside, name, components))

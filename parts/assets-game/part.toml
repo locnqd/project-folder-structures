@@ -1,0 +1,15 @@
+id = "assets-game"
+group = "assets"
+title = "Assets of a game"
+what = "Folders for the files that your game loads while it runs: pictures, 3D models, sounds, music, fonts and shaders."
+
+[free] # the reader chooses the path: the page and patches/folder/assets-game.patch come from this
+path = "assets"
+others = [ # other usual paths, and when each is right
+    ["Assets/Art", "with Unity, which looks for the files of a project in `Assets/`"],
+    ["data", "your engine or your code calls this folder `data`"],
+    ["game/assets", "your game is in the folder `game/` of your project"],
+]
+also = ["data", "content", "media", "src/assets"] # folders that `look` reminds of, as the reader may keep these files there
+row = "| Picture, sound, 3D model or other file that the game loads | `{}/`, in the folder of its type |"
+ships = true # these files go out with the program, so some folders are wrong for a README.md

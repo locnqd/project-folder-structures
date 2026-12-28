@@ -1,0 +1,239 @@
+<!-- Written by tools/build.py. Change part.toml, not this page. -->
+# Add `assets-source` to your project
+
+One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files. The program does not load them.
+
+At the usual path you get this. [Read the files first](../../patches/folder/assets-source.patch): lines with `+` land in your project.
+
+```text
+my-project/
+    assets-source/README.md
+```
+
+You choose the path, and you add only what you do not have: a file of yours is never overwritten.
+
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell and bash.
+
+**Coding agents:** run these commands as they are, with the path that the user chose. Stop at a line that begins with `stop:` or `error`. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+
+## Before you start
+
+- `git --version` shows a version number. Git keeps the history of your files.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+
+## 1. Go to the top folder of your project
+
+Open a terminal, the window where you type commands. Go to your project and run:
+
+```shell
+git rev-parse --show-prefix
+```
+
+You see an empty line. If not, go to the folder above and repeat.
+
+## 2. Download the parts next to your project
+
+```shell
+git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+```
+
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+
+## 3. Choose the path
+
+**Do you have a folder for this already? Then use its path below, in each command.** If not, take `assets-source`. Other paths:
+
+- `game/assets-source`: your game is in the folder `game/` of your project.
+
+A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`.
+
+## 4. See what will be added
+
+This changes nothing:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part look assets-source assets-source
+```
+
+You see:
+
+```text
+assets-source at assets-source
+  add assets-source/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
+Nothing was changed.
+```
+
+Do you have files there already? Then some lines differ, and all your files stay as they are:
+
+- `keep`: you have a file of that name.
+- `leave out`: our `README.md`, because the folder holds other files already.
+- `You have ... already`: you may keep these files in another folder. Then write that path instead.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
+
+## 5. Add the files
+
+Do not commit yet: the row for `AGENTS.md` comes first.
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part add assets-source assets-source
+```
+
+You see:
+
+```text
+assets-source at assets-source
+  add assets-source/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
+Added. The note is .parts/assets-source.assets-source.toml. Now run `git commit`.
+```
+
+## 6. Add a row to `AGENTS.md`
+
+`add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
+
+```text
+| A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
+```
+
+With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`.
+
+Then run:
+
+```shell
+git add AGENTS.md
+```
+
+This prints nothing.
+
+## 7. Only with Godot
+
+Make an empty file named `.gdignore` in `assets-source/`, with your editor. Without it, Godot [tries to import](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html#ignoring-specific-folders) the files there. On Windows, the name may need a dot at the end too while you make it: `.gdignore.`
+
+Then run:
+
+```shell
+git add assets-source/.gdignore
+```
+
+This prints nothing.
+
+## 8. Check and save
+
+This looks whether `AGENTS.md` names the folders that you added this way:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part check
+```
+
+You see:
+
+```text
+AGENTS.md names assets-source at assets-source.
+```
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
+
+Save them in Git:
+
+```shell
+git commit -m "Add the folders of assets-source"
+```
+
+## Take the README files out again
+
+You may not want them. Do this only once a folder holds a file of yours: Git keeps no empty folder, so other people would not get it.
+
+Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you wrote: Git would delete your file.
+
+```shell
+git rm assets-source/README.md
+```
+
+Then:
+
+```shell
+git commit -m "Take out the README files"
+```
+
+Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/assets-source.assets-source.toml` and commit.
+
+## If something goes wrong
+
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `look` showed with `add` and that `git status` shows. Any other file is yours. If it shows `.parts/assets-source.assets-source.toml`, add that name to both commands too. Then begin again at step 4.
+
+  ```shell
+  git add assets-source/README.md
+  ```
+
+  ```shell
+  git rm -f assets-source/README.md
+  ```
+
+## Remove it again
+
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again.
+
+In the top folder of your project:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part remove assets-source assets-source
+```
+
+You see:
+
+```text
+removed: assets-source/README.md
+AGENTS.md still names it. Take its row out yourself.
+```
+
+A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more.
+
+Did you make `.gdignore`? It is yours, so `remove` leaves it. To take it out too, run:
+
+```shell
+git rm assets-source/.gdignore
+```
+
+Take the row with `assets-source/` out of `AGENTS.md`.
+
+If you changed it, run:
+
+```shell
+git add AGENTS.md
+```
+
+This prints nothing.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before `AGENTS.md` if you changed it.
+
+Then:
+
+```shell
+git commit -m "Remove the folders of assets-source"
+```
+
+Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

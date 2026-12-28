@@ -125,6 +125,14 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`contributing`](parts/contributing/README.md) | `CONTRIBUTING.md` tells other people how to set up your project, test it and send a change. | `CONTRIBUTING.md` |  |
 | [`issue-forms`](parts/issue-forms/README.md) | Two forms on GitHub, one for bugs and one for ideas, that ask for what you need to know. | `.github/ISSUE_TEMPLATE/` |  |
 | [`security-policy`](parts/security-policy/README.md) | `SECURITY.md` tells people how to report a security hole in private and what happens next. | `SECURITY.md` |  |
+
+### Pictures, sounds and other assets
+
+| Part | What you get | Creates | Also |
+|---|---|---|---|
+| [`assets-app`](parts/assets-app/README.md) | Folders for the pictures, icons and fonts that your app shows. | `src/assets/`, or your path | Changes `AGENTS.md`. |
+| [`assets-game`](parts/assets-game/README.md) | Folders for the files that your game loads while it runs: pictures, 3D models, sounds, music, fonts and shaders. | `assets/`, or your path | Changes `AGENTS.md`. |
+| [`assets-source`](parts/assets-source/README.md) | One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files. | `assets-source/`, or your path | Changes `AGENTS.md`. |
 <!-- end of parts -->
 
 Take several at once:
