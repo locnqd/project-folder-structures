@@ -4,3 +4,4 @@ parts/*/files/** -text
 parts/*/files-*/** -text
 *.md -text
 *.toml -text
+*.sh -text
