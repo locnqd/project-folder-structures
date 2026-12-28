@@ -2644,7 +2644,12 @@ def main() -> int:
         BASE = Path(temporary).resolve()
 
         def ended(number: int, _) -> None:  # a run that is stopped would leave gigabytes of trial projects behind
-            shutil.rmtree(BASE, ignore_errors=True)
+            subprocess.Popen = None  # the trials in the other threads start no program any more
+            for _ in range(10):  # one that already runs may still write into the folder
+                time.sleep(1)
+                shutil.rmtree(BASE, ignore_errors=True)
+                if not BASE.exists():
+                    break
             os._exit(128 + number)
 
         signal.signal(signal.SIGTERM, ended)
