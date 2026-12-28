@@ -2078,7 +2078,8 @@ def arranged(folder: Path) -> list[tuple[str, str, Path]]:
     """The ways to arrange the code that this project took: the part, the language and the folder of the program."""
     places = (("nextjs", ""), ("vite", "web"), ("fastapi", "api"), ("fastapi", ""), ("go", ""))  # "": a program alone, at the top
     found = [(part, eco, folder / place) for part in IN_FOLDERS for eco, place in places]
-    return [one for one in found if script_note(one[2], build.Take(one[0], one[1]))]
+    # part.sh keeps each note at the top, and its name ends with the folder of the program.
+    return [one for one in found if (folder / build.note_of(build.Take(one[0], one[1]).word, one[2].relative_to(folder).as_posix())).exists()]
 
 
 def use_folders(label: str, folder: Path, steps: list[tuple[str, Path]] = ()) -> None:
