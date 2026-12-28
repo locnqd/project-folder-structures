@@ -19,8 +19,9 @@ No project yet? [Start a new one](../README.md#start-a-new-project). The command
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 - A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 - For `work-tracker`: You do not keep this list somewhere else, such as in the issues on GitHub. Two lists soon differ.
 
 ## 1. Go to the top folder of your project
@@ -102,8 +103,6 @@ Added. The note is .parts/decisions.docs.decisions.toml.
 Now run `git commit`.
 ```
 
-**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
-
 ## 5. Add to `AGENTS.md`, and fill in the blanks
 
 Add this at the end of `AGENTS.md`, or create the file:
@@ -136,7 +135,7 @@ In `AGENTS.md`, add the rows for the parts that you took at the end of the table
 
 In `AGENTS.md`, change or delete each row that does not fit your project, such as "Test" without tests.
 
-This shows where your own words belong:
+This shows where your own words belong. No name left in the command? Then skip it:
 
 ```shell
 git grep FILL_ME_IN -- AGENTS.md
@@ -144,7 +143,7 @@ git grep FILL_ME_IN -- AGENTS.md
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Then choose your changes, without a file that you left out:
+Then choose your changes, without a file that you left out. No name left? Then skip the command:
 
 ```shell
 git add AGENTS.md

@@ -59,6 +59,7 @@ folders() {  # stop unless each step of the folder $1 is missing, or a plain fol
     [ "$name" != . ] || continue
     ! other_case "${at:-.}" "$name" || stop "A name like \`$name\` is there with other capitals. Write the path as it is on your disk."
     at=${at:+$at/}$name depth=$((depth + 1))
+    ! printf '%s\n' "${claimed:-}" | grep -qixF -- "$at" || stop "An earlier part of this command makes the file \`$at\`, so it cannot be a folder here. Choose another path."
     planned=$(printf '%s\n' "${claimed:-}" | cut -d/ -f"1-$depth" | grep -ixF -- "$at" | grep -vxF -- "$at" | head -n 1)
     [ -z "$planned" ] || stop "An earlier part of this command makes \`$planned\`, with other capitals than \`$at\`. Write both with the same capitals."
     [ ! -L "$at" ] || stop "\`$at\` is a link to another place. Choose a path without links."
