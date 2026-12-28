@@ -921,7 +921,7 @@ def links_of(repo: Path, names: list[str]) -> list[tuple[str, str]]:
 
 def drop_links(label: str, repo: Path, take: build.Take, pages: set[str]) -> None:
     """Take out the links that lead nowhere from the pages that stay, if the page of the part says so."""
-    if any(build.DEAD in (item if isinstance(item, str) else item.after) for item in by_key(build.part_sections([take], PATCHES))["remove"]):
+    if any(build.DEAD in (item if isinstance(item, str) else item.after) for item in by_key(build.part_sections([take], PATCHES, False))["remove"]):
         unlink(label, repo, pages)
 
 
@@ -946,7 +946,7 @@ def unlink(label: str, repo: Path, pages: set[str]) -> None:
 
 def with_errors(label: str, repo: Path, line: str, take: build.Take, folder: str = "") -> tuple[str, list[str]]:
     """The command that removes a part, as the page has the reader write it after an error, and the files that the error names."""
-    section = by_key(build.part_sections([take], PATCHES))["remove"]
+    section = by_key(build.part_sections([take], PATCHES, False))["remove"]
     before = status(repo, EACH)
     code, out = run(line, repo)
     note(f"{label}: the removal stops, and changes nothing", code != 0 and "error: " in out and status(repo, EACH) == before, out)
@@ -962,7 +962,7 @@ def still_mine(label: str, repo: Path, take: build.Take, folder: str, edited: st
     The first time, the reader has also renamed one more file, and put a loose draft in its old place.
     """
     start, place = git("rev-parse HEAD", repo), f"{folder}/" if folder else ""
-    remove = [item for item in by_key(build.part_sections([take], PATCHES))["remove"] if isinstance(item, build.Do)][0]
+    remove = [item for item in by_key(build.part_sections([take], PATCHES, False))["remove"] if isinstance(item, build.Do)][0]
     line = build.aimed(remove.run, folder).replace("--exclude=", f"--exclude={place}") if folder else remove.run
     path, renamed = repo / place / edited, [name for name in others if "conf" not in name][-1:]
     path.write_bytes(path.read_bytes() + b"# My own words\n")
@@ -1245,7 +1245,7 @@ def try_by_hand(label: str, sections: list[build.Section], take: build.Take) -> 
 
 def at_top(take: build.Take, name: str) -> str:
     """Where the reader has a file such as AGENTS.md: at the top, if the page of the part says so, or in the folder of the part."""
-    many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
+    many = " ".join(item for item in by_key(build.part_sections([take], PATCHES, moved)).get("many", []) if isinstance(item, str))
     return name if not take.folder or f"or `{name}`" in many else f"{take.folder}/{name}"
 
 
@@ -1291,7 +1291,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
     for words in re.findall(r"[^?]*out of `[^`]+`.*?`git add [^`]+`\.", said):  # word by word: the place, the rows, and when to run the command
         last = "Was this the last test that `" in said
         name = at_top(take, "AGENTS.md")
-        many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
+        many = " ".join(item for item in by_key(build.part_sections([take], PATCHES, moved)).get("many", []) if isinstance(item, str))
         for_all = last and not (repo / name).exists() and "**An `AGENTS.md` in the top folder:**" in many  # a workspace: one page and one command for all members
         name = "AGENTS.md" if for_all else name
         own = repo / folder / "src" / "lib.rs"  # Cargo gives a library a test of its own
