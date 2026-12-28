@@ -1055,6 +1055,11 @@ def start_steps(programs: list[Component], takes: list[Take], several: bool) -> 
     return found
 
 
+def edits_early(components: list[Component]) -> bool:
+    """A way to create the project has the reader change `.gitignore`, before the step that adds the parts."""
+    return any(step.get("file") == ".gitignore" for part in components if part.start for step in ECOSYSTEMS[part.eco][part.start]["start"])
+
+
 def kind_sections(components: list[Component], patches: Patches) -> list[Section]:
     """From an empty folder to the first commit."""
     programs = [part for part in components if part.start]
@@ -1178,7 +1183,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         found += [
             Section("clone", "Download the parts next to your project", [CLONE, SCRIPT.format("../")]),
             Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else ""), *look, NO_STOP]),
-            Section("add", "Add the files", [*add, KEPT, "Step [[save]] chooses all files of the folder: first move one that must stay private out of it.", EDITS]),
+            Section("add", "Add the files", [*add, KEPT, "Step [[save]] chooses all files of the folder: first move one that must stay private out of it.", *([] if edits_early(components) else [EDITS])]),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]
     found.append(Section("check", "Check the result", [*check, "Your project is ready."]))
@@ -1370,7 +1375,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
             *([f"**Ways to arrange your code. Take one of them, or none:** each adds folders with a short `README.md`, and no code.{swap} The tree shows {shown}. {'The other comes' if len({take.part for take in ways}) == 2 else 'The others come'} in its place.{own}", "", *rows(taken, "x", lambda part: f"for {PARTS[part]['suits']}."), *rows([take for take in ways if take not in taken], " ", lambda part: f"for {PARTS[part]['suits']}."), ""] if ways else []),
             *(["After step [[save]] you can add these, or others from the [list](../README.md#parts), each from its own page:", "", *[f"- [ ] [`{take.part}`](../{page_name(*take.key)}){f' in `{take.folder}`' if take.folder else ''}: {PARTS[take.part]['title']}{'. Installs packages.' if installs(take.part) else ''}" for take in after], ""] if after else []),
         ] if takes else ["**Coding agents:** ask for the name of the project first. Stop if a command does not show what the page says. Commit only if the user told you to.", ""]),
-        "## Before you start", "", GIT, *[f"- {line}" for line in before], "",
+        "## Before you start", "", GIT, *[f"- {line}" for line in before], *([EDITS] if edits_early(components) else []), "",
     ]
     sections += [Section("later", data["later_title"], [data["later"].strip()], step=False)] if "later" in data else []
     end = "To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. " if takes else ""

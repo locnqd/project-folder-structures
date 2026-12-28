@@ -79,6 +79,7 @@ After step 7 you can add these, or others from the [list](../README.md#parts), e
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 
 ## 1. Create the project
 
@@ -199,8 +200,6 @@ It names each file again, and asks you to commit. Wait with that: step 7 does it
 **Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
 
 Step 7 chooses all files of the folder: first move one that must stay private out of it.
-
-- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 
 ## 5. Fill in the blanks
 
