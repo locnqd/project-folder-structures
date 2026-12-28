@@ -333,6 +333,19 @@ class Pages(unittest.TestCase):
         for eco in build.ecosystems_of("ci"):
             self.assertRegex(PATCHES["ci", eco].decode(), r"(?m)^\+  pull_request:\n\+  push:\n\+    branches: \[main, master\] #")
 
+    def test_each_kind_is_tried_on_each_system(self):
+        """try.yml names the kinds of each job, so a new kind is not tried until it is in its lists.
+
+        Linux with zsh runs only the apps. The choices run only on Linux, with bash.
+        """
+        workflow = (ROOT / ".github/workflows/try.yml").read_text(encoding="utf-8")
+        tried: dict[tuple[str, str, str], set[str]] = {}
+        for system, shell, what in re.findall(r'- \{ os: (\w+)-latest, shell: (\w+), crlf: "\w+", what: ([^}]+) \}', workflow):
+            for way in {"kinds", "choices"} & set(what.split()):
+                tried.setdefault((system, shell, way), set()).update(set(what.split()) & set(build.KINDS) or set(build.KINDS))
+        for job in [("ubuntu", "bash", "kinds"), ("ubuntu", "bash", "choices"), ("windows", "powershell", "kinds"), ("windows", "pwsh", "kinds"), ("macos", "zsh", "kinds")]:
+            self.assertEqual(set(build.KINDS) - tried.get(job, set()), set(), job)
+
     def test_a_receipt_names_nothing_that_cannot_be_found(self):
         for patch in PATCHES.values():
             self.assertNotRegex(patch.decode(), r"(?m)^\+.*\b[0-9a-f]{40}\b")

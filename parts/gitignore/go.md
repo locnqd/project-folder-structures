@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `gitignore` to your project (Go)
 
-Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Is your project a program? Build it with `go build -o bin/ .`, or with `./cmd/PROGRAM_NAME` instead of `.` if it is in that folder. This file leaves `bin/` out. A plain `go build` puts the program into the folder where you run it, and Git would take it.
+Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. Is your project a program? Build it with `go build -o bin/ .`, or with `./cmd/PROGRAM_NAME` instead of `.` if it is in that folder. This file leaves `bin/` out. A plain `go build` puts the program into the folder where you run it, and Git may take it.
 
 It adds `.gitignore`. [Read the files first](../../patches/go/gitignore.patch): lines with `+` land in your project.
 

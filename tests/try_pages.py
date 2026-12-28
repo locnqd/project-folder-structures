@@ -1030,28 +1030,43 @@ def rust_only(label: str, folder: Path) -> None:
         note(f"{label}: AGENTS.md has the row Test exactly if there is a test", bool(tests) == bool(rows), f"{tests} {rows}")
 
 
+# What find() in finds_assets does, in the words of the README. Change the one only with the other.
+SEARCH = "With an engine of your own: start at the program file (in Rust, `std::env::current_exe()`) and go up, folder by folder, until one holds this folder, at its path from the top of your project."
+RENAME = "put it beside the program, at the same path. If the path begins with the name of the program, give the program another name."
+
+
 def finds_assets(label: str, folder: Path) -> None:
-    """The README of the assets says how a game with an engine of its own finds them. Here the engine does that."""
+    """The README of the assets says how a game with an engine of its own finds them. Here the engine does that.
+
+    At the usual path, and at one that the reader chose: in the folder of the game, which has the name of the program.
+    """
     said = (folder / "assets" / "README.md").read_text(encoding="utf-8")
-    if not note(f"{label}: assets/README.md says where the search starts", "`std::env::current_exe()`" in said, said):
+    if not note(f"{label}: assets/README.md says how the search goes, and when the program needs another name", SEARCH in said and RENAME in said, said):
         return
-    repo = copy_of(folder, f"finds assets {label}")
-    with (repo / "engine" / "src" / "lib.rs").open("a", encoding="utf-8") as file:
-        file.write('\npub fn find(name: &str) -> std::path::PathBuf {\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}\n')
-    write(repo / "game" / "src" / "main.rs", 'fn main() {\n    print!("{}", std::fs::read_to_string(engine::find("assets").join("textures/hero.txt")).unwrap());\n}\n')
-    write(repo / "assets" / "textures" / "hero.txt", "found\n")
-    for place in ("", "game"):
-        code, out = run("cargo run -p game", repo / place)
-        note(f"{label}: the game finds a file in assets/, started in {place or 'the top folder'}", code == 0 and "found" in out.splitlines(), out)
-    works(f"{label}: cargo build --release", "cargo build --release", repo)
-    sent = new_folder(f"sent game {label}") / "a game"  # a folder with a space
-    name = "game.exe" if os.name == "nt" else "game"
-    sent.mkdir()
-    shutil.copy2(repo / "target" / "release" / name, sent / name)
-    shutil.copytree(repo / "assets", sent / "assets")
-    shutil.rmtree(repo / "target")  # nothing of the project is left to find
-    done = subprocess.run([str(sent / name)], cwd=sent.parent, env=ENV, capture_output=True, text=True)
-    note(f"{label}: the program and assets/ side by side work elsewhere", done.returncode == 0 and done.stdout == "found\n", done.stdout + done.stderr)
+    for path in ("assets", "game/assets"):
+        found, here = f"found at {path}", f"{label}, {path}/"
+        repo = copy_of(folder, f"finds assets {path.replace('/', ' ')} {label}")
+        if path != "assets":
+            git(f"mv assets {path}", repo)
+        with (repo / "engine" / "src" / "lib.rs").open("a", encoding="utf-8") as file:
+            file.write(f'\npub fn find(name: &str) -> std::path::PathBuf {{\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}}\n\n#[test]\nfn finds_a_file() {{\n    assert_eq!(std::fs::read_to_string(find("{path}").join("textures/hero.txt")).unwrap(), "{found}\\n");\n}}\n')
+        write(repo / "game" / "src" / "main.rs", f'fn main() {{\n    print!("{{}}", std::fs::read_to_string(engine::find("{path}").join("textures/hero.txt")).unwrap());\n}}\n')
+        write(repo / path / "textures" / "hero.txt", f"{found}\n")
+        for place in ("", "game"):
+            code, out = run("cargo run -p game", repo / place)
+            note(f"{here}: the game finds a file there, started in {place or 'the top folder'}", code == 0 and found in out.splitlines(), out)
+        works(f"{here}: cargo test --workspace", "cargo test --workspace", repo)
+        works(f"{here}: cargo build --release", "cargo build --release", repo)
+        sent = new_folder(f"sent game {path.replace('/', ' ')} {label}") / "a game"  # a folder with a space
+        end_of_name = ".exe" if os.name == "nt" else ""
+        program = "game" + end_of_name
+        name = "my game" + end_of_name if path.split("/")[0] == "game" else program
+        sent.mkdir()
+        shutil.copy2(repo / "target" / "release" / program, sent / name)
+        shutil.copytree(repo / path, sent / path)
+        shutil.rmtree(repo / "target")  # nothing of the project is left to find
+        done = subprocess.run([str(sent / name)], cwd=sent.parent, env=ENV, capture_output=True, text=True)
+        note(f"{here}: the program and the folder side by side work elsewhere", done.returncode == 0 and done.stdout == f"{found}\n", done.stdout + done.stderr)
 
 
 def try_rust_example() -> None:
@@ -1629,6 +1644,14 @@ ABOVE = {  # a project of somebody else in the folder above
 }
 
 
+SKIP_EMPTY = "a command that has no name left"
+
+
+def said_of(sections: list[build.Section]) -> str:
+    """The words of a page, without its commands."""
+    return " ".join(item for section in sections for item in section.items if isinstance(item, str))
+
+
 def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Take], other: dict | None, inside: str) -> Path | None:
     """Follow the page of a kind from an empty folder to the first commit, as a reader who takes these parts."""
     components, other = build.pages_of_all()[name], other or {}
@@ -1682,8 +1705,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 running.stop()
                 note(f"{label}: nothing is left running", all(wait_until_free(address) for address in asked))
             if item.takes and not chosen & {*item.takes, *item.more}:
-                if chosen and len(programs) > 1:
-                    continue  # a page with several programs says to skip a command without a name
+                if chosen and SKIP_EMPTY in said_of(sections):
+                    continue  # the page says to skip a command without a name
                 note(f"{label}: no command is left without the name of a part", False, item.run)
                 return None
             line = with_parts(item, chosen)
@@ -1722,7 +1745,10 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                     path.write_text(other["write"][1] + "\n" + "".join(rest), encoding="utf-8")
         if section.key == "check":
             words = " ".join(item for item in section.items if isinstance(item, str))
-            for build_line in re.findall(r"`(go build -o bin/ [^`]*)` puts", words):
+            builds = re.findall(r"`(go build -o bin/ [^`]*)` puts", said_of(sections))
+            if any(part.eco == "go" for part in programs):
+                note(f"{label}: the page says once how to build the program", len(builds) == 1, str(builds))
+            for build_line in builds:
                 if build_line.endswith(" .") and not (folder / "main.go").exists():  # a library builds no program
                     continue
                 rule = re.findall(r"The line `([^`]+)` leaves it out: is it in neither `([^`]+)` nor `([^`]+)`\?", words)
@@ -2018,6 +2044,8 @@ def walks(name: str, components: list[build.Component]) -> list[tuple]:
     if name.startswith("package-") or name in JOINS:
         found["with documentation"] = (ticked, {"more": [*build.set_pages("docs")["docs"], build.Take("text-check", None)]})
     programs = [part for part in components if part.start]
+    if placed:
+        found["only the parts with a path of their own"] = (placed, {})
     if not programs:  # no part of it has tests, so these would be the same ways again
         found = {way: found[way] for way in ("as printed", "all parts", "no part at all", "all but AGENTS.md")}
     tasks = [(name, way, chosen, other) for way, (chosen, other) in found.items()]
