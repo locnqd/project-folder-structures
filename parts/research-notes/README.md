@@ -80,7 +80,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 - `keep`: you have a file of that name. Keep your own page. If it is `README.md`, add the question, the answer so far and a link to `findings.md`.
 - `You have ... already`: you may keep these files in another folder. Then write that path instead.
 
-**Does it end with `Nothing to add.`?** Then no note is written. If you want the rows that it printed, put them into `AGENTS.md` as in step 6. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the rows that it printed, put them into `AGENTS.md` as in step 6. A link to a file of yours that Git does not hold leads nowhere for other people. If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -118,7 +118,7 @@ Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? The
 | The answer, when it changes | `README.md`. It must agree with `findings.md` |
 ```
 
-With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the files already: go on to the next step.
+Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step.
 
 Then run:
 
@@ -148,9 +148,9 @@ This prints nothing.
 
 ## 8. Check and save
 
-A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. If others may see it, add it with `git add` and its name.
+A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages.
 
-This looks whether `AGENTS.md` names the files that you added this way:
+This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.
 
 ```shell
 git -c alias.part='!sh ../template-draft/part.sh' part check
@@ -159,7 +159,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part check
 You see:
 
 ```text
-AGENTS.md names research-notes at the top folder.
+AGENTS.md contains the paths of research-notes at the top folder.
 ```
 
 Did you add several parts this way? Then you see a line for each.

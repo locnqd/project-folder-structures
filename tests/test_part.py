@@ -514,65 +514,66 @@ class Autocrlf(unittest.TestCase):
         self.ok("add", "sample", "docs/decisions")
         done = self.part("check")
         self.assertEqual(done.returncode, 1)
-        self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not name sample at docs/decisions. Its row:", ROW.format("docs/decisions")])
+        self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not contain `docs/decisions/`, written with these marks. Put in this row, or write the path that way in your own text:", ROW.format("docs/decisions")])
         self.assertEqual(done.stderr, "")
         self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
-        self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md names sample at docs/decisions."])
+        self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md contains the paths of sample at docs/decisions."])
 
-    def test_check_reads_whole_names(self):
-        self.patch("notes", {"README.md": "a\n", "findings.md": "b\n", "sources.md": "c\n"}, "row: | Found | `{}/findings.md` | `{}/sources.md` | `{}/README.md` |\ntop: yes\nreadme: yes\n")
+    # --- the rule of `check`: exact text of the names that a row printed, and nothing else
 
-        def says(row, code):
-            with self.subTest(row=row):
-                self.write("AGENTS.md", row + "\n")
-                done = self.part("check")
-                self.assertEqual(done.returncode, code, done.stdout + done.stderr)
-                self.assertNotIn("at .", done.stdout.replace("at ./", ""))
+    def says(self, row, code):
+        with self.subTest(row=row):
+            self.write("AGENTS.md", row + "\n")
+            done = self.part("check")
+            self.assertEqual(done.returncode, code, done.stdout + done.stderr)
 
-        self.ok("add", "notes", ".")
-        for row in ("findings.md.bak", "sources.md5", "old-findings.md", "research/findings.md", "README.md", "`findings.md_old`"):
-            says(row, 1)
-        for row in ("| New | `findings.md` |", "findings.md, sources.md", "see findings.md", "see sources.md.", "[x](findings.md)", "[Findings](./findings.md)", "`./sources.md`"):
-            says(row, 0)
-        self.git("add", "AGENTS.md")
-        self.git("commit", "-qm", "top")
-        self.ok("remove", "notes", ".")
-        self.git("commit", "-qm", "out")
-        self.ok("add", "notes", "research")
-        for row in ("research/findings.md.bak", "research/sources.md5", "research/sub/findings.md", "research/sub/", "research/AI/findings.md", "research/AI", "docs/research/readme-old.txt", "research/readme-old.txt", "old-research/findings.md", "research2/", "docs/research/", "findings.md", "research/"):
-            says(row, 1)
-        for row in ("| New | `research/findings.md` |", "see research/sources.md", "see research/sources.md.", "research/README.md", "[Findings](./research/findings.md)", "(research/sources.md)"):
-            says(row, 0)
-        self.git("add", "AGENTS.md")
-        self.git("commit", "-qm", "research")
-        self.ok("add", "notes", "research/sub")
-        self.write("AGENTS.md", "research/sub/findings.md\n")
-        self.assertEqual([line.split()[1] for line in self.part("check").stdout.splitlines() if line.startswith("AGENTS.md")], ["names", "does"])  # research.sub, then research
-
-    def test_check_reads_a_folder_however_it_is_linked(self):
+    def test_check_looks_for_the_exact_name(self):
         self.patch("choices", {"README.md": "a\n"}, f"row: {ROW}\n")
-        self.patch("trials", {"README.md": "a\n"}, "row: | Tried | `{}/SHORT_NAME/`, see `{}/README.md` |\n")
+        self.ok("add", "choices", "docs/adr")
+        for row in ("`docs/adr/`", "our choices are in `docs/adr/`.", "| x | `docs/adr/`, see it |", "Never use `docs/adr/`"):
+            self.says(row, 0)
+        for row in ("docs/adr/", "`docs/adr`", "(./docs/adr)", "(docs/adr/)", "`./docs/adr/`", "[all](docs/adr/README.md)", "`docs/adr/sub/`", "`docs/adr-old/`",
+                    "`old/docs/adr/`", "see docs/adr.", "with its results", "`docs/`"):
+            self.says(row, 1)
+        done = self.part("check")
+        self.assertEqual(done.stdout.splitlines(), ["AGENTS.md does not contain `docs/adr/`, written with these marks. Put in this row, or write the path that way in your own text:", ROW.format("docs/adr")])
 
-        def says(row, code):
-            with self.subTest(row=row):
-                self.write("AGENTS.md", row + "\n")
-                done = self.part("check")
-                self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+    def test_check_tries_each_row_and_two_paths(self):
+        rows = ["| Found | `{}/findings.md` |", "| Read | `{}/sources.md` or `{}/notes/` |", "| Answer | `{}/README.md`. It agrees with `findings.md` |"]
+        self.patch("notes", {"README.md": "a\n", "findings.md": "b\n"}, "".join(f"row: {row}\n" for row in rows) + "top: yes\nreadme: yes\n")
+        top = [row.replace("{}/", "") for row in rows]
+        out = self.ok("add", "notes", ".")
+        self.assertIn("\n".join(["Put these rows into the table \"Where new things go\" in AGENTS.md:", *top]), out)
+        for row in ("findings.md.bak `findings.md.bak`", "`sources.md5`", "`research/findings.md`", "see findings.md", "[Findings](./findings.md)", "`README.md`"):
+            self.says(row, 1)
+        self.says("`findings.md` `notes/`\n" + top[2], 0)
+        self.says("`findings.md` `notes/`", 1)  # the last row has no name to look for here
+        self.assertEqual(self.part("check").stdout.splitlines(), ["AGENTS.md does not contain this row, which has no path to look for. Put it in:", top[2]])
+        self.write("AGENTS.md", "`research/findings.md` `research/README.md`\n")
+        out = self.ok("add", "notes", "research")
+        self.assertIn("Put this row into", out)  # only the row that is not there
+        self.assertIn("| Read | `research/sources.md`", out)
+        self.assertNotIn("| Found |", out)
+        self.ok("add", "notes", "research/sub")
+        for row in ("`research/sub/findings.md`", "`research/AI/findings.md`", "`docs/research/readme-old.txt`", "`old-research/findings.md`", "`research/`", "research/sources.md"):
+            self.write("AGENTS.md", row + "\n")
+            self.assertNotIn("contains the paths of notes at research.\n", self.part("check").stdout, row)
 
-        self.ok("add", "choices", "docs/decisions")
-        for row in ("docs/decisions", "(docs/decisions)", "(./docs/decisions/)", "see docs/decisions.", "in docs/decisions/", "[all](docs/decisions/README.md)", "`docs/decisions/`, and more"):
-            says(row, 0)
-        for row in ("docs/decisions-old/", "docs/decisions.bak", "docs/decisions/sub/", "docs/decisions/AI", "old/docs/decisions/", "../docs/decisions/"):
-            says(row, 1)
-        self.git("add", "AGENTS.md")
-        self.git("commit", "-qm", "decisions")
-        self.ok("remove", "choices", "docs/decisions")
+    def test_remove_says_when_a_name_is_left(self):
+        said = "AGENTS.md still names it."
+        self.write("AGENTS.md", "`docs/decisions/old/` and docs/decisions/\n")
+        self.ok("add", "sample", "docs/decisions")
+        self.assertNotIn(said, self.ok("remove", "sample", "docs/decisions"))
+        self.write("AGENTS.md", "`docs/decisions/`\n")
+        self.git("add", "-A")
         self.git("commit", "-qm", "out")
-        self.ok("add", "trials", "experiments")
-        for row in ("experiments/", "`experiments/SHORT_NAME/`", "see experiments/README.md", "experiments"):
-            says(row, 0)
-        for row in ("experiments/AI/", "experiments/other/", "ml/experiments/", "experiments2"):
-            says(row, 1)
+        self.ok("add", "sample", "docs/decisions")
+        self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
+        self.git("commit", "-qm", "out again", "--allow-empty")
+        self.ok("add", "sample", "docs/decisions")
+        (self.dir / "template-draft/patches/folder/sample.patch").unlink()  # no row any more: the folders of the note
+        self.write("AGENTS.md", "`docs/decisions/old/`\n")
+        self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
 
     # --- stops
 

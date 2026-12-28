@@ -113,7 +113,7 @@ Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? The
 | A task, a system to compare, or the result of a benchmark run | `tasks/`, `systems/` or `results/` |
 ```
 
-With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
+Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step.
 
 Then run:
 
@@ -125,7 +125,7 @@ This prints nothing.
 
 ## 7. Check and save
 
-This looks whether `AGENTS.md` names the folders that you added this way:
+This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.
 
 ```shell
 git -c alias.part='!sh ../template-draft/part.sh' part check
@@ -134,7 +134,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part check
 You see:
 
 ```text
-AGENTS.md names benchmark-folders at the top folder.
+AGENTS.md contains the paths of benchmark-folders at the top folder.
 ```
 
 Did you add several parts this way? Then you see a line for each.

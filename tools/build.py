@@ -561,6 +561,7 @@ SHIPS = [  # where a README.md would be published, built in or refused
     "Resources of a [Swift package](https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package): several files named `README.md` can stop the build.",
 ]
 EDITS = "- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page."
+PRIVATE = "If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages."
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
@@ -806,6 +807,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         *(["- `You have ... already`: you may keep these files in another folder. Then write that path instead."] if free["also"] else []),
     ]
     nothing = ((f" If you want the {'rows' if len(rows) > 1 else 'row'} that it printed, put {'them' if len(rows) > 1 else 'it'} into `AGENTS.md` as in step [[row]]." if rows else "")
+               + (" A link to a file of yours that Git does not hold leads nowhere for other people. " + PRIVATE if content else "")
                + (" With Godot, do step [[godot]] too." if free.get("godot") else "") + (" Then run `git add` with the name of each file that you changed, commit, and skip all other steps." if rows else " You are done: skip all other steps."))
     return [
         Section("before", "Before you start", [GIT, SAVED.format(", and `AGENTS.md` if it has `??`" if rows else ""), EDITS, *needs], step=False),
@@ -833,7 +835,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         *([Section("row", f"Add {'rows' if len(rows) > 1 else 'a row'} to `AGENTS.md`", [
             "Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.",
             Edit("AGENTS.md", f"`add` printed {'rows' if len(rows) > 1 else 'a row'}. Add {'them' if len(rows) > 1 else 'it'} at the end of the table under \"Where new things go\" in `AGENTS.md`:", "\n".join(rows), "Where new things go",
-                 after=f"With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the {'files' if content else 'folder'} already: go on to the next step."),
+                 after=f"Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step."),
             Do("git add AGENTS.md", "Then run:", silent=True),
         ])] if rows else []),
         *godot,
@@ -842,8 +844,8 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             Do(f"git add {' '.join(filled)}", "Then run:", silent=True),
         ])] if filled else []),
         Section("check", "Check and save", [
-            *(["A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. If others may see it, add it with `git add` and its name."] if content else []),
-            *([Do(f"{PART} check", f"This looks whether `AGENTS.md` names the {'files' if content else 'folders'} that you added this way:", prints=(f"AGENTS.md names {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each.")] if rows else []),
+            *(["A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. " + PRIVATE] if content else []),
+            *([Do(f"{PART} check", "This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.", prints=(f"AGENTS.md contains the paths of {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each.")] if rows else []),
             Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}{', and `M` before a file of yours that you changed' if filled else ''}."),
             Do(f'git commit -m "Add the files of {part}"', "Save them in Git:"),
         ]),
