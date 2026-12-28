@@ -64,7 +64,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part look research-notes=.
 You see:
 
 ```text
-research-notes at .
+research-notes at the top folder
   add README.md
   add findings.md
   add sources.md
@@ -95,7 +95,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part add research-notes=.
 You see:
 
 ```text
-research-notes at .
+research-notes at the top folder
   add README.md
   add findings.md
   add sources.md

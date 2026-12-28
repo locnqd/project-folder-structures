@@ -674,7 +674,9 @@ def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: se
         if not section.step or section.key == "finish":
             continue  # "finish" installs a tool, and that needs a real project: try_choices has one
         for item in section.items:
-            if isinstance(item, build.Do) and (section.key != "check" or item.run.startswith("git ")):  # the other checks need a real project too
+            if isinstance(item, build.Do) and " grep " in item.run and run(item.run, repo) == (1, ""):
+                note(f"{label}: no blank to fill", True)  # a file of the reader stayed in place of ours
+            elif isinstance(item, build.Do) and (section.key != "check" or item.run.startswith("git ")):  # the other checks need a real project too
                 follow(label, item, repo, chosen)
                 if "FILL_ME_IN" in item.run:
                     fill_blanks(repo)
@@ -834,7 +836,8 @@ def try_set(label: str, path: str, takes: list[build.Take]) -> None:
         note(f"{label}, with an own AGENTS.md: it stays", code == 0 and "keep AGENTS.md: you have a file of that name" in out, out)
         steps_done(f"{label}, with an own AGENTS.md", sections, repo, chosen)
         page = (repo / "AGENTS.md").read_text(encoding="utf-8")
-        note(f"{label}: the reader's own words stay, and each row and section is there", page.startswith(own) and all(item["add"] in page for take in chosen - set(bring) for item in build.shared(take)), page)
+        missing = [line for take in chosen - set(bring) for item in build.shared(take) for line in item["add"].splitlines() if line not in page]
+        note(f"{label}: the reader's own words stay, and each row and section is there", page.startswith(own) and not missing, f"{missing} {page}")
         note(f"{label}, with an own AGENTS.md: all is saved", not status(repo), str(status(repo)))
 
 

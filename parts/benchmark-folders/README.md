@@ -64,7 +64,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part look benchmark-folders=.
 You see:
 
 ```text
-benchmark-folders at .
+benchmark-folders at the top folder
   add results/README.md
   add systems/README.md
   add tasks/README.md
@@ -94,7 +94,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part add benchmark-folders=.
 You see:
 
 ```text
-benchmark-folders at .
+benchmark-folders at the top folder
   add results/README.md
   add systems/README.md
   add tasks/README.md

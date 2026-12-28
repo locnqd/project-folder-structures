@@ -827,7 +827,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
     filled = [at(path, name) for name, (file, _) in sources(part).items() if b"FILL_ME_IN" in file.read_bytes()]
     these = "these rows" if len(rows) > 1 else "this row"
     asked_row = [ADD_ROW.replace("this row", these), *rows] if rows else []
-    seen = (f"{part} at {path}", *[f"  add {name}" for name in names], *asked_row)
+    seen = (f"{part} at {'the top folder' if path == '.' else path}", *[f"  add {name}" for name in names], *asked_row)
     readmes = [] if content else [name for name in names if name.rpartition("/")[2] == "README.md"]
     folders = "a folder" if len(readmes) == 1 else "each of these folders"
     script = "You need the folder from step [[clone]]. Has it gone? Do that step again."
