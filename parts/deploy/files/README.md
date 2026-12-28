@@ -1,4 +1,4 @@
-# deploy/
+# Deployment
 
 Files that put the program online: scripts that send a new version, and the settings of the server or the service that runs it. Some services read their file only from the top folder: leave such a file there.
 

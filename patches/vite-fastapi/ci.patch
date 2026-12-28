@@ -1,6 +1,6 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..174811d
+index 0000000..8b5a014
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,43 @@
@@ -33,7 +33,7 @@ index 0000000..174811d
 +        working-directory: web
 +      - run: uv sync --locked
 +        working-directory: api
-+      - run: uv run pytest || test $? -eq 5  # 5: there is no test yet
++      - run: uv run python -m pytest || test $? -eq 5  # 5: there is no test yet
 +        working-directory: api
 +      - if: hashFiles('web/api-types/types.js') != ''
 +        run: npm ci

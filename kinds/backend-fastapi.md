@@ -144,8 +144,7 @@ uv add --dev pytest
 
 You see `+ pytest`.
 
-- Do you keep data in a database? [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html), the tool of SQLAlchemy for this, saves each change of its tables as a file. Run `uv add alembic`, then `uv run alembic init migrations`, and go on with its page. `init` needs a folder `migrations` that is empty or not there yet.
-- `fastapi dev` does not read a `.env` file by itself. Do you have one? Then start the API with `uv run --env-file .env fastapi dev`.
+- Do you keep data in a database? [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html), the tool of SQLAlchemy for this, saves each change of its tables as a file. Its page writes the address of the database into `alembic.ini`. Do not do that with a password: Git keeps that file. Keep the address in `.env`, in a line that begins with `DATABASE_URL=`. Run `uv add alembic`, then `uv run alembic init migrations`, and put these two lines into `migrations/env.py`, below the line `config = context.config`: `import os` and `config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"].replace("%", "%%"))`. Then go on with its page, and write `uv run --env-file .env` before each of its `alembic` commands. `init` needs a folder `migrations` that is empty or not there yet.
 
 ## 2. Download the parts next to your project
 
@@ -281,7 +280,7 @@ Only with `code-ports-adapters` and `agents-file`: in `AGENTS.md`, put these row
 Only with `first-test`: run the tests:
 
 ```shell
-uv run pytest
+uv run python -m pytest
 ```
 
 You see `passed` in the last line, without `failed` or `error`.
@@ -292,7 +291,7 @@ Start the app. It runs until you stop it:
 uv run fastapi dev
 ```
 
-Wait until you see its address.
+Wait until you see its address. Do you have a `.env` file? Then start the API with `uv run --env-file .env fastapi dev` instead: `fastapi dev` does not read that file by itself.
 
 Open `http://127.0.0.1:8000` in your browser. You see `Hello World`. `http://127.0.0.1:8000/docs` lists all that the API can do.
 
@@ -316,6 +315,11 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add a line below, such as: !ca.pem
+*.pem
+*.key
 
 !uv.lock
 ```
@@ -341,7 +345,7 @@ A commit is a state that you can go back to. This lists its files:
 git status --short --untracked-files=all
 ```
 
-**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`.
+**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`.
 
 Choose them all:
 

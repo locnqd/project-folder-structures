@@ -287,7 +287,7 @@ A commit is a state that you can go back to. This lists its files:
 git status --short --untracked-files=all
 ```
 
-**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`.
+**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`.
 
 Choose them all:
 

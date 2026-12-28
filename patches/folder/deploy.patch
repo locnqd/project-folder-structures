@@ -3,11 +3,11 @@ also: infra ops deployment
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..7f13a74d6b295e8f540a17a675437989d717041a
+index 0000000000000000000000000000000000000000..744d3b7b3c4d2f57243c44d524492b82680d327f
 --- /dev/null
 +++ b/README.md
 @@ -0,0 +1,7 @@
-+# deploy/
++# Deployment
 +
 +Files that put the program online: scripts that send a new version, and the settings of the server or the service that runs it. Some services read their file only from the top folder: leave such a file there.
 +

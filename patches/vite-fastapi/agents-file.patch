@@ -12,7 +12,7 @@ index 0000000..1c3fd63
 +]
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..d819a16
+index 0000000..bd836df
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,27 @@
@@ -30,7 +30,7 @@ index 0000000..d819a16
 +| Build | `web/` | `npm run build` |
 +| Install | `api/` | `uv sync` |
 +| Start | `api/` | `uv run fastapi dev` |
-+| Test | `api/` | `uv run pytest` |
++| Test | `api/` | `uv run python -m pytest` |
 +| Install the tool that writes the types | `web/api-types/` | `npm ci` |
 +| Write the types again, after a change in `api/` | `web/api-types/` | `npm run write` |
 +

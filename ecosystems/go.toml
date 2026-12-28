@@ -72,6 +72,7 @@ also = ["go mod edit -module github.com/YOUR_NAME/my-project"]
 [backend]
 writes = ["go.mod", "cmd/my-project/main.go"]
 without = ["first-test"]
+before = ["`go version` shows `go1.22` or a higher number: an older Go does not know the address in this program. Missing or older? [Install Go](https://go.dev/doc/install)."]
 keeps_tests = true
 must_ignore = [".env"]
 serve = "go run ./cmd/my-project"
@@ -85,6 +86,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 )
 
@@ -92,8 +94,12 @@ func main() {
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "It works")
 	})
+	listener, err := net.Listen("tcp", "127.0.0.1:8080")
+	if err != nil {
+		log.Fatal(err)
+	}
 	log.Println("Listening on http://127.0.0.1:8080")
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", nil))
+	log.Fatal(http.Serve(listener, nil))
 }""" },
 ]
 notes = [

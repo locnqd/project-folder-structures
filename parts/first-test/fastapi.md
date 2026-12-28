@@ -101,7 +101,7 @@ You see a single `A`, for added, before each file from step 3.
 Then run:
 
 ```shell
-uv run pytest
+uv run python -m pytest
 ```
 
 You see `passed` in the last line, without `failed` or `error`.
@@ -148,7 +148,7 @@ This prints nothing. If you left out a file, write the same `--exclude` words af
 
 **If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
 
-Was this the last test that `uv run pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `uv run python -m pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
@@ -163,7 +163,7 @@ You see `D`, for deleted, before each file that you removed, and `M` before thos
 Is your project in a folder such as `api`?
 
 - **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=api` after `apply`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
-- **Other commands**, such as `uv run pytest`: run them in `api`.
+- **Other commands**, such as `uv run python -m pytest`: run them in `api`.
 
 For example, the first command of step 3 when you leave out a file:
 

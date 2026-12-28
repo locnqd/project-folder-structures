@@ -68,12 +68,19 @@ class Pages(unittest.TestCase):
     def test_two_programs_that_belong_together(self):
         """One AGENTS.md and one workflow at the top speak of both, each with its folder."""
         text = PATCHES["agents-file", "vite-fastapi"].decode()
-        for wanted in ("| Test | `web/` | `npx vitest run` |", "| Test | `api/` | `uv run pytest` |", "| Code | `api/main.py` |"):
+        for wanted in ("| Test | `web/` | `npx vitest run` |", "| Test | `api/` | `uv run python -m pytest` |", "| Code | `api/main.py` |"):
             self.assertIn(f"+{wanted}\n", text)
         steps = re.findall(r"(?m)^\+      - ((?:if|run): .*(?:\n\+        .*)*)", PATCHES["ci", "vite-fastapi"].decode())
         self.assertGreater(len(steps), 5)
         for step in steps:
             self.assertTrue("working-directory: " in step or step.startswith("run: pipx "), step)
+
+    def test_a_file_of_the_part_gets_the_folder_too(self):
+        """In a folder, AGENTS.md is where the part put it, so no page may leave it without the folder."""
+        for (part, eco), patch in PATCHES.items():
+            if patch and "free" not in build.PARTS[part] and "AGENTS.md" in build.own_files(patch):
+                text = (ROOT / build.page_name(part, eco)).read_text(encoding="utf-8")
+                self.assertNotIn("or `AGENTS.md`", text, f"{part} {eco}")
 
     def test_a_row_that_only_one_part_needs(self):
         """AGENTS.md brings the rows about the types, so whoever does not take them is told to delete them."""

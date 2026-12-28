@@ -1578,12 +1578,14 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 if first.strip() == written.add.splitlines()[0]:
                     path.write_text(other["write"][1] + "\n" + "".join(rest), encoding="utf-8")
         if section.key == "check":
-            for ignore, private in re.findall(r"`go build` puts .*? Add its name to `([^`]+)`(?:, or if you have no such file, to `([^`]+)`)?", " ".join(item for item in section.items if isinstance(item, str))):
+            words = " ".join(item for item in section.items if isinstance(item, str))
+            for build_line, ignore, private in re.findall(r"`(go build[^`]*)` puts .*? Add its name to `([^`]+)`(?:, or if you have no such file, to `([^`]+)`)?", words):
                 below = (folder / "cmd/my-project/main.go").exists()  # then `/` keeps that folder
                 if below or (folder / "main.go").exists():  # the page speaks of programs
                     with (folder / (ignore if (folder / ignore).exists() or not private else private)).open("a", encoding="utf-8") as file:
-                        file.write("\n/my-project\n/my-project.exe\n" if below else "\nmy-project\nmy-project.exe\n")
-                    code, out = run("go build ./cmd/my-project" if below else "go build", folder)
+                        printed = re.search(r"as in `([^`]+)` \(on Windows `([^`]+)`\)", words)  # the rule, as the page writes it
+                        file.write("\n" + "\n".join(printed.groups() if printed else ("my-project", "my-project.exe")) + "\n")
+                    code, out = run(build_line, folder)
                     built = [name for name in names(folder) if name.startswith("my-project")]
                     note(f"{label}: Git does not see the program that go build writes", code == 0 and bool(built) and not [one for one in status(folder, EACH) if re.search(r" my-project(\.exe)?$", one)], f"{out} {status(folder, EACH)}")
                     note(f"{label}: Git still sees the code of the program", not below or run("git check-ignore --no-index -q cmd/my-project/main.go", folder, "")[0] == 1)
@@ -1775,7 +1777,7 @@ def third_part(label: str, folder: Path, lines: list[str]) -> None:
     write_secrets(folder, [new])
     changes = git("status --short --untracked-files=all", folder).splitlines()
     note(f"{label}: a third part changes nothing in the others", bool(changes) and all(line.startswith(f"?? {new}/") for line in changes) and not (folder / new / ".git").exists(), str(changes))
-    for part, line in (("web", "npx vitest run"), ("api", "uv run pytest")):
+    for part, line in (("web", "npx vitest run"), ("api", "uv run python -m pytest")):
         code, out = run(line, folder / part)
         note(f"{label}: beside a third part, in {part}: {line}", code == 0 and "passed" in out, out)
     commit(folder)
@@ -2232,6 +2234,16 @@ def try_first_tests() -> None:
         note(f"first-test {label}: beside a test that fails, the words of the page are not there", code != 0 and not says(out, data["test_tool"]["passed"], data["test_tool"].get("last", "")), out)
 
 
+def try_own_test() -> None:
+    """A backend of FastAPI whose reader writes the first test himself: the workflow passes without our conftest.py."""
+    folder = repository(new_folder("own test"))
+    for line in ("uvx fastapi-new", "uv add --dev pytest", f"git clone -q {build.SOURCE} {build.NEAR}", f"{build.APPLY} {build.Take('ci', 'fastapi').near}"):
+        works(f"own test: {line}", line, folder)
+    write(folder / "tests" / "test_main.py", build.sources("first-test", "fastapi")["tests/test_main.py"][0].read_bytes())
+    failed_step = run_workflow(folder, workflow_steps(folder))
+    note("own test: the workflow runs it without a conftest.py", not failed_step, str(failed_step))
+
+
 def timed(function: Callable, *rest: object, **env: str) -> None:
     start = time.monotonic()
     function(*rest, **env)
@@ -2558,7 +2570,7 @@ def main() -> int:
             first += [] if "kinds" in WHAT else groups[:1]
             tasks += [*(groups if "kinds" in WHAT else groups[1:]), (try_later, name, components), *[(try_folders, name, components, part) for part in IN_FOLDERS], (try_tests_by_kind, name, components)]
     if "choices" in WHAT:
-        tasks += [(try_first_tests,), (try_workspaces,)]
+        tasks += [(try_first_tests,), (try_own_test,), (try_workspaces,)]
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()

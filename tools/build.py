@@ -102,6 +102,7 @@ def rows_of(eco: str) -> list[Row]:
     for folder, one in programs_of(eco).items():
         place = f" `{folder}/` |" if folder else ""
         found += [Row("Commands", f"| {NAMES[key]} |{place} `{line}` |", "tests" if key.startswith("test") else "", folder) for key, line in one["commands"].items()]
+        found += [Row("Commands", line) for line in ECOSYSTEMS[eco].get("alone_rows", [])]
         found += [Row("Where new things go", f"| {PLACES[key]} | {words.replace('`', f'`{folder}/', 1) if folder else words} |", "", folder) for key, words in one["places"].items()]
     return found + [Row(item["under"], line, part) for part in PARTS for item in asked(part, eco, "shared") if item.get("brought") for line in item["add"].strip().splitlines()]
 
@@ -679,7 +680,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
         path = inside(one.eco)
         found.append(Section("many", "Several projects in one repository", [
             f"Is your project in a folder such as `{path}`?",
-            f"- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory={path}` after `apply`, and `{path}/` before each file of your project, but not before the `.patch` file{' or `AGENTS.md`' if path != 'packages/ui' else ', nor before a file in the top folder, such as the lock file of a workspace'}."
+            f"- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory={path}` after `apply`, and `{path}/` before each file of your project, but not before the `.patch` file{('' if 'AGENTS.md' in own else ' or `AGENTS.md`') if path != 'packages/ui' else ', nor before a file in the top folder, such as the lock file of a workspace'}."
             + (f" The last command then prints `{path}/{say(one, 'sees')}`." if say(one, "check").startswith("git ") else ""),
             *([f"- **Rows for `AGENTS.md`:** write `{path}/` before each file or folder in them."] if [item for item in shared(one) if item["under"]] and path != "packages/ui" else []),
             *([f"- **Other commands**, such as `{say(one, 'check')}`: run them in `{path}`."] if say(one, "check") and not say(one, "check").startswith("git ") else []),
@@ -888,7 +889,7 @@ def start_steps(programs: list[Component], takes: list[Take], several: bool) -> 
         answer = own.get("answer") or eco["answer"]
         words = f"Open a second terminal, go to the top folder of your project and start {eco['name']}:" if number else f"Start {eco['name'] if several else 'the app'}. It runs until you stop it:"
         found += [
-            Do(within(part.folder, own.get("serve") or eco["commands"]["start"]), words, serves=True, after="Wait until you see its address."),
+            Do(within(part.folder, own.get("serve") or eco["commands"]["start"]), words, serves=True, after=" ".join(filter(None, ["Wait until you see its address.", own.get("served")]))),
             Ask(answer["url"], answer["shows"], answer["say"]),
         ]
     if programs:
@@ -1034,7 +1035,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         *ignores,
         *[Do(f"git check-ignore {' '.join(names)}", "These hold secrets or installed packages. This shows each name that Git leaves out:", prints=tuple(names), after="**Stop if a name is missing,** and add it to `.gitignore`.")
           for part in programs if (names := ECOSYSTEMS[part.eco][part.start].get("must_ignore"))],
-        Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`."),
+        Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`."),
         Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),
     ]))
@@ -1201,7 +1202,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
     shown = listing(dict.fromkeys(take.part for take in in_place_of(ways)), "and")
     homes = dict.fromkeys(take.folder for take in ways)
     own = f" Choose for {listing(homes, 'and for')} on their own." if len(homes) > 1 else ""
-    before = list(dict.fromkeys(line for eco in ecos for line in ECOSYSTEMS[eco]["before"]))
+    before = list(dict.fromkeys(line for part in components if part.start for line in ECOSYSTEMS[part.eco][part.start].get("before", ECOSYSTEMS[part.eco]["before"])))  # a start may ask for more
     top = [
         MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
         "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",

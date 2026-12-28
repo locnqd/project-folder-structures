@@ -1,5 +1,7 @@
 # Everything that the pages need to know about FastAPI with uv. Only names of tools, no version numbers.
 name = "FastAPI"
+# A row of "Commands" in AGENTS.md of this program alone, not of a project of several. No page runs it.
+alone_rows = ["| Start, with a `.env` file | `uv run --env-file .env fastapi dev` |"]
 before = ["`uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
 lock = "uv.lock"
 trouble = ["`address already in use`: stop the other program that uses this address, then start the API again."]
@@ -7,7 +9,7 @@ trouble = ["`address already in use`: stop the other program that uses this addr
 [commands]
 install = "uv sync"
 start = "uv run fastapi dev"
-test = "uv run pytest"
+test = "uv run python -m pytest" # "python -m": a test can then import main.py also without a conftest.py
 
 [places]
 code = "`main.py`"
@@ -32,7 +34,7 @@ add = "uv add --dev pytest"
 # pytest ends with 5 when there is no test yet. Why pipx: see python.toml.
 [ci]
 setup = ["- run: pipx install uv"]
-run = ["uv sync --locked", "uv run pytest || test $? -eq 5  # 5: there is no test yet"]
+run = ["uv sync --locked", "uv run python -m pytest || test $? -eq 5  # 5: there is no test yet"]
 
 # The starter calls `uv init`, which would write into a Python project in a folder above, and has no option against it.
 # writes: what the tree on the page shows of its files. "x/": a folder without its files. "...": there are more files beside these.
@@ -55,10 +57,10 @@ start = [
     { say = "The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes a small API into this folder and installs its packages:", run = "uvx fastapi-new", sees = "Success!", after = "Do not run the commands that it names." },
     { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
 ]
-notes = ["`fastapi dev` does not read a `.env` file by itself. Do you have one? Then start the API with `uv run --env-file .env fastapi dev`."]
+served = "Do you have a `.env` file? Then start the API with `uv run --env-file .env fastapi dev` instead: `fastapi dev` does not read that file by itself."
 
 # adds: what this way writes beside the tree of the page.
 [[backend.ways]]
-say = "Do you keep data in a database? [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html), the tool of SQLAlchemy for this, saves each change of its tables as a file. Run `uv add alembic`, then `uv run alembic init migrations`, and go on with its page. `init` needs a folder `migrations` that is empty or not there yet."
+say = "Do you keep data in a database? [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html), the tool of SQLAlchemy for this, saves each change of its tables as a file. Its page writes the address of the database into `alembic.ini`. Do not do that with a password: Git keeps that file. Keep the address in `.env`, in a line that begins with `DATABASE_URL=`. Run `uv add alembic`, then `uv run alembic init migrations`, and put these two lines into `migrations/env.py`, below the line `config = context.config`: `import os` and `config.set_main_option(\"sqlalchemy.url\", os.environ[\"DATABASE_URL\"].replace(\"%\", \"%%\"))`. Then go on with its page, and write `uv run --env-file .env` before each of its `alembic` commands. `init` needs a folder `migrations` that is empty or not there yet."
 also = ["uv add alembic", "uv run alembic init migrations"]
 adds = ["alembic.ini", "migrations/"]

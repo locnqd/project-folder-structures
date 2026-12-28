@@ -3,11 +3,11 @@ also: sql db/queries
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..b54872f25e26d220421cd1f260e9730cf3c3f487
+index 0000000000000000000000000000000000000000..b54f79fe1d65e96aeab979497c62d73838d7ffba
 --- /dev/null
 +++ b/README.md
 @@ -0,0 +1,5 @@
-+# queries/
++# SQL queries
 +
 +The SQL files of the program: what it asks its database. One query in each file, and the name of the file says what it does, such as `find_user_by_id.sql`.
 +

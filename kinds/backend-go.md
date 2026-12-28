@@ -70,7 +70,7 @@ After step 7 you can add these, or others from the [list](../README.md#parts), e
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `go version` shows a version number. Missing? [Install Go](https://go.dev/doc/install).
+- `go version` shows `go1.22` or a higher number: an older Go does not know the address in this program. Missing or older? [Install Go](https://go.dev/doc/install).
 
 ## 1. Create the project
 
@@ -120,6 +120,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 )
 
@@ -127,8 +128,12 @@ func main() {
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "It works")
 	})
+	listener, err := net.Listen("tcp", "127.0.0.1:8080")
+	if err != nil {
+		log.Fatal(err)
+	}
 	log.Println("Listening on http://127.0.0.1:8080")
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", nil))
+	log.Fatal(http.Serve(listener, nil))
 }
 ```
 
@@ -279,6 +284,11 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 .env
 .env.*
 !.env.example
+
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add a line below, such as: !ca.pem
+*.pem
+*.key
 !/go.sum
 ```
 
@@ -302,7 +312,7 @@ A commit is a state that you can go back to. This lists its files:
 git status --short --untracked-files=all
 ```
 
-**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`.
+**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`.
 
 Choose them all:
 

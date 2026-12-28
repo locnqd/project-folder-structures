@@ -1,4 +1,4 @@
-# queries/
+# SQL queries
 
 The SQL files of the program: what it asks its database. One query in each file, and the name of the file says what it does, such as `find_user_by_id.sql`.
 

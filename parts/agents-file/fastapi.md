@@ -146,7 +146,7 @@ You see `D`, for deleted, before each file that you removed. `AGENTS.md` may hol
 
 Is your project in a folder such as `api`?
 
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=api` after `apply`, and `api/` before each file of your project, but not before the `.patch` file or `AGENTS.md`.
+- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=api` after `apply`, and `api/` before each file of your project, but not before the `.patch` file.
 
 For example:
 
