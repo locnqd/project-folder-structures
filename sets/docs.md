@@ -40,7 +40,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -120,7 +120,7 @@ In `AGENTS.md`, add the rows for the parts that you took at the end of the table
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 | What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
 | Any other page of documentation | See `docs/README.md` |
 ```
@@ -134,6 +134,8 @@ git add AGENTS.md
 ```
 
 ## 6. Fill in the blanks
+
+**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 This shows where your own words belong:
 

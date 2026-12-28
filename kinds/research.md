@@ -82,7 +82,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -134,6 +134,8 @@ It names each file again, and asks you to commit. Wait with that: step 7 does it
 
 ## 5. Fill in the blanks
 
+Only with `agents-file` or `research-notes`: **Did `add` name a file with `keep`?** It is yours: do not fill it in. Step 7 chooses all files, so first move one that must stay private out of the folder.
+
 Only with `agents-file` or `research-notes`: some words only you know. This shows where they belong:
 
 ```shell
@@ -149,11 +151,11 @@ Only with `research-notes`: `add` prints the row for `research-notes` too: put i
 Only with `agents-file`, and with `research-notes`, `decisions`, `experiments`, `data-folders` or `reading-notes`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
-| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with `findings.md` |
-| A choice that somebody will question later | `docs/decisions/`, see its README |
-| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
+| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` if there is one |
 | Data that several scripts or trials use | `data/raw/` as it came, never changed. `data/processed/` if a script made it |
 | What one source says, if one row in `sources.md` is not enough space | `notes/`, named after its number, such as `S1.md` |
 ```

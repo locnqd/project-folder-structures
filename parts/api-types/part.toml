@@ -62,7 +62,7 @@ run = "git add web/api-types/package-lock.json web/api-types/api.d.ts"
 alone = true
 
 [[undo]]
-say = "Take out what the steps above wrote:"
+say = "Did `add` name a file of `web/api-types/` with `keep`? It is yours: take its name out of this command. Then take out what the steps above wrote:"
 run = "git rm web/api-types/package-lock.json web/api-types/api.d.ts"
 sees = "rm 'web/api-types/api.d.ts'"
 after = "The installed packages stay in `web/api-types/node_modules/`. To add this part again, `web/api-types/` has to be gone first: delete `node_modules/` in it, move files of your own to another place, then delete the empty folder. Does your own code or CI use the types? Change that, and `git add` it."

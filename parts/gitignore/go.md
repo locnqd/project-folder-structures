@@ -34,7 +34,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -78,6 +78,8 @@ Now run `git commit`.
 ## 5. Make it fit your project
 
 In `.gitignore`, add the name of your program, if you have one, with `/` before it, as in `/PROGRAM_NAME` (on Windows `/PROGRAM_NAME.exe`): `go build` puts the program into the folder where you run it, here the folder of your project. Without `/`, Git would also leave out each folder and file with that name. Is your program in `cmd/PROGRAM_NAME/`? Then add no line: build it with `go build -o bin/ ./cmd/PROGRAM_NAME`, and this file leaves `bin/` out.
+
+**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 Then choose your changes for the next commit:
 

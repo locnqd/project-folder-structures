@@ -318,6 +318,27 @@ class Pages(unittest.TestCase):
                 found = re.search(r"branch -D|--force|reset --hard|git clean|checkout --|rm -r|[Dd]elete the (files|folder)", path.read_text(encoding="utf-8"))
                 self.assertIsNone(found, path)
 
+    def test_a_list_of_notes_is_not_taken_apart(self):
+        for path in [*ROOT.glob("sets/*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("parts/*/*.md")]:
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"`.`, `.`, `.`", path)
+
+    def test_no_page_takes_a_file_back_with_git(self):
+        for path in [*ROOT.glob("sets/*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("parts/*/*.md")]:
+            if path.parent.name != "work-tracker":
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"git (restore|checkout)", path)
+
+    def test_add_prints_the_row_that_the_pages_of_kinds_show(self):
+        for part, data in build.PARTS.items():
+            rows = [line for item in data.get("shared", []) if item["file"] == "AGENTS.md" for line in item["add"].splitlines()]
+            if data.get("free", {}).get("row") and rows:
+                self.assertEqual(build.free_rows(part, data["free"]["was"]), rows, part)
+
+    def test_a_part_that_guards_a_secret_is_not_skipped(self):
+        text = (ROOT / "parts/env-example/README.md").read_text(encoding="utf-8")
+        [nothing] = [line for line in text.splitlines() if "`Nothing to add.`" in line]
+        self.assertIn("Still do what they say about `.gitignore`", nothing)
+        self.assertNotIn("skip all other steps", nothing)
+
     def test_a_function_that_a_page_names_is_in_the_file(self):
         for eco, data in build.ECOSYSTEMS.items():
             for name in re.findall(r"function `(\w+)`|`(\w+)` function", data.get("example", {}).get("exists", "")):
