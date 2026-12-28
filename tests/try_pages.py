@@ -1271,7 +1271,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     path = folder / place / name
     text = path.read_text(encoding="utf-8").replace('"../app/page"', '"@/app/page"') + f"{'#' if name.endswith('.py') else '//'} My own words\n"
     if reader == "a test of their own":
-        if not re.search("only tests of your own", said) and stay:  # the test of the part runs the reader's own files
+        if take.part == "example" and not re.search("only tests of your own", said) and stay:  # the test of the part runs the reader's own files
             [ending] = re.findall(r"the test needs a `?(.+?)`? file directly in `examples/`", said) or [".md"]
             (folder / place / f"examples/mine{ending}").write_text('export const mine = "mine";\n', encoding="utf-8")
             [gone] = re.findall(r"you may delete `([^`]+)` and `git add` it", said)
