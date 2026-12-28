@@ -682,7 +682,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     always, perhaps = [item["file"] for item in changes if not item["under"]], [item["file"] for item in changes if item["under"]]
     also = f" and before the note{'' if len(placing) == 1 else 's'}" + (f", and `A` or `M` before {listing(list(dict.fromkeys(always + perhaps)), 'and')} if you changed it" if changes else "") + (". The files from step [[finish]] are in the list too" if finish else "")
     found.append(Section("check", "Check the result", [
-        Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file that `add` named{also}."),
+        Do(CHOSEN, files=tuple(always), after=f"You see a single `A`, for added, before each file on a line that begins with `add`{also}."),
         *[Do(say(take, "check"), "Then run:", sees=say(take, "sees"), after="" if say(take, "sees") else "It ends without an error.", last=ends_with_it(take.eco) if has(take, "tests") else "") for take in takes if say(take, "check")],
         Do(f'git commit -m "Add the files of {one.part}"' if one else 'git commit -m "Add the parts"', "Save them in Git:"),
     ]))
@@ -733,11 +733,14 @@ def remove_sections(take: Take, patches: Patches) -> list[Section]:
     kept = {name: "because your own code may need it" if name in used else "because you changed it or took it out of Git" for name in own if name in used or name in filled}
     package = PARTS[take.part]["place"] == "package" and "together" not in ECOSYSTEMS.get(take.eco, {})
     undo = undo_of(take)
+    fit = next(name for name in own if name.endswith(say(take, "fit_file"))) if say(take, "fit") else ""  # the page asks to change it
+    changed = [f"Did you change `{fit}`, as step [[blanks]] says? Then you see `kept, because you changed it or took it out of Git: {fit}` in place of its `removed:` line."] if fit and fit not in kept else []
     gone = "".join(f" {words}" for words in (say(take, "gone"), DEAD if linked(patches[take.key]) else "") if words)
     found = [Section("remove", "Remove it again", [
         *([say(take, "needed")] if say(take, "needed") else []),
         f"[Check for saved work](#before-you-start). You need the folder from step [[clone]]. Has it gone? Do that step again. Is your note `.parts/{take.part}.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).",
         Do(f"{PART} remove {word}", "In the top folder of your project:", prints=(*[f"kept, {why}: {name}" for name, why in kept.items()], *[f"removed: {name}" for name in own if name not in kept])),
+        *changed,
         "A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.",
         *undo,
         Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed and before the note{', and `M` before those that you changed' if undo else ''}.{gone}"),
@@ -843,7 +846,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
     needs = [f"- {say(Take(part, None), 'needs')}"] if say(Take(part, None), "needs") else []
     godot = [Section("godot", "Only with Godot", [
         f"Make an empty file named `.gdignore` in `{path}/`, with your editor, if there is none yet. Without it, Godot [tries to import](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html#ignoring-specific-folders) the files there. On Windows, the name may need a dot at the end too while you make it: `.gdignore.`",
-        Do(f"git add {path}/.gdignore", "Then run:", silent=True),
+        Do(f"git add {path}/.gdignore", "Did you make it in this step? Then run:", silent=True),
     ])] if free.get("godot") else []
     ignored = [Do(f"git rm {path}/.gdignore", "Did you make `.gdignore`? It is yours, so `remove` leaves it. To take it out too, run:")] if free.get("godot") else []
     either = "`.` is the top folder itself." if free.get("top") else ""
@@ -892,7 +895,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         Section("check", "Check and save", [
             *(["A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. " + PRIVATE] if content else []),
             *([Do(f"{PART} check", "This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.", prints=(f"AGENTS.md contains the paths of {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each that has a row for `AGENTS.md`.")] if rows else []),
-            Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}{', and `M` before a file of yours that you changed' if filled else ''}."),
+            Do(CHOSEN, after=f"You see `A`, for added, before each file on a line that begins with `add`{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}{', and `M` before a file of yours that you changed' if filled else ''}."),
             Do(f'git commit -m "Add the files of {part}"', "Save them in Git:"),
         ]),
         *([Section("readmes", "Take the README files out again" if len(readmes) > 1 else "Take the README file out again", [

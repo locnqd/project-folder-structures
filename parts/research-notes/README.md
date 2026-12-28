@@ -170,7 +170,7 @@ Did you add several parts this way? Then you see a line for each that has a row 
 git status --short --untracked-files=no
 ```
 
-You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it, and `M` before a file of yours that you changed.
+You see `A`, for added, before each file on a line that begins with `add` and before the note, and `A` or `M` before `AGENTS.md` if you changed it, and `M` before a file of yours that you changed.
 
 Save them in Git:
 

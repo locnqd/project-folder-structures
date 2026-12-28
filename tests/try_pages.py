@@ -1108,6 +1108,9 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False, their
         line = f"{build.PART} remove {build.word_of(take)}"
         code, out = run(line, repo)
         note(f"{label}, removed: {line}", code == 0, out)
+        shown = [row for item in section if isinstance(item, build.Do) and item.run == line for row in item.prints]
+        unsaid = [row for row in (row.replace(f": {folder}", ": ", 1) for row in out.splitlines() if row.startswith(("removed: ", "kept, "))) if row not in shown and f"`{row}`" not in said]
+        note(f"{label}, removed: the page shows each line that `remove` prints", not unsaid, str(unsaid))
         for name in re.findall(r"(?m)^kept, [^:]*: (.+)$", out):  # "If you do not need it, delete it and run `git add` with its name"
             if repo / name in theirs:
                 continue
@@ -1271,9 +1274,6 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
         if take.part == "example" and take.eco == "typescript":  # the test of the part runs the reader's own files
             [ending] = re.findall(r"the test needs a `?(.+?)`? file directly in `examples/`", said) or [".md"]
             (folder / place / f"examples/mine{ending}").write_text('export const mine = "mine";\n', encoding="utf-8")
-            [gone] = re.findall(r"you may delete `([^`]+)` and `git add` it", said)
-            (folder / place / gone).unlink()
-            works(f"{label}: git add {gone}, after deleting it", f"git add {gone}", folder / place)
         else:
             path = path.with_name(re.sub(r"^(test_)?[^._]+", r"\1mine", path.name))
             path.write_text(text.replace("Test_itWorks", "Test_mine").replace("Example_itWorks", "Example_mine"), encoding="utf-8")

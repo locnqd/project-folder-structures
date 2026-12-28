@@ -155,7 +155,7 @@ cd ..
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it. The files from step 7 are in the list too.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the note, and `A` or `M` before `AGENTS.md` if you changed it. The files from step 7 are in the list too.
 
 Save them in Git:
 
@@ -202,6 +202,8 @@ You see:
 removed: web/e2e/start.e2e.ts
 removed: web/playwright.config.ts
 ```
+
+Did you change `web/playwright.config.ts`, as step 6 says? Then you see `kept, because you changed it or took it out of Git: web/playwright.config.ts` in place of its `removed:` line.
 
 A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
 

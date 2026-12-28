@@ -101,7 +101,7 @@ git add docs/dev/releasing.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file that `add` named and before the note.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the note.
 
 Save them in Git:
 
