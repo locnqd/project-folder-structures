@@ -177,7 +177,7 @@ class Autocrlf(unittest.TestCase):
     def test_a_name_with_other_capitals_is_left(self):
         self.write("docs/decisions/readme.md")
         out = self.ok("add", "sample", "docs/decisions")
-        self.assertIn("keep docs/decisions/README.md: you have a file of that name", out)
+        self.assertIn("keep docs/decisions/README.md: your file has other capitals in its name", out)
         self.assertEqual(sorted(os.listdir(self.project / "docs/decisions")), ["old", "readme.md", "template.md"])
         self.assertEqual((self.project / "docs/decisions/readme.md").read_text(), "mine\n")
 

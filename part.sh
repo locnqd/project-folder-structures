@@ -128,7 +128,9 @@ for file in $(files); do
   dir=$(dirname -- "$target")
   folders "$dir"
   if [ -e "$target" ] || [ -L "$target" ] || other_case "$dir" "${target##*/}" || [ -n "$(git ls-files -- "$target")" ]; then
-    kept="$kept  keep $target: you have a file of that name\\n"
+    says='you have a file of that name'
+    ! other_case "$dir" "${target##*/}" || says='your file has other capitals in its name, so a link to this name may lead nowhere. Rename your file, or change the links'
+    kept="$kept  keep $target: $says\\n"
   elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(ls -A "$dir" 2>/dev/null | grep -vxF .DS_Store)" ]; then
     kept="$kept  leave out $target: the folder holds other files already\\n"
   else

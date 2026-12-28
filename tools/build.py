@@ -845,7 +845,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         ])] if filled else []),
         Section("check", "Check and save", [
             *(["A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. " + PRIVATE] if content else []),
-            *([Do(f"{PART} check", "This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.", prints=(f"AGENTS.md contains the paths of {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each.")] if rows else []),
+            *([Do(f"{PART} check", "This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.", prints=(f"AGENTS.md contains the paths of {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each that has a row for `AGENTS.md`.")] if rows else []),
             Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}{', and `M` before a file of yours that you changed' if filled else ''}."),
             Do(f'git commit -m "Add the files of {part}"', "Save them in Git:"),
         ]),

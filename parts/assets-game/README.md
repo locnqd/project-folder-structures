@@ -159,7 +159,7 @@ You see:
 AGENTS.md contains the paths of assets-game at assets.
 ```
 
-Did you add several parts this way? Then you see a line for each.
+Did you add several parts this way? Then you see a line for each that has a row for `AGENTS.md`.
 
 ```shell
 git status --short --untracked-files=no
