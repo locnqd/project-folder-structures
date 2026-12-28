@@ -1245,7 +1245,7 @@ def try_by_hand(label: str, sections: list[build.Section], take: build.Take) -> 
 
 def at_top(take: build.Take, name: str) -> str:
     """Where the reader has a file such as AGENTS.md: at the top, if the page of the part says so, or in the folder of the part."""
-    many = " ".join(item for item in by_key(build.part_sections([take], PATCHES, moved)).get("many", []) if isinstance(item, str))
+    many = " ".join(item for item in by_key(build.part_sections([take], PATCHES, False)).get("many", []) if isinstance(item, str))
     return name if not take.folder or f"or `{name}`" in many else f"{take.folder}/{name}"
 
 
