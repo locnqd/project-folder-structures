@@ -626,6 +626,12 @@ class Autocrlf(unittest.TestCase):
             self.assertIn("An earlier part of this command makes `docs`, with other capitals than `Docs`.", done.stderr)
             self.assertFalse((self.project / "docs").exists())
 
+    def test_the_look_sees_a_file_of_an_earlier_word(self):
+        self.two()
+        done = self.part("look", "first=docs/dev", "second=docs/dev/a.md")
+        self.assertNotEqual(done.returncode, 0, done.stdout)
+        self.assertIn("makes the file `docs/dev/a.md`", done.stderr)
+
     def test_look_goes_through_all_parts(self):
         self.two()
         done = self.part("look", "nothing", "first", "second=no!", "language/third")

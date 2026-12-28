@@ -309,7 +309,7 @@ class Pages(unittest.TestCase):
         for part, eco in PATCHES:
             tool = build.ECOSYSTEMS.get(eco, {}).get("test_tool", {})
             if "add" in tool and tool["add"] in build.say(build.Take(part, eco), "needs"):
-                saved = build.part_sections([build.Take(part, eco)], PATCHES)[0].items[1]
+                [saved] = [item for item in build.part_sections([build.Take(part, eco)], PATCHES)[0].items if f"`{build.START}`" in item]
                 self.assertIn(f"`{tool['manifest']}`", saved, f"{part}, {eco}")
 
     def test_no_page_and_no_part_throws_work_away(self):
@@ -345,11 +345,13 @@ class Pages(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             changes = [found.start() for found in re.finditer(r"(?m)^ *git add |at the end of (the table|`)|in the place of|Replace each `FILL_ME_IN`", text)]
             added = re.search(r"(?m)^git -c alias\.part=.* part add ", text)
-            if not path.is_relative_to(ROOT / "parts") or "## " in text and re.search(r"(?m)^## \d+\. ", text):
-                for start in changes[:1]:
-                    self.assertTrue(0 <= text.find(build.EDITS[2:40]) < start, path)
-                    if added:
-                        self.assertTrue(added.start() < text.find(build.KEPT) < min(at for at in changes if at > added.start()), path)
+            if path.parent.name == "kinds":  # its folder was empty a minute ago
+                self.assertFalse(build.EDITS in text or build.KEPT in text, path)
+            elif re.search(r"(?m)^## \d+\. ", text):
+                first = text.find("## Before you start")
+                for said in [build.EDITS, *([build.KEPT] if added else [])]:
+                    self.assertTrue(first < text.find(said) < min([at for at in changes if at > first] + [text.find("## 1. ")]), path)
+                    self.assertNotRegex(text[first:text.find(said)], "`git add|ignore", path)
 
     def test_a_function_that_a_page_names_is_in_the_file(self):
         for eco, data in build.ECOSYSTEMS.items():
@@ -369,10 +371,10 @@ class Pages(unittest.TestCase):
     def test_before_you_start_names_lock_files_that_install_steps_change(self):
         """A loose lock file must be committed first if a step on the page rewrites and stages it."""
         for eco, wanted in (("nextjs", "package-lock.json"), ("vite-fastapi", "web/package-lock.json")):
-            before = build.part_sections([build.Take("e2e", eco)], PATCHES)[0].items[1]
+            [before] = [item for item in build.part_sections([build.Take("e2e", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
         for eco, wanted in (("nextjs", "package-lock.json"), ("vite", "package-lock.json"), ("fastapi", "uv.lock")):
-            before = build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items[1]
+            [before] = [item for item in build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
 
 

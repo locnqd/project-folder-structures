@@ -12,8 +12,9 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` and `uv.lock` if they have `??`, but never `.env`.
 - A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `pyproject.toml` and `uv.lock` if they have `??`, but never `.env`.
 - Your project is on GitHub, and Git holds `uv.lock`. If pytest is missing, run `uv add --dev pytest`, then `git status --short`, and `git add` each file it made or changed, but no folder. Without tests, the check still passes.
 
 ## 1. Go to the top folder of your project
@@ -74,8 +75,6 @@ fastapi/ci at the top folder
 Added. The note is .parts/fastapi.ci.top.toml.
 Now run `git commit`.
 ```
-
-**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
 
 ## 5. Make it fit your project
 

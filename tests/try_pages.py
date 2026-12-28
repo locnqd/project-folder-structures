@@ -623,7 +623,7 @@ def try_ignored() -> None:
         note(f"ignored {name}: may start", may_start(repo))
         [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
         works(f"ignored {name}: {clone.run}", clone.run, repo)
-        [add] = steps["add"]
+        [add] = [item for item in steps["add"] if isinstance(item, build.Do)]
         works(f"ignored {name}: {add.run}", add.run, repo)
         [choose] = [item for items in steps.values() for item in items if isinstance(item, build.Do) and item.run == f"git add {name}"]
         code, out = run(choose.run, repo)
@@ -1090,7 +1090,7 @@ def try_by_hand(label: str, sections: list[build.Section], take: build.Take) -> 
             page.write_text("# Mine\n\nmy own words\n" + ("\n## Limits\n- **Who may merge:** nobody on Fridays.\n" if state == "an own section" else ""), encoding="utf-8")
             commit(repo)
         before = page.read_text(encoding="utf-8") if page.exists() else ""
-        note(f"{label}, {state}: starts from saved work, and the page names the file that it changes", f"`{change.file}`" in steps["before"][1] and may_start(repo))
+        note(f"{label}, {state}: starts from saved work, and the page names the file that it changes", any(f"`{build.START}`" in item and f"`{change.file}`" in item for item in steps["before"]) and may_start(repo))
         if state == "an own section":
             note(f"{label}, {state}: the page says to add only what is missing", "Put only the points that you miss into your own section." in change.after)
             change = change._replace(add="\n".join([line for line in change.add.splitlines() if line.startswith("- ")][:2]))
@@ -1285,7 +1285,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     path = folder / place / name
     text = path.read_text(encoding="utf-8").replace('"../app/page"', '"@/app/page"') + f"{'#' if name.endswith('.py') else '//'} My own words\n"
     if reader == "a test of their own":
-        if take.part == "example":  # the test of the part runs the reader's own files
+        if take.part == "example" and take.eco == "typescript":  # the test of the part runs the reader's own files
             [ending] = re.findall(r"the test needs a `?(.+?)`? file directly in `examples/`", said) or [".md"]
             (folder / place / f"examples/mine{ending}").write_text('export const mine = "mine";\n', encoding="utf-8")
             [gone] = re.findall(r"you may delete `([^`]+)` and `git add` it", said)
@@ -2530,7 +2530,7 @@ def try_free(part: str) -> None:
             note(f"{label}, own page: AGENTS.md gets the row", edit(row, repo))
         git("add AGENTS.md", repo)
         write(repo / front, "# My question\n\nSee the findings.\n")
-        if says_it("add", "unless it is saved in Git, is no link, and you want in it what a step says"):
+        if says_it("before", "unless it is saved in Git, is no link, and you want in it what a step says"):
             do(repo, one(free["path"], "blanks", "git add"))
         works(f"{label}, own page: commit", one(free["path"], "check", "git commit").run, repo)
         note(f"{label}: the commit holds the words that the reader wrote into their own page", not status(repo, " --untracked-files=no") and "See the findings." in git(f"show HEAD:{front}", repo), str(status(repo)))
