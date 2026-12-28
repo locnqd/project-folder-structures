@@ -2525,10 +2525,10 @@ def try_free(part: str) -> None:
     script = home / "template-draft/part.sh"  # the trial's own download: the script dies right after it has written the files
     whole, last = script.read_text(encoding="utf-8"), 'stop "Git could not add the files. Its message is above."\n'
     write(script, whole.replace(last, last + "kill -9 $$\n"))
-    code, out = run(one(path, "add", " add ").run, repo, in_order=True)
+    _, out = run(one(path, "add", " add ").run, repo, in_order=True)  # on Windows, Git ends with 0 after a killed script
     write(script, whole)
     printed = [line[6:] for line in out.splitlines() if line.startswith("  add ")]
-    note(f"{label}: a stopped add has printed its names, and left no note", code != 0 and printed and mine not in printed and all((repo / name).is_file() for name in printed) and not (repo / ".parts").exists(), out)
+    note(f"{label}: a stopped add has printed its names, and left no note", "Added." not in out and printed and mine not in printed and all((repo / name).is_file() for name in printed) and not (repo / ".parts").exists(), out)
     git(f"rm -q --cached {printed[-1]}", repo)  # as a stop between the files leaves them: some chosen, some loose
     shows, choose, drop = (section_commands(page, "If something goes wrong") + ["", "", ""])[:3]
     [show, *_] = [item for item in steps(path)["wrong"] if isinstance(item, build.Do)]
