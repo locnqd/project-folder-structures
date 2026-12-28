@@ -613,7 +613,6 @@ class Autocrlf(unittest.TestCase):
         old = self.project / ".parts" / "SECOND.docs.dev.toml"
         os.replace(self.project / ".parts" / "old", old)
         old.write_bytes(old.read_bytes().replace(b'part = "second"', b'part = "SECOND"'))
-        self.git("rm", "-q", "--cached", ".parts/second.docs.dev.toml")
         self.commit()
         self.stops("the note of `SECOND=docs/dev`", "remove", "second=docs/dev")
         self.ok("remove", "SECOND=docs/dev")

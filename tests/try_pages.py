@@ -676,12 +676,11 @@ def reader_of(home: Path, name: str) -> Path:
     return repo
 
 
-def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take], theirs: bool = False, left: frozenset[str] = frozenset()) -> None:
+def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take], theirs: bool = False, left: frozenset[str] = frozenset(), omitted: frozenset[build.Take] = frozenset()) -> None:
     """Every step after "add", as the page says. `theirs`: the reader kept a file of their own, so nothing in it has to fit.
 
     `left`: the files of parts that the reader left out. The reader takes their names out of each command of Git.
     """
-    named = {take for section in sections for item in section.items if isinstance(item, build.Do) for take in item.takes}
     for section in sections[sections.index(next(section for section in sections if section.key == "add")) + 1:]:
         if not section.step or section.key == "finish":
             continue  # "finish" installs a tool, and that needs a real project: try_choices has one
@@ -700,7 +699,7 @@ def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: se
                 continue  # "No such file? Skip this step.": it came with a part that the reader left out
             elif isinstance(item, build.Edit) and (item.add or item.drop or not theirs):
                 if item.add:  # "To leave one out ... skip what is for it below"
-                    owners = {take for take in named for one in build.shared(take) if set(one["add"].splitlines()) & set(item.add.splitlines())}
+                    owners = {take for take in chosen | omitted for one in build.shared(take) if set(one["add"].splitlines()) & set(item.add.splitlines())}
                     item = rows_for(item, chosen) if item.under and not item.replace else item
                     if not item.add or owners and not owners & chosen:
                         continue
@@ -891,7 +890,7 @@ def try_set(label: str, path: str, takes: list[build.Take]) -> None:
             works(f"{label}: {with_parts(item, some)}", with_parts(item, some), repo)
         left = {name for take in chosen - some for name in files_of(take)} - {name for take in some for name in files_of(take)}
         note(f"{label}: without {next(iter(chosen - some))}: none of its files is there", not left & names(repo), str(left & names(repo)))
-        steps_done(f"{label}, without {next(iter(chosen - some))}", sections, repo, some, left=frozenset(left))
+        steps_done(f"{label}, without {next(iter(chosen - some))}", sections, repo, some, left=frozenset(left), omitted=frozenset(chosen - some))
         note(f"{label}: without {next(iter(chosen - some))}: all is saved", not status(repo), str(status(repo)))
         lines = {line for take in takes for item in build.shared(take) for line in item["add"].splitlines() if line.startswith(("|", "- "))}
         kept = {line for take in some for item in build.shared(take) for line in item["add"].splitlines()}
