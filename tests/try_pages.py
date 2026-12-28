@@ -836,7 +836,8 @@ def try_older_fixed(label: str, section: list, repo: Path, take: build.Take) -> 
     filled = {name for name, data in files.items() if b"FILL_ME_IN" in data}
     fill_blanks(repo)
     commit(repo)
-    *look, gone = [item for item in section if isinstance(item, build.Do) and item.run.startswith(("git --no-pager log ", "git rm "))]
+    look = [item for item in section if isinstance(item, build.Do) and item.run.startswith("git --no-pager log ")]
+    [gone] = [item for item in section if isinstance(item, build.Do) and item.run.startswith("git rm ") and note_file in item.run.split(" ")]
     theirs = next((name for name in files if name not in filled and name in gone.run.split(" ")), None)
     if theirs:  # somebody has written in one of the files since
         write(repo / theirs, "the words of a teammate\n")
@@ -2392,7 +2393,7 @@ def try_free(part: str) -> None:
             note(f"{label}, own page: AGENTS.md gets the row", edit(row, repo))
         git("add AGENTS.md", repo)
         write(repo / front, "# My question\n\nSee the findings.\n")
-        if says_it("blanks", "If you changed that file, run the next one"):
+        if says_it("blanks", "unless you changed it as this page says"):
             do(repo, one(free["path"], "blanks", "git add"))
         works(f"{label}, own page: commit", one(free["path"], "check", "git commit").run, repo)
         note(f"{label}: the commit holds the words that the reader wrote into their own page", not status(repo, " --untracked-files=no") and "See the findings." in git(f"show HEAD:{front}", repo), str(status(repo)))
