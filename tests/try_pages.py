@@ -2289,7 +2289,9 @@ def try_free(part: str) -> None:
         code, out = run(line, repo, in_order=True)
         # `check` prints a line for each path that the reader has taken, and the page shows one.
         wanted = [words for words in expected(item, line) if words not in without]
-        printed = set(wanted) <= set(out.splitlines()) if item.run.endswith(" check") else out.splitlines() == wanted
+        # A reader who takes a part a second time may also be reminded of the first folder.
+        lines = [words for words in out.splitlines() if not words.startswith("You have `") or words in wanted]
+        printed = set(wanted) <= set(lines) if item.run.endswith(" check") else lines == wanted
         good = code == 0 and not (item.silent and out) and (not wanted or printed)
         note(f"{label}: {line}", good, out)
         return out
@@ -2382,10 +2384,10 @@ def try_free(part: str) -> None:
         agents = FREE_AGENTS.replace("| Code | `src/` |\n", f"| Code | `src/` |\n| Our own words | `{named_at(free['path'])}` |\n")
         write(repo / "AGENTS.md", agents)
         commit(repo)
-        if says_it("Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step."):
+        if says_it(f"Did `add` print no row? Then `AGENTS.md` names the {'files' if content else 'folder'} already: go on to the next step."):
             add(home, repo, free["path"], rows=False, without=(build.ADD_ROW, build.ADD_ROW.replace("this row", "these rows"), *build.free_rows(part, free["path"])))
             do(repo, one(free["path"], "check", " check"))
-        if says_it("only the row that you added in step") and says_it("Did you add none? Then change nothing."):
+        if says_it(f"only the {'rows' if len(table) > 1 else 'row'} that you added in step") and says_it("Did you add none? Then change nothing."):
             remove(repo, free["path"], rows=False)
         note(f"{label}: the reader's own row stays", (repo / "AGENTS.md").read_text(encoding="utf-8") == agents and not status(repo), str(status(repo)))
 
@@ -2546,7 +2548,8 @@ def try_free(part: str) -> None:
     do(repo, one(path, "look", " look "))
     do(repo, one(path, "add", " add "))
 
-    code, out = run(one(path, "check", " check").run.replace(build.NEAR, "../nothere"), repo)
+    command = one(path, "check", " check") if table else one(path, "look", " look ")
+    code, out = run(command.run.replace(build.NEAR, "../nothere"), repo)
     note(f"{label}: a wrong place of the collection shows an error that names part.sh", code != 0 and "part.sh" in out and "stop:" not in out and says_it("An error that names `part.sh`, without `stop:`"), out)
     if "was" in free:
         try_without_a_path(part, label, page, reader, says_it)
