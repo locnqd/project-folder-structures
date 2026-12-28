@@ -34,7 +34,7 @@ my-project/
 |---|---|
 | An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
 | An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
-| A program that only answers requests from other programs (an API), with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
+| A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
 | **Several** packages or programs that share code | [Python with uv](kinds/monorepo.md) |
 | A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
