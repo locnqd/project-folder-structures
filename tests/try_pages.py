@@ -567,11 +567,19 @@ def try_notes() -> None:
             front.write_text(own, encoding="utf-8")  # with a link, as the page says
         right("with its notes")
         works(f"research with {name}: git commit", 'git commit -m "Add notes"', repo)
-        code, out = run(f"{build.APPLY} --reverse {leave or '--exclude=README.md '}{notes.near}", repo)
-        page.write_text("".join(line for line in page.read_text(encoding="utf-8").splitlines(keepends=True) if "findings.md" not in line), encoding="utf-8")
-        drop_links(f"research with {name}", repo, notes, {"README.md"})
-        note(f"research with {name}: its notes can be removed", code == 0 and front.exists(), out)
+        printed = (ROOT / build.page_name("research-notes", None)).read_text(encoding="utf-8")
+        look, takes, save = (section_commands(printed, "Added it without a path?") + ["", "", ""])[:3]
+        works(f"research with {name}: {look}", look, repo)
+        if leave and "Older pages told some readers to leave it out. Then leave it out of the command" in printed:  # this reader has no note
+            takes = " ".join(word for word in takes.split() if word != ".parts/research-notes.toml")
+        works(f"research with {name}: {takes}", takes, repo)
+        [rows] = [item for item in by_key(build.free_sections("research-notes"))["older"] if isinstance(item, build.Edit)]
+        note(f"research with {name}: the page's rows can be taken out", all(line in printed for line in rows.drop) and edit(rows, repo))
+        if build.DEAD in printed:
+            unlink(f"research with {name}", repo, {"README.md"})
         right("its notes removed")
+        works(f"research with {name}: {save}", save, repo)
+        note(f"research with {name}: its notes are removed, and README.md stays", front.exists() and not (repo / "findings.md").exists() and not status(repo, " --untracked-files=no"), str(status(repo)))
 
 
 def try_work_tracker() -> None:
@@ -803,11 +811,24 @@ def links_of(repo: Path, names: list[str]) -> list[tuple[str, str]]:
 
 def drop_links(label: str, repo: Path, take: build.Take, pages: set[str]) -> None:
     """Take out the links that lead nowhere from the pages that stay, if the page of the part says so."""
-    if not any(build.DEAD in (item if isinstance(item, str) else item.after) for item in by_key(build.part_sections([take], PATCHES))["remove"]):
-        return
+    if any(build.DEAD in (item if isinstance(item, str) else item.after) for item in by_key(build.part_sections([take], PATCHES))["remove"]):
+        unlink(label, repo, pages)
+
+
+def dead_links(repo: Path) -> list[tuple[str, str]]:
+    """The saved pages with a link that leads to no file."""
+    saved = git("ls-files", repo).splitlines()
+    return [(page, link) for page in saved if page.endswith(".md") and (repo / page).is_file()
+            for link in re.findall(r"\]\(([^)#\s:]+)(?:#[^)]*)?\)", (repo / page).read_text(encoding="utf-8")) if not (repo / page).parent.joinpath(link).exists()]
+
+
+def unlink(label: str, repo: Path, pages: set[str]) -> None:
+    """Take out of these pages each link that leads nowhere, and choose them, as the page of a part says."""
     saved = set(git("ls-files", repo).splitlines())
     for page in pages & saved:
         path = repo / page
+        if not path.is_file():
+            continue
         path.write_text(re.sub(r"\[([^\]]*)\]\(([^)#\s:]+)(#[^)]*)?\)", lambda link: link[0] if os.path.normpath(Path(page).parent / link[2]).replace(os.sep, "/") in saved else link[1], path.read_text(encoding="utf-8")), encoding="utf-8")
         works(f"{label}: git add {page}, without the links that lead nowhere", f"git add {page}", repo)
 
@@ -2349,6 +2370,9 @@ def try_free(part: str) -> None:
             elif isinstance(item, build.Do) and " remove " not in item.run and (rows or "AGENTS.md" not in item.run):
                 if ".gdignore" not in item.run or (repo / path / ".gdignore").exists():
                     do(repo, item)
+            elif item == build.DEAD and says_it(build.DEAD):
+                unlink(f"{label} at {path}", repo, set(git("ls-files", repo).splitlines()) - {"AGENTS.md"})
+        note(f"{label}: no saved page has a dead link after {path} is removed", not dead_links(repo), str(dead_links(repo)))
 
     for path in (free["path"], other):
         home, repo = reader(path.replace("/", " "))
@@ -2370,10 +2394,18 @@ def try_free(part: str) -> None:
     note(f"{label}: the first path stays when the second goes", all((repo / at(free["path"], name)).exists() for name in own) and not any((repo / at(second, name)).exists() for name in own if name not in filled))
 
     if table:
-        home, repo = reader("without the row")
-        add(home, repo, other, rows=False)
-        code, out = run(one(other, "check", " check").run, repo)
-        note(f"{label}: without the row, check prints it and ends with an error", code == 1 and set(build.free_rows(part, other)) <= set(out.splitlines()) and "does not name" in out, out)
+        for path in (free["path"], other):
+            home, repo = reader(f"without the row {path.replace('/', ' ')}")
+            add(home, repo, path, rows=False)
+            command = one(path, "check", " check").run
+            code, out = run(command, repo)
+            note(f"{label}: without the row, check of {path} prints it and ends with an error", code == 1 and set(build.free_rows(part, path)) <= set(out.splitlines()) and "does not name" in out, out)
+            # Rows that only look like it: other names, and the same names below another folder.
+            names_there = [at(path, name) for name in own if at(path, name) != "README.md"]
+            wrong = [words for name in names_there for words in (f"{name}.bak", f"{name}5", f"old-{name}", at(at(path, "sub"), name.removeprefix(f"{path}/")))]
+            write(repo / "AGENTS.md", FREE_AGENTS + "".join(f"| Ours | `{words}` |\n" for words in wrong))
+            code, out = run(command, repo)
+            note(f"{label}: wrong rows do not count for check of {path}", code == 1 and "does not name" in out, out)
 
         home, repo = reader("no AGENTS.md", agents=False)
         if says_it("No `AGENTS.md`? Skip this step and the command `part check`."):
@@ -2398,11 +2430,30 @@ def try_free(part: str) -> None:
         blob = git("hash-object -w AGENTS.md", repo).strip()
         git(f"update-index --add --cacheinfo 120000,{blob},AGENTS.md", repo)
         works(f"{label}: commit the link", "git commit -qm link", repo)
-        if says_it("do not change it through this page, and skip this step and the command `part check`"):
-            sees = re.search(r"Then `(git ls-files [^`]+)` prints a line that begins with `(\d+)`", page)
-            code, out = run(sees[1], repo) if sees else (1, "the page gives no command")
-            note(f"{label}: the page's command shows that AGENTS.md is a link", code == 0 and out.startswith(f"{sees[2]} "), out)
+        if says_it("Must you leave `AGENTS.md` as it is") and says_it("Do not change such a file through this page."):
+            looks = re.search(r"Look first with `(git ls-files -s NAME)`", page)
+            link = re.search(r"a line that begins with `(\d+)` for a link", page)
+            code, out = run(looks[1].replace("NAME", "AGENTS.md"), repo) if looks and link else (1, "the page gives no command")
+            note(f"{label}: the page's command shows that AGENTS.md is a link", code == 0 and out.startswith(f"{link[1]} "), out)
             add(home, repo, free["path"], rows=False)
+
+    if content:
+        # The reader has a page of their own where ours would go, writes into it as the page says, and follows the blanks step.
+        home, repo = reader("own content page")
+        front = at(free["path"], next(name for name in own if (ROOT / "parts" / part / "files" / name).read_bytes().count(b"FILL_ME_IN")))
+        write(repo / front, "# My question\n")
+        commit(repo)
+        [clone] = [item for item in steps(free["path"])["clone"] if isinstance(item, build.Do)]
+        do(repo, clone)
+        works(f"{label}, own page: add", one(free["path"], "add", " add ").run, repo)
+        for row in [item for item in steps(free["path"])["row"] if isinstance(item, build.Edit)]:
+            note(f"{label}, own page: AGENTS.md gets the row", edit(row, repo))
+        git("add AGENTS.md", repo)
+        write(repo / front, "# My question\n\nSee the findings.\n")
+        if says_it("If you changed that file, run the next one"):
+            do(repo, one(free["path"], "blanks", "git add"))
+        works(f"{label}, own page: commit", one(free["path"], "check", "git commit").run, repo)
+        note(f"{label}: the commit holds the words that the reader wrote into their own page", not status(repo, " --untracked-files=no") and "See the findings." in git(f"show HEAD:{front}", repo), str(status(repo)))
 
     # The reader has a file in each folder: there is nothing to add.
     home, repo = reader("nothing to add")
@@ -2560,30 +2611,39 @@ def try_without_a_path(part: str, old: str, was: str, label: str, page: str, rea
     """A reader of an older page, or of a page for a whole project, has a note without a path, and follows the page of the part."""
     note_file, label = f".parts/{old}.toml", f"{label}, note {old}"
     title = "Added it without a path?"
-    rows = build.free_rows(part, was)
+    rows = build.old_rows(part, old)
+    another = "| Words of another part | `notes/` |"
     files = {build.at(was, name): file.read_bytes() for name, (file, _) in build.sources(part).items()}
     filled = [name for name, data in files.items() if b"FILL_ME_IN" in data]
     # A project of several keeps some parts in a folder, with a note there.
-    for folder in ["", *(["packages/ui"] if build.PARTS[part]["place"] == "package" else [])]:
+    several = len([data for data in files.values() if b"FILL_ME_IN" not in data]) > 1
+    for folder, partial in [("", False), *([("packages/ui", False)] if build.PARTS[part]["place"] == "package" else []), *([("", True)] if several else [])]:
         if folder and not says_it(f"Then write `{folder}/` before each name."):
             continue
-        home, repo = reader(f"without a path {old} {folder.replace('/', ' ')}")
+        home, repo = reader(f"without a path {old} {folder.replace('/', ' ')}{' partial' if partial else ''}")
         here = repo / folder
+        # Somebody who had a file of the part before taking it: older pages left it out, and told them to leave out the note.
+        mine = next(name for name in files if name not in filled)
+        if partial:
+            write(here / mine, "my own words\n")
+            commit(repo)
         here.mkdir(parents=True, exist_ok=True)
-        if build.kept(part):
+        if build.kept(part) and not partial:
             git("clone -q " + f'"{ROOT.as_uri()}" ../template-draft', repo)
             apply = f"git --git-dir=.git apply --index {f'--directory={folder} ' if folder else ''}{build.NEAR}/{build.patch_name(part, None)}"
             works(f"{label}: {apply}", apply, repo)
         else:
             for name, data in files.items():
-                write(here / name, data)
-            write(here / note_file, "files = []\n")
+                if not (partial and name == mine):
+                    write(here / name, data)
+            if not partial:
+                write(here / note_file, "files = []\n")
         fill_blanks(repo) if filled else None
         if rows:
-            write(repo / "AGENTS.md", FREE_AGENTS.replace("| Code | `src/` |\n", "| Code | `src/` |\n" + "".join(f"{row}\n" for row in rows)))
+            write(repo / "AGENTS.md", FREE_AGENTS.replace("| Code | `src/` |\n", "| Code | `src/` |\n" + "".join(f"{row}\n" for row in [*rows, another])))
         commit(repo)
         # Somebody has written in one of the files since.
-        theirs = next(name for name in files if name not in filled)
+        theirs = next(name for name in files if name not in filled and not (partial and name == mine))
         write(here / theirs, "the words of a teammate\n")
         commit(repo)
         # A page with several old notes has the three commands for each of them, in their order.
@@ -2597,14 +2657,22 @@ def try_without_a_path(part: str, old: str, was: str, label: str, page: str, rea
         left = takes.split()[2:]
         if says_it("Take out of the next command each such name, and each file in which you or anybody else wrote"):
             left = [name for name in left if name != put(theirs)]
+        if partial and says_it(f"**No `{note_file}`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these"):
+            left = [name for name in left if name not in (put(note_file), put(mine))]
         note(f"{label}: the command takes no file with blanks to fill in", not any(put(name) in left for name in filled), takes)
-        works(f"{label}, without a path: git rm", " ".join(["git", "rm", *left]), repo)
-        if rows and says_it("Take out of `AGENTS.md` each row that names these files or folders"):
-            write(repo / "AGENTS.md", FREE_AGENTS)
+        if left:
+            works(f"{label}, without a path: git rm", " ".join(["git", "rm", *left]), repo)
+        if rows:
+            [drop] = [item for item in by_key(build.free_sections(part))["older"] if isinstance(item, build.Edit) and f"came with `{old}`" in item.say]
+            note(f"{label}: the page prints the rows that came with it, and they can be taken out", all(says_it(row) for row in rows) and edit(drop, repo))
+            note(f"{label}: the row of another part stays", another in (repo / "AGENTS.md").read_text(encoding="utf-8").splitlines())
             if says_it("If you changed it, run `git add AGENTS.md`."):
                 git("add AGENTS.md", repo)
+        if says_it(build.DEAD):
+            unlink(label, repo, set(git("ls-files", repo).splitlines()) - {"AGENTS.md"})
         works(f"{label}, without a path: {save}", save, repo)
-        stay = [theirs, *filled]
+        note(f"{label}: no saved page has a dead link afterwards", not dead_links(repo), str(dead_links(repo)))
+        stay = [theirs, *filled, *([mine] if partial else [])]
         note(f"{label}: after the section, only files with somebody's words are left", all((here / name).is_file() for name in stay) and not any((here / name).exists() for name in files if name not in stay) and not (here / note_file).exists() and not status(repo), str(status(repo)))
 
 
