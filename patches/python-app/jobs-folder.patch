@@ -1,0 +1,27 @@
+diff --git a/.parts/jobs-folder.toml b/.parts/jobs-folder.toml
+new file mode 100644
+index 0000000..480f788
+--- /dev/null
++++ b/.parts/jobs-folder.toml
+@@ -0,0 +1,7 @@
++part = "jobs-folder"
++ecosystem = "python-app"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "jobs/README.md",
++    "jobs/__init__.py",
++]
+diff --git a/jobs/README.md b/jobs/README.md
+new file mode 100644
+index 0000000..15be219
+--- /dev/null
++++ b/jobs/README.md
+@@ -0,0 +1,5 @@
++# Jobs
++
++- **Here:** what the clock starts, such as a report every morning.
++- **Not here:** the work itself. Put it in `services/`, so that other code can call it too.
++- **Name:** what the job does, in small letters, such as `daily_report.py`. Import it with `from jobs import daily_report`, without a dot before `jobs`.
+diff --git a/jobs/__init__.py b/jobs/__init__.py
+new file mode 100644
+index 0000000..e69de29

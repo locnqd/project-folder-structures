@@ -11,6 +11,7 @@ Choose what you use:
 - [FastAPI](agents-fastapi.md)
 - [Go](agents-go.md)
 - [Next.js](agents-nextjs.md)
+- [Python without a package](agents-python-app.md)
 - [Python](agents-python.md)
 - [Research, only text](agents-research.md)
 - [Rust](agents-rust.md)

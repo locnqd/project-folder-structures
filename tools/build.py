@@ -343,6 +343,8 @@ class Do(NamedTuple):
     indent: bool = False
     serves: bool = False  # it runs until the reader stops it
     last: str = ""  # where "sees" has to stand, such as "in the last line", and the words that must not
+    starts: bool = False  # it starts the program of a service, which has no address
+    stops: str = ""  # the words that the program writes when the reader stops it
 
 
 class Ask(NamedTuple):
@@ -851,8 +853,11 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
     def program(one: dict, eco: str, start: str, folder: str = "") -> Component:
         writes = set(ECOSYSTEMS[eco][start].get("writes", [])) if start else set()  # a part that brings nothing more is not on the page
         without = ECOSYSTEMS[eco][start].get("without", []) if start else []
-        ticked, *others = ([take for take in here(one.get(key, []), eco or None, folder) if take.part not in without and (not (files := set(sources(*take.key))) or not files <= writes)] for key in ("ticked", "listed", "after"))
-        return Component(eco, start, folder, ticked, *others)
+        ticked, listed, after = ([take for take in here(one.get(key, []), eco or None, folder) if take.part not in without and (not (files := set(sources(*take.key))) or not files <= writes)] for key in ("ticked", "listed", "after"))
+        unticked = ECOSYSTEMS[eco][start].get("unticked", []) if start else []  # offered, but not in the commands as printed
+        listed = [*listed, *[take for take in ticked if take.part in unticked]]
+        ticked = [take for take in ticked if take.part not in unticked]
+        return Component(eco, start, folder, ticked, listed, after)
 
     if "components" not in data:
         return {f"{kind}-{eco}": [program(data, eco, kind)] for eco in ECOSYSTEMS if kind in ECOSYSTEMS[eco]}
@@ -947,6 +952,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
         check += found
     check += start_steps([part for part in reversed(programs) if "answer" in ECOSYSTEMS[part.eco] | ECOSYSTEMS[part.eco].get(part.start, {})], takes, several)
+    check += [Do(**runs, starts=True, serves="stops" in runs) for part in programs if (runs := ECOSYSTEMS[part.eco][part.start].get("runs"))]
     check += [ECOSYSTEMS[part.eco][part.start]["finally"] for part in programs if "finally" in ECOSYSTEMS[part.eco][part.start]]
     if not programs:
         check += [Do(say(take, "check"), say(take, "check_new"), sees=say(take, "sees"), when=When(every=(take,))) for take in takes if say(take, "check_new")]
@@ -977,7 +983,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             if item["file"] == ".gitignore":  # the starter, or a part, may have these lines already. A file at the top counts for all folders
                 item = item | {"add": "\n".join(line for line in item["add"].splitlines() if line not in known)}
                 above = tuple(other for other in ignoring if other.folder in ("", take.folder) and set(item["add"].splitlines()) <= set(added(patches[other.key], ".gitignore")))
-                edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`{', or create the file' if above else ''}:", item["add"], when=When(every=(take,), none=above)))
+                if item["add"]:
+                    edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`{', or create the file' if above else ''}:", item["add"], when=When(every=(take,), none=above)))
                 continue
             if item["replace"] and not item["under"]:
                 edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, replace the line `{item['replace'].strip()}` with:", item["add"], replace=item["replace"], when=When(every=(take,))))

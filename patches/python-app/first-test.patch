@@ -1,0 +1,23 @@
+diff --git a/.parts/first-test.toml b/.parts/first-test.toml
+new file mode 100644
+index 0000000..da10b20
+--- /dev/null
++++ b/.parts/first-test.toml
+@@ -0,0 +1,6 @@
++part = "first-test"
++ecosystem = "python-app"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "tests/test_main.py",
++]
+diff --git a/tests/test_main.py b/tests/test_main.py
+new file mode 100644
+index 0000000..d68bbd4
+--- /dev/null
++++ b/tests/test_main.py
+@@ -0,0 +1,5 @@
++import main
++
++
++def test_the_program_has_a_start():
++    assert callable(main.main)  # "import main" has loaded your code; nothing runs on

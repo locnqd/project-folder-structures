@@ -1,0 +1,27 @@
+diff --git a/.parts/handlers-folder.toml b/.parts/handlers-folder.toml
+new file mode 100644
+index 0000000..632d95b
+--- /dev/null
++++ b/.parts/handlers-folder.toml
+@@ -0,0 +1,7 @@
++part = "handlers-folder"
++ecosystem = "python-app"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "handlers/README.md",
++    "handlers/__init__.py",
++]
+diff --git a/handlers/README.md b/handlers/README.md
+new file mode 100644
+index 0000000..e61cd39
+--- /dev/null
++++ b/handlers/README.md
+@@ -0,0 +1,5 @@
++# Handlers
++
++- **Here:** what happens when a message or an event comes in, such as a command to a bot.
++- **Not here:** the work itself. Put it in `services/`, so that other code can call it too.
++- **Name:** the topic, in small letters, such as `orders.py`. Import it with `from handlers import orders`, without a dot before `handlers`.
+diff --git a/handlers/__init__.py b/handlers/__init__.py
+new file mode 100644
+index 0000000..e69de29

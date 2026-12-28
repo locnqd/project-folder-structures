@@ -1,0 +1,27 @@
+diff --git a/.parts/services-folder.toml b/.parts/services-folder.toml
+new file mode 100644
+index 0000000..a35bf99
+--- /dev/null
++++ b/.parts/services-folder.toml
+@@ -0,0 +1,7 @@
++part = "services-folder"
++ecosystem = "python-app"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "services/README.md",
++    "services/__init__.py",
++]
+diff --git a/services/README.md b/services/README.md
+new file mode 100644
+index 0000000..ec7cbaa
+--- /dev/null
++++ b/services/README.md
+@@ -0,0 +1,5 @@
++# Services
++
++- **Here:** the work itself, such as a calculation, or a question to a database or to another program.
++- **Not here:** what starts the work, such as a message or the clock.
++- **Name:** the topic, in small letters, such as `orders.py`. Import it with `from services import orders`, without a dot before `services`.
+diff --git a/services/__init__.py b/services/__init__.py
+new file mode 100644
+index 0000000..e69de29

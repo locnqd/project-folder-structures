@@ -37,6 +37,7 @@ my-project/
 | A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
 | **Several** packages or programs that share code | [Python with uv](kinds/monorepo.md) |
 | A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
+| A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other | [Go](kinds/service-go.md), [Python without a package](kinds/service-python-app.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
 | The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
 <!-- end of kinds -->
@@ -80,8 +81,11 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`example`](parts/example/README.md) | A small example for the people who use your code. | By language, such as<br>`example_test.go` | Installs a test tool, if you have none. |
 | [`first-test`](parts/first-test/README.md) | A small test that passes at once. | By language, such as<br>`conftest.py`<br>`tests/test_main.py` | Installs a test tool, if you have none. |
 | [`gitignore`](parts/gitignore/README.md) | Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |  |
+| [`handlers-folder`](parts/handlers-folder/README.md) | For a service in Python: a folder `handlers/` for what your program does when a message or an event comes in, with a short `README.md`. | `handlers/` | Changes `AGENTS.md`. |
+| [`jobs-folder`](parts/jobs-folder/README.md) | For a service in Python: a folder `jobs/` for what your program does at a time of its own, such as every hour, with a short `README.md`. | `jobs/` | Changes `AGENTS.md`. |
 | [`queries`](parts/queries/README.md) | A folder for the SQL files of your program, one query in each. | `queries/`, or your path | Changes `AGENTS.md`. |
 | [`scripts-folder`](parts/scripts-folder/README.md) | `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it. | `scripts/README.md` | Changes `AGENTS.md`. |
+| [`services-folder`](parts/services-folder/README.md) | For a service in Python: a folder `services/` for the work of your program, with a short `README.md`. | `services/` | Changes `AGENTS.md`. |
 | [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. | `tests/integration/README.md`<br>`tests/unit/README.md` | Changes `AGENTS.md`. |
 | [`workspace-folders`](parts/workspace-folders/README.md) | `packages/` for code that others use and `apps/` for programs, each with a short `README.md` that says what belongs there. | `apps/README.md`<br>`packages/README.md` | Changes `AGENTS.md`. |
 
@@ -218,5 +222,5 @@ To offer a folder `docs/meetings/` in the same way:
 1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
 2. In the new `README.md`, say in a few lines what belongs in the folder.
 3. In the new `part.toml`, write your own words and `meetings` in place of `decisions`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
-4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml`, `kinds/app-web-api.toml` or `kinds/backend.toml`.
+4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml`, `kinds/app-web-api.toml`, `kinds/backend.toml` or `kinds/service.toml`.
 5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.

@@ -1,0 +1,56 @@
+# A program in Python that is not a package: its files are flat, and nobody else imports it. Such as a bot or a worker.
+# Only names of tools, no version numbers.
+name = "Python without a package"
+before = ["`uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
+lock = "uv.lock"
+trouble = []
+alone_rows = ["| Start, with a `.env` file | `uv run --env-file .env main.py` |"]
+
+# "python -m" lets a test import main.py. Plain "uv run pytest" does not find it.
+[commands]
+install = "uv sync"
+start = "uv run main.py"
+test = "uv run python -m pytest"
+
+[places]
+code = "`main.py`, and folders beside it"
+tests = "`tests/test_MODULE_NAME.py`"
+examples = "`examples/EXAMPLE_NAME.py`"
+
+[first_test]
+needs = "Your program starts in `main.py`, in a function `main`, and only the lines below `if __name__ == \"__main__\":` call it, as `uv init --no-package` writes it."
+
+[test_tool]
+name = "pytest"
+manifest = "pyproject.toml"
+passed = "passed"
+last = "in the last line, without `failed` or `error`"
+add = "uv add --dev pytest"
+
+# As for a Python package, without "uv build". pytest ends with 5 when there is no test yet.
+[ci]
+setup = ["- run: pipx install uv"]
+run = ["uv sync --locked", "uv run python -m pytest || test $? -eq 5  # 5: there is no test yet"]
+
+# runs: the program as it starts. ignored: lines that the page has put into .gitignore already.
+[service]
+writes = [".gitignore", ".python-version", "README.md", "main.py", "pyproject.toml", "uv.lock"]
+unticked = ["docs-user"]
+must_ignore = [".env", ".venv"]
+ignored = [".env", ".env.*", "!.env.example"]
+ignore_lacks = ["!/uv.lock"] # many people have lock files in an ignore file for all their projects
+start = [
+    { say = "uv writes a small program, `main.py`, and makes the folder a Git repository. `--no-package` keeps the files flat, `--author-from none` keeps your email address out, and `--no-workspace` keeps the project apart from other projects:", run = "uv init --no-workspace --author-from none --no-package", sees = "Initialized project" },
+    { say = "uv's `.gitignore` does not name `.env`, the file for passwords and keys. Before you make such a file, add these lines at the end of `.gitignore`:", file = ".gitignore", add = """
+.env
+.env.*
+!.env.example""" },
+    { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
+]
+runs = { say = "Start the program:", run = "uv run main.py", sees = "Hello from", after = "The name of your folder follows these words. Then the program ends. Your work goes into `main()`, and a program that runs on has a loop there. To stop such a program, press the keys Ctrl and C together: Python then shows `KeyboardInterrupt`, which is right." }
+notes = [
+    "A server stops a program with the signal SIGTERM, not with Ctrl and C. It ends a Python program at once, in the middle of its work. To finish the work first, handle the signal with [`signal`](https://docs.python.org/3/library/signal.html).",
+    "Nobody watches such a program. Write what it does with [`logging`](https://docs.python.org/3/library/logging.html): what `print` writes into a file can come much later, or be lost.",
+    "Python reads no `.env` file by itself: start with `uv run --env-file .env main.py`. Your program gets each setting with `os.environ`.",
+    "In `docs/operations/run.md`, if you have it, write how somebody sees that the program still runs, such as a message once an hour, and where its messages go.",
+]

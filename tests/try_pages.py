@@ -123,6 +123,28 @@ class Running:
     def output(self) -> str:
         return "\n".join(log.read_text(encoding="utf-8", errors="replace") for _, log in self.started)
 
+    def writes(self, words: str) -> bool:
+        """Whether a program writes these words, at the latest after two minutes, or before all of them have ended."""
+        end = time.monotonic() + 120
+        while True:
+            running = any(program.poll() is None for program, _ in self.started)
+            if words in self.output():
+                return True
+            if not running or time.monotonic() > end:
+                return False
+            time.sleep(0.3)
+
+    def interrupt(self) -> bool:
+        """Press Ctrl and C, as the reader does. Whether all programs end then."""
+        for program, _ in self.started:
+            os.killpg(program.pid, signal.SIGINT)
+        try:
+            for program, _ in self.started:
+                program.wait(30)
+        except subprocess.TimeoutExpired:
+            return False
+        return True
+
     def stop(self) -> None:
         if not self.started:
             return
@@ -1540,7 +1562,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     home = folder = new_folder(f"kind {label}")
     served, asked = set(), []
     programs = [part for part in components if part.start]
-    places = ["", *{part.folder for part in programs} - {""}] if any("answer" in build.ECOSYSTEMS[part.eco] for part in programs) or any(build.PARTS[take.part].get("ignores") for take in build.offered(components)) else []
+    places = ["", *{part.folder for part in programs} - {""}] if any("answer" in build.ECOSYSTEMS[part.eco] for part in programs) or any(build.PARTS[take.part].get("ignores") for take in build.offered(components)) or any("ignore_lacks" in build.ECOSYSTEMS[part.eco][part.start] and "must_ignore" in build.ECOSYSTEMS[part.eco][part.start] for part in programs) else []
     if inside:
         (home / inside).write_text(ABOVE[inside])
         kept = (home / inside).read_text()
@@ -1566,6 +1588,14 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 code, out = run(item.run, folder)
                 note(f"{label}: the page stops the reader before anything is written", code == 0 and item.sees not in out and (home / inside).read_text() == kept and {p.name for p in home.iterdir()} == {inside}, out)
                 return
+            if item.serves and item.stops:  # a service: it has no address, and says that it runs and that it has stopped
+                running.start(item.run, folder)
+                note(f"{label}: {item.run} writes {item.sees}", running.writes(item.sees), running.output())
+                if os.name != "nt":  # a script cannot press Ctrl and C for a program on Windows, so there it is only ended
+                    note(f"{label}: Ctrl and C end it, and it writes {item.stops}", running.interrupt() and item.stops in running.output(), running.output())
+                running.stop()
+                served.add(item.run)
+                continue
             if item.serves:
                 address = next(later.url for later in section.items[section.items.index(item) + 1:] if isinstance(later, build.Ask))
                 if not running.started and not wait_until_free(address):
@@ -1592,6 +1622,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 note(f"{label}: Git shows no .env and no key before the commit", not shown, str(shown))
             if not follow(label, item, folder, chosen, line):
                 return None
+            if item.starts:
+                served.add(line)
             if line.startswith("mkdir "):
                 note(f"{label}: stops if the folder exists", run(line, folder)[0] != 0)
             if line.startswith("cd "):

@@ -1,0 +1,18 @@
+id = "handlers-folder"
+group = "code"
+title = "Folder for what comes in"
+what = "For a service in Python: a folder `handlers/` for what your program does when a message or an event comes in, with a short `README.md`. It holds no code."
+place = "package"
+named = "handlers/"
+check = ""
+stay = ["__init__.py"]
+gone = "Your own files in this folder stay."
+
+[needs]
+python-app = "You have no file `handlers.py`: Python would load our folder instead."
+
+[[shared]]
+only = "python-app"
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| What happens when a message or an event comes in | `handlers/TOPIC.py` |"

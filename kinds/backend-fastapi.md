@@ -3,7 +3,7 @@
 
 A backend that is an API: a program that waits for requests and answers them, and has no web page of its own. Other programs ask it, such as a phone app or a web page that lives elsewhere.
 
-A program that runs on without anybody asking it, such as a bot or a worker that does jobs one after the other, is something else. It has no page here yet.
+A program that runs on without anybody asking it, such as a bot or a worker that does jobs one after the other, is something else: a service, in [Python](service-python-app.md) or in [Go](service-go.md).
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 

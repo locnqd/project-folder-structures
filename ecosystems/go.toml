@@ -113,3 +113,58 @@ shared = [
 | Start | `go run ./cmd/my-project` |""" },
     { file = "AGENTS.md", under = "Where new things go", replace = "| Code | The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import |", add = "| Code | `cmd/my-project/` for the program, `internal/NAME/` for the packages that it uses |" },
 ]
+
+# A program that runs on by itself. It stops cleanly when Ctrl and C, or a server, tells it to: https://pkg.go.dev/os/signal#NotifyContext
+# stops: the words that it writes then.
+[service]
+writes = ["go.mod", "cmd/my-project/main.go"]
+without = ["first-test"]
+keeps_tests = true
+must_ignore = [".env"]
+start = [
+    { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
+    { say = "Give your code its module path, the name under which Go finds it. If it will be on GitHub, write `github.com/YOUR_NAME/my-project`. Not sure yet? Keep `example.com`:", run = "go mod init example.com/my-project", sees = "creating new go.mod" },
+    { say = "Go writes no code for you. With a text editor, make the folder `cmd`, in it the folder `my-project`, and in that the file `main.go`. `my-project` may be the name of your program: then write that name in the commands too. Put this into the file. It is a loop that does something once a minute, until you stop it:", file = "cmd/my-project/main.go", add = """
+package main
+
+import (
+	"context"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	// ctx is done when Ctrl and C, or a server with SIGTERM, tells the program to stop.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	every := time.NewTicker(time.Minute)
+	defer every.Stop()
+	log.Println("Running")
+	for {
+		select {
+		case <-ctx.Done():
+			log.Println("Stopped")
+			return
+		case <-every.C:
+			log.Println("Still running") // your work goes here
+		}
+	}
+}""" },
+]
+runs = { say = "Start the program. It runs until you stop it:", run = "go run ./cmd/my-project", sees = "Running", stops = "Stopped", after = "Wait until you see `Running`. Then press the keys Ctrl and C together: you see `Stopped`." }
+notes = [
+    "A server stops a program with the signal SIGTERM. This program then ends as it does with Ctrl and C.",
+    "Go reads no `.env` file by itself. Your program gets its settings from the environment, with `os.Getenv`.",
+    "A test stands beside its code, in a file whose name ends in `_test.go`.",
+    "In `docs/operations/run.md`, if you have it, write how somebody sees that the program still runs, such as the message `Still running`, and where its messages go.",
+]
+finally = "`go build ./cmd/my-project` puts the finished program into the top folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list. Write `/` before the name, as in `/my-project` (on Windows `/my-project.exe`): without it, Git would leave out the folder `cmd/my-project/` too."
+shared = [
+    { file = "AGENTS.md", under = "Commands", replace = "| Install | `go mod download` |", add = """
+| Install | `go mod download` |
+| Start | `go run ./cmd/my-project` |""" },
+    { file = "AGENTS.md", under = "Where new things go", replace = "| Code | The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import |", add = "| Code | `cmd/my-project/` for the program, `internal/NAME/` for the packages that it uses |" },
+]

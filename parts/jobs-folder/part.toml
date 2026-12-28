@@ -1,0 +1,18 @@
+id = "jobs-folder"
+group = "code"
+title = "Folder for what the clock starts"
+what = "For a service in Python: a folder `jobs/` for what your program does at a time of its own, such as every hour, with a short `README.md`. It holds no code."
+place = "package"
+named = "jobs/"
+check = ""
+stay = ["__init__.py"]
+gone = "Your own files in this folder stay."
+
+[needs]
+python-app = "You have no file `jobs.py`: Python would load our folder instead."
+
+[[shared]]
+only = "python-app"
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| What the clock starts | `jobs/TOPIC.py` |"
