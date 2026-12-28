@@ -9,6 +9,7 @@ Every page adds and removes with the script part.sh, which reads the patches. A 
 any path: its files are named from inside that folder. Every other part has fixed places. `was` is the folder where older pages put such a part, and `older` says the same for parts that had other names.
 """
 
+import fnmatch
 import os
 import re
 import subprocess
@@ -566,13 +567,16 @@ def note_of(word: str, folder: str = "") -> str:
     return f".parts/{word.replace('/', '.')}.{'top' if folder in ('', '.') else folder.replace('/', '.')}.toml"
 
 
-def looked(takes: Iterable[Take], patches: Patches) -> tuple[str, ...]:
-    """What part.sh prints for these parts in a new project."""
+def looked(takes: Iterable[Take], patches: Patches, covered: dict[str, list[str]] = {}) -> tuple[str, ...]:
+    """What part.sh prints for these parts in a new project. `covered`: what the starter of each folder ignores."""
     lines = []
     for take in takes:
         free = PARTS[take.part].get("free")
         rows = free_rows(take.part, base(take)) if free and free.get("row") else []  # printed for an AGENTS.md that lacks them
-        lines += [f"{take.word} at {'the top folder' if base(take) in ('', '.') else base(take)}", *[f"  add {name}" for name in files_of(take, patches)],
+        names = files_of(take, patches)
+        ignored = [name for name in names if any(fnmatch.fnmatch(Path(name).name, pattern) for pattern in covered.get(take.folder, []))]
+        lines += [f"{take.word} at {'the top folder' if base(take) in ('', '.') else base(take)}", *[f"  add {name}" for name in names],
+                  *[f"  your .gitignore ignores {name}: Git holds it all the same, but would not take up a new file like it" for name in ignored],
                   *([ADD_ROW.replace("this row", "these rows" if len(rows) > 1 else "this row"), *rows] if rows else [])]
     return tuple(lines)
 
@@ -1026,6 +1030,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     programs = [part for part in components if part.start]
     several = len(programs) > 1
     takes = offered(components)
+    covered = {part.folder: ECOSYSTEMS[part.eco][part.start].get("ignored", []) for part in programs}
     first = [ECOSYSTEMS[part.eco][part.start]["first"] for part in programs if "first" in ECOSYSTEMS[part.eco][part.start]]
     names = [ECOSYSTEMS[part.eco][part.start]["names"] for part in programs if "names" in ECOSYSTEMS[part.eco][part.start]]
 
@@ -1080,7 +1085,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             raise Wrong(f"tick at least one part{f' for {folder}' if folder else ''}, or list none")
         words = " ".join(word_of(take) for take in ticked)
         own = {"takes": tuple(ticked), "more": tuple(listed)}
-        look.append(Do(f"{PART} look {words}", f"For {f'`{folder}`' if folder else 'the top folder'}:" if several else "This changes nothing:", prints=(*looked(ticked, patches), "Nothing was changed."), **own))
+        look.append(Do(f"{PART} look {words}", f"For {f'`{folder}`' if folder else 'the top folder'}:" if several else "This changes nothing:", prints=(*looked(ticked, patches, covered), "Nothing was changed."), **own))
         if listed:
             look.append("\n".join(["- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step [[add]]:", "", *[f"  {line}" for line in text(*[word_of(take) for take in listed])[:-1]]]))
         add.append(Do(f"{PART} add {words}", after="It names each file again, and asks you to commit. Wait with that: step [[save]] does it.", **own))

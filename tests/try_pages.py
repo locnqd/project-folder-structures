@@ -325,8 +325,15 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     code, out = run(line, folder, in_order=item.last)
     good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
     if item.prints and line.startswith(f"{build.PART} "):
-        said = (*build.looked([take for take in (*item.takes, *item.more) if take in chosen], PATCHES), "Nothing was changed.") if item.takes and line.startswith(f"{build.PART} look ") else item.prints
-        good = good and out.splitlines() == list(said)
+        said = list(item.prints)
+        if item.takes and line.startswith(f"{build.PART} look "):  # the reader took out some names, or added some
+            blocks: dict[str, list[str]] = {}
+            for words in item.prints[:-1]:
+                if not words.startswith((" ", "|", "Put ")):
+                    block = blocks.setdefault(words.partition(" at ")[0], [])
+                block.append(words)
+            said = [words for take in (*item.takes, *item.more) if take in chosen for words in blocks.get(take.word, build.looked([take], PATCHES))] + [item.prints[-1]]
+        good = good and out.splitlines() == said
     return note(f"{label}: {line}", good, out)
 
 
@@ -1021,10 +1028,10 @@ def at_top(take: build.Take, name: str) -> str:
     return name if not take.folder or f"or `{name}`" in many else f"{take.folder}/{name}"
 
 
-def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> None:
+def take_out(label: str, repo: Path, take: build.Take, real: bool = False, theirs: frozenset[Path] = frozenset()) -> None:
     """Remove a part from saved work, as its page says, also the files that the reader has changed.
 
-    Only a real project has what the last step of the page has installed and written.
+    Only a real project has what the last step of the page has installed and written. `theirs`: files of ours that the reader goes on using.
     """
     section = by_key(build.part_sections([take], PATCHES))["remove"]
     *undo, look = [item for item in section if isinstance(item, build.Do) and not item.run.startswith("git commit ")]
@@ -1037,6 +1044,8 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         code, out = run(line, repo)
         note(f"{label}, removed: {line}", code == 0, out)
         for name in re.findall(r"(?m)^kept, [^:]*: (.+)$", out):  # "If you do not need it, delete it and run `git add` with its name"
+            if repo / name in theirs:
+                continue
             (repo / name).unlink()
             works(f"{label}, removed: git add {name}, after deleting it", f"git add {name}", repo)
     for item in [item for item in build.shared(take) if item["replace"]]:  # by hand, as the page says
@@ -1065,7 +1074,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         own = repo / folder / "src" / "lib.rs"  # Cargo gives a library a test of its own
         if last and (own.exists() and "#[test]" in own.read_text(encoding="utf-8")):
             continue
-        if last and [part for part in build.PARTS if build.has(build.Take(part, take.eco), "tests") and (list(repo.glob(f"**/.parts/{part}.toml") if for_all else (repo / folder / ".parts").glob(f"{part}.toml")) or take.eco in build.ecosystems_of(part) and script_note(repo, build.Take(part, take.eco)))]:
+        if last and [part for part in build.PARTS for eco in build.ecosystems_of(part) if eco in (take.eco, None) and build.has(build.Take(part, eco), "tests") and (script_note(repo, build.Take(part, eco)) if for_all else has_take(repo, build.Take(part, eco, take.folder)))]:
             continue
         if "the lines that you added" in words:
             page = repo / name
@@ -1183,7 +1192,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     [name] = [name for name in build.own_files(PATCHES[take.key]) if re.search(r"(^|/)(test_|start\.e2e)|[._]test\.|^tests/\w+\.rs$", name)]
     section = by_key(build.part_sections([take], PATCHES))["remove"]
     said = " ".join(item for item in section if isinstance(item, str))
-    stay = f"**Do you keep `{name}`, changed or not?** Then do not remove this part" in said
+    stay = f"**Do you keep `{name}`, changed or not" in said and "Then do not remove this part" in said
     if reader == "our test" and "Do you keep" not in said:
         return  # the page promises nothing, and the test goes with its part
     if reader == "a test of their own" and "or only tests of your own?** Then do not remove" in said:
@@ -1216,7 +1225,7 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
         for item in undo:
             follow(label, item, folder, {take})
         works(f"{label}: git commit", 'git commit -m "Remove a part"', folder)
-    note(f"{label}: it is there word for word", path.is_file() and path.read_bytes() == words and git("status --short", folder) == "")
+    note(f"{label}: it is there word for word", path.is_file() and path.read_bytes() == words and git("status --short", folder) == "", f"{path.is_file()} {git('status --short', folder)}")
     if not (stay and reader == "our test"):  # then nothing has changed, and the round "on another computer" has seen it
         still_works(label, folder)
 
@@ -1984,8 +1993,7 @@ def answer(url: str) -> tuple[int, str]:
 def arranged(folder: Path) -> list[tuple[str, str, Path]]:
     """The ways to arrange the code that this project took: the part, the language and the folder of the program."""
     found = [(part, eco, folder / place) for part in IN_FOLDERS for eco, place in {"nextjs": "", "vite": "web", "fastapi": "api"}.items()]
-    notes = [(one, one[2] / ".parts" / f"{one[0]}.toml") for one in found]
-    return [one for one, path in notes if path.exists() and f'"{one[1]}"' in path.read_text(encoding="utf-8")]
+    return [one for one in found if script_note(folder, build.Take(one[0], one[1]))]
 
 
 def use_folders(label: str, folder: Path, steps: list[tuple[str, Path]] = ()) -> None:
@@ -2036,10 +2044,11 @@ def try_folders(name: str, components: list[build.Component], part: str) -> None
     use_folders(label, project)
     commit(project)
     for take in takes:
-        take_out(f"{label}, {take} used", project, take)
-        commit(project)
         app, eco = project / take.folder, take.eco
-        note(f"{label}: the files of the reader stay", all((app / file).is_file() for file in IN_FOLDERS[part][eco]))
+        take_out(f"{label}, {take} used", project, take, theirs=frozenset(app / file for file in IN_FOLDERS[part][eco]))
+        commit(project)
+        gone = [file for file in IN_FOLDERS[part][eco] if not (app / file).is_file()]
+        note(f"{label}: the files of the reader stay", not gone, str(gone))
         works(f"{label}: the app works without the part, {eco}", 'uv run python -c "import main"' if eco == "fastapi" else "npm run build", app)
 
 

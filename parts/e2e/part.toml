@@ -77,12 +77,6 @@ silent = true
 
 [[undo]]
 only = "nextjs"
-say = "Take out its settings too:"
-run = "git rm playwright.config.ts"
-sees = "rm 'playwright.config.ts'"
-
-[[undo]]
-only = "nextjs"
 say = "Uninstall the tool:"
 run = "npm uninstall @playwright/test"
 after = "It ends without an error."
@@ -91,12 +85,6 @@ after = "It ends without an error."
 only = "nextjs"
 say = "Choose what that changed:"
 run = "git add package.json package-lock.json"
-
-[[undo]]
-only = "vite-fastapi"
-say = "Take out its settings too:"
-run = "git rm web/playwright.config.ts"
-sees = "rm 'web/playwright.config.ts'"
 
 [[undo]]
 only = "vite-fastapi"

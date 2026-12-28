@@ -191,14 +191,6 @@ removed: playwright.config.ts
 
 A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
 
-Take out its settings too:
-
-```shell
-git rm playwright.config.ts
-```
-
-You see `rm 'playwright.config.ts'`.
-
 Uninstall the tool:
 
 ```shell
@@ -248,14 +240,6 @@ Take out of the next command each such name, and each file in which you or anybo
 ```shell
 git rm e2e/start.e2e.ts playwright.config.ts .parts/e2e.toml
 ```
-
-Take out its settings too:
-
-```shell
-git rm playwright.config.ts
-```
-
-You see `rm 'playwright.config.ts'`.
 
 Uninstall the tool:
 
