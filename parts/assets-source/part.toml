@@ -5,6 +5,7 @@ what = "One folder for the files that artists edit, such as `.blend`, `.psd` or 
 place = "root"
 needs = ""
 check = ""
+named = "assets-source/"
 
 [free] # the reader chooses the path: the page and patches/assets-source.patch come from this
 path = "assets-source"

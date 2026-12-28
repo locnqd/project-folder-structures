@@ -5,6 +5,7 @@ what = "Folders for the files that your game loads while it runs: pictures, 3D m
 place = "root"
 needs = ""
 check = ""
+named = "assets/"
 
 [free] # the reader chooses the path: the page and patches/assets-game.patch come from this
 path = "assets"
