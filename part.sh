@@ -78,7 +78,9 @@ check() {
   exit "$missing"
 }
 
-one() {  # one word, PART or PART=PATH. $run is dry to find every stop before anything changes. It runs in a shell of its own
+one() {  # one word, PART or PART=PATH. $run is dry to find every stop before anything changes. It runs in a shell of its own.
+  # It prints for the reader at once. What the next word has to know goes back to in_turn, through 4.
+  exec 4>&1 1>&3
   part=${1%%=*} raw=''
   case $1 in *=*) raw=${1#*=}; [ -n "$raw" ] || stop "Write a path after \`$part=\`, or leave out the \`=\`." ;; esac
   patch=$here/patches/folder/$part.patch
@@ -152,7 +154,8 @@ for file in $(files); do
 done
 
 echo "$part at $p"
-for target in $new; do echo "  add $target"; done
+echo "head $part at $p" >&4
+for target in $new; do echo "  add $target"; echo "add $target" >&4; done
 printf '%b' "$kept"
 for other in $(header also); do
   [ "$other" = "$p" ] || [ ! -d "$other" ] || echo "You have \`$other/\` already. Is that your folder for this? Then write it as the path."
@@ -185,11 +188,11 @@ in_turn() {  # each word in its own shell, which stops only that one. $1: dry or
   run=$1 claimed='' heads='' done_='' failed=0
   shift
   for word; do
+    case $run/$mode in dry/add | dry/remove) exec 3>/dev/null ;; *) exec 3>&1 ;; esac
     set +e
     out=$(set -e; one "$word")
     status=$?
     set -e
-    [ -z "$out" ] || [ "$run/$mode" = dry/add ] || [ "$run/$mode" = dry/remove ] || printf '%s\n' "$out"
     if [ "$status" != 0 ]; then
       failed=1
       [ "$run" = dry ] || { [ -z "$done_" ] || echo "stop: done before this one:$done_" >&2; exit 1; }
@@ -197,9 +200,9 @@ in_turn() {  # each word in its own shell, which stops only that one. $1: dry or
     fi
     done_="$done_ $word"
     heads="$heads
-$(printf '%s\n' "$out" | sed -n 1p)"
+$(printf '%s\n' "$out" | sed -n 's/^head //p')"
     claimed="$claimed
-$(printf '%s\n' "$out" | sed -n 's/^  add //p')"
+$(printf '%s\n' "$out" | sed -n 's/^add //p')"
   done
 }
 
