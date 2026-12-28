@@ -16,8 +16,9 @@ No project yet? [Start a new one](../README.md#start-a-new-project). The command
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
 - A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
 - For `contributing`: Your project takes changes through pull or merge requests.
 - For `security-policy`: You have a private way to receive reports, such as an e-mail address. A public repository on GitHub can offer one: Settings, then Advanced Security, then Enable next to "Private vulnerability reporting". If you choose it, also watch the repository for All Activity or Security alerts, and keep notifications on.
 - For `issue-forms`: Your project is on GitHub with Issues turned on. GitHub shows the forms after they are on your default branch. The forms add the labels `bug` and `enhancement` only if your repository has them.
@@ -97,11 +98,9 @@ Added. The note is .parts/issue-forms.top.toml.
 Now run `git commit`.
 ```
 
-**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
-
 ## 5. Fill in the blanks
 
-This shows where your own words belong:
+This shows where your own words belong. No name left in the command? Then skip it:
 
 ```shell
 git grep FILL_ME_IN -- CONTRIBUTING.md SECURITY.md
@@ -109,7 +108,7 @@ git grep FILL_ME_IN -- CONTRIBUTING.md SECURITY.md
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Then choose your changes, without a file that you left out:
+Then choose your changes, without a file that you left out. No name left? Then skip the command:
 
 ```shell
 git add CONTRIBUTING.md SECURITY.md

@@ -171,12 +171,6 @@ git -c alias.part='!sh ../template-draft/part.sh' part add python/agents-file py
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
-**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
-
-Step 7 chooses all files of the folder: first move one that must stay private out of it.
-
-- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
-
 ## 5. Fill in the blanks
 
 Only with `agents-file`, `docs-product`, `changelog`, `contributing` or `security-policy`: some words only you know. This shows where they belong:
