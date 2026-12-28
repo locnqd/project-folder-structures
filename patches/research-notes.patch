@@ -1,19 +1,14 @@
-diff --git a/.parts/research-notes.toml b/.parts/research-notes.toml
-new file mode 100644
-index 0000000..7ae3eec
---- /dev/null
-+++ b/.parts/research-notes.toml
-@@ -0,0 +1,7 @@
-+part = "research-notes"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "README.md",
-+    "findings.md",
-+    "sources.md",
-+]
+row: | A source, as soon as you have read it | `{}/sources.md`, with a number that the findings page can name |
+row: | What you conclude, how sure it is and what shows it | `{}/findings.md` |
+row: | The answer, when it changes | `{}/README.md`. It must agree with the findings page |
+path: .
+also: research docs/research
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000..d0973b7
+index 0000000000000000000000000000000000000000..d0973b70eca42ddfef22f8807f978555bc9a8265
 --- /dev/null
 +++ b/README.md
 @@ -0,0 +1,14 @@
@@ -33,13 +28,13 @@ index 0000000..d0973b7
 +- [Sources](sources.md): what was read, when, and what it says
 diff --git a/findings.md b/findings.md
 new file mode 100644
-index 0000000..83417bb
+index 0000000000000000000000000000000000000000..22de64ed0beed5e8a7b1a9dbece7ef0cdcd566f6
 --- /dev/null
 +++ b/findings.md
 @@ -0,0 +1,16 @@
 +# Findings
 +
-+One row for each point that helps to answer the question. The last column names what shows it: the number of a [source](sources.md), such as S1, or the folder of a trial of your own, such as `experiments/battery-life/`.
++One row for each point that helps to answer the question. The last column names what shows it: the number of a [source](sources.md), such as S1, or the folder of a trial of your own, such as `battery-life/` in your folder for experiments.
 +
 +A number stays with its finding. If a finding turns out to be wrong, keep the row, write **Wrong** and say what shows it.
 +
@@ -55,7 +50,7 @@ index 0000000..83417bb
 +|---|---|---|---|
 diff --git a/sources.md b/sources.md
 new file mode 100644
-index 0000000..5059830
+index 0000000000000000000000000000000000000000..505983009aaa44bfdb6c414582028279d19edd30
 --- /dev/null
 +++ b/sources.md
 @@ -0,0 +1,15 @@

@@ -3,6 +3,7 @@ group = "code"
 title = "Folders for your code"
 what = "Folders for your code, each with a short `README.md` that says what belongs there. They hold no code."
 place = "package"
+new_in = ["go"] # no older page added it here
 one_of = "code"
 suits = "a small app, or one that follows the examples of its framework"
 check = ""

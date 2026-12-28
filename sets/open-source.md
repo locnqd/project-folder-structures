@@ -39,46 +39,62 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+No part is required. To leave one out, delete its name here and in step 4, and skip what is for it below.
+
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/contributing.patch ../template-draft/patches/security-policy.patch ../template-draft/patches/issue-forms.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/contributing.patch ../template-draft/patches/security-policy.patch ../template-draft/patches/issue-forms.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look contributing security-policy issue-forms
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/contributing.toml
- create mode 100644 CONTRIBUTING.md
- create mode 100644 .parts/security-policy.toml
- create mode 100644 SECURITY.md
- create mode 100644 .github/ISSUE_TEMPLATE/bug.yml
- create mode 100644 .github/ISSUE_TEMPLATE/config.yml
- create mode 100644 .github/ISSUE_TEMPLATE/idea.yml
- create mode 100644 .parts/issue-forms.toml
+contributing at the top folder
+  add CONTRIBUTING.md
+security-policy at the top folder
+  add SECURITY.md
+issue-forms at the top folder
+  add .github/ISSUE_TEMPLATE/bug.yml
+  add .github/ISSUE_TEMPLATE/config.yml
+  add .github/ISSUE_TEMPLATE/idea.yml
+Nothing was changed.
 ```
 
-No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below. Skip a command that then has nothing left to do: `git apply` without a name, or `git add` of a file that you do not have.
+- `keep`: you have a file of that name, and it stays as it is. The page of its part says what to copy from ours.
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip step 4, and what later steps say about new files.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 6 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/contributing.patch ../template-draft/patches/security-policy.patch ../template-draft/patches/issue-forms.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add contributing security-policy issue-forms
 ```
 
-This prints nothing.
+You see:
+
+```text
+contributing at the top folder
+  add CONTRIBUTING.md
+Added. The note is .parts/contributing.top.toml.
+security-policy at the top folder
+  add SECURITY.md
+Added. The note is .parts/security-policy.top.toml.
+issue-forms at the top folder
+  add .github/ISSUE_TEMPLATE/bug.yml
+  add .github/ISSUE_TEMPLATE/config.yml
+  add .github/ISSUE_TEMPLATE/idea.yml
+Added. The note is .parts/issue-forms.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Fill in the blanks
 
@@ -102,16 +118,34 @@ git add CONTRIBUTING.md SECURITY.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3.
+You see a single `A`, for added, before each file that `add` named and before the notes.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the parts"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and its file in step 5, and begin again at step 3. Then open its page from the list above.
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.parts/contributing.top.toml`, `.parts/security-policy.top.toml` or `.parts/issue-forms.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
+
+  ```shell
+  git add CONTRIBUTING.md SECURITY.md .github/ISSUE_TEMPLATE/bug.yml .github/ISSUE_TEMPLATE/config.yml .github/ISSUE_TEMPLATE/idea.yml
+  ```
+
+  ```shell
+  git rm -f CONTRIBUTING.md SECURITY.md .github/ISSUE_TEMPLATE/bug.yml .github/ISSUE_TEMPLATE/config.yml .github/ISSUE_TEMPLATE/idea.yml
+  ```
 
 ## Remove it again
 

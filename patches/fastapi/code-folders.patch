@@ -1,23 +1,11 @@
-diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
-new file mode 100644
-index 0000000..ec64a3f
---- /dev/null
-+++ b/.parts/code-folders.toml
-@@ -0,0 +1,11 @@
-+part = "code-folders"
-+ecosystem = "fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "models/README.md",
-+    "models/__init__.py",
-+    "routers/README.md",
-+    "routers/__init__.py",
-+    "services/README.md",
-+    "services/__init__.py",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: __init__.py
 diff --git a/models/README.md b/models/README.md
 new file mode 100644
-index 0000000..676404b
+index 0000000000000000000000000000000000000000..676404befaf022d599e2fc4bad61387669daee46
 --- /dev/null
 +++ b/models/README.md
 @@ -0,0 +1,5 @@
@@ -28,10 +16,10 @@ index 0000000..676404b
 +- **Name:** the topic, in small letters, such as `users.py`. Import it with `from models import users`, without a dot before `models`.
 diff --git a/models/__init__.py b/models/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/routers/README.md b/routers/README.md
 new file mode 100644
-index 0000000..ba0c17c
+index 0000000000000000000000000000000000000000..ba0c17c0831185632e78cd0f822ab04f708767d0
 --- /dev/null
 +++ b/routers/README.md
 @@ -0,0 +1,5 @@
@@ -42,10 +30,10 @@ index 0000000..ba0c17c
 +- **Name:** the topic, in small letters, such as `users.py`. Import it with `from routers import users`, without a dot before `routers`.
 diff --git a/routers/__init__.py b/routers/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/services/README.md b/services/README.md
 new file mode 100644
-index 0000000..4180be2
+index 0000000000000000000000000000000000000000..4180be21c85c640da0e1d7724c1cb347cda84b55
 --- /dev/null
 +++ b/services/README.md
 @@ -0,0 +1,5 @@
@@ -56,4 +44,4 @@ index 0000000..4180be2
 +- **Name:** the topic, in small letters, such as `users.py`. Import it with `from services import users`, without a dot before `services`.
 diff --git a/services/__init__.py b/services/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391

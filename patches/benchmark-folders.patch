@@ -1,19 +1,11 @@
-diff --git a/.parts/benchmark-folders.toml b/.parts/benchmark-folders.toml
-new file mode 100644
-index 0000000..1621a88
---- /dev/null
-+++ b/.parts/benchmark-folders.toml
-@@ -0,0 +1,7 @@
-+part = "benchmark-folders"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "results/README.md",
-+    "systems/README.md",
-+    "tasks/README.md",
-+]
+row: | A task, a system to compare, or the result of a benchmark run | `{}/tasks/`, `{}/systems/` or `{}/results/` |
+path: .
+also: benchmark benchmarks
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
 diff --git a/results/README.md b/results/README.md
 new file mode 100644
-index 0000000..958718f
+index 0000000000000000000000000000000000000000..958718f9839f8f0b187613d65a0ad1e37ed5ba2b
 --- /dev/null
 +++ b/results/README.md
 @@ -0,0 +1,5 @@
@@ -24,7 +16,7 @@ index 0000000..958718f
 +Never change a result by hand. Repeat the run, and keep the old one.
 diff --git a/systems/README.md b/systems/README.md
 new file mode 100644
-index 0000000..411c4ca
+index 0000000000000000000000000000000000000000..411c4ca5e1dc518e8d301c0252da250047cf68f5
 --- /dev/null
 +++ b/systems/README.md
 @@ -0,0 +1,5 @@
@@ -35,7 +27,7 @@ index 0000000..411c4ca
 +Name it after the system and its version, such as `sqlite-3.50/`. What it achieved belongs in `results/`.
 diff --git a/tasks/README.md b/tasks/README.md
 new file mode 100644
-index 0000000..8819102
+index 0000000000000000000000000000000000000000..88191021786d0990666b5b4bfb9c1debbff7bf30
 --- /dev/null
 +++ b/tasks/README.md
 @@ -0,0 +1,5 @@

@@ -5,10 +5,11 @@ what = "Three folders for a comparison that others can repeat: the tasks, the sy
 place = "root"
 needs = "Use this when your project's product is a comparison of systems on fixed tasks, which others can repeat. To answer one question with a trial, take `experiments`."
 check = ""
-named = "systems/"
-exists = "Keep your own page."
 
-[[shared]]
-file = "AGENTS.md"
-under = "Where new things go"
-add = "| A task, a system to compare, or the result of a benchmark run | `tasks/`, `systems/` or `results/` |"
+[free] # the reader chooses the path: the page and patches/benchmark-folders.patch come from this
+path = "."
+was = "." # where older pages put it
+top = true
+others = [["benchmarks", "your project is more than the benchmark"]]
+also = ["benchmark", "benchmarks"]
+row = "| A task, a system to compare, or the result of a benchmark run | `{}/tasks/`, `{}/systems/` or `{}/results/` |"

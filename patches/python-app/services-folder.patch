@@ -1,18 +1,11 @@
-diff --git a/.parts/services-folder.toml b/.parts/services-folder.toml
-new file mode 100644
-index 0000000..328f273
---- /dev/null
-+++ b/.parts/services-folder.toml
-@@ -0,0 +1,6 @@
-+part = "services-folder"
-+ecosystem = "python-app"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "services/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
 diff --git a/services/README.md b/services/README.md
 new file mode 100644
-index 0000000..ec7cbaa
+index 0000000000000000000000000000000000000000..ec7cbaa460c965773b1ec87b0b2851234116d474
 --- /dev/null
 +++ b/services/README.md
 @@ -0,0 +1,5 @@

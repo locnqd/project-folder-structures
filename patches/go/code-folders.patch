@@ -1,18 +1,12 @@
-diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
-new file mode 100644
-index 0000000..bb2f511
---- /dev/null
-+++ b/.parts/code-folders.toml
-@@ -0,0 +1,6 @@
-+part = "code-folders"
-+ecosystem = "go"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "internal/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
+stay: __init__.py
 diff --git a/internal/README.md b/internal/README.md
 new file mode 100644
-index 0000000..3247c09
+index 0000000000000000000000000000000000000000..3247c09ed98c4b6f336b70d1c3ad3805c896aefb
 --- /dev/null
 +++ b/internal/README.md
 @@ -0,0 +1,5 @@

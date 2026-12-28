@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.env.example b/.env.example
 new file mode 100644
-index 0000000..fc0bad4
+index 0000000000000000000000000000000000000000..fc0bad42c149d36f482766bef94d58c36fa51e82
 --- /dev/null
 +++ b/.env.example
 @@ -0,0 +1,15 @@
@@ -19,14 +23,3 @@ index 0000000..fc0bad4
 +
 +# FILL_ME_IN (what this setting does and where to get its value)
 +FILL_ME_IN_NAME=
-diff --git a/.parts/env-example.toml b/.parts/env-example.toml
-new file mode 100644
-index 0000000..5d32e8c
---- /dev/null
-+++ b/.parts/env-example.toml
-@@ -0,0 +1,5 @@
-+part = "env-example"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".env.example",
-+]

@@ -1,20 +1,12 @@
-diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
-new file mode 100644
-index 0000000..b64c815
---- /dev/null
-+++ b/.parts/code-folders.toml
-@@ -0,0 +1,8 @@
-+part = "code-folders"
-+ecosystem = "nextjs"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "app/api/README.md",
-+    "components/README.md",
-+    "lib/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
+stay: __init__.py
 diff --git a/app/api/README.md b/app/api/README.md
 new file mode 100644
-index 0000000..dae0e6d
+index 0000000000000000000000000000000000000000..dae0e6d4cf9434fd4a827ade5c43cfdcde793eab
 --- /dev/null
 +++ b/app/api/README.md
 @@ -0,0 +1,5 @@
@@ -25,7 +17,7 @@ index 0000000..dae0e6d
 +- **Name:** the folder is the address, in small letters. The file is always `route.ts`.
 diff --git a/components/README.md b/components/README.md
 new file mode 100644
-index 0000000..0452fd4
+index 0000000000000000000000000000000000000000..0452fd48e6779f1c20117e49a590cff8a3a13d21
 --- /dev/null
 +++ b/components/README.md
 @@ -0,0 +1,5 @@
@@ -36,7 +28,7 @@ index 0000000..0452fd4
 +- **Name:** the component, in small letters, such as `user-card.tsx`. `app/page.tsx` imports it from `../components/user-card`.
 diff --git a/lib/README.md b/lib/README.md
 new file mode 100644
-index 0000000..21f1fa5
+index 0000000000000000000000000000000000000000..21f1fa55b8019fe8df631bcf8b6691665ab7d14c
 --- /dev/null
 +++ b/lib/README.md
 @@ -0,0 +1,5 @@

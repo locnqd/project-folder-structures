@@ -1,19 +1,11 @@
-diff --git a/.parts/skills-folder.toml b/.parts/skills-folder.toml
+path: .agents/skills
+also: .agents/skills .claude/skills skills
+source: https://github.com/nguyenquocduyloc/template-draft
+diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000..0ae6c30
+index 0000000000000000000000000000000000000000..aeaa00d25a13a90b092f6ab83a8eb4d06f2b50e5
 --- /dev/null
-+++ b/.parts/skills-folder.toml
-@@ -0,0 +1,5 @@
-+part = "skills-folder"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "skills/README.md",
-+]
-diff --git a/skills/README.md b/skills/README.md
-new file mode 100644
-index 0000000..aeaa00d
---- /dev/null
-+++ b/skills/README.md
++++ b/README.md
 @@ -0,0 +1,10 @@
 +# Skills
 +

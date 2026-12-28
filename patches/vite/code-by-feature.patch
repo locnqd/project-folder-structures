@@ -1,19 +1,12 @@
-diff --git a/.parts/code-by-feature.toml b/.parts/code-by-feature.toml
-new file mode 100644
-index 0000000..4b4546e
---- /dev/null
-+++ b/.parts/code-by-feature.toml
-@@ -0,0 +1,7 @@
-+part = "code-by-feature"
-+ecosystem = "vite"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "src/features/README.md",
-+    "src/shared/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
+stay: __init__.py
 diff --git a/src/features/README.md b/src/features/README.md
 new file mode 100644
-index 0000000..7237d24
+index 0000000000000000000000000000000000000000..7237d243ff5cbcc6bca94b37ae3b3ecb18819b89
 --- /dev/null
 +++ b/src/features/README.md
 @@ -0,0 +1,5 @@
@@ -24,7 +17,7 @@ index 0000000..7237d24
 +- **Name:** the feature, in small letters.
 diff --git a/src/shared/README.md b/src/shared/README.md
 new file mode 100644
-index 0000000..7b5c9a4
+index 0000000000000000000000000000000000000000..7b5c9a4e89b5c538c47c85e3315f38ae619cb99b
 --- /dev/null
 +++ b/src/shared/README.md
 @@ -0,0 +1,4 @@

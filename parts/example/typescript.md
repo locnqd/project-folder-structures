@@ -28,67 +28,54 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
-
-Skip step 2. Make a new folder:
-
-```shell
-mkdir ../template-draft-typescript-example
-```
-
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
-
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
-
-```shell
-curl -fsSL -o ../template-draft-typescript-example/example.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/typescript/example.patch
-```
-
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-typescript-example/example.patch` instead of `../template-draft/patches/typescript/example.patch`. Keep the file: you need it to remove this part.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
 
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/typescript/example.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/typescript/example.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look typescript/example
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/example.toml
- create mode 100644 examples/quickstart.ts
- create mode 100644 tests/examples.test.ts
+typescript/example at the top folder
+  add examples/quickstart.ts
+  add tests/examples.test.ts
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- `keep`: you have a file of that name, and it stays as it is. Keep your own file. Take the other one, so that your examples are tested too.
+
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 5 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/typescript/example.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add typescript/example
 ```
 
-This prints nothing.
+You see:
+
+```text
+typescript/example at the top folder
+  add examples/quickstart.ts
+  add tests/examples.test.ts
+Added. The note is .parts/typescript.example.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Check the result
 
@@ -96,7 +83,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3.
+You see a single `A`, for added, before each file that `add` named and before the note.
 
 Then run:
 
@@ -106,70 +93,108 @@ npx vitest run
 
 You see `passed` at the end, without `failed` or `error`.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of example"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Keep your own file. Take the other one, so that your examples are tested too.
-
-  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
-
-  ```shell
-  git --git-dir=.git apply --index --check --exclude=examples/quickstart.ts --exclude=.parts/example.toml ../template-draft/patches/typescript/example.patch
-  ```
-
-  This prints nothing. Then:
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell
-  git --git-dir=.git apply --check --summary --exclude=examples/quickstart.ts --exclude=.parts/example.toml ../template-draft/patches/typescript/example.patch
+  git status --short --untracked-files=all
   ```
 
-  You see only the other files. Stop if you see `error`. Then add them:
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/typescript.example.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
 
   ```shell
-  git --git-dir=.git apply --index --exclude=examples/quickstart.ts --exclude=.parts/example.toml ../template-draft/patches/typescript/example.patch
+  git add examples/quickstart.ts tests/examples.test.ts
   ```
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+
+  ```shell
+  git rm -f examples/quickstart.ts tests/examples.test.ts
+  ```
 
 ## Remove it again
 
 **Do you keep `tests/examples.test.ts`, changed or not?** Then do not remove this part: the test needs a `.ts` file directly in `examples/`. Once you have one of your own there, you may delete `examples/quickstart.ts` and `git add` it.
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/example.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/typescript/example.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove typescript/example
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+removed: examples/quickstart.ts
+removed: tests/examples.test.ts
+```
+
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+
+Was this the last test that `npx vitest run` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before those that you changed.
+
+Then:
+
+```shell
+git commit -m "Remove the files of example"
+```
+
+## Several projects in one repository
+
+Is your project in a folder such as `packages/ui`? Write `=packages/ui` right behind `typescript/example`, in `look`, `add` and `remove`:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part look typescript/example=packages/ui
+```
+
+- **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
+- **The note** is then `.parts/typescript.example.packages.ui.toml`.
+- **Other commands**, such as `npx vitest run`: run them in `packages/ui`.
+- **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
+
+## Added it without a path?
+
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/example.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
+
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- examples/quickstart.ts tests/examples.test.ts
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/example.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm examples/quickstart.ts tests/examples.test.ts .parts/example.toml
+```
 
 Was this the last test that `npx vitest run` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
 ```shell
-git status --short --untracked-files=no
+git commit -m "Remove the files of example"
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
-
-## Several projects in one repository
-
-Is your project in a folder such as `packages/ui`?
-
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file, nor before a file in the top folder, such as the lock file of a workspace.
-- **Other commands**, such as `npx vitest run`: run them in `packages/ui`.
-- **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
-
-For example, the first command of step 3 when you leave out a file:
-
-```shell
-git --git-dir=.git apply --directory=packages/ui --index --check --exclude=packages/ui/examples/quickstart.ts --exclude=packages/ui/.parts/example.toml ../template-draft/patches/typescript/example.patch
-```
-
-`.parts/example.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/typescript.example.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

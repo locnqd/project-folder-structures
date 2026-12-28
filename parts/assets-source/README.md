@@ -3,7 +3,7 @@
 
 One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files. The program does not load them.
 
-At the usual path you get this. [Read the files first](../../patches/folder/assets-source.patch): lines with `+` land in your project.
+At the usual path you get this. [Read the files first](../../patches/assets-source.patch): lines with `+` land in your project.
 
 ```text
 my-project/
@@ -20,6 +20,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 
 ## 1. Go to the top folder of your project
 
@@ -60,7 +61,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look assets-source assets-source
+git -c alias.part='!sh ../template-draft/part.sh' part look assets-source=assets-source
 ```
 
 You see:
@@ -79,7 +80,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 - `leave out`: our `README.md`, because the folder holds other files already.
 - `You have ... already`: you may keep these files in another folder. Then write that path instead.
 
-**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. With Godot, do step 7 too. Then commit what you changed, and skip all other steps.
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. With Godot, do step 7 too. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -88,7 +89,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add assets-source assets-source
+git -c alias.part='!sh ../template-draft/part.sh' part add assets-source=assets-source
 ```
 
 You see:
@@ -98,12 +99,13 @@ assets-source at assets-source
   add assets-source/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
 | A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
-Added. The note is .parts/assets-source.assets-source.toml. Now run `git commit`.
+Added. The note is .parts/assets-source.assets-source.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
 
-Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.
+Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.
 
 `add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
 
@@ -111,7 +113,7 @@ Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -
 | A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
 ```
 
-With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
+Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step.
 
 Then run:
 
@@ -135,7 +137,7 @@ This prints nothing.
 
 ## 8. Check and save
 
-This looks whether `AGENTS.md` names the folders that you added this way:
+This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.
 
 ```shell
 git -c alias.part='!sh ../template-draft/part.sh' part check
@@ -144,10 +146,10 @@ git -c alias.part='!sh ../template-draft/part.sh' part check
 You see:
 
 ```text
-AGENTS.md names assets-source at assets-source.
+AGENTS.md contains the paths of assets-source at assets-source.
 ```
 
-Did you add several parts this way? Then you see a line for each.
+Did you add several parts this way? Then you see a line for each that has a row for `AGENTS.md`.
 
 ```shell
 git status --short --untracked-files=no
@@ -158,12 +160,12 @@ You see `A`, for added, before each file that `add` named, before `.gdignore` if
 Save them in Git:
 
 ```shell
-git commit -m "Add the folders of assets-source"
+git commit -m "Add the files of assets-source"
 ```
 
-## Take the README files out again
+## Take the README file out again
 
-You may not want them. Do this only once a folder holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it.
+You may not want it. Do this only once a folder holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it.
 
 First look whether anybody changed one of them. This only reads:
 
@@ -185,7 +187,7 @@ Then:
 git commit -m "Take out the README files"
 ```
 
-Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/assets-source.assets-source.toml` and commit. With another path, take the name of the note that `add` printed.
+Took it out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/assets-source.assets-source.toml` and commit. With another path, take the name of the note that `add` printed.
 
 ## If something goes wrong
 
@@ -197,7 +199,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
   git status --short --untracked-files=all
   ```
 
-  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/assets-source.assets-source.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.`, `p`, `a`, `r`, `t`, `s`, `/`, `a`, `s`, `s`, `e`, `t`, `s`, `-`, `s`, `o`, `u`, `r`, `c`, `e`, `.`, `a`, `s`, `s`, `e`, `t`, `s`, `-`, `s`, `o`, `u`, `r`, `c`, `e`, `.`, `t`, `o`, `m` or `l` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
   git add assets-source/README.md
@@ -214,7 +216,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove assets-source assets-source
+git -c alias.part='!sh ../template-draft/part.sh' part remove assets-source=assets-source
 ```
 
 You see:
@@ -234,7 +236,11 @@ Did you make `.gdignore`? It is yours, so `remove` leaves it. To take it out too
 git rm assets-source/.gdignore
 ```
 
-Take out of `AGENTS.md` only the row that you added in step 6. Did you add none? Then change nothing.
+Take out of `AGENTS.md` only the row that you added in step 6, and no other. Did you add none? Then change nothing. At the usual path, it is:
+
+```text
+| A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
+```
 
 If you changed it, run:
 
@@ -244,18 +250,20 @@ git add AGENTS.md
 
 This prints nothing.
 
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
+
 Check the result:
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that was removed, before `.gdignore` if you took it out, and before the note, and `M` before `AGENTS.md` if you changed it.
+You see `D`, for deleted, before each file that was removed, before `.gdignore` if you took it out, and before the note, and `M` before each file that you changed here.
 
 Then:
 
 ```shell
-git commit -m "Remove the folders of assets-source"
+git commit -m "Remove the files of assets-source"
 ```
 
 Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

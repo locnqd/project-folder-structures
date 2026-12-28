@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..eadc253
+index 0000000000000000000000000000000000000000..eadc2536f3a92c4df7c5dce750f40f6d8c64f775
 --- /dev/null
 +++ b/.gitignore
 @@ -0,0 +1,15 @@
@@ -19,15 +23,3 @@ index 0000000..eadc253
 +*.pem
 +*.key
 +!/go.sum
-diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
-new file mode 100644
-index 0000000..d4ca463
---- /dev/null
-+++ b/.parts/gitignore.toml
-@@ -0,0 +1,6 @@
-+part = "gitignore"
-+ecosystem = "go"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".gitignore",
-+]

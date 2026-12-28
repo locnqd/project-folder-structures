@@ -1,17 +1,10 @@
-diff --git a/.parts/security-policy.toml b/.parts/security-policy.toml
-new file mode 100644
-index 0000000..0045547
---- /dev/null
-+++ b/.parts/security-policy.toml
-@@ -0,0 +1,5 @@
-+part = "security-policy"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "SECURITY.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/SECURITY.md b/SECURITY.md
 new file mode 100644
-index 0000000..4705d91
+index 0000000000000000000000000000000000000000..4705d9130637e9e7bc8ec651e91a1afa40a7fda9
 --- /dev/null
 +++ b/SECURITY.md
 @@ -0,0 +1,34 @@
