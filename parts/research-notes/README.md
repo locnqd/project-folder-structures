@@ -148,6 +148,8 @@ This prints nothing.
 
 ## 8. Check and save
 
+A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. If others may see it, add it with `git add` and its name.
+
 This looks whether `AGENTS.md` names the files that you added this way:
 
 ```shell
@@ -251,7 +253,7 @@ git commit -m "Remove the files of research-notes"
 
 ## Added it without a path?
 
-Older pages of this collection, and its pages for a whole project, put the files at one fixed place. Then your note is `.parts/research-notes.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Is `.parts/` in a folder, such as `packages/ui/`? Then write `packages/ui/` before each name.
+Older pages of this collection, and its pages for a whole project, put the files at one fixed place. Then your note is `.parts/research-notes.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
 
 In the top folder of your project, first look whether anybody changed one of them. This only reads:
 

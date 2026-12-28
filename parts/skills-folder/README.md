@@ -195,7 +195,7 @@ git commit -m "Remove the files of skills-folder"
 
 ## Added it without a path?
 
-Older pages of this collection, and its pages for a whole project, put the files at one fixed place. Then your note is `.parts/skills-folder.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Is `.parts/` in a folder, such as `packages/ui/`? Then write `packages/ui/` before each name.
+Older pages of this collection, and its pages for a whole project, put the files at one fixed place. Then your note is `.parts/skills-folder.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
 
 In the top folder of your project, first look whether anybody changed one of them. This only reads:
 

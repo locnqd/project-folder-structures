@@ -520,7 +520,7 @@ class Autocrlf(unittest.TestCase):
         self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md names sample at docs/decisions."])
 
     def test_check_reads_whole_names(self):
-        self.patch("notes", {"README.md": "a\n", "findings.md": "b\n", "sources.md": "c\n"}, "row: | Found | `{}/findings.md` |\ntop: yes\nreadme: yes\n")
+        self.patch("notes", {"README.md": "a\n", "findings.md": "b\n", "sources.md": "c\n"}, "row: | Found | `{}/findings.md` | `{}/sources.md` | `{}/README.md` |\ntop: yes\nreadme: yes\n")
 
         def says(row, code):
             with self.subTest(row=row):
@@ -532,22 +532,47 @@ class Autocrlf(unittest.TestCase):
         self.ok("add", "notes", ".")
         for row in ("findings.md.bak", "sources.md5", "old-findings.md", "research/findings.md", "README.md", "`findings.md_old`"):
             says(row, 1)
-        for row in ("| New | `findings.md` |", "findings.md, sources.md", "see findings.md", "see sources.md.", "[x](findings.md)"):
+        for row in ("| New | `findings.md` |", "findings.md, sources.md", "see findings.md", "see sources.md.", "[x](findings.md)", "[Findings](./findings.md)", "`./sources.md`"):
             says(row, 0)
         self.git("add", "AGENTS.md")
         self.git("commit", "-qm", "top")
         self.ok("remove", "notes", ".")
         self.git("commit", "-qm", "out")
         self.ok("add", "notes", "research")
-        for row in ("research/findings.md.bak", "research/sources.md5", "research/sub/findings.md", "research/sub/", "research/readme-old.txt", "old-research/findings.md", "research2/", "docs/research/", "findings.md"):
+        for row in ("research/findings.md.bak", "research/sources.md5", "research/sub/findings.md", "research/sub/", "research/AI/findings.md", "research/AI", "docs/research/readme-old.txt", "research/readme-old.txt", "old-research/findings.md", "research2/", "docs/research/", "findings.md", "research/"):
             says(row, 1)
-        for row in ("| New | `research/findings.md` |", "research/, then more", "in `research/`", "see research/sources.md", "see research/sources.md.", "research/README.md", "| `research/SHORT_NAME/` |"):
+        for row in ("| New | `research/findings.md` |", "see research/sources.md", "see research/sources.md.", "research/README.md", "[Findings](./research/findings.md)", "(research/sources.md)"):
             says(row, 0)
         self.git("add", "AGENTS.md")
         self.git("commit", "-qm", "research")
         self.ok("add", "notes", "research/sub")
         self.write("AGENTS.md", "research/sub/findings.md\n")
         self.assertEqual([line.split()[1] for line in self.part("check").stdout.splitlines() if line.startswith("AGENTS.md")], ["names", "does"])  # research.sub, then research
+
+    def test_check_reads_a_folder_however_it_is_linked(self):
+        self.patch("choices", {"README.md": "a\n"}, f"row: {ROW}\n")
+        self.patch("trials", {"README.md": "a\n"}, "row: | Tried | `{}/SHORT_NAME/`, see `{}/README.md` |\n")
+
+        def says(row, code):
+            with self.subTest(row=row):
+                self.write("AGENTS.md", row + "\n")
+                done = self.part("check")
+                self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+
+        self.ok("add", "choices", "docs/decisions")
+        for row in ("docs/decisions", "(docs/decisions)", "(./docs/decisions/)", "see docs/decisions.", "in docs/decisions/", "[all](docs/decisions/README.md)", "`docs/decisions/`, and more"):
+            says(row, 0)
+        for row in ("docs/decisions-old/", "docs/decisions.bak", "docs/decisions/sub/", "docs/decisions/AI", "old/docs/decisions/", "../docs/decisions/"):
+            says(row, 1)
+        self.git("add", "AGENTS.md")
+        self.git("commit", "-qm", "decisions")
+        self.ok("remove", "choices", "docs/decisions")
+        self.git("commit", "-qm", "out")
+        self.ok("add", "trials", "experiments")
+        for row in ("experiments/", "`experiments/SHORT_NAME/`", "see experiments/README.md", "experiments"):
+            says(row, 0)
+        for row in ("experiments/AI/", "experiments/other/", "ml/experiments/", "experiments2"):
+            says(row, 1)
 
     # --- stops
 

@@ -748,7 +748,7 @@ def older_rows_step(part: str, name: str) -> list[Edit]:
 def older_section(part: str) -> Section:
     """For a reader whose note has no path: older pages and the pages in kinds/ and sets/ put the files at one place."""
     found = older_notes(part)
-    inside_folder = f" Is `.parts/` in a folder, such as `{inside(None)}/`? Then write `{inside(None)}/` before each name." if PARTS[part]["place"] == "package" else ""
+    inside_folder = f" Are they inside a folder of your project, such as `{inside(None)}/`? Then write `{inside(None)}/` before each name in the commands below." if PARTS[part]["place"] == "package" else ""
     notes = " or ".join(f"`.parts/{name}.toml`" for name in found)
     items: list[str | Do] = [
         f"Older pages of this collection{', and its pages for a whole project,' if kept(part) else ''} put the files at one fixed place. Then your note is {notes}, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}"]
@@ -842,6 +842,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             Do(f"git add {' '.join(filled)}", "Then run:", silent=True),
         ])] if filled else []),
         Section("check", "Check and save", [
+            *(["A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. If others may see it, add it with `git add` and its name."] if content else []),
             *([Do(f"{PART} check", f"This looks whether `AGENTS.md` names the {'files' if content else 'folders'} that you added this way:", prints=(f"AGENTS.md names {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each.")] if rows else []),
             Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}{', and `M` before a file of yours that you changed' if filled else ''}."),
             Do(f'git commit -m "Add the files of {part}"', "Save them in Git:"),
