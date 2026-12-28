@@ -238,6 +238,9 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 *.exe
 *.test
 *.out
+
+# Programs built with `go build -o bin/`
+/bin/
 .env
 .env.*
 !.env.example

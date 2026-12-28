@@ -1,6 +1,9 @@
 *.exe
 *.test
 *.out
+
+# Programs built with `go build -o bin/`
+/bin/
 .env
 .env.*
 !.env.example

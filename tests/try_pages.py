@@ -1083,6 +1083,11 @@ def try_go_names() -> None:
     with (repo / ".gitignore").open("a", encoding="utf-8") as file:
         file.write("".join(f"\n{line.replace('PROGRAM_NAME', 'x')}" for line in rule.groups()) + "\n")
     works("go names: go build", "go build", repo)
+    for name in ("my-project", "cmd"):  # a program in cmd/NAME, built into bin/: the names that a rule could confuse with a folder
+        write(repo / "cmd" / name / "main.go", "package main\n\nfunc main() {}\n")
+        works(f"go names: go build -o bin/ ./cmd/{name}", f"go build -o bin/ ./cmd/{name}", repo)
+        seen = git("status --short --untracked-files=all", repo).splitlines()
+        note(f"go names: Git sees cmd/{name}/main.go and no program in bin", any(line.endswith(f"cmd/{name}/main.go") for line in seen) and any((repo / "bin").glob(f"{name}*")) and not any(" bin/" in line for line in seen), str(seen))
     write(repo / "cmd" / "x" / "health.go", "package main\n")
     seen = git("status --short --untracked-files=all", repo).splitlines()
     note("go names: Git sees a new file in the folder cmd/x, and not the program", any(line.endswith("cmd/x/health.go") for line in seen) and not any(re.search(r" x(\.exe)?$", line) for line in seen), str(seen))
@@ -1510,10 +1515,12 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
             (folder / place / name).write_text("KEY=dummy\n")
 
 
+KEEP_KEYS = ("fastapi", "go")  # our .gitignore for these must keep private keys out. Written here: the file under trial does not say
+
+
 def keeps_keys(components: list[build.Component]) -> bool:
-    """Whether the ignore files of this page name private keys."""
-    takes = [take for take in build.offered(components) if build.PARTS[take.part].get("ignores")]
-    return any("\n*.pem\n" in path.read_text(encoding="utf-8") for take in takes for path, _ in build.sources(*take.key).values())
+    """Whether a reader of this page must end up with private keys out of Git."""
+    return any(take.part == "gitignore" and take.eco in KEEP_KEYS for take in build.offered(components))
 
 
 def alembic(label: str, folder: Path, words: str) -> None:
@@ -1525,12 +1532,15 @@ def alembic(label: str, folder: Path, words: str) -> None:
     note(f"{label}: env.py has the line that the page names", len(lines) == 2 and code.count(below) == 1, str(lines))
     env.write_text(code.replace(below, below + "".join(f"{line}\n" for line in lines)), encoding="utf-8")
     write(folder / ".env", "DATABASE_URL=postgresql://user:dummy%40secret@localhost/db\n")
-    works(f"{label}: a first change of the tables", 'uv run --env-file .env alembic revision -m "first"', folder)
-    status, out = run("uv run --env-file .env alembic upgrade head --sql", folder)
+    before = re.findall(r"write `([^`]+)` before each of its `alembic` commands", words)
+    note(f"{label}: the page says what to write before an alembic command", len(before) == 1, str(before))
+    before = before[0] if before else ""
+    works(f"{label}: a first change of the tables", f'{before} alembic revision -m "first"', folder)
+    status, out = run(f"{before} alembic upgrade head --sql", folder)
     note(f"{label}: Alembic reads the address from .env and writes the SQL", status == 0 and "CREATE TABLE alembic_version" in out, out)
 
 
-def no_secrets(label: str, folder: Path, places: list[str]) -> None:
+def no_secrets(label: str, folder: Path, places: list[str], keys: bool = False) -> None:
     """None may land in the commit. A fresh copy has only the ignore files that Git holds, not .git/info/exclude."""
     held = [name for name in git("ls-files", folder).splitlines() if Path(name).name in SECRETS + KEYS]
     note(f"{label}: no .env and no key in the commit", not held, str(held))
@@ -1538,11 +1548,7 @@ def no_secrets(label: str, folder: Path, places: list[str]) -> None:
     code, out = run(f'git clone -q --no-hardlinks "{folder.as_posix()}" .', copy, "")
     note(f"{label}: a fresh copy can be made", code == 0, out)
     covered = [place for place in places if (copy / ".gitignore").exists() or (copy / place / ".gitignore").exists()]
-    write_secrets(copy, covered)
-    for place in covered:  # keys too, where the ignore file that the copy got names them
-        ignore = copy / place / ".gitignore" if (copy / place / ".gitignore").exists() else copy / ".gitignore"
-        if {"*.pem", "*.key"} <= set(ignore.read_text(encoding="utf-8").splitlines()):  # a starter may name only the first
-            write_secrets(copy, [place], KEYS)
+    write_secrets(copy, covered, SECRETS + (KEYS if keys else ()))
     out = git("status --short --untracked-files=all", copy)
     note(f"{label}: in a fresh copy, no .env is shown in {covered}", not out, out)
 
@@ -1666,12 +1672,25 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                         new.parent.rmdir()
                         if not any(new.parent.parent.iterdir()):
                             new.parent.parent.rmdir()
+            for build_line in re.findall(r"`(go build -o bin/ [^`]*)` puts", words):
+                rule = re.findall(r"The line `([^`]+)` leaves it out: is it in neither `([^`]+)` nor `([^`]+)`\?", words)
+                if note(f"{label}: the page names the line that leaves the program out", len(rule) == 1, str(rule)):
+                    line, ignore, private = rule[0]
+                    if any(take.part == "gitignore" for take in chosen):
+                        note(f"{label}: our {ignore} has the line {line}", line in (folder / ignore).read_text(encoding="utf-8").splitlines())
+                    else:  # the reader has no such line yet, and adds it as the page says
+                        with (folder / private).open("a", encoding="utf-8") as file:
+                            file.write(f"\n{line}\n")
+                code, out = run(build_line, folder)
+                built = names(folder / "bin") if (folder / "bin").exists() else set()
+                seen = status(folder, EACH)
+                note(f"{label}: Git does not see the program that {build_line} writes", code == 0 and any(one.startswith("my-project") for one in built) and not [one for one in seen if " bin/" in one], f"{out} {built} {seen}")
             for line in other.get("try", []):
                 works(f"{label}: {line}", line, folder)
     if not chosen and not programs:
         note(f"{label}: an empty Git repository, as the page says", not names(folder) and may_start(folder) and (folder / ".git").is_dir())
         return None
-    no_secrets(label, folder, places)
+    no_secrets(label, folder, places, keeps_keys(components) and any(take.part == "gitignore" for take in chosen))  # .git/info/exclude is not in a copy
     if "uv add alembic" in other.get("also", []):
         note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
     if "later" in other:
@@ -2331,7 +2350,11 @@ def try_own_test() -> None:
     write(folder / ".env", "TRIAL_VALUE=from-the-env-file\n")
     with (folder / "main.py").open("a", encoding="utf-8") as file:
         file.write('\n\nimport os\n\n\n@app.get("/trial-value")\ndef trial_value():\n    return os.environ.get("TRIAL_VALUE", "not set")\n')
-    [line] = [line for name, _, line in table_of(folder / "AGENTS.md") if name.startswith("Start,")]
+    [row] = [line for name, _, line in table_of(folder / "AGENTS.md") if name.startswith("Start,")]
+    page = (Path(__file__).resolve().parent.parent / "kinds" / "backend-fastapi.md").read_text(encoding="utf-8")
+    said = re.findall(r"start the API with `([^`]+)` in place of the command below", page)
+    note("own test: the page and AGENTS.md name the same command for a .env file", said == [row], f"{said} {row}")
+    line = said[0] if said else row
     answer = build.ECOSYSTEMS["fastapi"]["answer"]
     running = Running()
     try:
