@@ -1076,13 +1076,19 @@ def try_go_names() -> None:
     for line in ("go vet ./...", "go test ./..."):
         code, out = run(line, repo)
         note(f"go names: {line}, beside an example of the reader", code == 0, out)
-    # The page of the part "gitignore" says which line keeps a built program out. The program is called "x".
     code, out = run(f"{build.APPLY} {build.Take('gitignore', 'go').near}", repo)
     note("go names, gitignore: added", code == 0, out)
-    rule = re.search(r"as in `(/PROGRAM_NAME)` \(on Windows `(/PROGRAM_NAME\.exe)`\)", build.say(build.Take("gitignore", "go"), "fit"))
-    with (repo / ".gitignore").open("a", encoding="utf-8") as file:
-        file.write("".join(f"\n{line.replace('PROGRAM_NAME', 'x')}" for line in rule.groups()) + "\n")
-    works("go names: go build", "go build", repo)
+    # A program called "docs", with the folder of the part "docs-dev": the command of the page still builds, and the rule hides no page.
+    code, out = run(f"{build.APPLY} {build.Take('docs-dev', None).near}", repo)
+    note("go names, docs-dev: added", code == 0, out)
+    write(repo / "go.mod", "module example.com/docs\n")
+    said = re.findall(r"`(go build -o bin/ \.)`", build.say(build.Take("gitignore", "go"), "more"))
+    note("go names: the page of gitignore names the command that builds", len(said) == 1, str(said))
+    for line in said:
+        works(f"go names: {line}, for a program called docs", line, repo)
+    write(repo / "docs" / "dev" / "new.md", "# New\n")
+    seen = git("status --short --untracked-files=all", repo).splitlines()
+    note("go names: Git sees main.go and a new page in docs/, and no program", any(line.endswith(" main.go") for line in seen) and any(line.endswith("docs/dev/new.md") for line in seen) and any((repo / "bin").glob("docs*")) and not any(" bin/" in line for line in seen), str(seen))
     for name in ("my-project", "cmd"):  # a program in cmd/NAME, built into bin/: the names that a rule could confuse with a folder
         write(repo / "cmd" / name / "main.go", "package main\n\nfunc main() {}\n")
         works(f"go names: go build -o bin/ ./cmd/{name}", f"go build -o bin/ ./cmd/{name}", repo)
@@ -1690,25 +1696,9 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                     path.write_text(other["write"][1] + "\n" + "".join(rest), encoding="utf-8")
         if section.key == "check":
             words = " ".join(item for item in section.items if isinstance(item, str))
-            for build_line, ignore, private in re.findall(r"`(go build[^`]*)` puts .*? Add its name to `([^`]+)`(?:, or if you have no such file, to `([^`]+)`)?", words):
-                below = (folder / "cmd/my-project/main.go").exists()  # then `/` keeps that folder
-                if below or (folder / "main.go").exists():  # the page speaks of programs
-                    with (folder / (ignore if (folder / ignore).exists() or not private else private)).open("a", encoding="utf-8") as file:
-                        printed = re.search(r"as in `([^`]+)` \(on Windows `([^`]+)`\)", words)  # the rule, as the page writes it
-                        file.write("\n" + "\n".join(printed.groups() if printed else ("my-project", "my-project.exe")) + "\n")
-                    code, out = run(build_line, folder)
-                    built = [name for name in names(folder) if name.startswith("my-project")]
-                    note(f"{label}: Git does not see the program that go build writes", code == 0 and bool(built) and not [one for one in status(folder, EACH) if re.search(r" my-project(\.exe)?$", one)], f"{out} {status(folder, EACH)}")
-                    new = folder / ("cmd" if below else "internal") / "my-project" / "health.go"
-                    made_here = not new.parent.exists()
-                    write(new, "package my_project\n")
-                    note(f"{label}: Git still sees a new file in a folder with the name of the program", run(f"git check-ignore --no-index -q {new.relative_to(folder).as_posix()}", folder, "")[0] == 1)
-                    new.unlink()
-                    if made_here:
-                        new.parent.rmdir()
-                        if not any(new.parent.parent.iterdir()):
-                            new.parent.parent.rmdir()
             for build_line in re.findall(r"`(go build -o bin/ [^`]*)` puts", words):
+                if build_line.endswith(" .") and not (folder / "main.go").exists():  # a library builds no program
+                    continue
                 rule = re.findall(r"The line `([^`]+)` leaves it out: is it in neither `([^`]+)` nor `([^`]+)`\?", words)
                 if note(f"{label}: the page names the line that leaves the program out", len(rule) == 1, str(rule)):
                     line, ignore, private = rule[0]

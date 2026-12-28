@@ -71,7 +71,7 @@ git rev-parse --show-toplevel
 
 Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
 
-Make a new folder, with the name of your project instead of `my-project`:
+Make a new folder, with the name of your project instead of `my-project`. Use only small letters, digits and `-`, and begin with a letter.
 
 ```shell
 mkdir my-project
@@ -226,7 +226,7 @@ go vet ./...
 
 It ends without an error.
 
-Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list. Write `/` before the name, as in `/my-project` (on Windows `/my-project.exe`): without it, Git would also leave out each folder and file with that name.
+Did you make a program? `go build -o bin/ .` puts the finished program into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them.
 
 Your project is ready.
 
