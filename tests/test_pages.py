@@ -327,6 +327,18 @@ class Pages(unittest.TestCase):
         self.assertIn("Still do what they say about `.gitignore`", nothing)
         self.assertNotIn("skip all other steps", nothing)
 
+    def test_a_page_warns_before_it_changes_or_chooses_a_file(self):
+        """A file of the reader may stand where one of ours would go, and it may be a link."""
+        for path in [*ROOT.glob("sets/*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("parts/*/*.md")]:
+            text = path.read_text(encoding="utf-8")
+            changes = [found.start() for found in re.finditer(r"(?m)^ *git add |at the end of (the table|`)|in the place of|Replace each `FILL_ME_IN`", text)]
+            added = re.search(r"(?m)^git -c alias\.part=.* part add ", text)
+            if not path.is_relative_to(ROOT / "parts") or "## " in text and re.search(r"(?m)^## \d+\. ", text):
+                for start in changes[:1]:
+                    self.assertTrue(0 <= text.find(build.EDITS[2:40]) < start, path)
+                    if added:
+                        self.assertTrue(added.start() < text.find(build.KEPT) < min(at for at in changes if at > added.start()), path)
+
     def test_a_function_that_a_page_names_is_in_the_file(self):
         for eco, data in build.ECOSYSTEMS.items():
             for name in re.findall(r"function `(\w+)`|`(\w+)` function", data.get("example", {}).get("exists", "")):

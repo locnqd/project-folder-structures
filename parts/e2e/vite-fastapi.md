@@ -13,6 +13,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md`, `web/package.json` and `web/package-lock.json` if they have `??`, but never `.env`.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 - Your programs are in `web/` and `api/`. If you have a file `playwright.config` or the package `@playwright/test` already, you do not need this part. With npm workspaces (`workspaces` in a `package.json`), it does not fit your project. The browser, Chromium, is a download of a few hundred megabytes. The part `ci` runs this test too.
 
 ## 1. Go to the top folder of your project
@@ -76,6 +77,8 @@ Added. The note is .parts/vite-fastapi.e2e.top.toml.
 Now run `git commit`.
 ```
 
+**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
+
 ## 5. Add to `AGENTS.md`
 
 In `AGENTS.md`, add these rows at the end of the table under "Commands":
@@ -96,8 +99,6 @@ git add AGENTS.md
 ## 6. Make it fit your project
 
 In `web/playwright.config.ts`, check that the command that starts the app and its address are yours.
-
-**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 Then choose your changes for the next commit:
 

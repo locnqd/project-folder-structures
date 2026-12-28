@@ -103,6 +103,8 @@ Added. The note is .parts/assets-source.assets-source.toml.
 Now run `git commit`.
 ```
 
+**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
+
 ## 6. Add a row to `AGENTS.md`
 
 Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.

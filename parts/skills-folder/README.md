@@ -98,6 +98,8 @@ Added. The note is .parts/skills-folder..agents.skills.toml.
 Now run `git commit`.
 ```
 
+**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
+
 ## 6. Check and save
 
 ```shell
