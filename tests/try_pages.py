@@ -2364,9 +2364,9 @@ def try_free(part: str) -> None:
     if line != "git rm":
         do(repo, rm, line)
         do(repo, save)
-    note(f"{label}: the README files are gone, and the files of the reader stay", (repo / words).read_text() == "my own words\n" and not [name for name in own[1:] if (repo / path / name).exists()])
+    note(f"{label}: the README files are gone, and the files of the reader stay", (repo / words).is_file() and (repo / words).read_text() == "my own words\n" and not [name for name in own[1:] if (repo / path / name).exists()])
     if len(own) == 1:
-        (repo / words).write_bytes((ROOT / "parts" / part / "files" / own[0]).read_bytes())
+        write(repo / words, (ROOT / "parts" / part / "files" / own[0]).read_bytes())
         commit(repo)
     do(repo, rm, f"git rm {words}")
     works(f"{label}: save", "git commit -qm out", repo)

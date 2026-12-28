@@ -51,8 +51,8 @@ No part is required. Each page shows all folders first, and you leave out what y
 
 **Something else?** Begin with the tool or guide of its makers. Then add [single parts](#parts):
 
-- **A game:** the editor of your engine makes the project. For the folders, see the guide of [Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) or [Unity](https://unity.com/how-to/organizing-your-project). These fit afterwards: `docs-product`, `decisions`, `docs-dev`, `issue-forms`.
-- **An app for phones or computers:** use the starter of one of these tools. These fit afterwards: `docs-user`, `docs-product`, `decisions`, `issue-forms`.
+- **A game:** the editor of your engine makes the project. For the folders, see the guide of [Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) or [Unity](https://unity.com/how-to/organizing-your-project). These fit afterwards: [`assets-game`](parts/assets-game/README.md) for the pictures and sounds that the game loads, [`assets-source`](parts/assets-source/README.md) for the files that artists edit, `docs-product`, `decisions`, `docs-dev`, `issue-forms`.
+- **An app for phones or computers:** use the starter of one of these tools. These fit afterwards: [`assets-app`](parts/assets-app/README.md) for the pictures, icons and fonts that the app shows, `docs-user`, `docs-product`, `decisions`, `issue-forms`.
   - Computers: [Electron](https://www.electronjs.org/docs/latest/tutorial/tutorial-first-app) or [Tauri](https://v2.tauri.app/start/create-project/): a desktop app whose screens you build like web pages; for Tauri you also [install Rust](https://v2.tauri.app/start/prerequisites/). [Xcode](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app) makes apps for the Mac and runs only on a Mac.
   - Phones: [Expo](https://docs.expo.dev/get-started/create-a-project/) for Android and iPhone with React, [Android Studio](https://developer.android.com/studio/projects/create-project) for Android, [Xcode](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app) for iPhone.
   - The same code for phones and computers: [Flutter](https://docs.flutter.dev/reference/create-new-app).
@@ -61,7 +61,7 @@ No part is required. Each page shows all folders first, and you leave out what y
 
 ## Parts
 
-Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A part with files of its own also puts a small note into `.parts/`, if you take all of them.
+Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A part with files of its own also puts a small note into `.parts/`, if you take all of them. Where a page lets you choose the path, a script of this collection, [`part.sh`](part.sh), adds the files. It writes the note also when you have some of them already.
 
 <!-- parts: written by tools/build.py -->
 ### Code and tests
@@ -177,7 +177,8 @@ Stop and tell me if a command does not show what the page says.
 ## What is safe here
 
 - Git adds a part as plain text files. You can read them first: each part's page links to them.
-- Git never overwrites a file of yours when you add a part. It refuses the part.
+- Adding a part never overwrites a file of yours. Git refuses the part. Or, where you choose the path, `part.sh` leaves your file as it is and adds the others.
+- `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
 - Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
@@ -192,10 +193,11 @@ You need Python 3.11 or newer.
 
 | To | Do |
 |---|---|
-| Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py` |
+| Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py`. A part with `[free]` in its `part.toml` goes to any path |
 | Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test`, `example` and, if the starter writes no `.gitignore`, `gitignore`. `git add` them, then run `python3 tools/build.py` |
-| Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app` |
+| Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app`. For the pages where you choose the path, add `free` |
 | Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
+| Try `part.sh` | Run `python3 -m unittest tests/test_part.py` |
 | Check the workflows | Install [actionlint](https://github.com/rhysd/actionlint), then run `python3 tests/try_workflows.py` |
 
 ### Add a folder of your own
@@ -212,6 +214,6 @@ To offer a folder `docs/meetings/` in the same way:
 
 1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
 2. In the new `README.md`, say in a few lines what belongs in the folder.
-3. In the new `part.toml`, write your own words and `meetings` in place of `decisions`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents` or `community`.
+3. In the new `part.toml`, write your own words and `meetings` in place of `decisions`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
 4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml` or `kinds/app-web-api.toml`.
 5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.
