@@ -15,7 +15,7 @@ others = [ # other usual paths, and when each is right
     ["docs/architecture/decisions", "you keep what is about the architecture in one folder"],
 ]
 also = ["doc/adr", "adr", "docs/adr"] # folders that `look` reminds of, as the reader may keep these files there
-row = "| A choice that somebody will question later | `{}/`, see its README |"
+row = "| A choice that somebody will question later | `{}/`, see its README if there is one |"
 
 [[shared]]
 file = "AGENTS.md"

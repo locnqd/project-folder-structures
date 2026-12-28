@@ -13,6 +13,7 @@ others = [
     ["docs/dev", "the pages are for people who change the project"],
     ["docs", "one set of these folders for everybody is enough"],
 ]
+older_rows = { docs-user-diataxis = "| For people who use the project: a lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/user` |", docs-dev-diataxis = "| For people who change the project: a lesson, the steps to a goal, facts to look up, or how something works | `tutorials/`, `how-to/`, `reference/` or `explanation/` in `docs/dev` |" }
 also = ["doc", "documentation"]
 notes = ["Do you make a website from these pages with a tool such as [MkDocs](https://www.mkdocs.org/user-guide/writing-your-docs/) or [Docusaurus](https://docusaurus.io/docs/create-doc)? It may publish each `README.md` as the first page of its folder. [Take them out](#take-the-readme-files-out-again) once you have pages of your own."]
 row = "| For people who use or change the project: a lesson, the steps to a goal, facts to look up, or how something works | `{}/tutorials/`, `{}/how-to/`, `{}/reference/` or `{}/explanation/` |"

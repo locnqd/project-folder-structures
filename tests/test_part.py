@@ -519,6 +519,36 @@ class Autocrlf(unittest.TestCase):
         self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
         self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md names sample at docs/decisions."])
 
+    def test_check_reads_whole_names(self):
+        self.patch("notes", {"README.md": "a\n", "findings.md": "b\n", "sources.md": "c\n"}, "row: | Found | `{}/findings.md` |\ntop: yes\nreadme: yes\n")
+
+        def says(row, code):
+            with self.subTest(row=row):
+                self.write("AGENTS.md", row + "\n")
+                done = self.part("check")
+                self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+                self.assertNotIn("at .", done.stdout.replace("at ./", ""))
+
+        self.ok("add", "notes", ".")
+        for row in ("findings.md.bak", "sources.md5", "old-findings.md", "research/findings.md", "README.md", "`findings.md_old`"):
+            says(row, 1)
+        for row in ("| New | `findings.md` |", "findings.md, sources.md", "see findings.md", "see sources.md.", "[x](findings.md)"):
+            says(row, 0)
+        self.git("add", "AGENTS.md")
+        self.git("commit", "-qm", "top")
+        self.ok("remove", "notes", ".")
+        self.git("commit", "-qm", "out")
+        self.ok("add", "notes", "research")
+        for row in ("research/findings.md.bak", "research/sources.md5", "research/sub/findings.md", "research/sub/", "research/readme-old.txt", "old-research/findings.md", "research2/", "docs/research/", "findings.md"):
+            says(row, 1)
+        for row in ("| New | `research/findings.md` |", "research/, then more", "in `research/`", "see research/sources.md", "see research/sources.md.", "research/README.md", "| `research/SHORT_NAME/` |"):
+            says(row, 0)
+        self.git("add", "AGENTS.md")
+        self.git("commit", "-qm", "research")
+        self.ok("add", "notes", "research/sub")
+        self.write("AGENTS.md", "research/sub/findings.md\n")
+        self.assertEqual([line.split()[1] for line in self.part("check").stdout.splitlines() if line.startswith("AGENTS.md")], ["names", "does"])  # research.sub, then research
+
     # --- stops
 
     def test_no_git_repository(self):

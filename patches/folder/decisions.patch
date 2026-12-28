@@ -1,4 +1,4 @@
-row: | A choice that somebody will question later | `{}/`, see its README |
+row: | A choice that somebody will question later | `{}/`, see its README if there is one |
 also: doc/adr adr docs/adr
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md

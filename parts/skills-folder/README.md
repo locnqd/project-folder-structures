@@ -20,6 +20,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, but never `.env`.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 
 ## 1. Go to the top folder of your project
 
@@ -158,7 +159,7 @@ Took it out? Then `part remove` finds no file and says `None of its files is at 
 
 ## Remove it again
 
-[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/skills-folder.toml`, without a path? Then see [Added it without a path?](#added-it-without-a-path).
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/skills-folder.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
 
 In the top folder of your project:
 
@@ -176,13 +177,15 @@ A line with `kept` names a file that you changed. It stays yours. A line with `g
 
 Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.
 
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
+
 Check the result:
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that was removed and before the note.
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before each file that you changed.
 
 Then:
 
@@ -204,9 +207,13 @@ A name that you see more than once was changed by somebody. A name that you do n
 
 Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
 
+**No `.parts/skills-folder.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
 ```shell
 git rm skills/README.md .parts/skills-folder.toml
 ```
+
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
 
 Then:
 

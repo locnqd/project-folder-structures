@@ -27,6 +27,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 
 ## 1. Go to the top folder of your project
 
@@ -96,7 +97,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 - `leave out`: our `README.md`, because the folder holds other files already.
 - `You have ... already`: you may keep these files in another folder. Then write that path instead.
 
-**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then commit what you changed, and skip all other steps.
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -126,7 +127,7 @@ Added. The note is .parts/assets-game.assets.toml. Now run `git commit`.
 
 ## 6. Add a row to `AGENTS.md`
 
-Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.
+Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.
 
 `add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
 
@@ -245,7 +246,11 @@ A line with `kept` names a file that you changed. It stays yours. A line with `g
 
 Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.
 
-Take out of `AGENTS.md` only the row that you added in step 6. Did you add none? Then change nothing.
+Take out of `AGENTS.md` only the row that you added in step 6, and no other. Did you add none? Then change nothing. At the usual path, it is:
+
+```text
+| Picture, sound, 3D model or other file that the game loads | `assets/`, in the folder of its type |
+```
 
 If you changed it, run:
 
@@ -255,13 +260,15 @@ git add AGENTS.md
 
 This prints nothing.
 
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
+
 Check the result:
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that was removed and before the note, and `M` before `AGENTS.md` if you changed it.
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before each file that you changed here.
 
 Then:
 

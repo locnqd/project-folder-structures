@@ -20,6 +20,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 
 - `git --version` shows a version number. Git keeps the history of your files.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 
 ## 1. Go to the top folder of your project
 
@@ -64,7 +65,7 @@ You see:
 decisions at docs/decisions
   add docs/decisions/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 Nothing was changed.
 ```
 
@@ -74,7 +75,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 - `leave out`: our `README.md`, because the folder holds other files already.
 - `You have ... already`: you may keep these files in another folder. Then write that path instead.
 
-**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then commit what you changed, and skip all other steps.
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -92,18 +93,18 @@ You see:
 decisions at docs/decisions
   add docs/decisions/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 Added. The note is .parts/decisions.docs.decisions.toml. Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
 
-Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.
+Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.
 
 `add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
 
 ```text
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
 
 With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
@@ -192,7 +193,7 @@ Took it out? Then `part remove` finds no file and says `None of its files is at 
 
 ## Remove it again
 
-[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/decisions.toml`, without a path? Then see [Added it without a path?](#added-it-without-a-path).
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/decisions.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
 
 In the top folder of your project:
 
@@ -211,7 +212,11 @@ A line with `kept` names a file that you changed. It stays yours. A line with `g
 
 Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.
 
-Take out of `AGENTS.md` only the row that you added in step 6. Did you add none? Then change nothing.
+Take out of `AGENTS.md` only the row that you added in step 6, and no other. Did you add none? Then change nothing. At the usual path, it is:
+
+```text
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
+```
 
 If you changed it, run:
 
@@ -221,13 +226,15 @@ git add AGENTS.md
 
 This prints nothing.
 
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
+
 Check the result:
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that was removed and before the note, and `M` before `AGENTS.md` if you changed it.
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before each file that you changed here.
 
 Then:
 
@@ -249,11 +256,21 @@ A name that you see more than once was changed by somebody. A name that you do n
 
 Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
 
+**No `.parts/decisions.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
 ```shell
 git rm docs/decisions/README.md .parts/decisions.toml
 ```
 
-Take out of `AGENTS.md` each row that names these files or folders, if it has one. If you changed it, run `git add AGENTS.md`.
+Take out of `AGENTS.md` only the row that came with `decisions`, if it is there, and no other:
+
+```text
+| A choice that somebody will question later | `docs/decisions/`, see its README |
+```
+
+If you changed it, run `git add AGENTS.md`.
+
+Does a page that stays link to one that is gone? Take that link out, and run `git add` with the name of the page that stays.
 
 Then:
 

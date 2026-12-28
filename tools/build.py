@@ -560,6 +560,7 @@ SHIPS = [  # where a README.md would be published, built in or refused
     "[`Resources/`](https://docs.unity3d.com/Manual/LoadingResourcesatRuntime.html) and [`StreamingAssets/`](https://docs.unity3d.com/Manual/StreamingAssets.html) of Unity: their files go into the game.",
     "Resources of a [Swift package](https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package): several files named `README.md` can stop the build.",
 ]
+EDITS = "- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page."
 BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing."
 
 
@@ -736,9 +737,17 @@ def older_notes(part: str) -> dict[str, str]:
     return free.get("older", {part: free["was"]} if "was" in free else {})
 
 
+def older_rows_step(part: str, name: str) -> list[Edit]:
+    """Take out the rows that came with the older part, and no other: a row of another part may name the same file."""
+    rows = old_rows(part, name)
+    several = len(rows) > 1
+    return [Edit("AGENTS.md", f"Take out of `AGENTS.md` only the {'rows' if several else 'row'} that came with `{name}`, if {'they are' if several else 'it is'} there, and no other:",
+                 "\n".join(rows), drop=tuple(rows), after="If you changed it, run `git add AGENTS.md`.")] if rows else []
+
+
 def older_section(part: str) -> Section:
     """For a reader whose note has no path: older pages and the pages in kinds/ and sets/ put the files at one place."""
-    found, rows = older_notes(part), free_rows(part)
+    found = older_notes(part)
     inside_folder = f" Is `.parts/` in a folder, such as `{inside(None)}/`? Then write `{inside(None)}/` before each name." if PARTS[part]["place"] == "package" else ""
     notes = " or ".join(f"`.parts/{name}.toml`" for name in found)
     items: list[str | Do] = [
@@ -753,11 +762,20 @@ def older_section(part: str) -> Section:
                after="A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there."),
             "Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command."
             + "".join(f" `{file}` may hold your own words, so it is not in the command." for file in filled),
+            f"**No `.parts/{name}.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.",
             Do(f"git rm {' '.join([*names, f'.parts/{name}.toml'])}", ""),
-            *([f"Take out of `AGENTS.md` each row that names these files or folders, if it has one. If you changed it, run `git add AGENTS.md`."] if rows else []),
+            *older_rows_step(part, name),
+            DEAD,
             Do(f'git commit -m "Remove the files of {name}"', "Then:"),
         ]
     return Section("older", "Added it without a path?", items, step=False)
+
+
+def old_rows(part: str, name: str) -> list[str]:
+    """The rows for AGENTS.md that an older page gave a reader, whose note has this name."""
+    rows = PARTS[part]["free"].get("older_rows", {}).get(name)
+    shared_ = [line for item in PARTS[part].get("shared", []) for line in item["add"].splitlines()]
+    return rows.splitlines() if rows else shared_ or free_rows(part, PARTS[part]["free"]["was"])
 
 
 def free_sections(part: str, path: str = "") -> list[Section]:
@@ -788,9 +806,9 @@ def free_sections(part: str, path: str = "") -> list[Section]:
         *(["- `You have ... already`: you may keep these files in another folder. Then write that path instead."] if free["also"] else []),
     ]
     nothing = ((f" If you want the {'rows' if len(rows) > 1 else 'row'} that it printed, put {'them' if len(rows) > 1 else 'it'} into `AGENTS.md` as in step [[row]]." if rows else "")
-               + (" With Godot, do step [[godot]] too." if free.get("godot") else "") + (" Then commit what you changed, and skip all other steps." if rows else " You are done: skip all other steps."))
+               + (" With Godot, do step [[godot]] too." if free.get("godot") else "") + (" Then run `git add` with the name of each file that you changed, commit, and skip all other steps." if rows else " You are done: skip all other steps."))
     return [
-        Section("before", "Before you start", [GIT, SAVED.format(", and `AGENTS.md` if it has `??`" if rows else ""), *needs], step=False),
+        Section("before", "Before you start", [GIT, SAVED.format(", and `AGENTS.md` if it has `??`" if rows else ""), EDITS, *needs], step=False),
         Section("top", "Go to the top folder of your project", [TOP]),
         Section("clone", "Download the parts next to your project", [
             CLONE, "The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.",
@@ -813,19 +831,19 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             Do(f"{PART} add {part} {path}", f"Do not commit yet: the {'rows' if len(rows) > 1 else 'row'} for `AGENTS.md` {'come' if len(rows) > 1 else 'comes'} first." if rows else "", prints=(*seen, f"Added. The note is {note}. Now run `git commit`.")),
         ]),
         *([Section("row", f"Add {'rows' if len(rows) > 1 else 'a row'} to `AGENTS.md`", [
-            "Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.",
+            "Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.",
             Edit("AGENTS.md", f"`add` printed {'rows' if len(rows) > 1 else 'a row'}. Add {'them' if len(rows) > 1 else 'it'} at the end of the table under \"Where new things go\" in `AGENTS.md`:", "\n".join(rows), "Where new things go",
                  after=f"With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the {'files' if content else 'folder'} already: go on to the next step."),
             Do("git add AGENTS.md", "Then run:", silent=True),
         ])] if rows else []),
         *godot,
         *([Section("blanks", "Fill in the blanks", [
-            Do(f"git grep FILL_ME_IN -- {' '.join(filled)}", "This shows where your own words belong:", after=f"{BLANKS} Did `add` keep a file of yours in its place? Then skip this step."),
+            Do(f"git grep FILL_ME_IN -- {' '.join(filled)}", "This shows where your own words belong:", after=f"{BLANKS} Did `add` keep a file of yours in its place? Then skip this command. If you changed that file, run the next one, and if not, skip it too."),
             Do(f"git add {' '.join(filled)}", "Then run:", silent=True),
         ])] if filled else []),
         Section("check", "Check and save", [
             *([Do(f"{PART} check", f"This looks whether `AGENTS.md` names the {'files' if content else 'folders'} that you added this way:", prints=(f"AGENTS.md names {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each.")] if rows else []),
-            Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}."),
+            Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}{', and `M` before a file of yours that you changed' if filled else ''}."),
             Do(f'git commit -m "Add the files of {part}"', "Save them in Git:"),
         ]),
         *([Section("readmes", "Take the README files out again" if len(readmes) > 1 else "Take the README file out again", [
@@ -847,15 +865,16 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             Do(f"git rm -f {' '.join(names)}", indent=True),
         ], step=False),
         Section("remove", "Remove it again", [
-            f"[Check for saved work](#before-you-start). {script}" + (f" Is your note {' or '.join(f'`.parts/{name}.toml`' for name in older_notes(part))}, without a path? Then see [Added it without a path?](#added-it-without-a-path)." if older_notes(part) else ""),
+            f"[Check for saved work](#before-you-start). {script}" + (f" Is your note {' or '.join(f'`.parts/{name}.toml`' for name in older_notes(part))}, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path)." if older_notes(part) else ""),
             Do(f"{PART} remove {part} {path}", "In the top folder of your project:", prints=(*[f"kept, because you changed it or took it out of Git: {name}" for name in filled], *[f"removed: {name}" for name in names if name not in filled],
                                                                                       *(["AGENTS.md still names it. If you added a row for it, take that row out yourself."] if rows else []))),
             "A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more." + "".join(f" You filled in `{name}`, so it stays. If you do not need it, delete it and run `git add {name}`." for name in filled),
             "Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.",
             *ignored,
-            *([Edit("AGENTS.md", f"Take out of `AGENTS.md` only the {'rows' if len(rows) > 1 else 'row'} that you added in step [[row]]. Did you add none? Then change nothing.", drop=tuple(rows)),
+            *([Edit("AGENTS.md", f"Take out of `AGENTS.md` only the {'rows' if len(rows) > 1 else 'row'} that you added in step [[row]], and no other. Did you add none? Then change nothing. At the usual path, {'they are' if len(rows) > 1 else 'it is'}:", "\n".join(rows), drop=tuple(rows)),
                Do("git add AGENTS.md", "If you changed it, run:", silent=True)] if rows else []),
-            Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed{', before `.gdignore` if you took it out,' if free.get('godot') else ''} and before the note{', and `M` before `AGENTS.md` if you changed it' if rows else ''}."),
+            DEAD,
+            Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed{', before `.gdignore` if you took it out,' if free.get('godot') else ''} and before the note, and `M` before each file that you changed{' here' if rows else ''}."),
             Do(f'git commit -m "Remove the files of {part}"', "Then:"),
         ], step=False),
         *([older_section(part)] if older_notes(part) else []),

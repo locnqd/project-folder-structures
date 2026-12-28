@@ -1,5 +1,5 @@
 row: | Steps for one job or failure, or a report on an outage | `{}/runbooks/` or `{}/postmortems/` |
-also: runbooks postmortems docs/runbooks
+also: docs/ops
 source: https://github.com/nguyenquocduyloc/template-draft
 top: yes
 diff --git a/postmortems/README.md b/postmortems/README.md

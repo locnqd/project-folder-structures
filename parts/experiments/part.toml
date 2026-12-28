@@ -18,4 +18,4 @@ path = "experiments"
 was = "experiments" # where older pages put it
 others = [["research/experiments", "you keep what belongs to your research in `research/`"]]
 also = ["research/experiments", "ml/experiments", "benchmarks/experiments"]
-row = "| Something that you measure or try, with its results | `{}/SHORT_NAME/`, see `{}/README.md` |"
+row = "| Something that you measure or try, with its results | `{}/SHORT_NAME/`, see `{}/README.md` if there is one |"
