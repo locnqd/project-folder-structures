@@ -1092,8 +1092,9 @@ def start_steps(programs: list[Component], takes: list[Take], several: bool) -> 
     return found
 
 
-def kind_sections(components: list[Component], patches: Patches, moved: bool = False) -> list[Section]:
+def kind_sections(components: list[Component], patches: Patches) -> list[Section]:
     """From an empty folder to the first commit."""
+    moved = any(pages_of_all()[name] == components for name in MOVED_KIND_PAGES)
     programs = [part for part in components if part.start]
     several = len(programs) > 1
     takes = offered(components)
@@ -1369,7 +1370,7 @@ def short(part: str) -> str:
 def kind_page(name: str, components: list[Component], patches: Patches) -> bytes:
     kind = next(kind for kind in KINDS if name in pages_of(kind))
     data, ecos = KINDS[kind], [part.eco for part in components if part.start]
-    takes, sections = offered(components), kind_sections(components, patches, name in MOVED_KIND_PAGES)
+    takes, sections = offered(components), kind_sections(components, patches)
     if [take for take in takes if not patches[take.key]]:
         raise Wrong(f"kinds/{kind}.toml: a part without files is not in a command, so it belongs in `after`")
     skip = [f"[[{section.key}]]" for section in sections if section.step and skipped(components, section.key)]

@@ -1580,7 +1580,7 @@ def script_note(folder: Path, take: build.Take) -> list[Path]:
     return list(folder.glob(f"**/.parts/{take.word.replace('/', '.')}.*.toml")) + list(folder.glob(f".parts/{take.word.replace('/', '.')}.*.toml"))
 
 
-def taken(folder: Path, take: build.Take) -> bool:
+def has_take(folder: Path, take: build.Take) -> bool:
     """Whether the project has this part, added in either way."""
     return (folder / take.folder / ".parts" / f"{take.part}.toml").exists() or bool(script_note(folder, take))
 
@@ -1748,7 +1748,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         (second_member if name == "monorepo" else third_part)(label, folder, other["later"])
     for take in other.get("after", []):
         from_its_page(label, folder, take)
-    more = [take for take in other.get("more", []) if not taken(folder, take)]
+    more = [take for take in other.get("more", []) if not has_take(folder, take)]
     if "more" in other:  # the check of links, and the frame for documentation
         from_its_page(label, folder, build.Take("text-check", None))
         from_its_page(label, folder, *build.set_pages("docs")["docs"])
@@ -1809,7 +1809,7 @@ def from_its_page(label: str, folder: Path, *takes: build.Take) -> None:
 
     With several parts, follow the page of their set, and leave out those that the project has already.
     """
-    chosen = {take for take in takes if not taken(folder, take)} if len(takes) > 1 else {*takes}
+    chosen = {take for take in takes if not has_take(folder, take)} if len(takes) > 1 else {*takes}
     label = f"{label}, then {' and '.join(str(take) for take in takes if take in chosen)}"
     note(f"{label}: starts from saved work", may_start(folder))
     place, near, loose = folder, build.NEAR, status(folder, EACH)
