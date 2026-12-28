@@ -2250,9 +2250,13 @@ def try_free(part: str) -> None:
     printing = {item.run for section in build.free_sections(part, PATCHES) for item in section.items if isinstance(item, build.Do) and item.prints}
     note(f"{label}: the page shows what each of these commands prints", set(shown) == printing, str(set(shown) ^ printing))
 
+    usual = {item.run: item for section in build.free_sections(part, PATCHES) for item in section.items if isinstance(item, build.Do)}
+
     def expected(item: build.Do, line: str) -> list[str]:
+        if usual.get(line) != item or line not in shown:  # another path: `check` is the same command there
+            return list(item.prints)
         compared.add(line)
-        return shown.get(line, list(item.prints))
+        return shown[line]
 
     def says_it(words: str) -> bool:
         """A step that the trial takes only because the page asks for it."""
@@ -2398,7 +2402,7 @@ def try_free(part: str) -> None:
     # Take the README files out, and remove the note that is left.
     home, repo = reader("README files out")
     add(home, repo, path)
-    if says_it("holds a file of yours: Git keeps no empty folder"):
+    if says_it("holds a file of yours that is saved in Git (committed): Git keeps no empty folder"):
         for name in own:
             write(repo / path / Path(name).parent / "mine.bin", "mine\n")
         commit(repo)
