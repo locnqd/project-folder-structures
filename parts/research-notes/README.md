@@ -107,6 +107,8 @@ Added. The note is .parts/research-notes.top.toml.
 Now run `git commit`.
 ```
 
+**Did `add` name a file with `keep`?** It is yours. In the steps below, leave it as it is and take its name out of the commands, unless it is saved in Git, is no link, and you want in it what a step says.
+
 ## 6. Add rows to `AGENTS.md`
 
 Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? Then skip this step and the command `part check`.
@@ -130,8 +132,6 @@ git add AGENTS.md
 This prints nothing.
 
 ## 7. Fill in the blanks
-
-**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 This shows where your own words belong:
 

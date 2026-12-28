@@ -603,8 +603,28 @@ class Autocrlf(unittest.TestCase):
         self.ok("add", "second=docs/dev")
         self.commit()
         for mode in ("look", "add", "remove"):
-            self.stops("have no capitals: write `second`", mode, "SECOND=docs/dev")
-            self.stops("Write `second=docs/dev`, as it is there.", mode, "second=Docs/dev")
+            self.stops("the note of `second=docs/dev`" if mode == "remove" else "have no capitals: write `second`", mode, "SECOND=docs/dev")
+            self.stops("the note of `second=docs/dev`", mode, "second=Docs/dev")
+
+    def test_an_earlier_version_wrote_a_note_with_capitals(self):
+        self.two()
+        self.ok("add", "second=docs/dev")
+        os.replace(self.project / ".parts" / "second.docs.dev.toml", self.project / ".parts" / "old")
+        old = self.project / ".parts" / "SECOND.docs.dev.toml"
+        os.replace(self.project / ".parts" / "old", old)
+        old.write_bytes(old.read_bytes().replace(b'part = "second"', b'part = "SECOND"'))
+        self.commit()
+        self.stops("the note of `SECOND=docs/dev`", "remove", "second=docs/dev")
+        self.ok("remove", "SECOND=docs/dev")
+        self.assertFalse(old.exists() or (self.project / "docs" / "dev" / "b.md").exists())
+
+    def test_the_look_sees_the_folders_of_an_earlier_word(self):
+        self.two()
+        for mode in ("add", "look"):
+            done = self.part(mode, "first=docs/dev", "second=Docs/adr")
+            self.assertNotEqual(done.returncode, 0, done.stdout)
+            self.assertIn("An earlier part of this command makes `docs`, with other capitals than `Docs`.", done.stderr)
+            self.assertFalse((self.project / "docs").exists())
 
     def test_look_goes_through_all_parts(self):
         self.two()
