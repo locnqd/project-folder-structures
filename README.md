@@ -46,7 +46,7 @@ my-project/
 **For an app, one question: how many parts do you deploy on their own?** To deploy is to put online. The files tell you:
 
 - **One part:** one `package.json` at the top holds all of it, the pages and what runs on the server.
-- **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your server code is Python.
+- **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your app has a web page and its server code is Python.
 
 No part is required. Each page shows all folders first, and you leave out what you do not want.
 
@@ -218,5 +218,5 @@ To offer a folder `docs/meetings/` in the same way:
 1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
 2. In the new `README.md`, say in a few lines what belongs in the folder.
 3. In the new `part.toml`, write your own words and `meetings` in place of `decisions`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
-4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml` or `kinds/app-web-api.toml`.
+4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml`, `kinds/app-web-api.toml` or `kinds/backend.toml`.
 5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.
