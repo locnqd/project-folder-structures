@@ -695,6 +695,8 @@ def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: se
                 if "FILL_ME_IN" in item.run:
                     fill_blanks(repo)
                     note(f"{label}: no blank is left", run(line, repo) == (1, ""))
+            elif isinstance(item, build.Edit) and item.file in left and not (repo / item.file).exists():
+                continue  # "No such file? Skip this step.": it came with a part that the reader left out
             elif isinstance(item, build.Edit) and (item.add or item.drop or not theirs):
                 prepare(item, repo)
                 note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
