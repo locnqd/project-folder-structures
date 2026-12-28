@@ -2250,7 +2250,9 @@ def try_free(part: str) -> None:
     def do(repo: Path, item: build.Do, line: str = "") -> str:
         line = line or item.run
         code, out = run(line, repo, in_order=True)
-        good = code == 0 and not (item.silent and out) and (not item.prints or out.splitlines() == list(item.prints))
+        # `check` prints a line for each path that the reader has taken, and the page shows one.
+        printed = set(item.prints) <= set(out.splitlines()) if item.run.endswith(" check") else out.splitlines() == list(item.prints)
+        good = code == 0 and not (item.silent and out) and (not item.prints or printed)
         note(f"{label}: {line}", good, out)
         return out
 
@@ -2267,7 +2269,7 @@ def try_free(part: str) -> None:
             [clone] = [item for item in found["clone"] if isinstance(item, build.Do)]
             do(repo, clone)
         before = names(repo)
-        do(repo, found["look"][1])
+        do(repo, found["look"][0])
         note(f"{label}: look at {path} changes nothing", names(repo) == before and not status(repo), str(status(repo)))
         says_it("Do not commit yet: the row for `AGENTS.md` comes first.")
         do(repo, one(path, "add", " add "))
@@ -2276,7 +2278,7 @@ def try_free(part: str) -> None:
                 if isinstance(item, build.Edit) and rows:
                     note(f"{label}: AGENTS.md gets the row for {path}", edit(item, repo))
                 elif isinstance(item, build.Do) and (rows or key != "row"):
-                    if ".gdignore" in item.run and says_it(f"Make an empty file named `.gdignore` in `{path}/`"):
+                    if ".gdignore" in item.run and says_it(f"Make an empty file named `.gdignore` in `{free['path']}/`"):
                         write(repo / path / ".gdignore", "")
                     do(repo, item)
         if rows:
@@ -2307,12 +2309,13 @@ def try_free(part: str) -> None:
         note(f"{label}: nothing of {path} is left, and the row is gone", not (repo / path).exists() and (repo / "AGENTS.md").read_text(encoding="utf-8") == FREE_AGENTS and not status(repo), str(status(repo)))
 
     home, repo = reader("two paths")
+    second = free["others"][-1][0]  # not one that differs from the usual path only by capitals
     add(home, repo, free["path"])
-    add(home, repo, other)
+    add(home, repo, second)
     code, out = run(one(free["path"], "check", " check").run, repo)
     note(f"{label}: check names both paths", code == 0 and len(out.splitlines()) == 2 and "does not name" not in out, out)
-    remove(repo, other)
-    note(f"{label}: the first path stays when the second goes", all((repo / free["path"] / name).exists() for name in own) and not (repo / other).exists())
+    remove(repo, second)
+    note(f"{label}: the first path stays when the second goes", all((repo / free["path"] / name).exists() for name in own) and not (repo / second).exists())
 
     home, repo = reader("without the row")
     add(home, repo, other, rows=False)
