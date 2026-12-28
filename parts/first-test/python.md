@@ -3,7 +3,7 @@
 
 A small test that passes at once. It loads your code.
 
-It adds `tests/test_package.py`. [Read the files first](../../patches/python/first-test.patch): lines with `+` land in your project.
+It adds `tests/test_package.py`. [Read the files first](../../patches/folder/python/first-test.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -28,66 +28,52 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
-
-Skip step 2. Make a new folder:
-
-```shell
-mkdir ../template-draft-python-first-test
-```
-
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
-
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
-
-```shell
-curl -fsSL -o ../template-draft-python-first-test/first-test.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/python/first-test.patch
-```
-
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-python-first-test/first-test.patch` instead of `../template-draft/patches/python/first-test.patch`. Keep the file: you need it to remove this part.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
 
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/python/first-test.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/python/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look python/first-test
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/first-test.toml
- create mode 100644 tests/test_package.py
+python/first-test at .
+  add tests/test_package.py
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- `keep`: you have a file of that name, and it stays as it is. You do not need this part.
+
+**Does it end with `Nothing to add.`?** Then you have each of these files. No note is written: skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 5 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/python/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add python/first-test
 ```
 
-This prints nothing.
+You see:
+
+```text
+python/first-test at .
+  add tests/test_package.py
+Added. The note is .parts/python.first-test.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Check the result
 
@@ -95,7 +81,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3.
+You see a single `A`, for added, before each file from step 3 and before the note.
 
 Then run:
 
@@ -105,50 +91,105 @@ uv run pytest
 
 You see `passed` in the last line, without `failed` or `error`.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of first-test"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You do not need this part.
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/python.first-test.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
+
+  ```shell
+  git add tests/test_package.py
+  ```
+
+  ```shell
+  git rm -f tests/test_package.py
+  ```
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/first-test.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/python/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove python/first-test
 ```
 
-This prints nothing.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+removed: tests/test_package.py
+```
+
+A line with `kept` names a file that you changed. It stays yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+
+Was this the last test that `uv run pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before those that you changed.
+
+Then:
+
+```shell
+git commit -m "Remove the files of first-test"
+```
+
+## Added it without a path?
+
+Older pages of this collection, and its pages for a whole project, added these files with `git apply`. Then your note is `.parts/first-test.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
+
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- tests/test_package.py
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/first-test.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm tests/test_package.py .parts/first-test.toml
+```
 
 Was this the last test that `uv run pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
 ```shell
-git status --short --untracked-files=no
+git commit -m "Remove the files of first-test"
 ```
-
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
 
 ## Several projects in one repository
 
-Is your project in a folder such as `packages/ui`?
+Is your project in a folder such as `packages/ui`? Write `=packages/ui` right behind `python/first-test`, in `look`, `add` and `remove`:
 
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file, nor before a file in the top folder, such as the lock file of a workspace.
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part look python/first-test=packages/ui
+```
+
+- **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
+- **The note** is then `.parts/python.first-test.packages.ui.toml`.
 - **Other commands**, such as `uv run pytest`: run them in `packages/ui`.
 - **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
 
-For example:
-
-```shell
-git --git-dir=.git apply --directory=packages/ui --index ../template-draft/patches/python/first-test.patch
-```
-
-`.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/python.first-test.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

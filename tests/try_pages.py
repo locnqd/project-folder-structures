@@ -285,6 +285,9 @@ def rows_for(item: build.Edit, chosen: set[build.Take]) -> build.Edit:
 def with_parts(item: build.Do, chosen: set[build.Take]) -> str:
     """The command with the names of these parts: the reader deletes some, and adds others at the end."""
     line = item.run
+    if line.startswith(f"{build.PART} "):  # a command of part.sh names parts, not patches
+        gone = {take.word for take in set(item.takes) - chosen}
+        return " ".join([*[word for word in line.split(" ") if word not in gone], *[take.word for take in item.more if take in chosen]])
     for take in set(item.takes) - chosen:
         line = line.replace(f" {take.near}", "")
     return " ".join([line, *[take.near for take in item.more if take in chosen]])
@@ -320,7 +323,10 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     line = line or with_parts(item, chosen)
     code, out = run(line, folder, in_order=item.last)
     good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
-    if item.prints:
+    if item.prints and line.startswith(f"{build.PART} "):
+        said = (*build.looked([take for take in (*item.takes, *item.more) if take in chosen], PATCHES), "Nothing was changed.") if item.takes else item.prints
+        good = good and out.splitlines() == list(said)
+    elif item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
         good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
     return note(f"{label}: {line}", good, out)
@@ -804,6 +810,109 @@ def try_part(label: str, path: str, takes: list[build.Take]) -> None:
         in_folder(label, sections, own_project(home / "mono"), wanted, chosen)
 
 
+def try_moved(label: str, path: str, take: build.Take) -> None:
+    """A page that adds one part with fixed places, with part.sh."""
+    sections = build.part_sections([take], PATCHES)
+    same_commands(label, path, sections)
+    steps, chosen = by_key(sections), {take}
+    [look], [add] = ([item for item in steps[key] if isinstance(item, build.Do)] for key in ("look", "add"))
+    own, wanted = build.own_files(PATCHES[take.key]), files_of(take, True)
+    note_name = build.note_of(take.word)
+    home = new_folder(f"part {label}")
+
+    def reader(name: str) -> Path:
+        repo = own_project(home / name / "project")
+        git(f"clone -q {build.SOURCE} {build.NEAR}", repo)
+        return repo
+
+    repo = reader("all")
+    before = names(repo)
+    [saved] = [item for item in steps["before"] if f"`{build.START}`" in item]
+    note(f"{label}: starts from saved work, and a loose file may stay", may_start(repo))
+    note(f"{label}: tells nobody to commit a .env", "but never `.env`." in saved)
+    edited = {item.file for section in sections for item in section.items if isinstance(item, build.Edit) and item.add}
+    note(f"{label}: names each file of the reader that it changes", all(f"`{file}`" in saved for file in edited))
+    follow(label, look, repo, chosen)
+    note(f"{label}: look writes nothing", names(repo) == before and not status(repo, EACH)[1:], str(status(repo)))
+    follow(label, add, repo, chosen)
+    for section in sections[sections.index(next(section for section in sections if section.key == "add")) + 1:]:
+        if not section.step or section.key == "finish":
+            continue
+        for item in section.items:
+            if isinstance(item, build.Do):
+                follow(label, item, repo, chosen)
+                if "FILL_ME_IN" in item.run:
+                    fill_blanks(repo)
+                    note(f"{label}: no blank is left", run(item.run, repo) == (1, ""))
+            elif isinstance(item, build.Edit):
+                prepare(item, repo)
+                note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
+    note(f"{label}: all is saved, and nothing else", wanted <= set(git("ls-files", repo).splitlines()) and not status(repo), str(status(repo)))
+    loose_kept(label, repo)
+    take_out(label, repo, take)
+    works(f"{label}: git commit after remove", 'git commit -q -m "Remove a part"', repo)
+    note(f"{label}: nothing of the part is left", not wanted & set(git("ls-files", repo).splitlines()))
+
+    repo = reader("changed")
+    works(f"{label}: added", add.run, repo)
+    commit(repo)
+    (repo / own[0]).write_text("mine\n")
+    commit(repo)
+    [remove] = [item for item in steps["remove"] if isinstance(item, build.Do) and item.run.startswith(f"{build.PART} remove")]
+    code, out = run(remove.run, repo)
+    kept = f"kept, because you changed it or took it out of Git: {own[0]}"
+    if len(own) > 1:
+        note(f"{label}: a changed file stays", code == 0 and kept in out and (repo / own[0]).read_text() == "mine\n" and not any((repo / name).exists() for name in own[1:]), out)
+    else:
+        note(f"{label}: a changed file stays, and remove takes out the note", code == 0 and kept in out and (repo / own[0]).read_text() == "mine\n" and not (repo / note_name).exists(), out)
+
+    for state in ("not committed", "committed", "only in Git"):  # a file of the reader in the way
+        repo = reader(f"taken, {state}")
+        write(repo / own[0], "mine\n")
+        if state != "not committed":
+            commit(repo)
+        if state == "only in Git":
+            git(f"update-index --skip-worktree {own[0]}", repo)
+            (repo / own[0]).unlink()
+        code, out = run(add.run, repo)
+        note(f"{label}: a file in the way, {state}: it stays as it is", code == 0 and f"keep {own[0]}: you have a file of that name" in out and ((repo / own[0]).read_text() == "mine\n" if state != "only in Git" else not (repo / own[0]).exists()) and all((repo / name).is_file() for name in own[1:]) and (len(own) > 1 or "Nothing to add." in out and not (repo / ".parts").exists()), out)
+
+    linked = next((name for name in own if "/" in name), None)
+    if linked:
+        repo = reader("linked")
+        there = home / "elsewhere" / "mine.txt"
+        write(there, "mine\n")
+        (repo / linked.partition("/")[0]).symlink_to(there.parent, target_is_directory=True)
+        code, out = run(look.run, repo)
+        note(f"{label}: a folder is a link: look stops, and nothing is written", code != 0 and "is a link to another place" in out and [path for path in there.parent.rglob("*")] == [there], out)
+
+    repo = reader("inside")
+    (repo / "docs").mkdir()
+    code, out = run(add.run.replace(build.NEAR, f"../{build.NEAR}"), repo / "docs")
+    note(f"{label}: stops inside a folder", code != 0 and "stop: Go to the top folder" in out and not names(repo), out)
+
+    # The older pages added it with a patch: the section for that note takes it out again.
+    repo = reader("older")
+    works(f"{label}: added the older way", f"{build.APPLY} {take.near}", repo)
+    commit(repo)
+    for item in [item for item in steps["older"] if isinstance(item, build.Do)]:
+        follow(f"{label}, the older way", item._replace(silent=False), repo, chosen)
+    note(f"{label}, the older way: all of it is gone, and saved", not (files_of(take) & set(git("ls-files", repo).splitlines())) and not status(repo), str(status(repo)))
+
+    if "many" in steps:
+        folder = build.inside(take.eco)
+        repo = reader("many")
+        for item in [item for item in steps["many"] if isinstance(item, build.Do)]:
+            works(f"{label}: {item.run}", item.run, repo)
+        word = f"{take.word}={folder}"
+        works(f"{label} in {folder}: added", f"{build.PART} add {word}", repo)
+        note(f"{label} in {folder}: the files and the note are where the page says", all((repo / folder / name).is_file() for name in own) and (repo / build.note_of(take.word, folder)).is_file())
+        commit(repo)
+        works(f"{label} in {folder}: removed", f"{build.PART} remove {word}", repo)
+        commit(repo)
+        note(f"{label} in {folder}: nothing is left", not (repo / folder).exists() and not (repo / ".parts").exists())
+
+
 def links_of(repo: Path, names: list[str]) -> list[tuple[str, str]]:
     """The links from one of these files to another."""
     found = [(name, link) for name in names if name.endswith(".md") for link in re.findall(r"\]\(([^)#\s:]+)(?:#[^)]*)?\)", (repo / name).read_text(encoding="utf-8"))]
@@ -1145,13 +1254,21 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
 
     Only a real project has what the last step of the page has installed and written.
     """
-    section = by_key(build.part_sections([take], PATCHES))["remove"]
-    *undo, look = [item for item in section if isinstance(item, build.Do)]
+    script = bool(script_note(repo, take))  # part.sh added it, so part.sh takes it out
+    moved = script and take.key in build.MOVED_PAGES
+    section = by_key(build.part_sections([take], PATCHES, moved))["remove"]
+    *undo, look = [item for item in section if isinstance(item, build.Do) and not item.run.startswith("git commit ")]
     remove = undo.pop(0) if PATCHES[take.key] else None  # a part without files is only words in a file of the reader
     said = " ".join(item for item in section if isinstance(item, str) and item != build.say(take, "needed"))  # that is for a reader who keeps something
     before = status(repo, EACH)
     folder = f"{take.folder}/" if take.folder else ""
-    if remove:
+    if remove and script:
+        code, out = run(f"{build.PART} remove {take.word}", repo)
+        note(f"{label}, removed: {build.PART} remove {take.word}", code == 0, out)
+        for name in re.findall(r"(?m)^kept, [^:]*: (.+)$", out) if moved else []:  # "If you do not need it, delete it and run `git add` with its name"
+            (repo / name).unlink()
+            works(f"{label}, removed: git add {name}, after deleting it", f"git add {name}", repo)
+    elif remove:
         line = build.aimed(remove.run, take.folder).replace("--exclude=", f"--exclude={folder}") if folder else remove.run
         follow(f"{label}, removed", remove, repo, {take}, line)
     for item in [item for item in build.shared(take) if item["replace"]]:  # by hand, as the page says
@@ -1180,7 +1297,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
         own = repo / folder / "src" / "lib.rs"  # Cargo gives a library a test of its own
         if last and (own.exists() and "#[test]" in own.read_text(encoding="utf-8")):
             continue
-        if last and [part for part in build.PARTS if build.has(build.Take(part, take.eco), "tests") and list(repo.glob(f"**/.parts/{part}.toml") if for_all else (repo / folder / ".parts").glob(f"{part}.toml"))]:
+        if last and [part for part in build.PARTS if build.has(build.Take(part, take.eco), "tests") and (list(repo.glob(f"**/.parts/{part}.toml") if for_all else (repo / folder / ".parts").glob(f"{part}.toml")) or take.eco in build.ecosystems_of(part) and script_note(repo, build.Take(part, take.eco)))]:
             continue
         if "the lines that you added" in words:
             page = repo / name
@@ -1212,7 +1329,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             (repo / name).unlink()
         works(f"{label}, removed: {line} after deleting by hand", " ".join(["git add", *names]), repo)
     code, out = run(look.run, repo)
-    left = files_of(take) & set(git("ls-files", repo).splitlines()) - ({name for name in files_of(take) if Path(name).name in build.PARTS[take.part].get("stay", [])})
+    left = files_of(take, script) & set(git("ls-files", repo).splitlines()) - ({name for name in files_of(take) if Path(name).name in build.PARTS[take.part].get("stay", [])})
     note(f"{label}: removed again, and ready for a commit", code == 0 and not left and ("D  " in {line[:3] for line in out.splitlines()} or not remove and out != "") and all(line[:3] in ("D  ", "M  ") for line in out.splitlines()), f"{left} {out}")
     note(f"{label}: the page says that Git shows changed files too", "M  " not in {line[:3] for line in out.splitlines()} or "`M` before" in look.after, out)
     shown = [line for line in status(repo, EACH) if line[1] != " " and line not in before]
@@ -1226,7 +1343,7 @@ def no_traces(label: str, folder: Path, take: build.Take) -> None:
     """The commit that removed a part took all of it: also what a tool had installed or written. The ignore file may name it, and the checks skip it."""
     word = build.PARTS[take.part].get("named")
     touched = {f"{take.folder}/{item['file']}".lstrip("/") for item in build.shared(take)}
-    other = {file for path in (folder / ".parts").glob("*.toml") for file in (f".parts/{path.name}", *build.load(path)["files"])} - touched if (folder / ".parts").is_dir() else set()
+    other = {file for path in (folder / ".parts").glob("*.toml") for file in (f".parts/{path.name}", *[build.at(build.load(path).get("path", "."), name) for name in build.load(path)["files"]])} - touched if (folder / ".parts").is_dir() else set()
     held = [name for name in git("ls-files", folder).splitlines() if Path(name).name not in (".gitignore", "check.yml") and name not in other] if word else []
     # Lock files name packages that others could use.
     found = [name for name in held if word in name or not name.endswith("package-lock.json") and word.encode() in (folder / name).read_bytes()]
@@ -1301,7 +1418,8 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
     label = f"{label}, {take} removed, but not {reader}"
     place = f"{take.folder}/" if take.folder else ""
     [name] = [name for name in build.own_files(PATCHES[take.key]) if re.search(r"(^|/)(test_|start\.e2e)|[._]test\.|^tests/\w+\.rs$", name)]
-    section = by_key(build.part_sections([take], PATCHES))["remove"]
+    script = bool(script_note(finished, take))
+    section = by_key(build.part_sections([take], PATCHES, script and take.key in build.MOVED_PAGES))["remove"]
     said = " ".join(item for item in section if isinstance(item, str))
     stay = f"**Do you keep `{name}`, changed or not?** Then do not remove this part" in said
     if reader == "our test" and "Do you keep" not in said:
@@ -1325,7 +1443,12 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
         path.write_text(text, encoding="utf-8")
     commit(folder)
     words = path.read_bytes()
-    if not stay or path.name != Path(name).name:
+    if script:  # part.sh keeps each file that was changed
+        works(f"{label}: part remove", f"{build.PART} remove {take.word}", folder)
+        for item in [item for item in section if isinstance(item, build.Do) and item.run.startswith("git rm ")]:
+            follow(label, item, folder, {take})
+        works(f"{label}: git commit", 'git commit -m "Remove a part"', folder)
+    elif not stay or path.name != Path(name).name:
         remove, *undo, look = [item for item in section if isinstance(item, build.Do)]
         line = build.aimed(remove.run, take.folder).replace("--exclude=", f"--exclude={place}") if place else remove.run
         if reader == "our test after an edit" and f"--exclude={place}{name}" not in line.split(" "):  # a page that had the reader change this file leaves it out from the start
@@ -1452,8 +1575,22 @@ def is_ours(page: Path) -> bool:
     return page.exists() and "## Where new things go" in page.read_text(encoding="utf-8")
 
 
-def files_of(take: build.Take) -> set[str]:
-    """What a part brings: its files and its note."""
+def script_note(folder: Path, take: build.Take) -> list[Path]:
+    """The notes that part.sh wrote for this part, wherever it put it."""
+    return list(folder.glob(f"**/.parts/{take.word.replace('/', '.')}.*.toml")) + list(folder.glob(f".parts/{take.word.replace('/', '.')}.*.toml"))
+
+
+def taken(folder: Path, take: build.Take) -> bool:
+    """Whether the project has this part, added in either way."""
+    return (folder / take.folder / ".parts" / f"{take.part}.toml").exists() or bool(script_note(folder, take))
+
+
+def files_of(take: build.Take, script: bool = False) -> set[str]:
+    """What a part brings: its files and its note. part.sh names the note after the part and the path."""
+    if script and PATCHES[take.key]:
+        path = build.PARTS[take.part].get("free", {}).get("path", "")
+        note_ = build.note_of(take.word, path or take.folder)
+        return {build.at(path or take.folder, name) for name in build.own_files(PATCHES[take.key]) if not path} | {note_} | ({build.at(path, name) for name in build.sources(take.part)} if path else set())
     return {f"{take.folder}/{name}" if take.folder else name for name, _ in build.placed(PATCHES[take.key])}
 
 
@@ -1611,7 +1748,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         (second_member if name == "monorepo" else third_part)(label, folder, other["later"])
     for take in other.get("after", []):
         from_its_page(label, folder, take)
-    more = [take for take in other.get("more", []) if not (folder / ".parts" / f"{take.part}.toml").exists()]
+    more = [take for take in other.get("more", []) if not taken(folder, take)]
     if "more" in other:  # the check of links, and the frame for documentation
         from_its_page(label, folder, build.Take("text-check", None))
         from_its_page(label, folder, *build.set_pages("docs")["docs"])
@@ -1634,8 +1771,9 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if inside == "" and (way == "code-folders alone" or not way.endswith(" alone")):  # of the ways to arrange the code, the tree shows this one
         like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith(("worker/", "apps/my-app/")))], other, way.startswith("way "))  # the tree is of the day before
     for take in [*build.offered(components), *build.added_after(components)]:
-        there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
-        note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
+        script = bool(script_note(folder, take))
+        there = {file for file in files_of(take, script) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
+        note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take, script) if take in chosen else set()), str(there))
     note(f"{label}: only a few files in the commit, and none forgotten", len(out.splitlines()) < 120 and git("status --short", folder) == "", out)
     note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv|\.next)/", out), out)
     note(f"{label}: no email address and no blank in the commit", run("git grep -n -e example.invalid -e FILL_ME_IN HEAD", folder, "") == (1, ""))
@@ -1671,7 +1809,7 @@ def from_its_page(label: str, folder: Path, *takes: build.Take) -> None:
 
     With several parts, follow the page of their set, and leave out those that the project has already.
     """
-    chosen = {take for take in takes if not (folder / ".parts" / f"{take.part}.toml").exists()} if len(takes) > 1 else {*takes}
+    chosen = {take for take in takes if not taken(folder, take)} if len(takes) > 1 else {*takes}
     label = f"{label}, then {' and '.join(str(take) for take in takes if take in chosen)}"
     note(f"{label}: starts from saved work", may_start(folder))
     place, near, loose = folder, build.NEAR, status(folder, EACH)
@@ -1699,7 +1837,7 @@ def from_its_page(label: str, folder: Path, *takes: build.Take) -> None:
                     skipped = not item.add
                 if not skipped:
                     note(f"{label}: {item.file} can be changed as the page says", edit(item, folder))
-            if not isinstance(item, build.Do) or skipped:
+            if not isinstance(item, build.Do) or skipped or item.run.startswith("git commit "):  # one commit for all of them, below
                 continue
             line = with_parts(item, chosen).replace(build.NEAR, near)
             if line.startswith("git add ") and len(takes) > 1:  # without a file that was left out
@@ -1768,7 +1906,8 @@ def try_later(name: str, components: list[build.Component]) -> None:
         for place, eco in programs.items():
             if "add" in build.ECOSYSTEMS[eco]["test_tool"]:
                 add_tool(label, take, eco, project / place, project)
-        for line in (f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}", 'git commit -q -m "Add a part"'):
+        first_line = f"{build.PART} add {take.word}" if name in build.MOVED_KIND_PAGES else f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}"
+        for line in (first_line, 'git commit -q -m "Add a part"'):
             works(f"{label}: {line}", line, project)
         note(f"{label}: nothing is left out of the commit", not status(project), str(status(project)))
         copy = copy_of(project, f"copy {label}")
@@ -1939,8 +2078,15 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
         exclude.write_text(always + "\n".join(lines for take, lines in ignored.items() if take not in chosen))  # as the page says
         with_patch = [take for take in takes if take in chosen and PATCHES[take.key]]
         trouble, groups = [], {take.folder: [other for other in with_patch if other.folder == take.folder] for take in with_patch}
-        own = {(f"{take.folder}/" if take.folder else "") + file for take in with_patch for file in [*build.own_files(PATCHES[take.key]), f".parts/{take.part}.toml"]}
-        applies = [f"{build.APPLY} {f'--directory={place} ' if place else ''}{' '.join(take.near for take in group)}" for place, group in groups.items()]
+        script = name in build.MOVED_KIND_PAGES
+        own = {file for take in with_patch for file in files_of(take, script)}
+        if script:
+            words = [take.word for take in with_patch]
+            applies = [f"{build.PART} add {' '.join(words)}"] if words else []
+            removes = [f"{build.PART} remove {' '.join(words)}"] if words else []
+        else:
+            applies = [f"{build.APPLY} {f'--directory={place} ' if place else ''}{' '.join(take.near for take in group)}" for place, group in groups.items()]
+            removes = [line.replace("--index", "--index --reverse") for line in applies]
         for line in applies:
             trouble += failed(line, folder)
         placed = git("write-tree", folder).strip()  # what Git holds now, before anything runs
@@ -1979,8 +2125,8 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
             use_folders(label, folder, steps)
         code, out = run(f"git read-tree --reset -u {placed}", folder, "")  # as it was when Git placed the files, so that Git can take them out again
         trouble += [out] if code else []
-        for line in applies:
-            trouble += failed(line.replace("--index", "--index --reverse"), folder)
+        for line in removes:
+            trouble += failed(line, folder)
         left = own & set(git("ls-files", folder).splitlines())
         trouble += [f"left over: {left}"] if left else []
         git("reset -q --hard", folder)
@@ -2748,8 +2894,9 @@ def main() -> int:
         tasks.append((try_shell,))
     if "parts" in WHAT:
         tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
-        tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES if "free" not in build.PARTS[part]]
-        tasks += [(try_only, f"{take} {take.eco or ''}".strip(), take) for take in [build.Take(*key) for key, patch in PATCHES.items() if patch and "free" not in build.PARTS[key[0]]]]
+        tasks += [(try_part, f"{part} {eco or ''}".strip(), build.page_name(part, eco), [build.Take(part, eco)]) for part, eco in PATCHES if "free" not in build.PARTS[part] and (part, eco) not in build.MOVED_PAGES]
+        tasks += [(try_moved, f"{part} {eco}", build.page_name(part, eco), build.Take(part, eco)) for part, eco in sorted(build.MOVED_PAGES)]
+        tasks += [(try_only, f"{take} {take.eco or ''}".strip(), take) for take in [build.Take(*key) for key, patch in PATCHES.items() if patch and "free" not in build.PARTS[key[0]] and key not in build.MOVED_PAGES]]
         tasks += [(try_part, f"set {page}", f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
     if "parts" in WHAT or "free" in WHAT:
         tasks += [(try_free, part) for part, data in build.PARTS.items() if "free" in data]

@@ -1,0 +1,26 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+diff --git a/tests/test_package.py b/tests/test_package.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a3b8524f44690431114e01509e826902fb72dcd
+--- /dev/null
++++ b/tests/test_package.py
+@@ -0,0 +1,17 @@
++"""First test: each package in src/ can be imported."""
++
++import importlib
++from pathlib import Path
++
++import pytest
++
++PACKAGES = sorted(path.parent.name for path in (Path(__file__).resolve().parents[1] / "src").glob("*/__init__.py"))
++
++
++@pytest.mark.parametrize("name", PACKAGES)
++def test_package_can_be_imported(name):
++    assert importlib.import_module(name)
++
++
++def test_there_is_a_package():
++    assert PACKAGES, "found no src/PACKAGE_NAME/__init__.py"
