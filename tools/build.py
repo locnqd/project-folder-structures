@@ -715,7 +715,7 @@ def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
     folders = "a folder" if len(readmes) == 1 else "each of these folders"
     script = "You need the folder from step [[clone]]. Has it gone? Do that step again."
     godot = [Section("godot", "Only with Godot", [
-        f"Make an empty file named `.gdignore` in `{path}/`, with your editor. Without it, Godot [tries to import](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html#ignoring-specific-folders) the files there. On Windows, the name may need a dot at the end too while you make it: `.gdignore.`",
+        f"Make an empty file named `.gdignore` in `{path}/`, with your editor, if there is none yet. Without it, Godot [tries to import](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html#ignoring-specific-folders) the files there. On Windows, the name may need a dot at the end too while you make it: `.gdignore.`",
         Do(f"git add {path}/.gdignore", "Then run:", silent=True),
     ])] if free.get("godot") else []
     ignored = [Do(f"git rm {path}/.gdignore", "Did you make `.gdignore`? It is yours, so `remove` leaves it. To take it out too, run:")] if free.get("godot") else []
@@ -743,7 +743,7 @@ def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
             Do(f"{PART} add {part} {path}", "Do not commit yet: the row for `AGENTS.md` comes first.", prints=(*seen, f"Added. The note is {note}. Now run `git commit`.")),
         ]),
         Section("row", "Add a row to `AGENTS.md`", [
-            "Is `AGENTS.md` a link to another file? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`: do not change it through this page, and skip this step and the command `part check`.",
+            "Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.",
             Edit("AGENTS.md", "`add` printed a row. Add it at the end of the table under \"Where new things go\" in `AGENTS.md`:", row, "Where new things go",
                  after="With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step."),
             Do("git add AGENTS.md", "Then run:", silent=True),
@@ -757,7 +757,7 @@ def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
         Section("readmes", "Take the README files out again", [
             f"You may not want them. Do this only once {folders} holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it." + (" You may do this for some of the folders only: take the other names out of the command." if len(readmes) > 1 else ""),
             Do(f"git --no-pager log --oneline --name-only -- {' '.join(readmes)}", "First look whether anybody changed one of them. This only reads:",
-               after="In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command."),
+               after="In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command. No name left? Then skip the next two commands."),
             LEAVE_OUT,
             Do(f"git rm {' '.join(readmes)}", ""),
             Do('git commit -m "Take out the README files"', "Then:"),

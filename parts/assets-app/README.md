@@ -116,7 +116,7 @@ Added. The note is .parts/assets-app.src.assets.toml. Now run `git commit`.
 
 ## 6. Add a row to `AGENTS.md`
 
-Is `AGENTS.md` a link to another file? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`: do not change it through this page, and skip this step and the command `part check`.
+Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.
 
 `add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
 
@@ -172,7 +172,7 @@ First look whether anybody changed one of them. This only reads:
 git --no-pager log --oneline --name-only -- src/assets/README.md src/assets/fonts/README.md src/assets/icons/README.md src/assets/images/README.md
 ```
 
-In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command.
+In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command. No name left? Then skip the next two commands.
 
 Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you or anybody else wrote: Git would delete that file.
 
