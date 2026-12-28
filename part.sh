@@ -31,10 +31,9 @@ folders() {  # stop unless each step of the folder $1 is missing, or a plain fol
     ! other_case "${at:-.}" "$name" || stop "A name like \`$name\` is there with other capitals. Write the path as it is on your disk."
     at=${at:+$at/}$name
     [ ! -L "$at" ] || stop "\`$at\` is a link to another place. Choose a path without links."
-    [ ! -e "$at" ] || { [ -d "$at" ] && [ -w "$at" ]; } || stop "\`$at\` is a file, or a folder that you cannot write to. Repair that, or choose another path."
-    if [ -e "$at/.git" ] || git ls-files -s -- "$at" | grep -q "	$at\$"; then  # Git holds a file or a submodule
+    [ ! -e "$at" ] || { [ -d "$at" ] && [ -w "$at" ] && [ -x "$at" ]; } || stop "\`$at\` is a file, or a folder that you cannot open and write to. Repair that, or choose another path."
+    ! { [ -e "$at/.git" ] || git ls-files -s -- "$at" | grep -q "	$at\$"; } ||  # Git holds a file or a submodule
       stop "\`$at\` is a repository of its own, or a file that Git holds. Choose another path."
-    fi
   done
 }
 
@@ -56,7 +55,7 @@ check() {
 mode=${1:-}
 case $mode in
   check) check ;;
-  look | add | remove) ;;
+  look | add | remove) [ "$(git config --type=bool core.sparseCheckout)" != true ] || stop "Git shows only some of the folders here. Run \`git sparse-checkout disable\` first, then run this again." ;;
   *) stop "Write look, add, remove or check after \`part\`." ;;
 esac
 part=${2:-} raw=${3:-}
@@ -70,6 +69,7 @@ p=${raw%/}
   */.[Gg][Ii][Tt]/*) stop "\`.git\` belongs to Git. Choose another path." ;; esac
 folders .parts
 note=.parts/$part.$(printf '%s' "$p" | sed 's/^\.$/top/; s|/|.|g').toml
+[ ${#note} -le 262 ] || stop "This path is too long: the name of its note would pass 255 bytes. Choose a shorter path."  # 262 with .parts/
 [ ! -L "$note" ] || stop "\`$note\` is a link to another place. Delete that link, then run this again."  # before anything reads or writes it
 noted=$(field path "$note" 2>/dev/null)
 [ -z "$noted" ] || [ "$noted" = "$p" ] || stop "\`$note\` is the note for \`$noted\`, so \`$p\` cannot have one. Choose another path."
@@ -77,7 +77,7 @@ noted=$(field path "$note" 2>/dev/null)
 if [ "$mode" = remove ]; then
   [ -n "$noted" ] || stop "No note says that \`$part\` is at \`$p\`. The files in \`.parts/\` say where each part is."
   list=$(listed "$note") found=0
-  ! tr -d '\r' < "$note" | sed '1,/^\[files\]$/d; /^$/d; /^".*" = ".*"$/d' | grep -q . || stop "A line below \`[files]\` in \`$note\` is damaged. Repair the note."
+  ! tr -d '\r' < "$note" | sed '1,/^\[files\]$/d; /^$/d; /^".*" = "[0-9a-f]\{40\}"$/d; /^".*" = "[0-9a-f]\{64\}"$/d' | grep -q . || stop "A line below \`[files]\` in \`$note\` is damaged. Repair the note."
   set --  # read the whole list first, so that a stop leaves all as it was; then Git takes the files out at once
   while read -r hash file; do
     [ -n "$file" ] || continue
@@ -95,9 +95,9 @@ if [ "$mode" = remove ]; then
 $list
 END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
-  git -c core.sparseCheckout=false rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
+  git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
   rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
-  ! named "$(printf '%s' "$list" | sed -n '1s/^[^ ]* //p')" || echo "AGENTS.md still names it. Take its row out yourself."
+  ! named "$(printf '%s' "$list" | sed -n '1s/^[^ ]* //p')" || echo "AGENTS.md still names it. If you added a row for it, take that row out yourself."
   exit 0
 fi
 
@@ -143,7 +143,7 @@ if ! { mkdir -p .parts && {
   printf '\n[files]\n'
   for target in $new; do echo "\"${target#"$p/"}\" = \"$(git rev-parse ":$target")\""; done
 } > "$note" && git -c core.safecrlf=false add -- "$note"; }; then
-  rm -f -- "$note"
+  rm -f -- "$note" || :  # the way back runs whatever `rm` says
   git apply --index --reverse --whitespace=nowarn "$@" "$patch"
   stop "The note could not be written, so nothing was added."
 fi

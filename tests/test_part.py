@@ -247,6 +247,18 @@ class Autocrlf(unittest.TestCase):
         self.assertEqual(self.state(self.project)[1], before[1])
         self.assertEqual([name for name, data in self.state(self.project)[0].items() if data is not None], [".gitattributes", "docs/mine.md"])
 
+    @unittest.skipIf(sys.platform == "win32", "Git for Windows finds its own `rm` first")
+    def test_nothing_stays_when_rm_fails_too(self):
+        self.write(".gitattributes", "*.toml filter=no\n")
+        self.git("config", "filter.no.clean", "false")
+        self.git("config", "filter.no.required", "true")
+        self.write("bin/rm", "#!/bin/sh\nexit 1\n", cwd=self.dir)
+        (self.dir / "bin/rm").chmod(0o755)
+        self.env["PATH"] = f"{self.dir / 'bin'}{os.pathsep}{self.env['PATH']}"
+        done = self.part("add", "sample", "docs/decisions")
+        self.assertIn("nothing was added", done.stderr)
+        self.assertEqual(self.staged(), [])
+
     def test_the_top_folder_only_for_a_part_that_allows_it(self):
         self.patch("bare", {"README.md": "x\n"})
         self.stops("This part needs a folder of its own.", "add", "bare", ".")
@@ -409,15 +421,24 @@ class Autocrlf(unittest.TestCase):
         self.write("docs/decisions/xDS_Store")
         self.assertIn("leave out docs/decisions/README.md", self.ok("look", "sample", "docs/decisions"))
 
-    def test_remove_in_a_sparse_checkout(self):
-        self.git("commit", "-q", "--allow-empty", "-m", "init")
-        self.git("sparse-checkout", "set", "--cone", ".parts")
+    def test_a_sparse_checkout_stops(self):
+        words = "Git shows only some of the folders here. Run `git sparse-checkout disable` first"
         self.ok("add", "sample", "docs/decisions")
+        self.commit()
+        self.git("sparse-checkout", "set", "--cone", ".parts")
+        for args in (["look", "sample", "other"], ["add", "sample", "other"], ["remove", "sample", "docs/decisions"]):
+            self.stops(words, *args)
+        self.git("sparse-checkout", "disable")
         self.ok("remove", "sample", "docs/decisions")
-        for name in ADDED:
-            self.assertFalse((self.project / name).exists(), name)
-        self.assertEqual(self.staged(), [])
-        self.assertEqual(self.git("config", "core.sparseCheckout").strip(), "true")
+
+    def test_a_linked_worktree_with_its_own_sparse_checkout_stops(self):
+        self.write("a")
+        self.commit()
+        other = self.dir / "other"
+        self.git("worktree", "add", "-q", str(other))
+        self.git("sparse-checkout", "set", "--cone", ".parts", cwd=other)
+        self.stops("Git shows only some of the folders here.", "add", "sample", "docs/decisions", cwd=other)
+        self.ok("add", "sample", "docs/decisions")
 
     @unittest.skipIf(sys.platform == "win32" or os.geteuid() == 0, "Windows and root write into every folder")
     def test_a_folder_that_cannot_be_written_to(self):
@@ -425,17 +446,47 @@ class Autocrlf(unittest.TestCase):
         (folder / "old").mkdir(parents=True)
         folder.chmod(0o555)
         self.addCleanup(folder.chmod, 0o755)
-        self.stops("a folder that you cannot write to", "add", "sample", "docs/decisions")
+        self.stops("a folder that you cannot open and write to", "add", "sample", "docs/decisions")
         self.assertEqual([path.name for path in folder.iterdir()], ["old"])
         folder.chmod(0o755)
         (folder / "old").rmdir()
         self.ok("add", "sample", "docs/decisions")
         (folder / "old").chmod(0o555)
         self.addCleanup((folder / "old").chmod, 0o755)
-        done = self.stops("`docs/decisions/old` is a file, or a folder that you cannot write to.", "remove", "sample", "docs/decisions")
+        done = self.stops("`docs/decisions/old` is a file, or a folder that you cannot open and write to.", "remove", "sample", "docs/decisions")
         self.assertNotIn("removed", done.stdout)
         for name in [*ADDED, ".parts/sample.docs.decisions.toml"]:
             self.assertTrue((self.project / name).exists(), name)
+
+    @unittest.skipIf(sys.platform == "win32" or os.geteuid() == 0, "Windows and root enter every folder")
+    def test_a_folder_that_cannot_be_entered(self):
+        self.ok("add", "sample", "docs/decisions")
+        folder = self.project / "docs/decisions"
+        folder.chmod(0o600)
+        self.addCleanup(folder.chmod, 0o755)
+        done = self.part("remove", "sample", "docs/decisions")
+        folder.chmod(0o755)
+        self.assertNotEqual(done.returncode, 0, done.stdout)
+        self.assertIn("a folder that you cannot open and write to", done.stderr)
+        self.assertNotIn("gone already", done.stdout)
+        for name in [*ADDED, ".parts/sample.docs.decisions.toml"]:
+            self.assertTrue((self.project / name).exists(), name)
+
+    def test_a_path_too_long_for_the_name_of_the_note(self):
+        path = "/".join(["0" * 125] * 2)  # the note would be `sample.<251 bytes>.toml`
+        self.write("docs/mine.md")
+        for mode in ("look", "add"):
+            self.stops("This path is too long", mode, "sample", path)
+
+    def test_remove_with_a_hash_that_is_none(self):
+        self.ok("add", "sample", "docs/decisions")
+        note = self.project / ".parts/sample.docs.decisions.toml"
+        good = note.read_text(encoding="utf-8")
+        line = good.rstrip().splitlines()[-1]
+        for hash in ("", "0" * 39, "0" * 41, "g" * 40, "A" * 40):
+            with self.subTest(hash=hash):
+                note.write_text(good.replace(line, f'{line.split(" = ")[0]} = "{hash}"'), encoding="utf-8")
+                self.stops("is damaged", "remove", "sample", "docs/decisions")
 
     def test_remove_with_a_damaged_line_in_the_note(self):
         self.ok("add", "sample", "docs/decisions")
