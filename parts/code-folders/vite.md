@@ -120,6 +120,7 @@ git commit -m "Add the files of code-folders"
 
 - A line that begins with `stop:` says what to do.
 - An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell

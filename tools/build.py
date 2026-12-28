@@ -686,6 +686,7 @@ def part_sections(takes: list[Take], patches: Patches) -> list[Section]:
     found.append(Section("wrong", "If something goes wrong", [
         "- A line that begins with `stop:` says what to do.", NO_SCRIPT,
         *([f"- A line that says your `.gitignore` ignores a file of this part: the file is added all the same.{ignored}"] if ignored else []),
+        *([IGNORED] if changes or changed else []),
         *stopped(own, notes),
     ], step=False))
     if not one:

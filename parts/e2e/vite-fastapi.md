@@ -165,6 +165,7 @@ git commit -m "Add the files of e2e"
 
 - A line that begins with `stop:` says what to do.
 - An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell
@@ -183,7 +184,7 @@ git commit -m "Add the files of e2e"
 
 ## Remove it again
 
-**Do you keep `web/e2e/start.e2e.ts`, changed or not?** Then do not remove this part: the test needs its tool and settings. **Do you keep only tests of your own?** They need the tool and its settings, and the rows in `AGENTS.md`, if you have them, stay too: go on with `git status` right after the next command.
+**Do you keep `web/e2e/start.e2e.ts`, changed or not, or only tests of your own?** Then do not remove this part: they need its tool and settings.
 
 [Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/e2e.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
 

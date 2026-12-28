@@ -176,6 +176,7 @@ git commit -m "Add the files of api-types"
 - A line that begins with `stop:` says what to do.
 - An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - A line that says your `.gitignore` ignores a file of this part: the file is added all the same. But Git has to hold `web/api-types/`: take that folder out of your `.gitignore`.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell

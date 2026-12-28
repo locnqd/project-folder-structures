@@ -121,7 +121,7 @@ git commit -m "Add the files of first-test"
 
 ## Remove it again
 
-**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part. **Do you keep only tests of your own?** `vitest.config.mts` lets them import with `@/`. If they do, write `--exclude=vitest.config.mts` after `--index`.
+**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part. **Do you keep only tests of your own?** `vitest.config.mts` lets them import with `@/`. If they do, take it back after the next command with `git restore --staged --worktree vitest.config.mts`.
 
 [Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/first-test.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
 
