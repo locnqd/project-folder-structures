@@ -524,11 +524,11 @@ CLONE = Do(f"git clone {SOURCE} {NEAR}", after=f"If it says `already exists`, wr
 TOP = Do("git rev-parse --show-prefix", "Open a terminal, the window where you type commands. Go to your project and run:", after="You see an empty line. If not, go to the folder above and repeat.")
 PART = f"git -c alias.part='!sh {NEAR}/part.sh' part"  # the same line in PowerShell and in bash
 ADD_ROW = "Put this row into the table \"Where new things go\" in AGENTS.md:"
-ONLY_YOURS = "Write only the names that `look` showed with `add` and that `git status` shows. Any other file is yours."
+ONLY_YOURS = "Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours."
 LEAVE_OUT = "Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you wrote: Git would delete your file."
 SHIPS = [  # where a README.md would be published, built in or refused
     "`public/` of [Vite](https://vite.dev/guide/assets) and [Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/public-folder): the file gets an address on your website.",
-    "`res/` of [Android](https://developer.android.com/guide/topics/resources/providing-resources): the app does not build.",
+    "`res/` of [Android](https://developer.android.com/guide/topics/resources/providing-resources): the app does not build. Its `assets/` folder is another thing: [its files go into the app](https://developer.android.com/studio/projects).",
     "A folder that `pubspec.yaml` of [Flutter](https://docs.flutter.dev/ui/assets/assets-and-images) lists: the files directly in it go into the app.",
     "[`Resources/`](https://docs.unity3d.com/Manual/LoadingResourcesatRuntime.html) and [`StreamingAssets/`](https://docs.unity3d.com/Manual/StreamingAssets.html) of Unity: their files go into the game.",
     "Resources of a [Swift package](https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package): several files named `README.md` can stop the build.",
@@ -729,12 +729,14 @@ def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
             f"**Do you have a folder for this already? Then use its path below, in each command.** If not, take `{free['path']}`. Other paths:",
             *[f"- `{other}`: {when}." for other, when in free["others"]],
             "A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`.",
+            *free.get("notes", []),
             *(["**Not in these places, while the `README.md` files are there:**", *[f"- {line}" for line in SHIPS]] if free.get("ships") else []),
         ]),
         Section("look", "See what will be added", [
             Do(f"{PART} look {part} {path}", "This changes nothing:", prints=(*seen, "Nothing was changed.")),
             "Do you have files there already? Then some lines differ, and all your files stay as they are:",
             "- `keep`: you have a file of that name.\n- `leave out`: our `README.md`, because the folder holds other files already.\n- `You have ... already`: you may keep these files in another folder. Then write that path instead.",
+            "**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step [[row]], and commit. Skip all other steps.",
             "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.",
         ]),
         Section("add", "Add the files", [
@@ -742,39 +744,40 @@ def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
         ]),
         Section("row", "Add a row to `AGENTS.md`", [
             Edit("AGENTS.md", "`add` printed a row. Add it at the end of the table under \"Where new things go\" in `AGENTS.md`:", row, "Where new things go",
-                 after="With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`."),
+                 after="With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step."),
             Do("git add AGENTS.md", "Then run:", silent=True),
         ]),
         *godot,
         Section("check", "Check and save", [
-            Do(f"{PART} check", "This looks whether `AGENTS.md` names the folders that you added this way:", prints=(f"AGENTS.md names {part} at {path}.",)),
-            Do(CHOSEN, after="You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it."),
+            Do(f"{PART} check", "This looks whether `AGENTS.md` names the folders that you added this way:", prints=(f"AGENTS.md names {part} at {path}.",), after="Did you add several parts this way? Then you see a line for each."),
+            Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note, and `A` or `M` before `AGENTS.md` if you changed it."),
             Do(f'git commit -m "Add the folders of {part}"', "Save them in Git:"),
         ]),
         Section("readmes", "Take the README files out again", [
-            f"You may not want them. Do this only once {folders} holds a file of yours: Git keeps no empty folder, so other people would not get it.",
+            f"You may not want them. Do this only once {folders} holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it." + (" You may do this for some of the folders only: take the other names out of the command." if len(readmes) > 1 else ""),
             LEAVE_OUT,
             Do(f"git rm {' '.join(readmes)}", ""),
             Do('git commit -m "Take out the README files"', "Then:"),
-            f"Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm {note}` and commit.",
+            f"Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm {note}` and commit. With another path, take the name of the note that `add` printed.",
         ], step=False),
         Section("wrong", "If something goes wrong", [
             "- A line that begins with `stop:` says what to do.",
             f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command.",
             "- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:",
             Do(START, indent=True),
-            f"  Choose them and take them out. {ONLY_YOURS} If it shows `{note}`, add that name to both commands too. Then begin again at step [[look]].",
+            f"  Choose them and take them out. {ONLY_YOURS} If it shows the note, `{note}` (with another path, its name holds your path), add that name to both commands too. Then begin again at step [[look]].",
             Do(f"git add {' '.join(names)}", indent=True),
             Do(f"git rm -f {' '.join(names)}", indent=True),
         ], step=False),
         Section("remove", "Remove it again", [
             f"[Check for saved work](#before-you-start). {script}",
-            Do(f"{PART} remove {part} {path}", "In the top folder of your project:", prints=(*[f"removed: {name}" for name in names], "AGENTS.md still names it. Take its row out yourself.")),
+            Do(f"{PART} remove {part} {path}", "In the top folder of your project:", prints=(*[f"removed: {name}" for name in names], "AGENTS.md still names it. If you added a row for it, take that row out yourself.")),
             "A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more.",
+            "Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.",
             *ignored,
-            Edit("AGENTS.md", f"Take the row with `{path}/` out of `AGENTS.md`.", drop=(row,)),
+            Edit("AGENTS.md", "Take out of `AGENTS.md` only the row that you added in step [[row]]. Did you add none? Then change nothing.", drop=(row,)),
             Do("git add AGENTS.md", "If you changed it, run:", silent=True),
-            Do(CHOSEN, "Check the result:", after="You see `D`, for deleted, before each file that was removed and before the note, and `M` before `AGENTS.md` if you changed it."),
+            Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed{', before `.gdignore` if you took it out,' if free.get('godot') else ''} and before the note, and `M` before `AGENTS.md` if you changed it."),
             Do(f'git commit -m "Remove the folders of {part}"', "Then:"),
         ], step=False),
     ]

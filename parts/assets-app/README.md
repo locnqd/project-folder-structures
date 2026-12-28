@@ -57,7 +57,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 **Not in these places, while the `README.md` files are there:**
 
 - `public/` of [Vite](https://vite.dev/guide/assets) and [Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/public-folder): the file gets an address on your website.
-- `res/` of [Android](https://developer.android.com/guide/topics/resources/providing-resources): the app does not build.
+- `res/` of [Android](https://developer.android.com/guide/topics/resources/providing-resources): the app does not build. Its `assets/` folder is another thing: [its files go into the app](https://developer.android.com/studio/projects).
 - A folder that `pubspec.yaml` of [Flutter](https://docs.flutter.dev/ui/assets/assets-and-images) lists: the files directly in it go into the app.
 - [`Resources/`](https://docs.unity3d.com/Manual/LoadingResourcesatRuntime.html) and [`StreamingAssets/`](https://docs.unity3d.com/Manual/StreamingAssets.html) of Unity: their files go into the game.
 - Resources of a [Swift package](https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package): several files named `README.md` can stop the build.
@@ -88,6 +88,8 @@ Do you have files there already? Then some lines differ, and all your files stay
 - `keep`: you have a file of that name.
 - `leave out`: our `README.md`, because the folder holds other files already.
 - `You have ... already`: you may keep these files in another folder. Then write that path instead.
+
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6, and commit. Skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -120,7 +122,7 @@ Added. The note is .parts/assets-app.src.assets.toml. Now run `git commit`.
 | Picture, icon or font that the app shows | `src/assets/`, in the folder of its type |
 ```
 
-With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`.
+With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
 
 Then run:
 
@@ -144,6 +146,8 @@ You see:
 AGENTS.md names assets-app at src/assets.
 ```
 
+Did you add several parts this way? Then you see a line for each.
+
 ```shell
 git status --short --untracked-files=no
 ```
@@ -158,7 +162,7 @@ git commit -m "Add the folders of assets-app"
 
 ## Take the README files out again
 
-You may not want them. Do this only once each of these folders holds a file of yours: Git keeps no empty folder, so other people would not get it.
+You may not want them. Do this only once each of these folders holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it. You may do this for some of the folders only: take the other names out of the command.
 
 Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you wrote: Git would delete your file.
 
@@ -172,7 +176,7 @@ Then:
 git commit -m "Take out the README files"
 ```
 
-Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/assets-app.src.assets.toml` and commit.
+Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/assets-app.src.assets.toml` and commit. With another path, take the name of the note that `add` printed.
 
 ## If something goes wrong
 
@@ -184,7 +188,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
   git status --short --untracked-files=all
   ```
 
-  Choose them and take them out. Write only the names that `look` showed with `add` and that `git status` shows. Any other file is yours. If it shows `.parts/assets-app.src.assets.toml`, add that name to both commands too. Then begin again at step 4.
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/assets-app.src.assets.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
   git add src/assets/README.md src/assets/fonts/README.md src/assets/icons/README.md src/assets/images/README.md
@@ -211,12 +215,14 @@ removed: src/assets/README.md
 removed: src/assets/fonts/README.md
 removed: src/assets/icons/README.md
 removed: src/assets/images/README.md
-AGENTS.md still names it. Take its row out yourself.
+AGENTS.md still names it. If you added a row for it, take that row out yourself.
 ```
 
 A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more.
 
-Take the row with `src/assets/` out of `AGENTS.md`.
+Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.
+
+Take out of `AGENTS.md` only the row that you added in step 6. Did you add none? Then change nothing.
 
 If you changed it, run:
 

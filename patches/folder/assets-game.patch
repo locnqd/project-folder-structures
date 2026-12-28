@@ -3,7 +3,7 @@ also: data content media src/assets
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..4bc3f4aebc013d62f545b53af19d07dbed3fd70d
+index 0000000000000000000000000000000000000000..a3fa57b1a8a45a18f393e3c575643492264d6908
 --- /dev/null
 +++ b/README.md
 @@ -0,0 +1,10 @@
@@ -13,7 +13,7 @@ index 0000000000000000000000000000000000000000..4bc3f4aebc013d62f545b53af19d07db
 +
 +- In a folder of one type, make one folder for each thing, such as `textures/player/`.
 +- Add folders such as `videos/`, `levels/` or `ui/` when you need them.
-+- Let your code look for these files from where the game is, not from the folder that the player happens to stand in. Many engines do this for you.
++- Let your code look for these files from where the game is, not from the folder from which the program was started. Many engines do this for you.
 +- When you give your game to others, send this folder along.
 +- Does your code load all files of a folder? Let it choose them by their ending, such as `.ogg`, or it also gets the `README.md`.
 +- GitHub blocks files larger than 100 MiB. Decide whether you use [Git LFS](https://git-lfs.com) before you add your first large file.
