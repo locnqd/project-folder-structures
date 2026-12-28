@@ -83,14 +83,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, shell: powershell, crlf: "true", what: shell parts }
+          # "shell parts" takes longer than a job may, so it is split. "shell" is alone for powershell, where test_part takes a quarter of an hour.
+          # Each shell and each line ending once: the other two pairs ran the same trials.
+          - { os: windows-latest, shell: powershell, crlf: "true", what: shell }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: pages }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: cases }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: shell pages }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: cases }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection }
-          - { os: windows-latest, shell: powershell, crlf: "false", what: parts }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: shell parts }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection }
-          - { os: windows-latest, shell: pwsh, crlf: "false", what: parts }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app-web-api }
           - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package monorepo research collection }

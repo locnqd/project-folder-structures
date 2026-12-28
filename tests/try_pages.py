@@ -1,9 +1,10 @@
 """Run the commands that are printed on the pages, in a real shell, in throwaway folders.
 
-Usage: try_pages.py <bash|zsh|pwsh|powershell> <autocrlf: true|false> [shell] [parts] [free] [kinds] [choices] [name of a kind ...]
+Usage: try_pages.py <bash|zsh|pwsh|powershell> <autocrlf: true|false> [shell] [parts] [free] [pages] [cases] [kinds] [choices] [name of a kind ...]
   shell  the way in which this script calls the shell: a command that fails must be seen
   parts  every page of a part or a set: add, look, remove; and what happens in the wrong folder or with a file in the way
   free   only the pages of parts whose path the reader chooses; "parts" has them too
+  pages  the page of each part with fixed places and of each set; "cases" is the rest of "parts". On Windows each takes one job
   kinds  every page of a kind, from an empty folder to the first commit: as printed, and each way that the page
          offers to leave something out or to do it differently. An app is started, asked once, and stopped
   choices  every part alone, every part missing, none, and all; then what the part "ci" would run on GitHub
@@ -2619,11 +2620,12 @@ def main() -> int:
     first, tasks = [], []
     if "shell" in WHAT:
         tasks.append((try_shell,))
-    if "parts" in WHAT:
+    if {"parts", "cases"} & set(WHAT):
         tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
+    if {"parts", "pages"} & set(WHAT):
         tasks += [(try_page, f"{part} {eco or ''}".strip(), build.page_name(part, eco), build.Take(part, eco)) for part, eco in PATCHES if "free" not in build.PARTS[part]]
         tasks += [(try_set, page, f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
-    if "parts" in WHAT or "free" in WHAT:
+    if {"parts", "cases", "free"} & set(WHAT):
         tasks += [(try_free, part) for part, data in build.PARTS.items() if "free" in data]
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
         if "kinds" in WHAT:
@@ -2640,6 +2642,12 @@ def main() -> int:
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()
+
+        def ended(number: int, _) -> None:  # a run that is stopped would leave gigabytes of trial projects behind
+            shutil.rmtree(BASE, ignore_errors=True)
+            os._exit(128 + number)
+
+        signal.signal(signal.SIGTERM, ended)
         config = BASE / "gitconfig"
         # Git would tidy up in the background after a commit, and a clone made just then lacks files.
         config.write_text(f'[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n[user]\n\tname = t\n\temail = t@example.invalid\n[core]\n\tautocrlf = {CRLF}\n[safe]\n\tdirectory = *\n[url "{ROOT.as_uri()}"]\n\tinsteadOf = {build.SOURCE}\n', encoding="utf-8")
