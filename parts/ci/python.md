@@ -3,7 +3,7 @@
 
 GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
 
-It adds `.github/workflows/check.yml`. [Read the files first](../../patches/folder/python/ci.patch): lines with `+` land in your project.
+It adds `.github/workflows/check.yml`. [Read the files first](../../patches/python/ci.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -53,7 +53,7 @@ Nothing was changed.
 
 - `keep`: you have a file of that name, and it stays as it is. Your project already has a check. If it runs your tests, you do not need this part. If not, copy whole steps that it lacks.
 
-**Does it end with `Nothing to add.`?** Then you have each of these files. No note is written: skip all other steps.
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -90,7 +90,7 @@ git add .github/workflows/check.yml
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3 and before the note.
+You see a single `A`, for added, before each file that `add` named and before the note.
 
 Save them in Git:
 
@@ -134,7 +134,7 @@ You see:
 removed: .github/workflows/check.yml
 ```
 
-A line with `kept` names a file that you changed. It stays yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
 
 Check the result:
 
@@ -152,7 +152,7 @@ git commit -m "Remove the files of ci"
 
 ## Added it without a path?
 
-Older pages of this collection, and its pages for a whole project, added these files with `git apply`. Then your note is `.parts/ci.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/ci.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).
 
 In the top folder of your project, first look whether anybody changed one of them. This only reads:
 

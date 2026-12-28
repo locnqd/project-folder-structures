@@ -3,7 +3,7 @@
 
 Two folders that keep original data separate from data made by a script, so that nobody has to guess which file is the original. After [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/).
 
-At the usual path you get this. [Read the files first](../../patches/folder/data-folders.patch): lines with `+` land in your project.
+At the usual path you get this. [Read the files first](../../patches/data-folders.patch): lines with `+` land in your project.
 
 ```text
 my-project/
@@ -187,7 +187,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
   git status --short --untracked-files=all
   ```
 
-  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/data-folders.data.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.`, `p`, `a`, `r`, `t`, `s`, `/`, `d`, `a`, `t`, `a`, `-`, `f`, `o`, `l`, `d`, `e`, `r`, `s`, `.`, `d`, `a`, `t`, `a`, `.`, `t`, `o`, `m` or `l` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
   git add data/processed/README.md data/raw/README.md

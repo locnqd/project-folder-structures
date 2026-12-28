@@ -3,7 +3,7 @@
 
 Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. They replace one page that holds everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/).
 
-At the usual path you get this. [Read the files first](../../patches/folder/operations-pages.patch): lines with `+` land in your project.
+At the usual path you get this. [Read the files first](../../patches/operations-pages.patch): lines with `+` land in your project.
 
 ```text
 my-project/
@@ -187,7 +187,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
   git status --short --untracked-files=all
   ```
 
-  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/operations-pages.docs.operations.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.`, `p`, `a`, `r`, `t`, `s`, `/`, `o`, `p`, `e`, `r`, `a`, `t`, `i`, `o`, `n`, `s`, `-`, `p`, `a`, `g`, `e`, `s`, `.`, `d`, `o`, `c`, `s`, `.`, `o`, `p`, `e`, `r`, `a`, `t`, `i`, `o`, `n`, `s`, `.`, `t`, `o`, `m` or `l` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
   git add docs/operations/postmortems/README.md docs/operations/runbooks/README.md

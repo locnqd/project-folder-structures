@@ -16,7 +16,7 @@ add = """
 | What you conclude, how sure it is and what shows it | `findings.md` |
 | The answer, when it changes | `README.md`. It must agree with `findings.md` |"""
 
-[free] # the reader chooses the path: the page and patches/folder/research-notes.patch come from this
+[free] # the reader chooses the path: the page and patches/research-notes.patch come from this
 path = "."
 was = "." # where older pages put it
 top = true

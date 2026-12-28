@@ -3,7 +3,7 @@
 
 One page that tells coding agents and new people your commands and where new things go.
 
-It adds `AGENTS.md`. [Read the files first](../../patches/folder/python/agents-file.patch): lines with `+` land in your project.
+It adds `AGENTS.md`. [Read the files first](../../patches/python/agents-file.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -53,7 +53,7 @@ Nothing was changed.
 
 - `keep`: you have a file of that name, and it stays as it is. Keep your own `AGENTS.md`. Copy only the table rows that it does not have yet.
 
-**Does it end with `Nothing to add.`?** Then you have each of these files. No note is written: skip all other steps.
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -98,7 +98,7 @@ git add AGENTS.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3 and before the note.
+You see a single `A`, for added, before each file that `add` named and before the note.
 
 Save them in Git:
 
@@ -142,7 +142,7 @@ You see:
 kept, because you changed it or took it out of Git: AGENTS.md
 ```
 
-A line with `kept` names a file that you changed. It stays yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
 
 Check the result:
 
@@ -151,22 +151,6 @@ git status --short --untracked-files=no
 ```
 
 You see `D`, for deleted, before each file that was removed and before the note.
-
-Then:
-
-```shell
-git commit -m "Remove the files of agents-file"
-```
-
-## Added it without a path?
-
-Older pages of this collection, and its pages for a whole project, added these files with `git apply`. Then your note is `.parts/agents-file.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
-
-`AGENTS.md` may hold your own words, so keep it. Only the note goes. **No `.parts/agents-file.toml`?** Then skip the command.
-
-```shell
-git rm .parts/agents-file.toml
-```
 
 Then:
 
@@ -184,5 +168,21 @@ git -c alias.part='!sh ../template-draft/part.sh' part look python/agents-file=p
 
 - **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
 - **The note** is then `.parts/python.agents-file.packages.ui.toml`.
+
+## Added it without a path?
+
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/agents-file.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
+
+`AGENTS.md` may hold your own words, so keep it. Only the note goes. **No `.parts/agents-file.toml`?** Then skip the command.
+
+```shell
+git rm .parts/agents-file.toml
+```
+
+Then:
+
+```shell
+git commit -m "Remove the files of agents-file"
+```
 
 `.parts/python.agents-file.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

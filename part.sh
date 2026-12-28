@@ -2,7 +2,8 @@
 # Adds a part of this collection to your project, or takes it out, with Git's own tools. It asks nothing. Run it there:
 #   git -c alias.part='!sh ../template-draft/part.sh' part look|add|remove PART[=PATH]...  (or: part check)
 # It never changes a file that you have. Before its files, a patch may say: path (the usual one), row (for AGENTS.md), also (usual
-# other folders), source, top (it may go into `.`), readme (its README.md is content, so add it beside other files too).
+# other folders), source, top (it may go into `.`), readme (its README.md is content, so add it beside other files too), ignored (add
+# a file that Git ignores: the name is ours, not a path that you chose), stay (names that `remove` leaves).
 set -eu
 export LC_ALL=C
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE  # Git finds the repository from the folder, never another one
@@ -71,7 +72,7 @@ check() {
   missing=0 seen=''
   for note in .parts/*.toml; do
     [ -f "$note" ] || continue
-    part=$(field part "$note") p=$(field path "$note") patch=$here/patches/folder/$(field part "$note").patch
+    part=$(field part "$note") p=$(field path "$note") patch=$here/patches/$(field part "$note").patch
     [ -n "$p" ] && { [ ! -f "$patch" ] || [ -n "$(row)" ]; } || continue; seen=1  # a note without a path is from a page
     [ -f "$patch" ] || { echo "$part at $(spot): this part is no longer in the collection, so its row cannot be shown."; continue; }
     lack=$(absent)
@@ -91,7 +92,7 @@ check() {
 one() {  # one word, PART or PART=PATH. $run is dry to find every stop before anything changes
   part=${1%%=*} raw=''
   case $1 in *=*) raw=${1#*=}; [ -n "$raw" ] || stop "Write a path after \`$part=\`, or leave out the \`=\`." ;; esac
-  patch=$here/patches/folder/$part.patch
+  patch=$here/patches/$part.patch
   case $part in '' | *[!A-Za-z0-9_/-]* | /* | */ | */*/*) part='' ;; esac
   [ -n "$part" ] && { [ -f "$patch" ] || [ "$mode" = remove ]; } ||  # `remove` needs only the note
     stop "There is no part \`${1%%=*}\`. Look up its name in the list of parts. A path goes right behind its part, such as \`decisions=docs/adr\`."
@@ -112,7 +113,8 @@ $part at $p"
 
 if [ "$mode" = remove ]; then
   [ -n "$noted" ] || stop "No note says that \`$part\` is at \`$p\`. The files in \`.parts/\` say where each part is."
-  list=$(listed "$note") found=0
+  list=$(listed "$note") found=0 stays=''
+  [ ! -f "$patch" ] || stays=$(header stay)
   ! tr -d '\r' < "$note" | sed '1,/^\[files\]$/d; /^$/d; /^".*" = "[0-9a-f]\{40\}"$/d; /^".*" = "[0-9a-f]\{64\}"$/d' | grep -q . || stop "A line below \`[files]\` in \`$note\` is damaged. Repair the note."
   set --  # read the whole list first, so that a stop leaves all as it was; then Git takes the files out at once
   while read -r hash file; do
@@ -122,6 +124,7 @@ if [ "$mode" = remove ]; then
     folders "$(dirname -- "$target")"
     [ -e "$target" ] || [ -L "$target" ] || { echo "gone already: $target"; continue; }
     found=1
+    case " $stays " in *" ${file##*/} "*) echo "kept, because your own code may need it: $target"; continue ;; esac
     if [ ! -L "$target" ] && [ "$(git hash-object -- "$target")" = "$hash" ] && [ "$(git rev-parse -q --verify ":$target")" = "$hash" ]; then
       set -- "$@" "$target"
     else
@@ -158,7 +161,10 @@ for file in $(files); do
   elif [ "${file##*/}" = README.md ] && [ -z "$(header readme)" ] && [ -n "$(foreign "$dir" "$claimed$(noted_files)")" ]; then
     kept="$kept  leave out $target: the folder holds other files already\\n"
   else
-    ! git check-ignore -q -- "$target" || stop "Git ignores \`$target\`, so it would not be saved. Choose another path."
+    ! git check-ignore -q -- "$target" || {
+      [ "$(header ignored)" = add ] || stop "Git ignores \`$target\`, so it would not be saved. Choose another path."
+      kept="$kept  your .gitignore ignores $target: Git holds it all the same, but would not take up a new file like it\\n"
+    }
     new="$new $target"
     continue
   fi

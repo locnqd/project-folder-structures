@@ -1,19 +1,12 @@
-diff --git a/.parts/experiments.toml b/.parts/experiments.toml
+row: | Something that you measure or try, with its results | `{}/SHORT_NAME/`, see `{}/README.md` if there is one |
+path: experiments
+also: research/experiments ml/experiments benchmarks/experiments
+source: https://github.com/nguyenquocduyloc/template-draft
+diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000..7a85c31
+index 0000000000000000000000000000000000000000..0626748fca9e232d98547e14eaa77b32ef9b53da
 --- /dev/null
-+++ b/.parts/experiments.toml
-@@ -0,0 +1,5 @@
-+part = "experiments"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "experiments/README.md",
-+]
-diff --git a/experiments/README.md b/experiments/README.md
-new file mode 100644
-index 0000000..0626748
---- /dev/null
-+++ b/experiments/README.md
++++ b/README.md
 @@ -0,0 +1,8 @@
 +# Experiments
 +

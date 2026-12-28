@@ -3,7 +3,7 @@
 
 A small test that passes at once. It loads your code.
 
-It adds `tests/test_package.py`. [Read the files first](../../patches/folder/python/first-test.patch): lines with `+` land in your project.
+It adds `tests/test_package.py`. [Read the files first](../../patches/python/first-test.patch): lines with `+` land in your project.
 
 No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
 
@@ -54,7 +54,7 @@ Nothing was changed.
 
 - `keep`: you have a file of that name, and it stays as it is. You do not need this part.
 
-**Does it end with `Nothing to add.`?** Then you have each of these files. No note is written: skip all other steps.
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -81,7 +81,7 @@ Now run `git commit`.
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3 and before the note.
+You see a single `A`, for added, before each file that `add` named and before the note.
 
 Then run:
 
@@ -133,7 +133,7 @@ You see:
 removed: tests/test_package.py
 ```
 
-A line with `kept` names a file that you changed. It stays yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
 
 Was this the last test that `uv run pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
@@ -151,9 +151,22 @@ Then:
 git commit -m "Remove the files of first-test"
 ```
 
+## Several projects in one repository
+
+Is your project in a folder such as `packages/ui`? Write `=packages/ui` right behind `python/first-test`, in `look`, `add` and `remove`:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part look python/first-test=packages/ui
+```
+
+- **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
+- **The note** is then `.parts/python.first-test.packages.ui.toml`.
+- **Other commands**, such as `uv run pytest`: run them in `packages/ui`.
+- **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
+
 ## Added it without a path?
 
-Older pages of this collection, and its pages for a whole project, added these files with `git apply`. Then your note is `.parts/first-test.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/first-test.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
 
 In the top folder of your project, first look whether anybody changed one of them. This only reads:
 
@@ -178,18 +191,5 @@ Then:
 ```shell
 git commit -m "Remove the files of first-test"
 ```
-
-## Several projects in one repository
-
-Is your project in a folder such as `packages/ui`? Write `=packages/ui` right behind `python/first-test`, in `look`, `add` and `remove`:
-
-```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look python/first-test=packages/ui
-```
-
-- **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
-- **The note** is then `.parts/python.first-test.packages.ui.toml`.
-- **Other commands**, such as `uv run pytest`: run them in `packages/ui`.
-- **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
 
 `.parts/python.first-test.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

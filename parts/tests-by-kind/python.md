@@ -28,67 +28,54 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
-
-Skip step 2. Make a new folder:
-
-```shell
-mkdir ../template-draft-python-tests-by-kind
-```
-
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
-
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
-
-```shell
-curl -fsSL -o ../template-draft-python-tests-by-kind/tests-by-kind.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/python/tests-by-kind.patch
-```
-
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-python-tests-by-kind/tests-by-kind.patch` instead of `../template-draft/patches/python/tests-by-kind.patch`. Keep the file: you need it to remove this part.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
 
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/python/tests-by-kind.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/python/tests-by-kind.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look python/tests-by-kind
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/tests-by-kind.toml
- create mode 100644 tests/integration/README.md
- create mode 100644 tests/unit/README.md
+python/tests-by-kind at the top folder
+  add tests/integration/README.md
+  add tests/unit/README.md
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- `keep`: you have a file of that name, and it stays as it is.
+
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 6 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/python/tests-by-kind.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add python/tests-by-kind
 ```
 
-This prints nothing.
+You see:
+
+```text
+python/tests-by-kind at the top folder
+  add tests/integration/README.md
+  add tests/unit/README.md
+Added. The note is .parts/python.tests-by-kind.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Change a line in `AGENTS.md`
 
@@ -113,48 +100,103 @@ git add AGENTS.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
+You see a single `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of tests-by-kind"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/python/tests-by-kind.patch) and copy what you miss.
-
-  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
-
-  ```shell
-  git --git-dir=.git apply --index --check --exclude=tests/integration/README.md --exclude=.parts/tests-by-kind.toml ../template-draft/patches/python/tests-by-kind.patch
-  ```
-
-  This prints nothing. Then:
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell
-  git --git-dir=.git apply --check --summary --exclude=tests/integration/README.md --exclude=.parts/tests-by-kind.toml ../template-draft/patches/python/tests-by-kind.patch
+  git status --short --untracked-files=all
   ```
 
-  You see only the other files. Stop if you see `error`. Then add them:
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/python.tests-by-kind.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
 
   ```shell
-  git --git-dir=.git apply --index --exclude=tests/integration/README.md --exclude=.parts/tests-by-kind.toml ../template-draft/patches/python/tests-by-kind.patch
+  git add tests/integration/README.md tests/unit/README.md
   ```
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+
+  ```shell
+  git rm -f tests/integration/README.md tests/unit/README.md
+  ```
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/tests-by-kind.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/python/tests-by-kind.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove python/tests-by-kind
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+removed: tests/integration/README.md
+removed: tests/unit/README.md
+```
+
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+
+In `AGENTS.md`, put this row in the place of the rows from step 5. A row that you worded yourself stays as you wrote it: then only take out the rows from that step. If you changed it, run `git add AGENTS.md`.
+
+```text
+| Test, if no other row fits | `tests/test_MODULE_NAME.py` |
+```
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before those that you changed. Your own tests in these folders stay.
+
+Then:
+
+```shell
+git commit -m "Remove the files of tests-by-kind"
+```
+
+## Several projects in one repository
+
+Is your project in a folder such as `packages/ui`? Write `=packages/ui` right behind `python/tests-by-kind`, in `look`, `add` and `remove`:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part look python/tests-by-kind=packages/ui
+```
+
+- **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
+- **The note** is then `.parts/python.tests-by-kind.packages.ui.toml`.
+
+## Added it without a path?
+
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/tests-by-kind.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
+
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- tests/integration/README.md tests/unit/README.md
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/tests-by-kind.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm tests/integration/README.md tests/unit/README.md .parts/tests-by-kind.toml
+```
 
 In `AGENTS.md`, put this row in the place of the rows from step 5. A row that you worded yourself stays as you wrote it: then only take out the rows from that step. If you changed it, run `git add AGENTS.md`.
 
@@ -165,21 +207,7 @@ In `AGENTS.md`, put this row in the place of the rows from step 5. A row that yo
 Then:
 
 ```shell
-git status --short --untracked-files=no
+git commit -m "Remove the files of tests-by-kind"
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Your own tests in these folders stay. Then commit.
-
-## Several projects in one repository
-
-Is your project in a folder such as `packages/ui`?
-
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file, nor before a file in the top folder, such as the lock file of a workspace.
-
-For example, the first command of step 3 when you leave out a file:
-
-```shell
-git --git-dir=.git apply --directory=packages/ui --index --check --exclude=packages/ui/tests/integration/README.md --exclude=packages/ui/.parts/tests-by-kind.toml ../template-draft/patches/python/tests-by-kind.patch
-```
-
-`.parts/tests-by-kind.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/python.tests-by-kind.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

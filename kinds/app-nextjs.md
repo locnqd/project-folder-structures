@@ -138,60 +138,55 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+
 ## 3. See what will be added
 
 **You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look nextjs/agents-file nextjs/first-test nextjs/ci env-example operations docs-user docs-dev
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/agents-file.toml
- create mode 100644 AGENTS.md
- create mode 100644 .parts/first-test.toml
- create mode 100644 tests/page.test.tsx
- create mode 100644 vitest.config.mts
- create mode 100644 .github/workflows/check.yml
- create mode 100644 .parts/ci.toml
- create mode 100644 .env.example
- create mode 100644 .parts/env-example.toml
- create mode 100644 .parts/operations.toml
- create mode 100644 docs/operations/run.md
- create mode 100644 .parts/docs-user.toml
- create mode 100644 docs/user/README.md
- create mode 100644 .parts/docs-dev.toml
- create mode 100644 docs/dev/README.md
+nextjs/agents-file at the top folder
+  add AGENTS.md
+nextjs/first-test at the top folder
+  add tests/page.test.tsx
+  add vitest.config.mts
+nextjs/ci at the top folder
+  add .github/workflows/check.yml
+env-example at the top folder
+  add .env.example
+operations at the top folder
+  add docs/operations/run.md
+docs-user at the top folder
+  add docs/user/README.md
+docs-dev at the top folder
+  add docs/dev/README.md
+Nothing was changed.
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
 
   ```text
-  ../template-draft/patches/nextjs/code-folders.patch
-  ../template-draft/patches/nextjs/code-by-feature.patch
+  nextjs/code-folders
+  nextjs/code-by-feature
   ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/nextjs/agents-file.patch ../template-draft/patches/nextjs/first-test.patch ../template-draft/patches/nextjs/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add nextjs/agents-file nextjs/first-test nextjs/ci env-example operations docs-user docs-dev
 ```
 
-This prints nothing.
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Fill in the blanks
 
@@ -303,8 +298,8 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists`: you did step 4 before.
-- `'--index' outside a repository`: you are not in the top folder of your project.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
 - The app starts with another address: the usual one is taken. Open the one that you see.

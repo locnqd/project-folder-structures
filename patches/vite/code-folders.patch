@@ -1,20 +1,12 @@
-diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
-new file mode 100644
-index 0000000..46c9364
---- /dev/null
-+++ b/.parts/code-folders.toml
-@@ -0,0 +1,8 @@
-+part = "code-folders"
-+ecosystem = "vite"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "src/components/README.md",
-+    "src/lib/README.md",
-+    "src/pages/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
+stay: __init__.py
 diff --git a/src/components/README.md b/src/components/README.md
 new file mode 100644
-index 0000000..f3bb31b
+index 0000000000000000000000000000000000000000..f3bb31b2d01f201c69d21c274d102361f2c364f7
 --- /dev/null
 +++ b/src/components/README.md
 @@ -0,0 +1,5 @@
@@ -25,7 +17,7 @@ index 0000000..f3bb31b
 +- **Name:** the component, with a capital letter, such as `UserCard.tsx`.
 diff --git a/src/lib/README.md b/src/lib/README.md
 new file mode 100644
-index 0000000..e94af81
+index 0000000000000000000000000000000000000000..e94af81ea3a377a4cbdb19e569bdc53c2dacd7c8
 --- /dev/null
 +++ b/src/lib/README.md
 @@ -0,0 +1,5 @@
@@ -36,7 +28,7 @@ index 0000000..e94af81
 +- **Name:** what the file is about, in small letters, such as `dates.ts`.
 diff --git a/src/pages/README.md b/src/pages/README.md
 new file mode 100644
-index 0000000..7a36ead
+index 0000000000000000000000000000000000000000..7a36ead29b7c09fa15c22619eb355895f6a9563e
 --- /dev/null
 +++ b/src/pages/README.md
 @@ -0,0 +1,5 @@

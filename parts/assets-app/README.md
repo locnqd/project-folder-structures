@@ -3,7 +3,7 @@
 
 Folders for the pictures, icons and fonts that your app shows.
 
-At the usual path you get this. [Read the files first](../../patches/folder/assets-app.patch): lines with `+` land in your project.
+At the usual path you get this. [Read the files first](../../patches/assets-app.patch): lines with `+` land in your project.
 
 ```text
 my-project/
@@ -200,7 +200,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
   git status --short --untracked-files=all
   ```
 
-  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/assets-app.src.assets.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.`, `p`, `a`, `r`, `t`, `s`, `/`, `a`, `s`, `s`, `e`, `t`, `s`, `-`, `a`, `p`, `p`, `.`, `s`, `r`, `c`, `.`, `a`, `s`, `s`, `e`, `t`, `s`, `.`, `t`, `o`, `m` or `l` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
   git add src/assets/README.md src/assets/fonts/README.md src/assets/icons/README.md src/assets/images/README.md

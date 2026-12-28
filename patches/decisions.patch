@@ -1,19 +1,12 @@
-diff --git a/.parts/decisions.toml b/.parts/decisions.toml
+row: | A choice that somebody will question later | `{}/`, see its README if there is one |
+path: docs/decisions
+also: doc/adr adr docs/adr
+source: https://github.com/nguyenquocduyloc/template-draft
+diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000..116b779
+index 0000000000000000000000000000000000000000..a616bbc411076e80732fadc97a0a572733ed9f11
 --- /dev/null
-+++ b/.parts/decisions.toml
-@@ -0,0 +1,5 @@
-+part = "decisions"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "docs/decisions/README.md",
-+]
-diff --git a/docs/decisions/README.md b/docs/decisions/README.md
-new file mode 100644
-index 0000000..a616bbc
---- /dev/null
-+++ b/docs/decisions/README.md
++++ b/README.md
 @@ -0,0 +1,11 @@
 +# Decisions
 +

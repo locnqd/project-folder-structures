@@ -55,7 +55,7 @@ class Autocrlf(unittest.TestCase):
             (made / name).write_bytes(text.encode())
         self.git("-c", "core.autocrlf=false", "add", ".", cwd=made)
         difference = self.git("diff", "--cached", "--default-prefix", "--no-color", cwd=made)
-        target = self.collection / "patches" / "folder" / f"{part}.patch"
+        target = self.collection / "patches" / f"{part}.patch"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((head + difference).encode())
 
@@ -326,7 +326,7 @@ class Autocrlf(unittest.TestCase):
 
     def test_remove_a_part_that_left_the_collection(self):
         self.ok("add", "sample", "docs/decisions")
-        (self.collection / "patches/folder/sample.patch").unlink()
+        (self.collection / "patches/sample.patch").unlink()
         self.stops("There is no part `sample`.", "look", "sample", "docs/decisions")
         self.stops("There is no part `../sample`.", "remove", "../sample", "docs/decisions")
         self.assertIn("removed: docs/decisions/template.md", self.ok("remove", "sample", "docs/decisions"))
@@ -504,7 +504,7 @@ class Autocrlf(unittest.TestCase):
 
     def test_check_of_a_part_that_left_the_collection(self):
         self.ok("add", "sample", "docs/decisions")
-        (self.dir / "template-draft/patches/folder/sample.patch").unlink()
+        (self.dir / "template-draft/patches/sample.patch").unlink()
         self.assertEqual(self.ok("check").splitlines(), ["sample at docs/decisions: this part is no longer in the collection, so its row cannot be shown."])
 
     # --- check
@@ -665,7 +665,7 @@ class Autocrlf(unittest.TestCase):
         self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
         self.git("commit", "-qm", "out again", "--allow-empty")
         self.ok("add", "sample", "docs/decisions")
-        (self.dir / "template-draft/patches/folder/sample.patch").unlink()  # no row any more: the folders of the note
+        (self.dir / "template-draft/patches/sample.patch").unlink()  # no row any more: the folders of the note
         self.write("AGENTS.md", "`docs/decisions/old/`\n")
         self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
         self.patch("notes", {"findings.md": "b\n"}, "row: | Answer | `{}/README.md` |\ntop: yes\n")  # that name alone says little
@@ -699,7 +699,7 @@ class Autocrlf(unittest.TestCase):
         self.stops("A path goes right behind its part", "add", "sample", "docs/decisions", "more")
         self.stops("Write a path after `sample=`", "add", "sample=")
         self.stops("There is no part `nothing`.", "add", "nothing", "docs")
-        shutil.copy(self.collection / "patches/folder/sample.patch", self.collection / "patches/outside.patch")
+        shutil.copy(self.collection / "patches/sample.patch", self.collection / "patches/outside.patch")
         self.stops("There is no part `../outside`.", "add", "../outside", "docs")
 
     def test_paths_that_are_not_plain(self):
@@ -772,13 +772,28 @@ class Autocrlf(unittest.TestCase):
         self.write(".gitignore", "template.md\n")
         self.stops("Git ignores `docs/decisions/template.md`", "add", "sample", "docs/decisions")
 
+    def test_a_name_of_ours_that_git_ignores_is_added_all_the_same(self):
+        self.patch("fixed", {".env.example": "X=\n"}, "path: .\ntop: yes\nignored: add\n")
+        self.write(".gitignore", ".env*\n")
+        self.assertIn("your .gitignore ignores .env.example", self.ok("look", "fixed"))
+        self.ok("add", "fixed")
+        self.assertIn(".env.example", self.git("ls-files"))
+
+    def test_remove_leaves_what_the_patch_says_stays(self):
+        self.patch("fixed", {"pkg/README.md": "r\n", "pkg/__init__.py": ""}, "path: .\ntop: yes\nstay: __init__.py\n")
+        self.ok("add", "fixed")
+        self.assertIn("kept, because your own code may need it: pkg/__init__.py", self.ok("remove", "fixed"))
+        self.assertTrue((self.project / "pkg/__init__.py").exists())
+        self.assertFalse((self.project / "pkg/README.md").exists())
+        self.assertFalse((self.project / ".parts/fixed.top.toml").exists())
+
     def test_an_ignored_note(self):
         self.write(".gitignore", ".parts/\n")
         for mode in ("look", "add"):
             self.stops("Git ignores `.parts/sample.docs.decisions.toml`", mode, "sample", "docs/decisions")
 
     def test_look_refuses_what_git_refuses(self):
-        patch = self.collection / "patches/folder/sample.patch"
+        patch = self.collection / "patches/sample.patch"
         patch.write_bytes(patch.read_bytes().replace(b"@@ -0,0 +1 @@", b"@@ -0,0 +1,9 @@", 1))
         for mode in ("look", "add"):
             self.stops("Git cannot add these files here.", mode, "sample", "docs/decisions")

@@ -7,7 +7,7 @@ needs = ""
 check = ""
 named = "docs/decisions/"
 
-[free] # the reader chooses the path: the page and patches/folder/decisions.patch come from this
+[free] # the reader chooses the path: the page and patches/decisions.patch come from this
 path = "docs/decisions"
 was = "docs/decisions" # where older pages put it
 others = [ # other usual paths, and when each is right

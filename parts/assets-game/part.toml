@@ -3,7 +3,7 @@ group = "assets"
 title = "Assets of a game"
 what = "Folders for the files that your game loads while it runs: pictures, 3D models, sounds, music, fonts and shaders."
 
-[free] # the reader chooses the path: the page and patches/folder/assets-game.patch come from this
+[free] # the reader chooses the path: the page and patches/assets-game.patch come from this
 path = "assets"
 others = [ # other usual paths, and when each is right
     ["Assets/Art", "with Unity, which looks for the files of a project in `Assets/`"],

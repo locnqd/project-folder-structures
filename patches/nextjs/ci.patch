@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..5bf3549
+index 0000000000000000000000000000000000000000..5bf3549fb8beb669c48be560897fd1e1ca2badd7
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,24 @@
@@ -28,15 +32,3 @@ index 0000000..5bf3549
 +      - run: npm run build
 +      - run: if [ -f playwright.config.ts ]; then npx --no -- playwright install --with-deps chromium; fi
 +      - run: if [ -f playwright.config.ts ]; then npx --no -- playwright test; fi
-diff --git a/.parts/ci.toml b/.parts/ci.toml
-new file mode 100644
-index 0000000..0fb76bf
---- /dev/null
-+++ b/.parts/ci.toml
-@@ -0,0 +1,6 @@
-+part = "ci"
-+ecosystem = "nextjs"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".github/workflows/check.yml",
-+]

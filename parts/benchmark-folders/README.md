@@ -3,7 +3,7 @@
 
 Three folders for a comparison that others can repeat: the tasks, the systems that are compared, and the results. A result can then no longer hide in the task that it belongs to. [MLPerf](https://github.com/mlcommons/inference/blob/master/tools/submission/submission_structure.md) keeps systems and results apart in the same way.
 
-In the top folder you get this. [Read the files first](../../patches/folder/benchmark-folders.patch): lines with `+` land in your project.
+In the top folder you get this. [Read the files first](../../patches/benchmark-folders.patch): lines with `+` land in your project.
 
 ```text
 my-project/
@@ -188,7 +188,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
   git status --short --untracked-files=all
   ```
 
-  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/benchmark-folders.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.`, `p`, `a`, `r`, `t`, `s`, `/`, `b`, `e`, `n`, `c`, `h`, `m`, `a`, `r`, `k`, `-`, `f`, `o`, `l`, `d`, `e`, `r`, `s`, `.`, `t`, `o`, `p`, `.`, `t`, `o`, `m` or `l` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
 
   ```shell
   git add results/README.md systems/README.md tasks/README.md

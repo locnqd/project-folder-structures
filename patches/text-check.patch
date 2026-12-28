@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.github/workflows/text.yml b/.github/workflows/text.yml
 new file mode 100644
-index 0000000..7de52b9
+index 0000000000000000000000000000000000000000..7de52b9f2432b41ba814659405643bfeeacf4cb1
 --- /dev/null
 +++ b/.github/workflows/text.yml
 @@ -0,0 +1,17 @@
@@ -21,21 +25,9 @@ index 0000000..7de52b9
 +          persist-credentials: false
 +      - if: hashFiles('tests/check-text.sh') != ''
 +        run: sh tests/check-text.sh
-diff --git a/.parts/text-check.toml b/.parts/text-check.toml
-new file mode 100644
-index 0000000..d64b785
---- /dev/null
-+++ b/.parts/text-check.toml
-@@ -0,0 +1,6 @@
-+part = "text-check"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".github/workflows/text.yml",
-+    "tests/check-text.sh",
-+]
 diff --git a/tests/check-text.sh b/tests/check-text.sh
 new file mode 100644
-index 0000000..4ae1e4e
+index 0000000000000000000000000000000000000000..4ae1e4e4db4853466cf825ee59ecb8d4c5dcc96e
 --- /dev/null
 +++ b/tests/check-text.sh
 @@ -0,0 +1,110 @@

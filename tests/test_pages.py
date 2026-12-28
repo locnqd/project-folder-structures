@@ -62,7 +62,7 @@ class Pages(unittest.TestCase):
             {"ecosystem": "python", "start": "trial", "folder": "api", "ticked": ["agents-file", "first-test"], "listed": ["env-example"]},
         ]})
         self.well_formed(text)
-        for wanted in ("--directory=web ", "--directory=api ", " api/tests/test_package.py\n", "`first-test` in `web`"):
+        for wanted in ("first-test=web", "first-test=api", " api/tests/test_package.py\n", "`first-test` in `web`"):
             self.assertIn(wanted, text)
 
     def test_two_programs_that_belong_together(self):
@@ -254,8 +254,7 @@ class Pages(unittest.TestCase):
             for take in [take for take in takes if PATCHES[take.key]]:  # the others bring no file
                 box, hidden = f"[{'x' if take in ticked else ' '}] {take.part}", take not in build.in_place_of(takes)
                 self.assertEqual(any(box in sign for sign in paths.values()), not hidden, f"{name}: {take}")
-                for file in [] if hidden else build.own_files(PATCHES[take.key]):
-                    file = f"{take.folder}/{file}".lstrip("/")
+                for file in [] if hidden else build.files_of(take, PATCHES):
                     self.assertTrue([path for path, sign in paths.items() if sign == box and (path == file or (path.endswith("/") and file.startswith(path)))], f"{name}: {file}")
             self.assertEqual("The tree shows `code-folders`. The other" in text, any(take not in build.in_place_of(takes) for take in takes), name)
 

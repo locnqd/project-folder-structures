@@ -1,19 +1,11 @@
-diff --git a/.parts/workspace-folders.toml b/.parts/workspace-folders.toml
-new file mode 100644
-index 0000000..f832b9d
---- /dev/null
-+++ b/.parts/workspace-folders.toml
-@@ -0,0 +1,7 @@
-+part = "workspace-folders"
-+ecosystem = "uv-workspace"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "apps/README.md",
-+    "packages/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
 diff --git a/apps/README.md b/apps/README.md
 new file mode 100644
-index 0000000..fae2429
+index 0000000000000000000000000000000000000000..fae242929d21cd305598af51e024c8dbfae0c5b3
 --- /dev/null
 +++ b/apps/README.md
 @@ -0,0 +1,32 @@
@@ -51,7 +43,7 @@ index 0000000..fae2429
 +```
 diff --git a/packages/README.md b/packages/README.md
 new file mode 100644
-index 0000000..bc953a6
+index 0000000000000000000000000000000000000000..bc953a638679dd2ad64163d1732bcb870b94b8c8
 --- /dev/null
 +++ b/packages/README.md
 @@ -0,0 +1,35 @@

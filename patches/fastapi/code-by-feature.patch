@@ -1,21 +1,11 @@
-diff --git a/.parts/code-by-feature.toml b/.parts/code-by-feature.toml
-new file mode 100644
-index 0000000..6ad4aba
---- /dev/null
-+++ b/.parts/code-by-feature.toml
-@@ -0,0 +1,9 @@
-+part = "code-by-feature"
-+ecosystem = "fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "features/README.md",
-+    "features/__init__.py",
-+    "shared/README.md",
-+    "shared/__init__.py",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: __init__.py
 diff --git a/features/README.md b/features/README.md
 new file mode 100644
-index 0000000..07bf15b
+index 0000000000000000000000000000000000000000..07bf15b0bca76a1fe32bc4acb64ba7706f6fefc1
 --- /dev/null
 +++ b/features/README.md
 @@ -0,0 +1,7 @@
@@ -28,10 +18,10 @@ index 0000000..07bf15b
 +- **Import:** `from features.billing import routes`, without a dot before `features`.
 diff --git a/features/__init__.py b/features/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/shared/README.md b/shared/README.md
 new file mode 100644
-index 0000000..1d14139
+index 0000000000000000000000000000000000000000..1d1413989659497195ffb7d40660f3b98c083d3f
 --- /dev/null
 +++ b/shared/README.md
 @@ -0,0 +1,5 @@
@@ -42,4 +32,4 @@ index 0000000..1d14139
 +- **Import:** `from shared import database`, without a dot before `shared`.
 diff --git a/shared/__init__.py b/shared/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
