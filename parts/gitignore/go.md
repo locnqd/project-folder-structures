@@ -91,7 +91,7 @@ This prints nothing.
 
 ## 5. Make it fit your project
 
-In `.gitignore`, add the name of your program, if you have one: `go build` puts it into the folder of your project.
+In `.gitignore`, add the name of your program, if you have one, with `/` before it, as in `/PROGRAM_NAME` (on Windows `/PROGRAM_NAME.exe`): `go build` and `go build ./cmd/PROGRAM_NAME` put the program into the folder where you run them, here the folder of your project. Without `/`, Git would also leave out each folder and file with that name, such as `cmd/PROGRAM_NAME/`.
 
 Then choose your changes for the next commit:
 

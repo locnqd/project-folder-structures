@@ -285,13 +285,13 @@ uv run python -m pytest
 
 You see `passed` in the last line, without `failed` or `error`.
 
-Start the app. It runs until you stop it:
+Do you have a `.env` file? Then start the API with `uv run --env-file .env fastapi dev` in place of the command below: `fastapi dev` does not read that file by itself. Start the app. It runs until you stop it:
 
 ```shell
 uv run fastapi dev
 ```
 
-Wait until you see its address. Do you have a `.env` file? Then start the API with `uv run --env-file .env fastapi dev` instead: `fastapi dev` does not read that file by itself.
+Wait until you see its address.
 
 Open `http://127.0.0.1:8000` in your browser. You see `Hello World`. `http://127.0.0.1:8000/docs` lists all that the API can do.
 

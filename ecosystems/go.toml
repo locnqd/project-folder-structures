@@ -51,7 +51,7 @@ func main() {
 	fmt.Println("It works")
 }""" },
 ]
-finally = "Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list."
+finally = "Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list. Write `/` before the name, as in `/my-project` (on Windows `/my-project.exe`): without it, Git would also leave out each folder and file with that name."
 
 # Another way to do it. The trials follow swap, also, write, first_line and try, and "say" must name each of them.
 [[package.ways]]

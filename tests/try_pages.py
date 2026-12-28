@@ -1054,6 +1054,16 @@ def try_go_names() -> None:
     for line in ("go vet ./...", "go test ./..."):
         code, out = run(line, repo)
         note(f"go names: {line}, beside an example of the reader", code == 0, out)
+    # The page of the part "gitignore" says which line keeps a built program out. The program is called "x".
+    code, out = run(f"{build.APPLY} {build.Take('gitignore', 'go').near}", repo)
+    note("go names, gitignore: added", code == 0, out)
+    rule = re.search(r"as in `(/PROGRAM_NAME)` \(on Windows `(/PROGRAM_NAME\.exe)`\)", build.say(build.Take("gitignore", "go"), "fit"))
+    with (repo / ".gitignore").open("a", encoding="utf-8") as file:
+        file.write("".join(f"\n{line.replace('PROGRAM_NAME', 'x')}" for line in rule.groups()) + "\n")
+    works("go names: go build", "go build", repo)
+    write(repo / "cmd" / "x" / "health.go", "package main\n")
+    seen = git("status --short --untracked-files=all", repo).splitlines()
+    note("go names: Git sees a new file in the folder cmd/x, and not the program", any(line.endswith("cmd/x/health.go") for line in seen) and not any(re.search(r" x(\.exe)?$", line) for line in seen), str(seen))
 
 
 def try_ci_in_a_folder() -> None:
@@ -1469,23 +1479,48 @@ def walk(name: str, way: str, chosen: set[build.Take], other: dict | None = None
 
 EACH = " --untracked-files=all"  # each loose file, not only its folder
 SECRETS = (".env", ".env.local", ".env.production")
+KEYS = ("server.pem", "server.key")  # private keys: only an ignore file of ours has lines for them
 
 
-def write_secrets(folder: Path, places: list[str]) -> None:
+def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECRETS) -> None:
     for place in places:
-        for name in SECRETS:
+        for name in names:
             (folder / place / name).write_text("KEY=dummy\n")
+
+
+def keeps_keys(components: list[build.Component]) -> bool:
+    """Whether the ignore files of this page name private keys."""
+    takes = [take for take in build.offered(components) if build.PARTS[take.part].get("ignores")]
+    return any("\n*.pem\n" in path.read_text(encoding="utf-8") for take in takes for path, _ in build.sources(*take.key).values())
+
+
+def alembic(label: str, folder: Path, words: str) -> None:
+    """Put the two lines into env.py, as the page says, and let Alembic write the SQL of a first change without a database."""
+    env = folder / "migrations" / "env.py"
+    code = env.read_text(encoding="utf-8")
+    lines = re.findall(r"`(import os|config\.set_main_option\([^`]+)`", words)
+    below = "config = context.config\n"
+    note(f"{label}: env.py has the line that the page names", len(lines) == 2 and code.count(below) == 1, str(lines))
+    env.write_text(code.replace(below, below + "".join(f"{line}\n" for line in lines)), encoding="utf-8")
+    write(folder / ".env", "DATABASE_URL=postgresql://user:dummy%40secret@localhost/db\n")
+    works(f"{label}: a first change of the tables", 'uv run --env-file .env alembic revision -m "first"', folder)
+    status, out = run("uv run --env-file .env alembic upgrade head --sql", folder)
+    note(f"{label}: Alembic reads the address from .env and writes the SQL", status == 0 and "CREATE TABLE alembic_version" in out, out)
 
 
 def no_secrets(label: str, folder: Path, places: list[str]) -> None:
     """None may land in the commit. A fresh copy has only the ignore files that Git holds, not .git/info/exclude."""
-    held = [name for name in git("ls-files", folder).splitlines() if Path(name).name in SECRETS]
-    note(f"{label}: no .env in the commit", not held, str(held))
+    held = [name for name in git("ls-files", folder).splitlines() if Path(name).name in SECRETS + KEYS]
+    note(f"{label}: no .env and no key in the commit", not held, str(held))
     copy = new_folder(f"secrets {label}")
     code, out = run(f'git clone -q --no-hardlinks "{folder.as_posix()}" .', copy, "")
     note(f"{label}: a fresh copy can be made", code == 0, out)
     covered = [place for place in places if (copy / ".gitignore").exists() or (copy / place / ".gitignore").exists()]
     write_secrets(copy, covered)
+    for place in covered:  # keys too, where the ignore file that the copy got names them
+        ignore = copy / place / ".gitignore" if (copy / place / ".gitignore").exists() else copy / ".gitignore"
+        if "\n*.pem\n" in ignore.read_text(encoding="utf-8"):
+            write_secrets(copy, [place], KEYS)
     out = git("status --short --untracked-files=all", copy)
     note(f"{label}: in a fresh copy, no .env is shown in {covered}", not out, out)
 
@@ -1513,7 +1548,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         if not section.step or (not chosen and build.skipped(components, section.key)):
             continue
         if section.key == "save":
-            write_secrets(folder, places)
+            write_secrets(folder, places, SECRETS + (KEYS if keeps_keys(components) else ()))
         for item in section.items:
             if isinstance(item, str) or not item.when.fits(chosen):
                 continue
@@ -1553,8 +1588,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             if section.key == "save" and line == "git add --all":
                 before_commit(label, folder, components, chosen, served)
             if section.key == "save" and line.startswith("git status "):
-                shown = [name for name in run(line, folder)[1].splitlines() if Path(name[3:]).name in SECRETS]
-                note(f"{label}: Git shows no .env before the commit", not shown, str(shown))
+                shown = [name for name in run(line, folder)[1].splitlines() if Path(name[3:]).name in SECRETS + KEYS]
+                note(f"{label}: Git shows no .env and no key before the commit", not shown, str(shown))
             if not follow(label, item, folder, chosen, line):
                 return None
             if line.startswith("mkdir "):
@@ -1569,6 +1604,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         if section.key == "create":
             for line in other.get("also", []):
                 works(f"{label}: {line}", line, folder)
+            if "uv add alembic" in other.get("also", []):
+                alembic(label, folder, other["say"])
             if "first_line" in other:
                 path = folder / other["first_line"][0]
                 path.write_text(other["first_line"][1] + "\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
@@ -1588,13 +1625,23 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                     code, out = run(build_line, folder)
                     built = [name for name in names(folder) if name.startswith("my-project")]
                     note(f"{label}: Git does not see the program that go build writes", code == 0 and bool(built) and not [one for one in status(folder, EACH) if re.search(r" my-project(\.exe)?$", one)], f"{out} {status(folder, EACH)}")
-                    note(f"{label}: Git still sees the code of the program", not below or run("git check-ignore --no-index -q cmd/my-project/main.go", folder, "")[0] == 1)
+                    new = folder / ("cmd" if below else "internal") / "my-project" / "health.go"
+                    made_here = not new.parent.exists()
+                    write(new, "package my_project\n")
+                    note(f"{label}: Git still sees a new file in a folder with the name of the program", run(f"git check-ignore --no-index -q {new.relative_to(folder).as_posix()}", folder, "")[0] == 1)
+                    new.unlink()
+                    if made_here:
+                        new.parent.rmdir()
+                        if not any(new.parent.parent.iterdir()):
+                            new.parent.parent.rmdir()
             for line in other.get("try", []):
                 works(f"{label}: {line}", line, folder)
     if not chosen and not programs:
         note(f"{label}: an empty Git repository, as the page says", not names(folder) and may_start(folder) and (folder / ".git").is_dir())
         return None
     no_secrets(label, folder, places)
+    if "uv add alembic" in other.get("also", []):
+        note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
     if "later" in other:
         (second_member if name == "monorepo" else third_part)(label, folder, other["later"])
     for take in other.get("after", []):
@@ -2239,7 +2286,7 @@ def try_first_tests() -> None:
 def try_own_test() -> None:
     """A backend of FastAPI whose reader writes the first test himself: the workflow passes without our conftest.py.
 
-    And the command of AGENTS.md for a project with a .env file.
+    And the command of AGENTS.md for a project with a .env file: the app gets a value from that file.
     """
     folder = new_folder("own test")
     git("init -q", folder)
@@ -2249,14 +2296,16 @@ def try_own_test() -> None:
     write(folder / "tests" / "test_main.py", build.sources("first-test", "fastapi")["tests/test_main.py"][0].read_bytes())
     failed_step = run_workflow(folder, workflow_steps(folder))
     note("own test: the workflow runs it without a conftest.py", not failed_step, str(failed_step))
-    write(folder / ".env", "NAME=value\n")
+    write(folder / ".env", "TRIAL_VALUE=from-the-env-file\n")
+    with (folder / "main.py").open("a", encoding="utf-8") as file:
+        file.write('\n\nimport os\n\n\n@app.get("/trial-value")\ndef trial_value():\n    return os.environ.get("TRIAL_VALUE", "not set")\n')
     [line] = [line for name, _, line in table_of(folder / "AGENTS.md") if name.startswith("Start,")]
     answer = build.ECOSYSTEMS["fastapi"]["answer"]
     running = Running()
     try:
         if note("own test: the address is free", wait_until_free(answer["url"])):
             running.start(line, folder)
-            note(f"own test: {line}", *ask(build.Ask(answer["url"], answer["shows"], ""), running))
+            note(f"own test: {line}", *ask(build.Ask(f"{answer['url'].rstrip('/')}/trial-value", "from-the-env-file", ""), running))
     finally:
         running.stop()
         wait_until_free(answer["url"])

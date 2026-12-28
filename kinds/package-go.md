@@ -226,7 +226,7 @@ go vet ./...
 
 It ends without an error.
 
-Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list.
+Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list. Write `/` before the name, as in `/my-project` (on Windows `/my-project.exe`): without it, Git would also leave out each folder and file with that name.
 
 Your project is ready.
 

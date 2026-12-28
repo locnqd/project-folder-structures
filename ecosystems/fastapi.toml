@@ -57,7 +57,7 @@ start = [
     { say = "The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes a small API into this folder and installs its packages:", run = "uvx fastapi-new", sees = "Success!", after = "Do not run the commands that it names." },
     { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
 ]
-served = "Do you have a `.env` file? Then start the API with `uv run --env-file .env fastapi dev` instead: `fastapi dev` does not read that file by itself."
+start_choice = "Do you have a `.env` file? Then start the API with `uv run --env-file .env fastapi dev` in place of the command below: `fastapi dev` does not read that file by itself."
 
 # adds: what this way writes beside the tree of the page.
 [[backend.ways]]

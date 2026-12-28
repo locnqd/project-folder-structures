@@ -889,7 +889,7 @@ def start_steps(programs: list[Component], takes: list[Take], several: bool) -> 
         answer = own.get("answer") or eco["answer"]
         words = f"Open a second terminal, go to the top folder of your project and start {eco['name']}:" if number else f"Start {eco['name'] if several else 'the app'}. It runs until you stop it:"
         found += [
-            Do(within(part.folder, own.get("serve") or eco["commands"]["start"]), words, serves=True, after=" ".join(filter(None, ["Wait until you see its address.", own.get("served")]))),
+            Do(within(part.folder, own.get("serve") or eco["commands"]["start"]), " ".join(filter(None, [own.get("start_choice"), words])), serves=True, after="Wait until you see its address."),
             Ask(answer["url"], answer["shows"], answer["say"]),
         ]
     if programs:
