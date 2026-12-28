@@ -1641,6 +1641,14 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                         if not any(new.parent.parent.iterdir()):
                             new.parent.parent.rmdir()
             for build_line in re.findall(r"`(go build -o bin/ [^`]*)` puts", words):
+                rule = re.findall(r"The line `([^`]+)` leaves it out: is it in neither `([^`]+)` nor `([^`]+)`\?", words)
+                if note(f"{label}: the page names the line that leaves the program out", len(rule) == 1, str(rule)):
+                    line, ignore, private = rule[0]
+                    if any(take.part == "gitignore" for take in chosen):
+                        note(f"{label}: our {ignore} has the line {line}", line in (folder / ignore).read_text(encoding="utf-8").splitlines())
+                    else:  # the reader has no such line yet, and adds it as the page says
+                        with (folder / private).open("a", encoding="utf-8") as file:
+                            file.write(f"\n{line}\n")
                 code, out = run(build_line, folder)
                 built = names(folder / "bin") if (folder / "bin").exists() else set()
                 seen = status(folder, EACH)
