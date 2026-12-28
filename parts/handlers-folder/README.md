@@ -1,5 +1,5 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `handlers-folder` to your project (Python without a package)
+# Add `handlers-folder` to your project (Python, a program with `main.py`)
 
 For a service in Python: a folder `handlers/` for what your program does when a message or an event comes in, with a short `README.md`. It holds no code.
 

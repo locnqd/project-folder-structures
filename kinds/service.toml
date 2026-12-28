@@ -1,5 +1,6 @@
-title = "Start a new service (<<name>>)"
-what = """A service: a program that runs on by itself in the background. It has no web page, and it does not wait for requests. Such as a bot, a worker that does jobs one after the other, or something that wakes up every hour.
+title = "Start a new <<short>> service"
+ecosystems = ["python-app", "go"] # in this order on the front page; the others follow
+what = """A service: a program that runs on by itself in the background. It has no web page, and it does not wait for requests. For example a bot, a worker that does jobs one after the other, or a program that wakes up every hour.
 
 A program that waits for requests from other programs, an API, is a [backend](../README.md#start-a-new-project)."""
 choose = "A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other"

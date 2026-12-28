@@ -1,5 +1,5 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `first-test` to your project (Python without a package)
+# Add `first-test` to your project (Python, a program with `main.py`)
 
 A small test that passes at once. It loads your code.
 

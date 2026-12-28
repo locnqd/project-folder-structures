@@ -1,5 +1,5 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `jobs-folder` to your project (Python without a package)
+# Add `jobs-folder` to your project (Python, a program with `main.py`)
 
 For a service in Python: a folder `jobs/` for what your program does at a time of its own, such as every hour, with a short `README.md`. It holds no code.
 

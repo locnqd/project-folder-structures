@@ -846,6 +846,11 @@ class Component(NamedTuple):
     after: list[Take] = []  # listed too, but the reader adds them after the first commit, each from its own page
 
 
+def short_name(eco: str) -> str:
+    """The name of an ecosystem where no other of the same language stands beside it."""
+    return ECOSYSTEMS[eco].get("short", ECOSYSTEMS[eco]["name"])
+
+
 def pages_of(kind: str) -> dict[str, list[Component]]:
     """The pages of a kind: one per ecosystem, or a single one if the kind names its components."""
     data = KINDS[kind]
@@ -860,7 +865,7 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
         return Component(eco, start, folder, ticked, listed, after)
 
     if "components" not in data:
-        return {f"{kind}-{eco}": [program(data, eco, kind)] for eco in ECOSYSTEMS if kind in ECOSYSTEMS[eco]}
+        return {f"{kind}-{eco}": [program(data, eco, kind)] for eco in sorted(ECOSYSTEMS, key=lambda eco: [*data.get("ecosystems", []), eco].index(eco)) if kind in ECOSYSTEMS[eco]}
     return {kind: [program(data, data.get("ecosystem", ""), data.get("start", "")), *[program(one, one["ecosystem"], one["start"], one["folder"]) for one in data["components"]]]}
 
 
@@ -1211,7 +1216,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
     own = f" Choose for {listing(homes, 'and for')} on their own." if len(homes) > 1 else ""
     before = list(dict.fromkeys(line for part in components if part.start for line in ECOSYSTEMS[part.eco][part.start].get("before", ECOSYSTEMS[part.eco]["before"])))  # a start may ask for more
     top = [
-        MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
+        MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'].replace('<<short>>', short_name(ecos[0]) if ecos else ''), ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
         "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",
         *([
             "**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
@@ -1268,7 +1273,7 @@ def front_page(patches: Patches) -> bytes:
     page = (ROOT / "README.md").read_text(encoding="utf-8")
     kinds = ["| People get | Open |", "|---|---|"]
     for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1] and "start" not in item[1]):  # those without a program last
-        kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
+        kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(short_name(part.eco) for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
     parts = []
     for group, title in GROUPS.items():
         parts += [f"### {title}", "", "| Part | What you get | Creates | Also |", "|---|---|---|---|"]

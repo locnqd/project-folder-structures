@@ -1,5 +1,5 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `agents-file` to your project (Python without a package)
+# Add `agents-file` to your project (Python, a program with `main.py`)
 
 One page that tells coding agents and new people your commands and where new things go.
 

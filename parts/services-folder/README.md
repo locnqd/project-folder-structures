@@ -1,5 +1,5 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `services-folder` to your project (Python without a package)
+# Add `services-folder` to your project (Python, a program with `main.py`)
 
 For a service in Python: a folder `services/` for the work of your program, with a short `README.md`. It holds no code.
 

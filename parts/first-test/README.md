@@ -8,7 +8,7 @@ Choose what you use:
 - [FastAPI](fastapi.md)
 - [Go](go.md)
 - [Next.js](nextjs.md)
-- [Python without a package](python-app.md)
+- [Python, a program with `main.py`](python-app.md)
 - [Python](python.md)
 - [Rust](rust.md)
 - [TypeScript](typescript.md)

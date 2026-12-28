@@ -1,5 +1,5 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
-# Add `ci` to your project (Python without a package)
+# Add `ci` to your project (Python, a program with `main.py`)
 
 GitHub tests every pull request, a change that somebody proposes, and every push to your main branch. This is called CI.
 

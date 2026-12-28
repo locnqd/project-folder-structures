@@ -37,7 +37,7 @@ my-project/
 | A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
 | **Several** packages or programs that share code | [Python with uv](kinds/monorepo.md) |
 | A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
-| A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other | [Go](kinds/service-go.md), [Python without a package](kinds/service-python-app.md) |
+| A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other | [Python](kinds/service-python-app.md), [Go](kinds/service-go.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
 | The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
 <!-- end of kinds -->
