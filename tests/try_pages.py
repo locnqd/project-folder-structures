@@ -325,7 +325,7 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     code, out = run(line, folder, in_order=item.last)
     good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
     if item.prints and line.startswith(f"{build.PART} "):
-        said = (*build.looked([take for take in (*item.takes, *item.more) if take in chosen], PATCHES), "Nothing was changed.") if item.takes else item.prints
+        said = (*build.looked([take for take in (*item.takes, *item.more) if take in chosen], PATCHES), "Nothing was changed.") if item.takes and line.startswith(f"{build.PART} look ") else item.prints
         good = good and out.splitlines() == list(said)
     return note(f"{label}: {line}", good, out)
 
@@ -548,7 +548,7 @@ def try_arrangements() -> None:
 def try_notes() -> None:
     """AGENTS.md of research names only pages that are there, and a README.md that stays leads to none that are gone."""
     agents, notes, check = build.Take("agents-file", "research"), build.Take("research-notes", None), build.Take("text-check", None)
-    row, own = build.shared(notes)[0], "# My question\n\nMy answer so far. See [what I found](findings.md).\n"
+    rows_added, own = "\n".join(build.free_rows("research-notes", ".")), "# My question\n\nMy answer so far. See [what I found](findings.md).\n"
     for name in ("our README.md", "a README.md of the reader"):
         repo = own_project(new_folder(f"notes {name}") / "project")
         front, page = repo / "README.md", repo / "AGENTS.md"
@@ -569,7 +569,7 @@ def try_notes() -> None:
             git("add README.md", repo)
             works(f"research with {name}: git commit of it", 'git commit -q -m "Mine"', repo)
         code, out = run(adds(notes), repo)
-        note(f"research with {name}: its notes can be added", code == 0 and edit(build.Edit("AGENTS.md", "", row["add"], row["under"]), repo), out)
+        note(f"research with {name}: its notes can be added", code == 0 and edit(build.Edit("AGENTS.md", "", rows_added, "Where new things go"), repo), out)
         right("with its notes")
         works(f"research with {name}: git commit", 'git commit -m "Add notes"', repo)
         works(f"research with {name}: its notes can be removed", adds(notes, action="remove"), repo)
@@ -612,7 +612,8 @@ def try_ignored() -> None:
         commit(repo)
         write(repo / name, "mine\n")
         note(f"ignored {name}: may start", may_start(repo))
-        works(f"ignored {name}: {steps['clone'][-1].run}", steps["clone"][-1].run, repo)
+        [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
+        works(f"ignored {name}: {clone.run}", clone.run, repo)
         [add] = steps["add"]
         works(f"ignored {name}: {add.run}", add.run, repo)
         [choose] = [item for items in steps.values() for item in items if isinstance(item, build.Do) and item.run == f"git add {name}"]
@@ -637,7 +638,8 @@ def try_own_ignores() -> None:
             for name in names:
                 write(repo / name, "mine\n")
             note(f"{label}: may start", may_start(repo) and not any(name in git("status --short --untracked-files=all", repo) for name in names))
-            works(f"{label}: {steps['clone'][-1].run}", steps["clone"][-1].run, repo)
+            [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
+            works(f"{label}: {clone.run}", clone.run, repo)
             [add], told = [item for item in steps["add"] if isinstance(item, build.Do)], steps["before"]
             if place == ".gitignore":
                 code, out = run(add.run, repo)
@@ -787,7 +789,7 @@ def try_page(label: str, path: str, take: build.Take) -> None:
     for folder in ("inside", "docs", ".github"):
         (repo / folder).mkdir()
         for item in (look, add):
-            code, out = run(item.run.replace(build.NEAR, f"../{build.NEAR}"), repo / folder)  # Git runs the script from the top folder
+            code, out = run(item.run, repo / folder)  # Git runs the script from the top folder, so the path stays
             note(f"{label}: stops inside {folder}/", code != 0 and "stop: Go to the top folder" in out and not names(repo), out)
 
     if "many" in steps:
