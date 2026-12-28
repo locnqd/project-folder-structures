@@ -1177,7 +1177,7 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False) -> No
             continue
         page, word = repo / name, re.search(r"rows? .*?with `([^`]+)`|only that of `([^`]+)`", words)
         old = page.read_text(encoding="utf-8") if page.exists() else ""
-        going = [line for line in old.splitlines() if line.startswith(("| Test |", "| Test one member |") if last else "|") and (not word or (word[1] or word[2]) in line) and (last or f'"{line.split("|")[1].strip()}"' in words)]
+        going = [line for line in old.splitlines() if line.startswith(("| Test |", "| Test one member |") if last else "|") and (not word or (word[2] and not take.folder) or (word[1] or word[2]) in line) and (last or f'"{line.split("|")[1].strip()}"' in words)]
         note(f"{label}, removed: {name} had the rows that the page names", bool(going) or not real)
         if going:
             page.write_text("".join(line for line in old.splitlines(keepends=True) if line.strip("\r\n") not in going), encoding="utf-8")
@@ -1435,12 +1435,17 @@ def files_of(take: build.Take) -> set[str]:
     return {f"{take.folder}/{name}" if take.folder else name for name, _ in build.placed(PATCHES[take.key])}
 
 
+def by_hand(components: list[build.Component], chosen: set[build.Take]) -> set[str]:
+    """Files that the page tells this reader to write in, or to create."""
+    return {item.file for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Edit) and item.add and item.when.every and item.when.fits(chosen)}
+
+
 def like_the_tree(label: str, components: list[build.Component], chosen: set[build.Take], files: list[str], other: dict, other_way: bool = False) -> None:
     """The tree on the page says what comes out: each line is there, and nothing else is."""
     shown = [place for place in build.places(components, PATCHES) if not place.by or chosen & set(place.by)]
     ways = [way for part in components if part.start for way in build.ECOSYSTEMS[part.eco][part.start].get("ways", [])]
     shown = [place for place in shown if place.name not in {way.get("makes") or way["write"][0] for way in ways if "makes" in way or "write" in way} - {other.get("makes"), *other.get("write", [])}]
-    shown += [build.Place(name) for name in other.get("adds", [])]
+    shown += [build.Place(name) for name in [*other.get("adds", []), *by_hand(components, chosen)]]
     taken = {take.part for take in chosen}
     for file, sign in build.made(components, build.kind_sections(components, PATCHES), PATCHES).items():
         with_, without = (set(re.findall(r"`([^`]+)`", text)) for text in (sign.partition("without")[0], sign.partition("without")[2]))
@@ -1615,7 +1620,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if inside == "" and (way == "code-folders alone" or not way.endswith(" alone")):  # of the ways to arrange the code, the tree shows this one
         like_the_tree(label, components, chosen, [file for file in out.splitlines() if not ("later" in other and file.startswith(("worker/", "apps/my-app/")))], other, way.startswith("way "))  # the tree is of the day before
     for take in [*build.offered(components), *build.added_after(components)]:
-        there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set())
+        there = {file for file in files_of(take) if (folder / file).exists() or file in out.splitlines()} - ({"AGENTS.md"} if take not in chosen and not is_ours(folder / "AGENTS.md") else set()) - (by_hand(components, chosen) if take not in chosen else set())
         note(f"{label}: {take} {'is there' if take in chosen else 'was not taken, and none of its files is there'}", there == (files_of(take) if take in chosen else set()), str(there))
     note(f"{label}: only a few files in the commit, and none forgotten", len(out.splitlines()) < 120 and git("status --short", folder) == "", out)
     note(f"{label}: no installed package and no build result in the commit", not re.search(r"(?m)^(.*/)?(node_modules|dist|\.venv|\.next)/", out), out)
