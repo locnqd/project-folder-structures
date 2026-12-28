@@ -1906,7 +1906,7 @@ def try_later(name: str, components: list[build.Component]) -> None:
         for place, eco in programs.items():
             if "add" in build.ECOSYSTEMS[eco]["test_tool"]:
                 add_tool(label, take, eco, project / place, project)
-        first_line = f"{build.PART} add {take.word}" if name in build.MOVED_KIND_PAGES else f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}"
+        first_line = f"{build.PART} add {take.word}" if name in build.MOVED_KIND_PAGES and take in build.offered(components) else f"{build.APPLY} {f'--directory={take.folder} ' if take.folder else ''}{take.near}"
         for line in (first_line, 'git commit -q -m "Add a part"'):
             works(f"{label}: {line}", line, project)
         note(f"{label}: nothing is left out of the commit", not status(project), str(status(project)))
@@ -2078,15 +2078,14 @@ def try_choices(name: str, components: list[build.Component], reader: set[build.
         exclude.write_text(always + "\n".join(lines for take, lines in ignored.items() if take not in chosen))  # as the page says
         with_patch = [take for take in takes if take in chosen and PATCHES[take.key]]
         trouble, groups = [], {take.folder: [other for other in with_patch if other.folder == take.folder] for take in with_patch}
-        script = name in build.MOVED_KIND_PAGES
-        own = {file for take in with_patch for file in files_of(take, script)}
-        if script:
-            words = [take.word for take in with_patch]
-            applies = [f"{build.PART} add {' '.join(words)}"] if words else []
-            removes = [f"{build.PART} remove {' '.join(words)}"] if words else []
-        else:
-            applies = [f"{build.APPLY} {f'--directory={place} ' if place else ''}{' '.join(take.near for take in group)}" for place, group in groups.items()]
-            removes = [line.replace("--index", "--index --reverse") for line in applies]
+        scripted = [take for take in with_patch if name in build.MOVED_KIND_PAGES and take in build.offered(components)]  # a part that is added later keeps its own page
+        own = {file for take in with_patch for file in files_of(take, take in scripted)}
+        groups = {folder: [take for take in group if take not in scripted] for folder, group in groups.items()}
+        applies = [f"{build.APPLY} {f'--directory={place} ' if place else ''}{' '.join(take.near for take in group)}" for place, group in groups.items() if group]
+        removes = [line.replace("--index", "--index --reverse") for line in applies]
+        if scripted:
+            words = " ".join(take.word for take in scripted)
+            applies, removes = [f"{build.PART} add {words}", *applies], [f"{build.PART} remove {words}", *removes]
         for line in applies:
             trouble += failed(line, folder)
         placed = git("write-tree", folder).strip()  # what Git holds now, before anything runs
