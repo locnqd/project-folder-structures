@@ -122,6 +122,9 @@ class Autocrlf(unittest.TestCase):
         self.assertEqual(note["files"], {name: self.git("rev-parse", f":docs/decisions/{name}").strip() for name in FILES})
         self.assertEqual(self.git("diff", "--name-only"), "")  # an unchanged file counts as unchanged
 
+    def test_add_prints_no_warning(self):
+        self.assertEqual(self.part("add", "sample", "docs/decisions").stderr, "")  # not about line endings either
+
     def test_a_slash_at_the_end(self):
         self.ok("add", "sample", "docs/decisions/")
         self.assertEqual(self.note()["path"], "docs/decisions")

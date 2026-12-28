@@ -140,7 +140,7 @@ if ! { mkdir -p .parts && {
   [ ! -e "$here/.git" ] || echo "commit = \"$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git -C "$here" rev-parse HEAD)\""
   printf '\n[files]\n'
   for target in $new; do echo "\"${target#"$p/"}\" = \"$(git rev-parse ":$target")\""; done
-} > "$note" && git add -- "$note"; }; then
+} > "$note" && git -c core.safecrlf=false add -- "$note"; }; then
   rm -f -- "$note"
   git apply --index --reverse --whitespace=nowarn "$@" "$patch"
   stop "The note could not be written, so nothing was added."
