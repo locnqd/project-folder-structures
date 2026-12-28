@@ -32,7 +32,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -94,6 +94,8 @@ git add AGENTS.md
 ## 6. Make it fit your project
 
 In `.github/workflows/text.yml`, write the name of your main branch if it is not called `main` or `master`.
+
+**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 Then choose your changes, without a file that you left out:
 

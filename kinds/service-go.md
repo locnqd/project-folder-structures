@@ -158,7 +158,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -213,6 +213,8 @@ It names each file again, and asks you to commit. Wait with that: step 7 does it
 
 ## 5. Fill in the blanks
 
+Only with `agents-file`, `env-example` or `operations`: **Did `add` name a file with `keep`?** It is yours: do not fill it in. Step 7 chooses all files, so first move one that must stay private out of the folder.
+
 Only with `agents-file`, `env-example` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
@@ -237,7 +239,7 @@ Only with `agents-file`, and with `operations`, `docs-user`, `docs-dev` or `deci
 | What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
 
 Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.

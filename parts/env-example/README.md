@@ -34,7 +34,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -54,7 +54,7 @@ Nothing was changed.
 
 - `keep`: you have a file of that name, and it stays as it is.
 
-**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip step 4 and what later steps say about new files. **Still do what they say about `.gitignore` and `git check-ignore .env`:** that keeps your `.env` out of Git, whoever wrote the files.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -92,6 +92,8 @@ git add .gitignore
 ```
 
 ## 6. Fill in the blanks
+
+**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 This shows where your own words belong:
 

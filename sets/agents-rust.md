@@ -40,7 +40,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -126,12 +126,14 @@ In `AGENTS.md`, add the rows for the parts that you took at the end of the table
 
 ```text
 | A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md`. No name under "Who", no start |
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
 
 `add` printed the row for `decisions` too: put it into the table only once. No such table? Say the same in your own words.
 
 In `AGENTS.md`, change or delete each row that does not fit your project, such as "Test" without tests.
+
+**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 This shows where your own words belong:
 

@@ -32,7 +32,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
@@ -76,6 +76,8 @@ Now run `git commit`.
 ## 5. Fill in the blanks
 
 In `README.md`, add a row for each skill, with a link to where its `SKILL.md` is, such as `| [plain-words](skills/plain-words/SKILL.md) | Rewrites a text in plain words |`.
+
+**Did `add` name one of these files with `keep`?** It is yours: leave its name out of the commands below, unless you changed it as this page says. No name left? Then skip them.
 
 This shows where your own words belong:
 

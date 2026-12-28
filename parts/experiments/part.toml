@@ -11,7 +11,7 @@ exists = "Keep your own page."
 [[shared]]
 file = "AGENTS.md"
 under = "Where new things go"
-add = "| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` |"
+add = "| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` if there is one |"
 
 [free] # the reader chooses the path: the page and patches/experiments.patch come from this
 path = "experiments"
@@ -19,3 +19,4 @@ was = "experiments" # where older pages put it
 others = [["research/experiments", "you keep what belongs to your research in `research/`"]]
 also = ["research/experiments", "ml/experiments", "benchmarks/experiments"]
 row = "| Something that you measure or try, with its results | `{}/SHORT_NAME/`, see `{}/README.md` if there is one |"
+older_rows = { experiments = "| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` |" } # what older pages gave

@@ -591,6 +591,20 @@ class Autocrlf(unittest.TestCase):
             done = self.stops("There is no part `nothing`", mode, "first", "nothing", "language/third")
             self.assertIn("stop: nothing was changed, for none of the parts.", done.stderr)
         done = self.stops("You wrote `second` twice for `one`.", "add", "second", "second=one")
+        self.stops("would give the same note, `.parts/second.a.b.toml`", "add", "second=a/b", "second=a.b")
+
+    def test_a_folder_and_one_in_it_are_two_paths(self):
+        self.two()
+        self.ok("add", "second=doc/sub", "second=doc")
+        self.assertTrue((self.project / "doc" / "sub").is_dir())
+
+    def test_other_capitals_stop_and_name_the_right_spelling(self):
+        self.two()
+        self.ok("add", "second=docs/dev")
+        self.commit()
+        for mode in ("look", "add", "remove"):
+            self.stops("have no capitals: write `second`", mode, "SECOND=docs/dev")
+            self.stops("Write `second=docs/dev`, as it is there.", mode, "second=Docs/dev")
 
     def test_look_goes_through_all_parts(self):
         self.two()
