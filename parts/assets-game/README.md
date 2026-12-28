@@ -96,7 +96,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 - `leave out`: our `README.md`, because the folder holds other files already.
 - `You have ... already`: you may keep these files in another folder. Then write that path instead.
 
-**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6, and commit. Skip all other steps.
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then commit what you changed, and skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -125,6 +125,8 @@ Added. The note is .parts/assets-game.assets.toml. Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
+
+Is `AGENTS.md` a link to another file? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`: do not change it through this page, and skip this step and the command `part check`.
 
 `add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
 

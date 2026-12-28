@@ -736,13 +736,14 @@ def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
             Do(f"{PART} look {part} {path}", "This changes nothing:", prints=(*seen, "Nothing was changed.")),
             "Do you have files there already? Then some lines differ, and all your files stay as they are:",
             "- `keep`: you have a file of that name.\n- `leave out`: our `README.md`, because the folder holds other files already.\n- `You have ... already`: you may keep these files in another folder. Then write that path instead.",
-            "**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step [[row]], and commit. Skip all other steps.",
+            "**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step [[row]]." + (" With Godot, do step [[godot]] too." if free.get("godot") else "") + " Then commit what you changed, and skip all other steps.",
             "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.",
         ]),
         Section("add", "Add the files", [
             Do(f"{PART} add {part} {path}", "Do not commit yet: the row for `AGENTS.md` comes first.", prints=(*seen, f"Added. The note is {note}. Now run `git commit`.")),
         ]),
         Section("row", "Add a row to `AGENTS.md`", [
+            "Is `AGENTS.md` a link to another file? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`: do not change it through this page, and skip this step and the command `part check`.",
             Edit("AGENTS.md", "`add` printed a row. Add it at the end of the table under \"Where new things go\" in `AGENTS.md`:", row, "Where new things go",
                  after="With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step."),
             Do("git add AGENTS.md", "Then run:", silent=True),

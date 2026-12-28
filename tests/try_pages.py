@@ -2363,6 +2363,19 @@ def try_free(part: str) -> None:
         remove(repo, free["path"], rows=False)
     note(f"{label}: the reader's own row stays", (repo / "AGENTS.md").read_text(encoding="utf-8") == agents and not status(repo), str(status(repo)))
 
+    # AGENTS.md is a link to a shared file: the reader sees it, and leaves it alone. Git's own record of a link, so that this needs no link on disk.
+    home, repo = reader("linked AGENTS.md", agents=False)
+    write(repo / "AGENTS.md", "../shared.md")
+    git("config core.symlinks false", repo)
+    blob = git("hash-object -w AGENTS.md", repo).strip()
+    git(f"update-index --add --cacheinfo 120000,{blob},AGENTS.md", repo)
+    works(f"{label}: commit the link", "git commit -qm link", repo)
+    if says_it("do not change it through this page, and skip this step and the command `part check`"):
+        sees = re.search(r"Then `(git ls-files [^`]+)` prints a line that begins with `(\d+)`", page)
+        code, out = run(sees[1], repo) if sees else (1, "the page gives no command")
+        note(f"{label}: the page's command shows that AGENTS.md is a link", code == 0 and out.startswith(f"{sees[2]} "), out)
+        add(home, repo, free["path"], rows=False)
+
     # The reader has a file in each folder: there is nothing to add.
     home, repo = reader("nothing to add")
     for name in own:
@@ -2372,10 +2385,17 @@ def try_free(part: str) -> None:
     do(repo, clone)
     code, out = run(one(free["path"], "look", " look ").run, repo, in_order=True)
     note(f"{label}: with a file in each folder, look ends with `Nothing to add.`", code == 0 and out.splitlines()[-1] == "Nothing to add.", out)
+    godot = says_it("With Godot, do step") if free.get("godot") else False
     if says_it("**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md`"):
         [row] = [item for item in steps(free["path"])["row"] if isinstance(item, build.Edit)]
         note(f"{label}, nothing to add: AGENTS.md gets the row", free["row"].replace("{}", free["path"]) in out.splitlines() and edit(row, repo))
+        if godot:
+            write(repo / free["path"] / ".gdignore", "")
+            for item in steps(free["path"])["godot"]:
+                if isinstance(item, build.Do):
+                    do(repo, item)
         works(f"{label}, nothing to add: commit", "git commit -qam row", repo)
+        note(f"{label}, nothing to add: `.gdignore` is saved where Godot needs it", not free.get("godot") or git(f"ls-files {free['path']}/.gdignore", repo).strip() != "", str(status(repo)))
         note(f"{label}: no note is written", not (repo / ".parts").exists() and not status(repo), str(status(repo)))
 
     # The reader has a file in one folder, and writes into one README.md.
@@ -2452,7 +2472,9 @@ def try_free(part: str) -> None:
     shows, choose, drop = (section_commands(page, "If something goes wrong") + ["", "", ""])[:3]
     [show, *_] = [item for item in steps(path)["wrong"] if isinstance(item, build.Do)]
     out = do(repo, show, shows)
-    if says_it(build.ONLY_YOURS):
+    # Written out here, not taken from build.py: these words keep the reader's files safe.
+    safe = [says_it("Write only the names that `add` printed with `add` and that `git status` shows"), says_it("Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone.")]
+    if all(safe):
         left = [name for name in printed if any(line.endswith(f" {name}") for line in out.splitlines())]
         note(f"{label}: git status shows each file that a stop has left", left == printed, out)
         for line, start in ((choose, 2), (drop, 3)):
