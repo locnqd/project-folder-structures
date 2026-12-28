@@ -22,7 +22,7 @@ named() {  # whether AGENTS.md speaks of a folder of the part, or of a file in t
   [ -f AGENTS.md ] || return 1
   words=$({ [ -f "$patch" ] && files || printf '%s\n' "$1"; } | while IFS= read -r name; do
     word=$(in_dir "$name")
-    case $word in */*) printf '%s/\n' "${word%/*}" ;; README.md) ;; *) printf '%s\n' "$word" ;; esac
+    case $word in (*/*) printf '%s/\n' "${word%/*}" ;; (README.md) ;; (*) printf '%s\n' "$word" ;; esac
   done | sed 's/\./\\./g' | tr '\n' '|')
   [ -n "${words%|}" ] && grep -qE "(^|[^A-Za-z0-9._/-])(${words%|})" AGENTS.md
 }
