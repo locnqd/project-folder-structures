@@ -1,0 +1,78 @@
+name: tmp-probe
+on:
+  push:
+    branches: [part-command]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh, bash]
+        crlf: ["true", "false"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up
+        shell: bash
+        run: |
+          set -e
+          git config --global core.autocrlf ${{ matrix.crlf }}
+          git config --global init.defaultBranch main
+          cd "$RUNNER_TEMP"; mkdir t; cd t
+          git clone -q "$GITHUB_WORKSPACE" template-draft
+          git init -q project; mkdir project/below
+          echo "part.sh:"; head -n 1 template-draft/part.sh | od -c
+          echo "probe-crlf.sh:"; head -n 1 template-draft/probe-crlf.sh | od -c
+      - name: The line, in PowerShell with only Git on PATH
+        if: matrix.shell != 'bash'
+        shell: ${{ matrix.shell }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;C:\Program Files\Git\cmd"
+          $PSVersionTable.PSVersion.ToString()
+          Set-Location "$env:RUNNER_TEMP\t\project"
+          "--- top"
+          git -c alias.part='!sh ../template-draft/part.sh' part look decisions docs/x
+          "exit $LASTEXITCODE"
+          "--- below"
+          Set-Location below
+          git -c alias.part='!sh ../template-draft/part.sh' part look decisions ./src/
+          git -c alias.part='!sh ../template-draft/part.sh' part add code-folders .
+          "--- script with the line endings of the clone"
+          git -c alias.part='!sh ../template-draft/probe-crlf.sh' part look decisions x
+          "exit $LASTEXITCODE"
+      - name: The line, in Git Bash
+        if: matrix.shell == 'bash'
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/t/project"
+          echo "--- top"; git -c alias.part='!sh ../template-draft/part.sh' part look decisions docs/x
+          cd below; echo "--- below"; git -c alias.part='!sh ../template-draft/part.sh' part look decisions ./src/
+          echo "--- crlf"; git -c alias.part='!sh ../template-draft/probe-crlf.sh' part look decisions x || echo "exit $?"
+  others:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        shell: [bash, zsh]
+        exclude:
+          - { os: ubuntu-latest, shell: zsh }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - shell: ${{ matrix.shell }} {0}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP"; mkdir t; cd t
+          git clone -q "$GITHUB_WORKSPACE" template-draft
+          git init -q project; mkdir project/below; cd project
+          echo "--- top"; git -c alias.part='!sh ../template-draft/part.sh' part look decisions docs/x
+          cd below; echo "--- below"; git -c alias.part='!sh ../template-draft/part.sh' part look decisions ./src/
