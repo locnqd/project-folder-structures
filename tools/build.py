@@ -605,13 +605,16 @@ def stopped(names: list[str], note: str) -> list[str | Do]:
 
 def without_a_path(name: str, names: list[str], filled: list[str], several: str = "") -> list[str | Do]:
     """Take out with Git what an older page added, whose note is `.parts/<name>.toml`."""
+    gone = Do(f"git rm {' '.join([*names, f'.parts/{name}.toml'])}", "")
+    if not names:  # an empty list would show the log of every file
+        return [f"{several}{''.join(f'`{file}` may hold your own words, so keep it. ' for file in filled)}Only the note goes. **No `.parts/{name}.toml`?** Then skip the command.", gone]
     return [
         Do(f"git --no-pager log --oneline --name-only -- {' '.join(names)}", f"{several}In the top folder of your project, first look whether anybody changed one of them. This only reads:",
            after="A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there."),
         "Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command."
         + "".join(f" `{file}` may hold your own words, so it is not in the command." for file in filled),
         f"**No `.parts/{name}.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.",
-        Do(f"git rm {' '.join([*names, f'.parts/{name}.toml'])}", ""),
+        gone,
     ]
 
 

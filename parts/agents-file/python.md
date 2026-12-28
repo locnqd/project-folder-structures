@@ -162,17 +162,7 @@ git commit -m "Remove the files of agents-file"
 
 Older pages of this collection, and its pages for a whole project, added these files with `git apply`. Then your note is `.parts/agents-file.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
 
-In the top folder of your project, first look whether anybody changed one of them. This only reads:
-
-```shell
-git --no-pager log --oneline --name-only -- 
-```
-
-A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
-
-Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command. `AGENTS.md` may hold your own words, so it is not in the command.
-
-**No `.parts/agents-file.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+`AGENTS.md` may hold your own words, so keep it. Only the note goes. **No `.parts/agents-file.toml`?** Then skip the command.
 
 ```shell
 git rm .parts/agents-file.toml

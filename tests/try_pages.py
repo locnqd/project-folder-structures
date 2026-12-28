@@ -839,7 +839,7 @@ def try_moved(label: str, path: str, take: build.Take) -> None:
         if not section.step or section.key == "finish":
             continue
         for item in section.items:
-            if isinstance(item, build.Do):
+            if isinstance(item, build.Do) and (section.key != "check" or item.run.startswith("git ")):  # the other checks need a real project: try_choices has one
                 follow(label, item, repo, chosen)
                 if "FILL_ME_IN" in item.run:
                     fill_blanks(repo)
@@ -888,7 +888,7 @@ def try_moved(label: str, path: str, take: build.Take) -> None:
 
     repo = reader("inside")
     (repo / "docs").mkdir()
-    code, out = run(add.run.replace(build.NEAR, f"../{build.NEAR}"), repo / "docs")
+    code, out = run(add.run, repo / "docs")  # Git runs the script from the top folder
     note(f"{label}: stops inside a folder", code != 0 and "stop: Go to the top folder" in out and not names(repo), out)
 
     # The older pages added it with a patch: the section for that note takes it out again.
@@ -897,7 +897,7 @@ def try_moved(label: str, path: str, take: build.Take) -> None:
     commit(repo)
     for item in [item for item in steps["older"] if isinstance(item, build.Do)]:
         follow(f"{label}, the older way", item._replace(silent=False), repo, chosen)
-    note(f"{label}, the older way: all of it is gone, and saved", not (files_of(take) & set(git("ls-files", repo).splitlines())) and not status(repo), str(status(repo)))
+    note(f"{label}, the older way: all of it is gone, and saved", not ((files_of(take) - set(build.blanks(PATCHES[take.key]))) & set(git("ls-files", repo).splitlines())) and not status(repo), str(status(repo)))
 
     if "many" in steps:
         folder = build.inside(take.eco)
