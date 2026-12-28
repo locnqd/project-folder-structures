@@ -165,7 +165,15 @@ git commit -m "Add the folders of assets-source"
 
 You may not want them. Do this only once a folder holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it.
 
-Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you wrote: Git would delete your file.
+First look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- assets-source/README.md
+```
+
+In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command.
+
+Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you or anybody else wrote: Git would delete that file.
 
 ```shell
 git rm assets-source/README.md

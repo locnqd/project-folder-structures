@@ -525,7 +525,7 @@ TOP = Do("git rev-parse --show-prefix", "Open a terminal, the window where you t
 PART = f"git -c alias.part='!sh {NEAR}/part.sh' part"  # the same line in PowerShell and in bash
 ADD_ROW = "Put this row into the table \"Where new things go\" in AGENTS.md:"
 ONLY_YOURS = "Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours."
-LEAVE_OUT = "Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you wrote: Git would delete your file."
+LEAVE_OUT = "Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you or anybody else wrote: Git would delete that file."
 SHIPS = [  # where a README.md would be published, built in or refused
     "`public/` of [Vite](https://vite.dev/guide/assets) and [Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/public-folder): the file gets an address on your website.",
     "`res/` of [Android](https://developer.android.com/guide/topics/resources/providing-resources): the app does not build. Its `assets/` folder is another thing: [its files go into the app](https://developer.android.com/studio/projects).",
@@ -756,6 +756,8 @@ def free_sections(part: str, patches: Patches, path: str = "") -> list[Section]:
         ]),
         Section("readmes", "Take the README files out again", [
             f"You may not want them. Do this only once {folders} holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it." + (" You may do this for some of the folders only: take the other names out of the command." if len(readmes) > 1 else ""),
+            Do(f"git --no-pager log --oneline --name-only -- {' '.join(readmes)}", "First look whether anybody changed one of them. This only reads:",
+               after="In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command."),
             LEAVE_OUT,
             Do(f"git rm {' '.join(readmes)}", ""),
             Do('git commit -m "Take out the README files"', "Then:"),

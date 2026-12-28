@@ -2429,12 +2429,12 @@ def try_free(part: str) -> None:
     words = f"{path}/{own[0]}"
     write(repo / words, "my own words\n")
     commit(repo)
-    [rm, save] = [item for item in steps(path)["readmes"] if isinstance(item, build.Do)]
+    [_, rm, save] = [item for item in steps(path)["readmes"] if isinstance(item, build.Do)]
     # The commands as the page prints them, with the names taken out where the page says so.
-    printed_rm, printed_save = (section_commands(page, "Take the README files out again") + ["", ""])[:2]
+    _, printed_rm, printed_save = (section_commands(page, "Take the README files out again") + ["", "", ""])[:3]
     note(f"{label}: the page takes out each README.md and no other file", sorted(printed_rm.split()[2:]) == sorted(f"{path}/{name}" for name in own if name.endswith("README.md")), printed_rm)
     line = printed_rm
-    if says_it(build.LEAVE_OUT):
+    if says_it("each `README.md` in which you or anybody else wrote"):
         line = " ".join(word for word in line.split() if word != words)
     if line != "git rm":
         do(repo, rm, line)
@@ -2451,6 +2451,31 @@ def try_free(part: str) -> None:
     if says_it(f"run `git rm {note_file}` and commit"):
         works(f"{label}: git rm {note_file}", f"git rm {note_file}", repo)
         note(f"{label}: no note is left", not (repo / note_file).exists())
+
+    # Somebody else writes into a README.md, on a branch that is merged. The reader does not know, and follows the page.
+    home, repo = reader("a teammate")
+    add(home, repo, path)
+    for name in own:
+        write(repo / path / Path(name).parent / "mine.bin", "mine\n")
+    commit(repo)
+    readmes = [f"{path}/{name}" for name in own if name.endswith("README.md")]
+    theirs = readmes[0]
+    git("checkout -qb mate", repo)
+    write(repo / theirs, "the words of a teammate\n")
+    works(f"{label}: a teammate saves", "git -c user.name=mate -c user.email=mate@example.invalid commit -qam words", repo)
+    git("checkout -q -", repo)
+    git("merge -q --no-ff --no-edit mate", repo)
+    look, takes, save = (section_commands(page, "Take the README files out again") + ["", "", ""])[:3]
+    code, out = run(look, repo)
+    seen = out.splitlines()
+    note(f"{label}: the look before `git rm` names each README.md, and the changed one twice", code == 0 and look.split(" -- ")[-1].split() == takes.split()[2:] and [seen.count(name) for name in readmes] == [2] + [1] * (len(readmes) - 1), out)
+    # The words of the page, written out here: they keep the file of the teammate.
+    safe = [says_it("A name that you see more than once was changed by somebody."), says_it("A name that you do not see is not saved, or not there. Leave both out of the next command."), says_it("each `README.md` in which you or anybody else wrote")]
+    left = [name for name in takes.split()[2:] if not all(safe) or seen.count(name) == 1]
+    if left:
+        works(f"{label}: {takes}", " ".join([*takes.split()[:2], *left]), repo)
+        works(f"{label}: {save}", save, repo)
+    note(f"{label}: the file of the teammate stays, and the other README files are gone", (repo / theirs).is_file() and (repo / theirs).read_text() == "the words of a teammate\n" and not any((repo / name).exists() for name in readmes[1:]) and not status(repo), str(status(repo)))
 
     # A stop in the middle of "add": the files are there, and there is no note. The reader wrote a file of their own after `look`.
     home, repo = reader("stopped")
