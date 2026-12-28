@@ -1,0 +1,13 @@
+# Installed packages, and what Python and pytest write while they run
+.venv/
+__pycache__/
+.pytest_cache/
+
+*.log
+
+# Settings and passwords
+.env
+.env.*
+!.env.example
+
+!uv.lock

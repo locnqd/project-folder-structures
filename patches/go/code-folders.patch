@@ -1,0 +1,23 @@
+diff --git a/.parts/code-folders.toml b/.parts/code-folders.toml
+new file mode 100644
+index 0000000..bb2f511
+--- /dev/null
++++ b/.parts/code-folders.toml
+@@ -0,0 +1,6 @@
++part = "code-folders"
++ecosystem = "go"
++source = "https://github.com/nguyenquocduyloc/template-draft"
++files = [
++    "internal/README.md",
++]
+diff --git a/internal/README.md b/internal/README.md
+new file mode 100644
+index 0000000..3247c09
+--- /dev/null
++++ b/internal/README.md
+@@ -0,0 +1,5 @@
++# internal/
++
++Packages of this project that your program uses, one folder for each, such as `internal/users/`. Go lets no other project import them.
++
++Put there what your program does. Keep in `cmd/` only what starts it.

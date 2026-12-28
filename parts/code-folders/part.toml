@@ -10,11 +10,13 @@ stay = ["__init__.py"]
 gone = "Your own files in these folders stay."
 
 [needs]
+go = "Your program starts in a folder below `cmd/`, such as `cmd/my-project/`. This part adds only `internal/`."
 vite = "Your code is in `src/`, where the official starter put it. If you moved it, this part does not fit. A line `lib/` in your `.gitignore` would hide your own files in `src/lib/`: take it out first."
 nextjs = "Your code is in `app/`, where the official starter put it. If you moved it, such as to `src/app/`, this part does not fit. A line `lib/` in your `.gitignore` would hide your own files in `lib/`: take it out first."
 fastapi = "Your code is in `main.py`, where the official starter put it, and you have no file `models.py`, `routers.py` or `services.py`: Python would load our folder instead."
 
 # Where the names come from:
+# - Go: "Organizing a Go module" at go.dev has internal/ for the packages of a server, and cmd/ for its programs.
 # - FastAPI: "Bigger Applications" in its tutorial has routers/ and an empty __init__.py in each folder. It has no name for
 #   the rest: services/ and models/ are usual in public projects.
 # - Next.js: "Project structure" keeps components/ and lib/ beside app/, and "Route Handlers" has app/api/.

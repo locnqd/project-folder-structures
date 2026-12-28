@@ -1,6 +1,5 @@
 # Everything that the pages need to know about FastAPI with uv. Only names of tools, no version numbers.
 name = "FastAPI"
-in = "vite-fastapi" # parts that speak of the whole project, such as "ci", get no page for this alone. Delete the line when a kind needs one
 before = ["`uv --version` shows a version number. uv installs Python and packages for you. Missing? [Install uv](https://docs.astral.sh/uv/getting-started/installation/)."]
 lock = "uv.lock"
 trouble = ["`address already in use`: stop the other program that uses this address, then start the API again."]
@@ -44,3 +43,22 @@ start = [
     { say = "The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes the API into `api` and installs its packages:", run = "uvx fastapi-new <<folder>>", sees = "Success!", after = "Do not run the commands that it names." },
     { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
 ]
+
+# A backend that stands alone, without a web page: the same starter, in the folder of the project.
+# must_ignore: before the first commit, the page makes sure that Git leaves these out.
+[backend]
+writes = ["README.md", "main.py", "pyproject.toml", "uv.lock"]
+must_ignore = [".env", ".venv"]
+first = { say = "Look for a Python project in the folders above. The starter of the API would change it:", run = "uv workspace dir", sees = "found in current directory or any parent directory", fails = true, after = "Go on if you see `found in current directory or any parent directory`. Stop if you see the name of a folder, and go to a folder outside it." }
+start = [
+    { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
+    { say = "The [official starter](https://github.com/fastapi/fastapi-new) of FastAPI writes a small API into this folder and installs its packages:", run = "uvx fastapi-new", sees = "Success!", after = "Do not run the commands that it names." },
+    { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },
+]
+notes = ["`fastapi dev` does not read a `.env` file by itself. Do you have one? Then start the API with `uv run --env-file .env fastapi dev`."]
+
+# adds: what this way writes beside the tree of the page.
+[[backend.ways]]
+say = "Do you keep data in a database? [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html), the tool of SQLAlchemy for this, saves each change of its tables as a file. Run `uv add alembic`, then `uv run alembic init migrations`, and go on with its page. `init` needs a folder `migrations` that is empty or not there yet."
+also = ["uv add alembic", "uv run alembic init migrations"]
+adds = ["alembic.ini", "migrations/"]

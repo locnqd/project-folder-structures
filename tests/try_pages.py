@@ -270,6 +270,7 @@ def edit(item: build.Edit, folder: Path) -> bool:
     else:
         done = True
         lines.append(item.add)
+    path.parent.mkdir(parents=True, exist_ok=True)  # the reader makes the folders of a new file
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return done
 
@@ -322,7 +323,7 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
     if item.prints:
         used = [take for take in (*item.takes, *item.more) if take in chosen]
-        good = good and out.splitlines() == [text.strip("\n") for text in build.preview(used, PATCHES)]
+        good = good and out.splitlines() == ([text.strip("\n") for text in build.preview(used, PATCHES)] if item.takes else list(item.prints))
     return note(f"{label}: {line}", good, out)
 
 
@@ -1439,6 +1440,7 @@ def like_the_tree(label: str, components: list[build.Component], chosen: set[bui
     shown = [place for place in build.places(components, PATCHES) if not place.by or chosen & set(place.by)]
     ways = [way for part in components if part.start for way in build.ECOSYSTEMS[part.eco][part.start].get("ways", [])]
     shown = [place for place in shown if place.name not in {way.get("makes") or way["write"][0] for way in ways if "makes" in way or "write" in way} - {other.get("makes"), *other.get("write", [])}]
+    shown += [build.Place(name) for name in other.get("adds", [])]
     taken = {take.part for take in chosen}
     for file, sign in build.made(components, build.kind_sections(components, PATCHES), PATCHES).items():
         with_, without = (set(re.findall(r"`([^`]+)`", text)) for text in (sign.partition("without")[0], sign.partition("without")[2]))
@@ -1572,12 +1574,14 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                     path.write_text(other["write"][1] + "\n" + "".join(rest), encoding="utf-8")
         if section.key == "check":
             for ignore, private in re.findall(r"`go build` puts .*? Add its name to `([^`]+)`(?:, or if you have no such file, to `([^`]+)`)?", " ".join(item for item in section.items if isinstance(item, str))):
-                if (folder / "main.go").exists():  # the page speaks of programs
+                below = (folder / "cmd/my-project/main.go").exists()  # then `/` keeps that folder
+                if below or (folder / "main.go").exists():  # the page speaks of programs
                     with (folder / (ignore if (folder / ignore).exists() or not private else private)).open("a", encoding="utf-8") as file:
-                        file.write("\nmy-project\nmy-project.exe\n")
-                    code, out = run("go build", folder)
+                        file.write("\n/my-project\n/my-project.exe\n" if below else "\nmy-project\nmy-project.exe\n")
+                    code, out = run("go build ./cmd/my-project" if below else "go build", folder)
                     built = [name for name in names(folder) if name.startswith("my-project")]
-                    note(f"{label}: Git does not see the program that go build writes", code == 0 and bool(built) and not [one for one in status(folder, EACH) if "my-project" in one], f"{out} {status(folder, EACH)}")
+                    note(f"{label}: Git does not see the program that go build writes", code == 0 and bool(built) and not [one for one in status(folder, EACH) if re.search(r" my-project(\.exe)?$", one)], f"{out} {status(folder, EACH)}")
+                    note(f"{label}: Git still sees the code of the program", not below or run("git check-ignore --no-index -q cmd/my-project/main.go", folder, "")[0] == 1)
             for line in other.get("try", []):
                 works(f"{label}: {line}", line, folder)
     if not chosen and not programs:
@@ -2026,6 +2030,10 @@ IN_FOLDERS = {
             "src/pages/Words.tsx": "import WordCard from '../components/WordCard'\n\nexport default function Words() {\n  return <WordCard />\n}\n",
             "src/App.tsx": "import Words from './pages/Words'\n\nexport default function App() {\n  return <Words />\n}\n",
         },
+        "go": {
+            "internal/words/words.go": f'package words\n\nconst Words = "{WORDS}"\n',
+            "cmd/my-project/words_test.go": 'package main\n\nimport (\n\t"testing"\n\n\t"example.com/my-project/internal/words"\n)\n\nfunc TestWords(t *testing.T) {\n\tif words.Words == "" {\n\t\tt.Fatal("no words")\n\t}\n}\n',
+        },
         "fastapi": {
             "models/words.py": "from pydantic import BaseModel\n\n\nclass Words(BaseModel):\n    words: str\n",
             "services/__init__.py": "from services.words import find\n",  # the reader changes a file of the part
@@ -2091,7 +2099,8 @@ def answer(url: str) -> tuple[int, str]:
 
 def arranged(folder: Path) -> list[tuple[str, str, Path]]:
     """The ways to arrange the code that this project took: the part, the language and the folder of the program."""
-    found = [(part, eco, folder / place) for part in IN_FOLDERS for eco, place in {"nextjs": "", "vite": "web", "fastapi": "api"}.items()]
+    places = (("nextjs", ""), ("vite", "web"), ("fastapi", "api"), ("fastapi", ""), ("go", ""))  # "": a program alone, at the top
+    found = [(part, eco, folder / place) for part in IN_FOLDERS for eco, place in places]
     notes = [(one, one[2] / ".parts" / f"{one[0]}.toml") for one in found]
     return [one for one, path in notes if path.exists() and f'"{one[1]}"' in path.read_text(encoding="utf-8")]
 
@@ -2105,6 +2114,9 @@ def use_folders(label: str, folder: Path, steps: list[tuple[str, Path]] = ()) ->
         note(f"{name}: a file in each folder", {Path(file).parent for file in held} <= {parent for file in files for parent in Path(file).parents})
         shown = git("status --short --untracked-files=all --ignored", app)
         note(f"{name}: Git ignores none of these files", not [file for file in files if f"!! {file}" in shown], shown)
+        if eco == "go":
+            works(f"{name}: go test ./...", "go test ./...", app)
+            continue
         if eco == "fastapi":
             main = app / "main.py"
             main.write_text(main.read_text(encoding="utf-8").replace("app = FastAPI()", "{}\n\napp = FastAPI()\napp.include_router({})".format(*ROUTES[part])), encoding="utf-8")
@@ -2148,7 +2160,7 @@ def try_folders(name: str, components: list[build.Component], part: str) -> None
         commit(project)
         app, eco = project / take.folder, take.eco
         note(f"{label}: the files of the reader stay", all((app / file).is_file() for file in IN_FOLDERS[part][eco]))
-        works(f"{label}: the app works without the part, {eco}", 'uv run python -c "import main"' if eco == "fastapi" else "npm run build", app)
+        works(f"{label}: the app works without the part, {eco}", {"fastapi": 'uv run python -c "import main"', "go": "go test ./..."}.get(eco, "npm run build"), app)
 
 
 def try_tests_by_kind(name: str, components: list[build.Component]) -> None:

@@ -1,0 +1,237 @@
+<!-- Written by tools/build.py. Change part.toml, not this page. -->
+# Add `deploy` to your project
+
+A folder for the files that put your program online. It has only a short `README.md` that says what belongs there.
+
+At the usual path you get this. [Read the files first](../../patches/folder/deploy.patch): lines with `+` land in your project.
+
+```text
+my-project/
+    deploy/README.md
+```
+
+You choose the path, and you add only what you do not have: a file of yours is never overwritten.
+
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell and bash.
+
+**Coding agents:** run these commands as they are, with the path that the user chose. Stop at a line that begins with `stop:` or `error`. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+
+## Before you start
+
+- `git --version` shows a version number. Git keeps the history of your files.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
+
+## 1. Go to the top folder of your project
+
+Open a terminal, the window where you type commands. Go to your project and run:
+
+```shell
+git rev-parse --show-prefix
+```
+
+You see an empty line. If not, go to the folder above and repeat.
+
+## 2. Download the parts next to your project
+
+```shell
+git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+```
+
+If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+
+## 3. Choose the path
+
+**Do you have a folder for this already? Then use its path below, in each command.** If not, take `deploy`. Other paths:
+
+- `infra`: you keep there also what sets up your servers.
+
+A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`.
+
+## 4. See what will be added
+
+This changes nothing:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part look deploy deploy
+```
+
+You see:
+
+```text
+deploy at deploy
+  add deploy/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| File that puts the program online | `deploy/` |
+Nothing was changed.
+```
+
+Do you have files there already? Then some lines differ, and all your files stay as they are:
+
+- `keep`: you have a file of that name.
+- `leave out`: our `README.md`, because the folder holds other files already.
+- `You have ... already`: you may keep these files in another folder. Then write that path instead.
+
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then commit what you changed, and skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
+
+## 5. Add the files
+
+Do not commit yet: the row for `AGENTS.md` comes first.
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part add deploy deploy
+```
+
+You see:
+
+```text
+deploy at deploy
+  add deploy/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| File that puts the program online | `deploy/` |
+Added. The note is .parts/deploy.deploy.toml. Now run `git commit`.
+```
+
+## 6. Add a row to `AGENTS.md`
+
+Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.
+
+`add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
+
+```text
+| File that puts the program online | `deploy/` |
+```
+
+With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
+
+Then run:
+
+```shell
+git add AGENTS.md
+```
+
+This prints nothing.
+
+## 7. Check and save
+
+This looks whether `AGENTS.md` names the folders that you added this way:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part check
+```
+
+You see:
+
+```text
+AGENTS.md names deploy at deploy.
+```
+
+Did you add several parts this way? Then you see a line for each.
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
+
+Save them in Git:
+
+```shell
+git commit -m "Add the folders of deploy"
+```
+
+## Take the README files out again
+
+You may not want them. Do this only once a folder holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it.
+
+First look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- deploy/README.md
+```
+
+In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command. No name left? Then skip the next two commands.
+
+Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you or anybody else wrote: Git would delete that file.
+
+```shell
+git rm deploy/README.md
+```
+
+Then:
+
+```shell
+git commit -m "Take out the README files"
+```
+
+Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/deploy.deploy.toml` and commit. With another path, take the name of the note that `add` printed.
+
+## If something goes wrong
+
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/deploy.deploy.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+
+  ```shell
+  git add deploy/README.md
+  ```
+
+  ```shell
+  git rm -f deploy/README.md
+  ```
+
+## Remove it again
+
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again.
+
+In the top folder of your project:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part remove deploy deploy
+```
+
+You see:
+
+```text
+removed: deploy/README.md
+AGENTS.md still names it. If you added a row for it, take that row out yourself.
+```
+
+A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more.
+
+Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.
+
+Take out of `AGENTS.md` only the row that you added in step 6. Did you add none? Then change nothing.
+
+If you changed it, run:
+
+```shell
+git add AGENTS.md
+```
+
+This prints nothing.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before `AGENTS.md` if you changed it.
+
+Then:
+
+```shell
+git commit -m "Remove the folders of deploy"
+```
+
+Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

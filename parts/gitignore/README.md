@@ -5,6 +5,7 @@ Keeps files such as build results and settings with passwords out of Git, also f
 
 Choose what you use:
 
+- [FastAPI](fastapi.md)
 - [Go](go.md)
 - [Rust](rust.md)
 - [TypeScript](typescript.md)
