@@ -8,6 +8,7 @@ check = ""
 
 [free] # the reader chooses the path: the page and patches/folder/diataxis.patch come from this
 path = "docs/user"
+older = { docs-user-diataxis = "docs/user", docs-dev-diataxis = "docs/dev" } # the notes of the two parts that this one replaces
 others = [
     ["docs/dev", "the pages are for people who change the project"],
     ["docs", "one set of these folders for everybody is enough"],

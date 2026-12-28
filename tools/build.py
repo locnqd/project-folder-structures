@@ -7,7 +7,7 @@ ecosystem. Every other part gets a single patch. A kind of text has an ecosystem
 
 A part with a table [free] goes to any path: its files are named from inside that folder, its patch in
 patches/folder/ has no receipt, for the script part.sh, and its page prints the commands of that script.
-`was` is the folder where older pages put such a part.
+`was` is the folder where older pages put such a part, and `older` says the same for parts that had other names.
 """
 
 import os
@@ -730,24 +730,34 @@ def one_of(part: str, others: Iterable[str], up: str) -> list[str]:
     return ["**These are different ways to arrange the same code. Take one of them, or none:**", "", *lines, ""] if len(same) > 1 else []
 
 
+def older_notes(part: str) -> dict[str, str]:
+    """The notes without a path that a reader may have, by their names, each with the folder where its files are."""
+    free = PARTS[part]["free"]
+    return free.get("older", {part: free["was"]} if "was" in free else {})
+
+
 def older_section(part: str) -> Section:
     """For a reader whose note has no path: older pages and the pages in kinds/ and sets/ put the files at one place."""
-    was, note = PARTS[part]["free"]["was"], f".parts/{part}.toml"
-    files = {at(was, name): path for name, (path, _) in sources(part).items()}
-    filled = [name for name, path in files.items() if b"FILL_ME_IN" in path.read_bytes()]
-    names = [name for name in files if name not in filled]
-    rows = free_rows(part)
+    found, rows = older_notes(part), free_rows(part)
     inside_folder = f" Is `.parts/` in a folder, such as `{inside(None)}/`? Then write `{inside(None)}/` before each name." if PARTS[part]["place"] == "package" else ""
-    return Section("older", "Added it without a path?", [
-        f"Older pages of this collection{', and its pages for a whole project,' if kept(part) else ''} put the files at one fixed place. Then your note is `{note}`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}",
-        Do(f"git --no-pager log --oneline --name-only -- {' '.join(names)}", "In the top folder of your project, first look whether anybody changed one of them. This only reads:",
-           after="A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there."),
-        "Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command."
-        + "".join(f" `{name}` may hold your own words, so it is not in the command." for name in filled),
-        Do(f"git rm {' '.join([*names, note])}", ""),
-        *([f"Take out of `AGENTS.md` each row that names these files or folders, if it has one. If you changed it, run `git add AGENTS.md`."] if rows else []),
-        Do(f'git commit -m "Remove the files of {part}"', "Then:"),
-    ], step=False)
+    notes = " or ".join(f"`.parts/{name}.toml`" for name in found)
+    items: list[str | Do] = [
+        f"Older pages of this collection{', and its pages for a whole project,' if kept(part) else ''} put the files at one fixed place. Then your note is {notes}, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}"]
+    for name, was in found.items():
+        files = {at(was, file): path for file, (path, _) in sources(part).items()}
+        filled = [file for file, path in files.items() if b"FILL_ME_IN" in path.read_bytes()]
+        names = [file for file in files if file not in filled]
+        several = f"**The note `.parts/{name}.toml`, with the files in `{was}/`.** " if len(found) > 1 else ""
+        items += [
+            Do(f"git --no-pager log --oneline --name-only -- {' '.join(names)}", f"{several}In the top folder of your project, first look whether anybody changed one of them. This only reads:",
+               after="A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there."),
+            "Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command."
+            + "".join(f" `{file}` may hold your own words, so it is not in the command." for file in filled),
+            Do(f"git rm {' '.join([*names, f'.parts/{name}.toml'])}", ""),
+            *([f"Take out of `AGENTS.md` each row that names these files or folders, if it has one. If you changed it, run `git add AGENTS.md`."] if rows else []),
+            Do(f'git commit -m "Remove the files of {name}"', "Then:"),
+        ]
+    return Section("older", "Added it without a path?", items, step=False)
 
 
 def free_sections(part: str, path: str = "") -> list[Section]:
@@ -837,7 +847,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             Do(f"git rm -f {' '.join(names)}", indent=True),
         ], step=False),
         Section("remove", "Remove it again", [
-            f"[Check for saved work](#before-you-start). {script}" + (f" Is your note `.parts/{part}.toml`, without a path? Then see [Added it without a path?](#added-it-without-a-path)." if "was" in free else ""),
+            f"[Check for saved work](#before-you-start). {script}" + (f" Is your note {' or '.join(f'`.parts/{name}.toml`' for name in older_notes(part))}, without a path? Then see [Added it without a path?](#added-it-without-a-path)." if older_notes(part) else ""),
             Do(f"{PART} remove {part} {path}", "In the top folder of your project:", prints=(*[f"kept, because you changed it or took it out of Git: {name}" for name in filled], *[f"removed: {name}" for name in names if name not in filled],
                                                                                       *(["AGENTS.md still names it. If you added a row for it, take that row out yourself."] if rows else []))),
             "A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more." + "".join(f" You filled in `{name}`, so it stays. If you do not need it, delete it and run `git add {name}`." for name in filled),
@@ -848,7 +858,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             Do(CHOSEN, "Check the result:", after=f"You see `D`, for deleted, before each file that was removed{', before `.gdignore` if you took it out,' if free.get('godot') else ''} and before the note{', and `M` before `AGENTS.md` if you changed it' if rows else ''}."),
             Do(f'git commit -m "Remove the files of {part}"', "Then:"),
         ], step=False),
-        *([older_section(part)] if "was" in free else []),
+        *([older_section(part)] if older_notes(part) else []),
     ]
 
 

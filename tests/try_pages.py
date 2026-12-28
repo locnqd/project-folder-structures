@@ -2551,14 +2551,14 @@ def try_free(part: str) -> None:
     command = one(path, "check", " check") if table else one(path, "look", " look ")
     code, out = run(command.run.replace(build.NEAR, "../nothere"), repo)
     note(f"{label}: a wrong place of the collection shows an error that names part.sh", code != 0 and "part.sh" in out and "stop:" not in out and says_it("An error that names `part.sh`, without `stop:`"), out)
-    if "was" in free:
-        try_without_a_path(part, label, page, reader, says_it)
+    for name, was in build.older_notes(part).items():
+        try_without_a_path(part, name, was, label, page, reader, says_it)
     note(f"{label}: each output on the page was compared with a real one", set(shown) <= compared, str(set(shown) - compared))
 
 
-def try_without_a_path(part: str, label: str, page: str, reader, says_it) -> None:
+def try_without_a_path(part: str, old: str, was: str, label: str, page: str, reader, says_it) -> None:
     """A reader of an older page, or of a page for a whole project, has a note without a path, and follows the page of the part."""
-    was, note_file = build.PARTS[part]["free"]["was"], f".parts/{part}.toml"
+    note_file, label = f".parts/{old}.toml", f"{label}, note {old}"
     title = "Added it without a path?"
     rows = build.free_rows(part, was)
     files = {build.at(was, name): file.read_bytes() for name, (file, _) in build.sources(part).items()}
@@ -2567,7 +2567,7 @@ def try_without_a_path(part: str, label: str, page: str, reader, says_it) -> Non
     for folder in ["", *(["packages/ui"] if build.PARTS[part]["place"] == "package" else [])]:
         if folder and not says_it(f"Then write `{folder}/` before each name."):
             continue
-        home, repo = reader(f"without a path {folder.replace('/', ' ')}")
+        home, repo = reader(f"without a path {old} {folder.replace('/', ' ')}")
         here = repo / folder
         here.mkdir(parents=True, exist_ok=True)
         if build.kept(part):
@@ -2586,7 +2586,9 @@ def try_without_a_path(part: str, label: str, page: str, reader, says_it) -> Non
         theirs = next(name for name in files if name not in filled)
         write(here / theirs, "the words of a teammate\n")
         commit(repo)
-        look, takes, save = (section_commands(page, title) + ["", "", ""])[:3]
+        # A page with several old notes has the three commands for each of them, in their order.
+        start = 3 * list(build.older_notes(part)).index(old)
+        look, takes, save = (section_commands(page, title)[start:] + ["", "", ""])[:3]
         put = (lambda name: f"{folder}/{name}") if folder else (lambda name: name)
         look, takes = (" ".join([*line.split()[:start], *map(put, line.split()[start:])]) for line, start in ((look, line_start(look)), (takes, 2)))
         code, out = run(look, repo)

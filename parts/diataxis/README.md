@@ -204,7 +204,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 
 ## Remove it again
 
-[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/docs-user-diataxis.toml` or `.parts/docs-dev-diataxis.toml`, without a path? Then see [Added it without a path?](#added-it-without-a-path).
 
 In the top folder of your project:
 
@@ -248,6 +248,54 @@ Then:
 
 ```shell
 git commit -m "Remove the files of diataxis"
+```
+
+## Added it without a path?
+
+Older pages of this collection put the files at one fixed place. Then your note is `.parts/docs-user-diataxis.toml` or `.parts/docs-dev-diataxis.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).
+
+**The note `.parts/docs-user-diataxis.toml`, with the files in `docs/user/`.** In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- docs/user/explanation/README.md docs/user/how-to/README.md docs/user/reference/README.md docs/user/tutorials/README.md
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+```shell
+git rm docs/user/explanation/README.md docs/user/how-to/README.md docs/user/reference/README.md docs/user/tutorials/README.md .parts/docs-user-diataxis.toml
+```
+
+Take out of `AGENTS.md` each row that names these files or folders, if it has one. If you changed it, run `git add AGENTS.md`.
+
+Then:
+
+```shell
+git commit -m "Remove the files of docs-user-diataxis"
+```
+
+**The note `.parts/docs-dev-diataxis.toml`, with the files in `docs/dev/`.** In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- docs/dev/explanation/README.md docs/dev/how-to/README.md docs/dev/reference/README.md docs/dev/tutorials/README.md
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+```shell
+git rm docs/dev/explanation/README.md docs/dev/how-to/README.md docs/dev/reference/README.md docs/dev/tutorials/README.md .parts/docs-dev-diataxis.toml
+```
+
+Take out of `AGENTS.md` each row that names these files or folders, if it has one. If you changed it, run `git add AGENTS.md`.
+
+Then:
+
+```shell
+git commit -m "Remove the files of docs-dev-diataxis"
 ```
 
 Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
