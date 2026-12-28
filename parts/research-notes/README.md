@@ -147,7 +147,7 @@ This prints nothing.
 
 ## 8. Check and save
 
-This looks whether `AGENTS.md` names the folders that you added this way:
+This looks whether `AGENTS.md` names the files that you added this way:
 
 ```shell
 git -c alias.part='!sh ../template-draft/part.sh' part check
@@ -156,7 +156,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part check
 You see:
 
 ```text
-AGENTS.md names research-notes at ..
+AGENTS.md names research-notes at the top folder.
 ```
 
 Did you add several parts this way? Then you see a line for each.

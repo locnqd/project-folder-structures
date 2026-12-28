@@ -17,6 +17,7 @@ header() { sed -n "/^diff --git /q; s/^$1: //p" "$patch"; }  # the lines of a pa
 row() { header row | sed "s|{}|$p|g; s|\`\./|\`|g"; }
 files() { sed -n 's|^diff --git a/.* b/||p' "$patch"; }
 in_dir() { case $p in .) printf '%s\n' "$1" ;; *) printf '%s\n' "$p/$1" ;; esac; }
+spot() { [ "$p" = . ] && echo 'the top folder' || printf '%s\n' "$p"; }  # "at .." would read as a slip
 other_case() { ! ls -a "$1" 2>/dev/null | grep -qxF -- "$2" && ls -a "$1" 2>/dev/null | grep -qixF -- "$2"; }
 named() {  # whether AGENTS.md speaks of a folder of the part, or of a file in the top folder; a README.md there says nothing
   [ -f AGENTS.md ] || return 1
@@ -49,7 +50,7 @@ check() {
     part=$(field part "$note") p=$(field path "$note") patch=$here/patches/folder/$(field part "$note").patch
     [ -n "$p" ] && { [ ! -f "$patch" ] || [ -n "$(row)" ]; } || continue; seen=1  # a note without a path is from a page
     [ -f "$patch" ] || { echo "$part at $p: this part is no longer in the collection, so its row cannot be shown."; continue; }
-    named "$(listed "$note" | sed 's/^[^ ]* //')" && echo "AGENTS.md names $part at $p." || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
+    named "$(listed "$note" | sed 's/^[^ ]* //')" && echo "AGENTS.md names $part at $(spot)." || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
   done
   [ -n "$seen" ] || echo "Nothing to check: no note here is of a part that you added at a path and that has a row."
   exit "$missing"

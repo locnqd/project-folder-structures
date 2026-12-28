@@ -814,7 +814,7 @@ def free_sections(part: str, path: str = "") -> list[Section]:
             Do(f"git add {' '.join(filled)}", "Then run:", silent=True),
         ])] if filled else []),
         Section("check", "Check and save", [
-            *([Do(f"{PART} check", "This looks whether `AGENTS.md` names the folders that you added this way:", prints=(f"AGENTS.md names {part} at {path}.",), after="Did you add several parts this way? Then you see a line for each.")] if rows else []),
+            *([Do(f"{PART} check", f"This looks whether `AGENTS.md` names the {'files' if content else 'folders'} that you added this way:", prints=(f"AGENTS.md names {part} at {'the top folder' if path == '.' else path}.",), after="Did you add several parts this way? Then you see a line for each.")] if rows else []),
             Do(CHOSEN, after=f"You see `A`, for added, before each file that `add` named{', before `.gdignore` if you made it,' if free.get('godot') else ''} and before the note{', and `A` or `M` before `AGENTS.md` if you changed it' if rows else ''}."),
             Do(f'git commit -m "Add the files of {part}"', "Save them in Git:"),
         ]),

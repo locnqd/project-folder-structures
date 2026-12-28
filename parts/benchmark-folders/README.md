@@ -133,7 +133,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part check
 You see:
 
 ```text
-AGENTS.md names benchmark-folders at ..
+AGENTS.md names benchmark-folders at the top folder.
 ```
 
 Did you add several parts this way? Then you see a line for each.
