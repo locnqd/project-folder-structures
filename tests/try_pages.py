@@ -1300,8 +1300,8 @@ def in_folder(label: str, sections: list[build.Section], repo: Path, take: build
     note(f"{label} in {folder}: all files and the note are there and saved", all((repo / folder / name).is_file() for name in wanted) and (repo / build.note_of(take.word, folder)).is_file() and not status(repo), str(status(repo)))
     loose_kept(f"{label} in {folder}", repo)
     works(f"{label} in {folder}: removed", f"{build.PART} remove {word}", repo)
-    fill = [name for name in build.blanks(PATCHES[take.key])]
-    left = [name for name in wanted if name not in fill and Path(name).name not in build.PARTS[take.part].get("stay", []) and (repo / folder / name).exists()]
+    theirs = [*build.blanks(PATCHES[take.key]), *[item.file for section in sections for item in section.items if isinstance(item, build.Edit)]]
+    left = [name for name in wanted if name not in theirs and Path(name).name not in build.PARTS[take.part].get("stay", []) and (repo / folder / name).exists()]
     note(f"{label} in {folder}: only the files with the reader's words are left", not left, str(left))
 
 
