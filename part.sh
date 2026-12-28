@@ -1,8 +1,7 @@
 #!/bin/sh
-# Adds one part of this collection to your project, or takes it out again. Run it from your project:
+# Adds a part of this collection to your project, or takes it out, with Git's own tools. It asks nothing. Run it there:
 #   git -c alias.part='!sh ../template-draft/part.sh' part look|add|remove PART PATH  (or: part check)
-# It uses only Git and the tools that come with it. It asks nothing and never changes a file that you have.
-# Before its files, a patch may say: row (for AGENTS.md), also (usual other folders), source,
+# It never changes a file that you have. Before its files, a patch may say: row (for AGENTS.md), also (usual other folders), source,
 # top (it may go into `.`), readme (its README.md is content, so add it beside other files too).
 set -eu
 export LC_ALL=C
@@ -32,7 +31,7 @@ folders() {  # stop unless each step of the folder $1 is missing, or a plain fol
     ! other_case "${at:-.}" "$name" || stop "A name like \`$name\` is there with other capitals. Write the path as it is on your disk."
     at=${at:+$at/}$name
     [ ! -L "$at" ] || stop "\`$at\` is a link to another place. Choose a path without links."
-    [ ! -e "$at" ] || [ -d "$at" ] || stop "\`$at\` is a file. Choose a path where it can be a folder."
+    [ ! -e "$at" ] || { [ -d "$at" ] && [ -w "$at" ]; } || stop "\`$at\` is a file, or a folder that you cannot write to. Repair that, or choose another path."
     if [ -e "$at/.git" ] || git ls-files -s -- "$at" | grep -q "	$at\$"; then  # Git holds a file or a submodule
       stop "\`$at\` is a repository of its own, or a file that Git holds. Choose another path."
     fi
@@ -46,7 +45,8 @@ check() {
   for note in .parts/*.toml; do
     [ -f "$note" ] || continue
     part=$(field part "$note") p=$(field path "$note") patch=$here/patches/folder/$(field part "$note").patch
-    [ -n "$p" ] && [ -f "$patch" ] && [ -n "$(row)" ] || continue; seen=1  # a note without a path is from a page
+    [ -n "$p" ] && { [ ! -f "$patch" ] || [ -n "$(row)" ]; } || continue; seen=1  # a note without a path is from a page
+    [ -f "$patch" ] || { echo "$part at $p: this part is no longer in the collection, so its row cannot be shown."; continue; }
     named "$(listed "$note" | sed -n '1s/^[^ ]* //p')" && echo "AGENTS.md names $part at $p." || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
   done
   [ -n "$seen" ] || echo "Nothing to check: no note here is of a part that you added at a path and that has a row."
@@ -77,6 +77,7 @@ noted=$(field path "$note" 2>/dev/null)
 if [ "$mode" = remove ]; then
   [ -n "$noted" ] || stop "No note says that \`$part\` is at \`$p\`. The files in \`.parts/\` say where each part is."
   list=$(listed "$note") found=0
+  ! tr -d '\r' < "$note" | sed '1,/^\[files\]$/d; /^$/d; /^".*" = ".*"$/d' | grep -q . || stop "A line below \`[files]\` in \`$note\` is damaged. Repair the note."
   set --  # read the whole list first, so that a stop leaves all as it was; then Git takes the files out at once
   while read -r hash file; do
     [ -n "$file" ] || continue
@@ -94,7 +95,7 @@ if [ "$mode" = remove ]; then
 $list
 END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
-  git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
+  git -c core.sparseCheckout=false rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
   rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
   ! named "$(printf '%s' "$list" | sed -n '1s/^[^ ]* //p')" || echo "AGENTS.md still names it. Take its row out yourself."
   exit 0

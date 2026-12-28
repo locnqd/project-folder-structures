@@ -409,6 +409,48 @@ class Autocrlf(unittest.TestCase):
         self.write("docs/decisions/xDS_Store")
         self.assertIn("leave out docs/decisions/README.md", self.ok("look", "sample", "docs/decisions"))
 
+    def test_remove_in_a_sparse_checkout(self):
+        self.git("commit", "-q", "--allow-empty", "-m", "init")
+        self.git("sparse-checkout", "set", "--cone", ".parts")
+        self.ok("add", "sample", "docs/decisions")
+        self.ok("remove", "sample", "docs/decisions")
+        for name in ADDED:
+            self.assertFalse((self.project / name).exists(), name)
+        self.assertEqual(self.staged(), [])
+        self.assertEqual(self.git("config", "core.sparseCheckout").strip(), "true")
+
+    @unittest.skipIf(sys.platform == "win32" or os.geteuid() == 0, "Windows and root write into every folder")
+    def test_a_folder_that_cannot_be_written_to(self):
+        folder = self.project / "docs/decisions"
+        (folder / "old").mkdir(parents=True)
+        folder.chmod(0o555)
+        self.addCleanup(folder.chmod, 0o755)
+        self.stops("a folder that you cannot write to", "add", "sample", "docs/decisions")
+        self.assertEqual([path.name for path in folder.iterdir()], ["old"])
+        folder.chmod(0o755)
+        (folder / "old").rmdir()
+        self.ok("add", "sample", "docs/decisions")
+        (folder / "old").chmod(0o555)
+        self.addCleanup((folder / "old").chmod, 0o755)
+        done = self.stops("`docs/decisions/old` is a file, or a folder that you cannot write to.", "remove", "sample", "docs/decisions")
+        self.assertNotIn("removed", done.stdout)
+        for name in [*ADDED, ".parts/sample.docs.decisions.toml"]:
+            self.assertTrue((self.project / name).exists(), name)
+
+    def test_remove_with_a_damaged_line_in_the_note(self):
+        self.ok("add", "sample", "docs/decisions")
+        note = self.project / ".parts/sample.docs.decisions.toml"
+        note.write_bytes(note.read_bytes().rstrip()[:-1])  # the last line loses its closing quote
+        done = self.stops("in `.parts/sample.docs.decisions.toml` is damaged", "remove", "sample", "docs/decisions")
+        self.assertNotIn("removed", done.stdout)
+        for name in [*ADDED, ".parts/sample.docs.decisions.toml"]:
+            self.assertTrue((self.project / name).exists(), name)
+
+    def test_check_of_a_part_that_left_the_collection(self):
+        self.ok("add", "sample", "docs/decisions")
+        (self.dir / "template-draft/patches/folder/sample.patch").unlink()
+        self.assertEqual(self.ok("check").splitlines(), ["sample at docs/decisions: this part is no longer in the collection, so its row cannot be shown."])
+
     # --- check
 
     def test_check(self):
@@ -488,7 +530,7 @@ class Autocrlf(unittest.TestCase):
 
     def test_a_file_in_the_path(self):
         self.write("docs")
-        self.stops("`docs` is a file.", "add", "sample", "docs/decisions")
+        self.stops("`docs` is a file, ", "add", "sample", "docs/decisions")
 
     def test_a_file_that_git_holds_in_the_path(self):
         self.write("docs")
