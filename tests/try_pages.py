@@ -2250,6 +2250,8 @@ def try_free(part: str) -> None:
     filled = [name for name, (file, _) in build.sources(part).items() if b"FILL_ME_IN" in file.read_bytes()]
     readmes_of = [] if content else [name for name in own if name.rpartition("/")[2] == "README.md"]
 
+    taking_out = "Take the README files out again" if len(readmes_of) > 1 else "Take the README file out again"
+
     def note_of(path: str) -> str:
         return f".parts/{part}.{'top' if path == '.' else path.replace('/', '.')}.toml"
 
@@ -2463,7 +2465,7 @@ def try_free(part: str) -> None:
         commit(repo)
         [_, rm, save] = [item for item in steps(path)["readmes"] if isinstance(item, build.Do)]
         # The commands as the page prints them, with the names taken out where the page says so.
-        _, printed_rm, printed_save = (section_commands(page, "Take the README files out again") + ["", "", ""])[:3]
+        _, printed_rm, printed_save = (section_commands(page, taking_out) + ["", "", ""])[:3]
         note(f"{label}: the page takes out each README.md and no other file", sorted(printed_rm.split()[2:]) == sorted(at(path, name) for name in readmes_of), printed_rm)
         line = printed_rm
         if says_it("each `README.md` in which you or anybody else wrote"):
@@ -2497,7 +2499,7 @@ def try_free(part: str) -> None:
         works(f"{label}: a teammate saves", "git -c user.name=mate -c user.email=mate@example.invalid commit -qam words", repo)
         git("checkout -q -", repo)
         git("merge -q --no-ff --no-edit mate", repo)
-        look, takes, save = (section_commands(page, "Take the README files out again") + ["", "", ""])[:3]
+        look, takes, save = (section_commands(page, taking_out) + ["", "", ""])[:3]
         code, out = run(look, repo)
         seen = out.splitlines()
         note(f"{label}: the look before `git rm` names each README.md, and the changed one twice", code == 0 and look.split(" -- ")[-1].split() == takes.split()[2:] and [seen.count(name) for name in readmes] == [2] + [1] * (len(readmes) - 1), out)

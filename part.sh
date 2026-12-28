@@ -18,12 +18,13 @@ row() { header row | sed "s|{}|$p|g; s|\`\./|\`|g"; }
 files() { sed -n 's|^diff --git a/.* b/||p' "$patch"; }
 in_dir() { case $p in .) printf '%s\n' "$1" ;; *) printf '%s\n' "$p/$1" ;; esac; }
 other_case() { ! ls -a "$1" 2>/dev/null | grep -qxF -- "$2" && ls -a "$1" 2>/dev/null | grep -qixF -- "$2"; }
-named() {  # whether AGENTS.md speaks of the folder of a file in the list $1. In the top folder, a README.md says nothing
-  name=
-  [ "$p" != . ] || name=$(printf '%s\n' "$1" | grep -vxF README.md | head -n 1)
-  word=$(in_dir "${name:-$(printf '%s\n' "$1" | head -n 1)}")
-  case $word in */*) word=${word%/*}/ ;; esac
-  [ -f AGENTS.md ] && grep -qE "(^|[^A-Za-z0-9._/-])$(printf '%s' "$word" | sed 's/\./\\./g')" AGENTS.md
+named() {  # whether AGENTS.md speaks of a folder of the part, or of a file in the top folder; a README.md there says nothing
+  [ -f AGENTS.md ] || return 1
+  words=$({ [ -f "$patch" ] && files || printf '%s\n' "$1"; } | while IFS= read -r name; do
+    word=$(in_dir "$name")
+    case $word in */*) printf '%s/\n' "${word%/*}" ;; README.md) ;; *) printf '%s\n' "$word" ;; esac
+  done | sed 's/\./\\./g' | tr '\n' '|')
+  [ -n "${words%|}" ] && grep -qE "(^|[^A-Za-z0-9._/-])(${words%|})" AGENTS.md
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
   rest=$1/ at=''
@@ -130,7 +131,7 @@ printf '%b' "$kept"
 for other in $(header also); do
   [ "$other" = "$p" ] || [ ! -d "$other" ] || echo "You have \`$other/\` already. Is that your folder for this? Then write it as the path."
 done
-if [ -n "$(row)" ] && ! named "$(files)"; then
+if [ -n "$(row)" ] && ! named ""; then
   these='this row'
   [ -z "$(header row | sed 1d)" ] || these='these rows'
   printf 'Put %s into the table "Where new things go" in AGENTS.md:\n%s\n' "$these" "$(row)"
