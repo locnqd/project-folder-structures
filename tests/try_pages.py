@@ -1025,7 +1025,7 @@ def try_by_hand(label: str, sections: list[build.Section], take: build.Take) -> 
 def at_top(take: build.Take, name: str) -> str:
     """Where the reader has a file such as AGENTS.md: at the top, if the page of the part says so, or in the folder of the part."""
     many = " ".join(item for item in by_key(build.part_sections([take], PATCHES)).get("many", []) if isinstance(item, str))
-    return name if not take.folder or f"or `{name}`" in many else f"{take.folder}/{name}"
+    return name if not take.folder or f"but `{name}`" in many else f"{take.folder}/{name}"
 
 
 def take_out(label: str, repo: Path, take: build.Take, real: bool = False, theirs: frozenset[Path] = frozenset()) -> None:
@@ -1220,8 +1220,8 @@ def keeps_a_test(label: str, finished: Path, take: build.Take, reader: str) -> N
         _, *undo, _ = [item for item in section if isinstance(item, build.Do) and not item.run.startswith("git commit ")]
         works(f"{label}: part remove", adds(take, action="remove"), folder)
         for more in re.findall(r"\*\*Do you keep [^?]*\?\*\* [^*]*?`(git restore [^`]+)`", said):
-            words = more.split(" ")
-            works(f"{label}: {more}", " ".join([*words[:-1], f"{place}{words[-1]}"]), folder)
+            *start, last = more.split(" ")
+            works(f"{label}: {more}", " ".join([*start, f"{place}{last}"]), folder)
         for item in undo:
             follow(label, item, folder, {take})
         works(f"{label}: git commit", 'git commit -m "Remove a part"', folder)
