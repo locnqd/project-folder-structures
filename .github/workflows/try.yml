@@ -70,6 +70,9 @@ jobs:
       # Cargo is on all of these computers. The part "ci" updates Rust: here first, or it would do so while other trials compile.
       - if: ${{ !startsWith(matrix.what, 'kinds app') }}
         run: rustup update stable && rustup default stable
+      # Once on each system: the test sets core.autocrlf both ways by itself.
+      - if: startsWith(matrix.what, 'shell') && matrix.shell != 'pwsh'
+        run: python -m unittest tests/test_part.py
       - name: Run the pages
         run: python tests/try_pages.py ${{ matrix.shell }} ${{ matrix.crlf }} ${{ matrix.what }}
   others:
