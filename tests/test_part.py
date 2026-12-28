@@ -546,9 +546,12 @@ class Autocrlf(unittest.TestCase):
         self.assertIn("\n".join(["Put these rows into the table \"Where new things go\" in AGENTS.md:", *top]), out)
         for row in ("findings.md.bak `findings.md.bak`", "`sources.md5`", "`research/findings.md`", "see findings.md", "[Findings](./findings.md)", "`README.md`"):
             self.says(row, 1)
-        self.says("`findings.md` `notes/`\n" + top[2], 0)
-        self.says("`findings.md` `notes/`", 1)  # the last row has no name to look for here
-        self.assertEqual(self.part("check").stdout.splitlines(), ["AGENTS.md does not contain this row, which has no path to look for. Put it in:", top[2]])
+        self.says("`findings.md` `sources.md` `notes/` `README.md`", 0)
+        self.says("`findings.md` `sources.md` `README.md`", 1)  # each name of a row, not one of them
+        self.assertEqual(self.part("check").stdout.splitlines(), ["AGENTS.md does not contain `notes/`, written with these marks. Put in this row, or write the path that way in your own text:", top[1]])
+        self.says("`findings.md` `README.md`", 1)
+        self.assertIn("AGENTS.md does not contain `sources.md` or `notes/`, written with these marks. Put in this row, or write the paths that way", self.part("check").stdout)
+        self.says("`findings.md` `sources.md` `notes/`", 1)  # README.md is a name like any other
         self.write("AGENTS.md", "`research/findings.md` `research/README.md`\n")
         out = self.ok("add", "notes", "research")
         self.assertIn("Put this row into", out)  # only the row that is not there
@@ -574,6 +577,12 @@ class Autocrlf(unittest.TestCase):
         (self.dir / "template-draft/patches/folder/sample.patch").unlink()  # no row any more: the folders of the note
         self.write("AGENTS.md", "`docs/decisions/old/`\n")
         self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
+        self.patch("notes", {"findings.md": "b\n"}, "row: | Answer | `{}/README.md` |\ntop: yes\n")  # that name alone says little
+        self.write("AGENTS.md", "`README.md`\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "notes")
+        self.ok("add", "notes", ".")
+        self.assertNotIn(said, self.ok("remove", "notes", "."))
 
     # --- stops
 

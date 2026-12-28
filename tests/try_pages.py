@@ -2284,13 +2284,9 @@ def try_free(part: str) -> None:
         return f".parts/{part}.{'top' if path == '.' else path.replace('/', '.')}.toml"
 
     def own_rows(path: str) -> str:
-        """Rows of the reader's own, with one name of each row of the part, so that `add` prints none. A row without a name, they copy."""
-        made = ""
-        for raw, printed in zip(build.free_rows(part), build.free_rows(part, path)):
-            words = [word.replace("{}", path).removeprefix("./") for word in re.findall(r"`([^`]*)`", raw) if "{}" in word]
-            word = next((word for word in words if word != "README.md"), "")
-            made += f"| Our own words | `{word}` |\n" if word else f"{printed}\n"
-        return made
+        """Rows of the reader's own, with each name of each row of the part, so that `add` prints none."""
+        names = ([word.replace("{}", path).removeprefix("./") for word in re.findall(r"`([^`]*)`", raw) if "{}" in word] for raw in build.free_rows(part))
+        return "".join(f"| Our own words | {' and '.join(f'`{word}`' for word in row)} |\n" for row in names)
 
     # The page prints what each command says at the usual path. For another path, only build.py can tell.
     shown, compared = said_output(page), set()
@@ -2488,7 +2484,27 @@ def try_free(part: str) -> None:
             works(f"{label}, {way}: commit", one(free["path"], "check", "git commit").run, repo)
             note(f"{label}, {way}: no saved page links to what Git does not hold", not dead_links(repo), str(dead_links(repo)))
             note(f"{label}, {way}: the file is in Git only if the reader said so", (f"?? {loose}" in status(repo)) == (way == "it stays private"), str(status(repo)))
-        says_it("look", "A link to a file of yours that Git does not hold leads nowhere for other people.")
+        # With nothing to add, a page of the reader may link to such a file all the same.
+        private = at(free["path"], "sources.md")
+        for way, words in (("others may see it", "If others may see that file, add it with `git add` and its name."), ("it stays private", "If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages.")):
+            home, repo = reader(f"nothing to add, own link, {way}")
+            for name in own:
+                write(repo / at(free["path"], name), "[Sources](sources.md)\n" if name in readmes_of or name == "README.md" else "mine\n")
+            git(f"rm -q --cached --ignore-unmatch {private}", repo)
+            git(f"add {' '.join(at(free['path'], name) for name in own if at(free['path'], name) != private)}", repo)
+            git("commit -qm mine", repo)
+            [clone] = [item for item in steps(free["path"])["clone"] if isinstance(item, build.Do)]
+            do(repo, clone)
+            code, out = run(one(free["path"], "look", " look ").run, repo, in_order=True)
+            note(f"{label}, {way}: look ends with `Nothing to add.`, and a link leads to what Git does not hold", code == 0 and out.splitlines()[-1] == "Nothing to add." and bool(dead_links(repo)), out)
+            if says_it("look", "A link to a file of yours that Git does not hold leads nowhere for other people.") and says_it("look", words):
+                if way == "others may see it":
+                    works(f"{label}: git add {private}", f"git add {private}", repo)
+                else:
+                    unlink(f"{label}, nothing to add, {way}", repo, set(git("ls-files", repo).splitlines()))
+                works(f"{label}, nothing to add, {way}: commit", "git commit -qm links", repo)
+            note(f"{label}, nothing to add, {way}: no saved page links to what Git does not hold", not dead_links(repo), str(dead_links(repo)))
+            note(f"{label}, nothing to add, {way}: the file is in Git only if the reader said so", (f"?? {private}" in status(repo)) == (way == "it stays private"), str(status(repo)))
 
     # The reader has a file in each folder: there is nothing to add.
     home, repo = reader("nothing to add")

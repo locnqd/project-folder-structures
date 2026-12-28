@@ -1,6 +1,6 @@
-row: | A source, as soon as you have read it | `{}/sources.md`, with a number that `findings.md` can name |
+row: | A source, as soon as you have read it | `{}/sources.md`, with a number that the findings page can name |
 row: | What you conclude, how sure it is and what shows it | `{}/findings.md` |
-row: | The answer, when it changes | `{}/README.md`. It must agree with `findings.md` |
+row: | The answer, when it changes | `{}/README.md`. It must agree with the findings page |
 also: research docs/research
 source: https://github.com/nguyenquocduyloc/template-draft
 top: yes

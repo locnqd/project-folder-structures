@@ -69,9 +69,9 @@ research-notes at .
   add findings.md
   add sources.md
 Put these rows into the table "Where new things go" in AGENTS.md:
-| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
 Nothing was changed.
 ```
 
@@ -100,9 +100,9 @@ research-notes at .
   add findings.md
   add sources.md
 Put these rows into the table "Where new things go" in AGENTS.md:
-| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
 Added. The note is .parts/research-notes.top.toml. Now run `git commit`.
 ```
 
@@ -113,9 +113,9 @@ Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? The
 `add` printed rows. Add them at the end of the table under "Where new things go" in `AGENTS.md`:
 
 ```text
-| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
 ```
 
 Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step.
@@ -222,9 +222,9 @@ Did you rename the folder? Then `remove` stops: give the folder its old name bac
 Take out of `AGENTS.md` only the rows that you added in step 6, and no other. Did you add none? Then change nothing. At the usual path, they are:
 
 ```text
-| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with the findings page |
 ```
 
 If you changed it, run:
