@@ -86,7 +86,7 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 
 | Part | What you get | Creates | Also |
 |---|---|---|---|
-| [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/README.md` | Changes `AGENTS.md`. |
+| [`decisions`](parts/decisions/README.md) | One short page per decision that somebody will question later. | `docs/decisions/`, or your path | Changes `AGENTS.md`. |
 | [`docs-dev`](parts/docs-dev/README.md) | A folder for pages that help people and agents change your project. | `docs/dev/README.md` | Changes `AGENTS.md`. |
 | [`docs-dev-diataxis`](parts/docs-dev-diataxis/README.md) | Four folders in `docs/dev/` for people who change your project: lessons, steps, facts and explanations, instead of one pile of pages. | `docs/dev/explanation/README.md`<br>`docs/dev/how-to/README.md`<br>`docs/dev/reference/README.md`<br>`docs/dev/tutorials/README.md` | Changes `AGENTS.md`. |
 | [`docs-map`](parts/docs-map/README.md) | One page that says which folder in `docs/` a page goes in, by who reads it. | `docs/README.md` | Changes `AGENTS.md`. |

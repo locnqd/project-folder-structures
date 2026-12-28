@@ -1,0 +1,20 @@
+row: | A choice that somebody will question later | `{}/`, see its README |
+also: doc/adr adr docs/adr
+source: https://github.com/nguyenquocduyloc/template-draft
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a616bbc411076e80732fadc97a0a572733ed9f11
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,11 @@
++# Decisions
++
++One page per decision that somebody will question later. Name it `YYYY-MM-DD-short-name.md`.
++
++## What a page holds
++1. **Question:** what had to be decided, and what forced it.
++2. **Decision:** what was chosen, in one sentence.
++3. **Reasons:** why, and which other ways were turned down.
++4. **What follows:** what gets easier, what gets harder.
++
++A decision that no longer holds stays. Add a line at its top that links to the new one.

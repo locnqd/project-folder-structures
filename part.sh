@@ -18,9 +18,11 @@ row() { header row | sed "s|{}|$p|g; s|\`\./|\`|g"; }
 files() { sed -n 's|^diff --git a/.* b/||p' "$patch"; }
 in_dir() { case $p in .) printf '%s\n' "$1" ;; *) printf '%s\n' "$p/$1" ;; esac; }
 other_case() { ! ls -a "$1" 2>/dev/null | grep -qxF -- "$2" && ls -a "$1" 2>/dev/null | grep -qixF -- "$2"; }
-named() {  # whether AGENTS.md speaks of the folder $p, or of the file $1 if the part is in the top folder
-  word=$p/
-  [ "$p" != . ] || word=$1
+named() {  # whether AGENTS.md speaks of the folder of a file in the list $1. In the top folder, a README.md says nothing
+  name=
+  [ "$p" != . ] || name=$(printf '%s\n' "$1" | grep -vxF README.md | head -n 1)
+  word=$(in_dir "${name:-$(printf '%s\n' "$1" | head -n 1)}")
+  case $word in */*) word=${word%/*}/ ;; esac
   [ -f AGENTS.md ] && grep -qE "(^|[^A-Za-z0-9._/-])$(printf '%s' "$word" | sed 's/\./\\./g')" AGENTS.md
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
@@ -46,7 +48,7 @@ check() {
     part=$(field part "$note") p=$(field path "$note") patch=$here/patches/folder/$(field part "$note").patch
     [ -n "$p" ] && { [ ! -f "$patch" ] || [ -n "$(row)" ]; } || continue; seen=1  # a note without a path is from a page
     [ -f "$patch" ] || { echo "$part at $p: this part is no longer in the collection, so its row cannot be shown."; continue; }
-    named "$(listed "$note" | sed -n '1s/^[^ ]* //p')" && echo "AGENTS.md names $part at $p." || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
+    named "$(listed "$note" | sed 's/^[^ ]* //')" && echo "AGENTS.md names $part at $p." || { missing=1; printf 'AGENTS.md does not name %s at %s. Its row:\n%s\n' "$part" "$p" "$(row)"; }
   done
   [ -n "$seen" ] || echo "Nothing to check: no note here is of a part that you added at a path and that has a row."
   exit "$missing"
@@ -97,7 +99,7 @@ END
   [ "$found" = 1 ] || stop "None of its files is at \`$p\`. Did you rename the folder? Give it the old name back, and run this again."
   git rm -q -f --ignore-unmatch -- "$@" "$note" || stop "Git could not take the files out. Its message is above."  # empty folders go too
   rm -f -- "$note"; for target; do echo "removed: $target"; done  # the note is still there if Git did not hold it
-  ! named "$(printf '%s' "$list" | sed -n '1s/^[^ ]* //p')" || echo "AGENTS.md still names it. If you added a row for it, take that row out yourself."
+  { [ -f "$patch" ] && [ -z "$(row)" ]; } || ! named "$(printf '%s' "$list" | sed 's/^[^ ]* //')" || echo "AGENTS.md still names it. If you added a row for it, take that row out yourself."
   exit 0
 fi
 
@@ -128,8 +130,10 @@ printf '%b' "$kept"
 for other in $(header also); do
   [ "$other" = "$p" ] || [ ! -d "$other" ] || echo "You have \`$other/\` already. Is that your folder for this? Then write it as the path."
 done
-if [ -n "$(row)" ] && ! named "$(files | head -n 1)"; then
-  printf 'Put this row into the table "Where new things go" in AGENTS.md:\n%s\n' "$(row)"
+if [ -n "$(row)" ] && ! named "$(files)"; then
+  these='this row'
+  [ -z "$(header row | sed 1d)" ] || these='these rows'
+  printf 'Put %s into the table "Where new things go" in AGENTS.md:\n%s\n' "$these" "$(row)"
 fi
 [ -n "$new" ] || { echo "Nothing to add."; exit 0; }
 [ "$p" = . ] || set -- "$@" "--directory=$p"

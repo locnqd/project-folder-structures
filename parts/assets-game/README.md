@@ -134,7 +134,7 @@ Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -
 | Picture, sound, 3D model or other file that the game loads | `assets/`, in the folder of its type |
 ```
 
-With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
+With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
 
 Then run:
 
@@ -169,7 +169,7 @@ You see `A`, for added, before each file that `add` named and before the note, a
 Save them in Git:
 
 ```shell
-git commit -m "Add the folders of assets-game"
+git commit -m "Add the files of assets-game"
 ```
 
 ## Take the README files out again
@@ -266,7 +266,7 @@ You see `D`, for deleted, before each file that was removed and before the note,
 Then:
 
 ```shell
-git commit -m "Remove the folders of assets-game"
+git commit -m "Remove the files of assets-game"
 ```
 
 Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

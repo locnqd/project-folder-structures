@@ -111,7 +111,7 @@ Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -
 | A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
 ```
 
-With another path, copy the row that `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
+With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
 
 Then run:
 
@@ -158,12 +158,12 @@ You see `A`, for added, before each file that `add` named, before `.gdignore` if
 Save them in Git:
 
 ```shell
-git commit -m "Add the folders of assets-source"
+git commit -m "Add the files of assets-source"
 ```
 
-## Take the README files out again
+## Take the README file out again
 
-You may not want them. Do this only once a folder holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it.
+You may not want it. Do this only once a folder holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it.
 
 First look whether anybody changed one of them. This only reads:
 
@@ -185,7 +185,7 @@ Then:
 git commit -m "Take out the README files"
 ```
 
-Took them all out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/assets-source.assets-source.toml` and commit. With another path, take the name of the note that `add` printed.
+Took it out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/assets-source.assets-source.toml` and commit. With another path, take the name of the note that `add` printed.
 
 ## If something goes wrong
 
@@ -255,7 +255,7 @@ You see `D`, for deleted, before each file that was removed, before `.gdignore` 
 Then:
 
 ```shell
-git commit -m "Remove the folders of assets-source"
+git commit -m "Remove the files of assets-source"
 ```
 
 Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

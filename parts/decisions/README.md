@@ -3,11 +3,18 @@
 
 One short page per decision that somebody will question later.
 
-It adds `docs/decisions/README.md`. [Read the files first](../../patches/decisions.patch): lines with `+` land in your project.
+At the usual path you get this. [Read the files first](../../patches/folder/decisions.patch): lines with `+` land in your project.
 
-No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell, bash and zsh.
+```text
+my-project/
+    docs/decisions/README.md
+```
 
-**Coding agents:** run these commands as they are. If step 3 fails, leave out only this part. Stop if any other step does not show what the page says. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
+You choose the path, and you add only what you do not have: a file of yours is never overwritten.
+
+No project yet? [Start a new one](../../README.md#start-a-new-project). The commands work in PowerShell and bash.
+
+**Coding agents:** run these commands as they are, with the path that the user chose. Stop at a line that begins with `stop:` or `error`. Ask the user to commit earlier work, and before you change an existing file. Commit only if the user told you to.
 
 ## Before you start
 
@@ -26,76 +33,80 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
 
-Skip step 2. Make a new folder:
+## 3. Choose the path
 
-```shell
-mkdir ../template-draft-decisions
-```
+**Do you have a folder for this already? Then use its path below, in each command.** If not, take `docs/decisions`. Other paths:
 
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
+- `docs/adr`: you call these pages ADRs, architecture decision records.
+- `docs/architecture/decisions`: you keep what is about the architecture in one folder.
 
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
+A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`.
 
-```shell
-curl -fsSL -o ../template-draft-decisions/decisions.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/decisions.patch
-```
+## 4. See what will be added
 
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-decisions/decisions.patch` instead of `../template-draft/patches/decisions.patch`. Keep the file: you need it to remove this part.
-
-## 3. See what will be added
-
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/decisions.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/decisions.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look decisions docs/decisions
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/decisions.toml
- create mode 100644 docs/decisions/README.md
+decisions at docs/decisions
+  add docs/decisions/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| A choice that somebody will question later | `docs/decisions/`, see its README |
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+Do you have files there already? Then some lines differ, and all your files stay as they are:
 
-## 4. Add the files
+- `keep`: you have a file of that name.
+- `leave out`: our `README.md`, because the folder holds other files already.
+- `You have ... already`: you may keep these files in another folder. Then write that path instead.
+
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then commit what you changed, and skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
+
+## 5. Add the files
+
+Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/decisions.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add decisions docs/decisions
 ```
 
-This prints nothing.
+You see:
 
-## 5. Add to `AGENTS.md`
+```text
+decisions at docs/decisions
+  add docs/decisions/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| A choice that somebody will question later | `docs/decisions/`, see its README |
+Added. The note is .parts/decisions.docs.decisions.toml. Now run `git commit`.
+```
 
-In `AGENTS.md`, add this row at the end of the table under "Where new things go":
+## 6. Add a row to `AGENTS.md`
+
+Is `AGENTS.md` a link to another file, or not saved in Git? Then `git ls-files -s AGENTS.md` prints a line that begins with `120000`, or nothing: do not change it through this page, and skip this step and the command `part check`.
+
+`add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
 
 ```text
 | A choice that somebody will question later | `docs/decisions/`, see its README |
 ```
 
-No such table? Say the same in your own words. No `AGENTS.md`? Skip this step.
+With another path, copy what `add` printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` names the folder already: go on to the next step.
 
 Then run:
 
@@ -103,45 +114,151 @@ Then run:
 git add AGENTS.md
 ```
 
-## 6. Check the result
+This prints nothing.
+
+## 7. Check and save
+
+This looks whether `AGENTS.md` names the folders that you added this way:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part check
+```
+
+You see:
+
+```text
+AGENTS.md names decisions at docs/decisions.
+```
+
+Did you add several parts this way? Then you see a line for each.
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
+You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
 
-Commit only these files.
-
-## If something goes wrong
-
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You already keep decisions there. Keep your own page.
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
-
-## Remove it again
-
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+Save them in Git:
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/decisions.patch
+git commit -m "Add the files of decisions"
 ```
 
-This prints nothing.
+## Take the README file out again
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+You may not want it. Do this only once a folder holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it.
 
-Take the row "A choice that somebody will question later" with `docs/decisions/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+First look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- docs/decisions/README.md
+```
+
+In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command. No name left? Then skip the next two commands.
+
+Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you or anybody else wrote: Git would delete that file.
+
+```shell
+git rm docs/decisions/README.md
+```
 
 Then:
 
 ```shell
+git commit -m "Take out the README files"
+```
+
+Took it out? Then `part remove` finds no file and says `None of its files is at ...`. To remove the note too, run `git rm .parts/decisions.docs.decisions.toml` and commit. With another path, take the name of the note that `add` printed.
+
+## If something goes wrong
+
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/decisions.docs.decisions.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 4.
+
+  ```shell
+  git add docs/decisions/README.md
+  ```
+
+  ```shell
+  git rm -f docs/decisions/README.md
+  ```
+
+## Remove it again
+
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/decisions.toml`, without a path? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part remove decisions docs/decisions
+```
+
+You see:
+
+```text
+removed: docs/decisions/README.md
+AGENTS.md still names it. If you added a row for it, take that row out yourself.
+```
+
+A line with `kept` names a file that you changed. It stays yours. A line with `gone already` names a file that is not there any more.
+
+Did you rename the folder? Then `remove` stops: give the folder its old name back, and run the command again.
+
+Take out of `AGENTS.md` only the row that you added in step 6. Did you add none? Then change nothing.
+
+If you changed it, run:
+
+```shell
+git add AGENTS.md
+```
+
+This prints nothing.
+
+Check the result:
+
+```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before `AGENTS.md` if you changed it.
 
-Several projects in one repository? Add this part once, at the top. `.parts/decisions.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Then:
+
+```shell
+git commit -m "Remove the files of decisions"
+```
+
+## Added it without a path?
+
+Older pages of this collection, and its pages for a whole project, put the files at one fixed place. Then your note is `.parts/decisions.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).
+
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- docs/decisions/README.md
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+```shell
+git rm docs/decisions/README.md .parts/decisions.toml
+```
+
+Take out of `AGENTS.md` each row that names these files or folders, if it has one. If you changed it, run `git add AGENTS.md`.
+
+Then:
+
+```shell
+git commit -m "Remove the files of decisions"
+```
+
+Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
