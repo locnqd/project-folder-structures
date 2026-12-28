@@ -19,18 +19,16 @@ files() { sed -n 's|^diff --git a/.* b/||p' "$patch"; }
 in_dir() { case $p in .) printf '%s\n' "$1" ;; *) printf '%s\n' "$p/$1" ;; esac; }
 spot() { [ "$p" = . ] && echo 'the top folder' || printf '%s\n' "$p"; }  # "at .." would read as a slip
 other_case() { ! ls -a "$1" 2>/dev/null | grep -qxF -- "$2" && ls -a "$1" 2>/dev/null | grep -qixF -- "$2"; }
-named() {  # whether AGENTS.md speaks of a folder of the part here, or of a file in the top folder; a README.md there says nothing
+named() {  # whether AGENTS.md has a name from the row, as a whole name; without a row, a folder of the note's files ($1)
   [ -f AGENTS.md ] || return 1
-  end='($|[^A-Za-z0-9._/-]|\.($|[^A-Za-z0-9._/-]))'  # a name ends here: not findings.md.bak, not research/sub
-  words=$({ [ -f "$patch" ] && files || printf '%s\n' "$1"; } | while IFS= read -r name; do
-    word=$(in_dir "$name" | sed 's/\./\\./g')
-    case $word in
-      (*/*) printf '%s\n' "${word%/*}/$end" "$word$end" "${word%/*}/[A-Z][A-Z0-9_]*/" ;;  # its folder, itself, or SHORT_NAME/
-      (README\\.md) ;;
-      (*) printf '%s\n' "$word$end" ;;
-    esac
-  done | tr '\n' '|')
-  [ -n "${words%|}" ] && grep -qE "(^|[^A-Za-z0-9._/-])(${words%|})" AGENTS.md
+  words=$(if [ -f "$patch" ]; then header row | grep -o '`[^`]*`' | grep -F '{}' | tr -d '`' | sed "s|{}|$p|g"
+    else printf '%s\n' "$1" | while IFS= read -r name; do
+      name=$(in_dir "$name")
+      case $name in (*/*) printf '%s/\n' "${name%/*}" ;; (*) printf '%s\n' "$name" ;; esac
+    done; fi |
+    sed -e 's|^\./||' -e '/^README\.md$/d' -e '/^$/d' -e 's/\./\\./g' \
+      -e 's|/SHORT_NAME/$|(/SHORT_NAME)?(/(README\\.md)?)?|' -e 's|/$|(/(README\\.md)?)?|' | tr '\n' '|')
+  [ -n "${words%|}" ] && grep -qE "(^|[^A-Za-z0-9._/-])(\./)?(${words%|})($|[^A-Za-z0-9._/-]|\.($|[^A-Za-z0-9._/-]))" AGENTS.md
 }
 folders() {  # stop unless each step of the folder $1 is missing, or a plain folder of this project
   rest=$1/ at=''
