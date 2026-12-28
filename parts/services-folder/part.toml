@@ -3,6 +3,7 @@ group = "code"
 title = "Folder for the work itself"
 what = "For a service in Python: a folder `services/` for the work of your program, with a short `README.md`. It holds no code."
 place = "package"
+new_in = ["python-app"] # no older page added it here
 named = "services/"
 check = ""
 gone = "Your own files in this folder stay."

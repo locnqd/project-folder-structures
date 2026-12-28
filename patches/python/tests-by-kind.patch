@@ -1,19 +1,11 @@
-diff --git a/.parts/tests-by-kind.toml b/.parts/tests-by-kind.toml
-new file mode 100644
-index 0000000..87b7f0a
---- /dev/null
-+++ b/.parts/tests-by-kind.toml
-@@ -0,0 +1,7 @@
-+part = "tests-by-kind"
-+ecosystem = "python"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "tests/integration/README.md",
-+    "tests/unit/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
 diff --git a/tests/integration/README.md b/tests/integration/README.md
 new file mode 100644
-index 0000000..050469b
+index 0000000000000000000000000000000000000000..050469b8867c945937ac461c64e96b99529c8178
 --- /dev/null
 +++ b/tests/integration/README.md
 @@ -0,0 +1,5 @@
@@ -24,7 +16,7 @@ index 0000000..050469b
 +- **Name:** what works together, such as `test_checkout.py`. Give each test file its own name, also in another folder, such as `test_price.py` and `test_price_api.py`: pytest stops at two with the same name.
 diff --git a/tests/unit/README.md b/tests/unit/README.md
 new file mode 100644
-index 0000000..da458ea
+index 0000000000000000000000000000000000000000..da458ea409555250f50c448ac025d9173fedc67c
 --- /dev/null
 +++ b/tests/unit/README.md
 @@ -0,0 +1,5 @@

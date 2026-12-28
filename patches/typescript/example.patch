@@ -1,19 +1,10 @@
-diff --git a/.parts/example.toml b/.parts/example.toml
-new file mode 100644
-index 0000000..4791149
---- /dev/null
-+++ b/.parts/example.toml
-@@ -0,0 +1,7 @@
-+part = "example"
-+ecosystem = "typescript"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "examples/quickstart.ts",
-+    "tests/examples.test.ts",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/examples/quickstart.ts b/examples/quickstart.ts
 new file mode 100644
-index 0000000..093c1bd
+index 0000000000000000000000000000000000000000..093c1bd0b2ebe2b5c89cae2c593e528bb62f5638
 --- /dev/null
 +++ b/examples/quickstart.ts
 @@ -0,0 +1,4 @@
@@ -23,7 +14,7 @@ index 0000000..093c1bd
 +console.log("You can import:", Object.keys(thisPackage).join(", "));
 diff --git a/tests/examples.test.ts b/tests/examples.test.ts
 new file mode 100644
-index 0000000..87e7a74
+index 0000000000000000000000000000000000000000..87e7a743be4886062fef7d35c690ca66eb0a43a0
 --- /dev/null
 +++ b/tests/examples.test.ts
 @@ -0,0 +1,9 @@

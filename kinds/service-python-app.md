@@ -19,7 +19,7 @@ my-project/
         ISSUE_TEMPLATE/            [ ] issue-forms
         workflows/check.yml        [x] ci
     .parts/                        notes on the parts you took
-    deploy/                        [ ] deploy
+    deploy/README.md               [ ] deploy
     docs/
         decisions/README.md        [ ] decisions
         dev/
@@ -33,7 +33,7 @@ my-project/
         user/README.md             [ ] docs-user
     handlers/README.md             [ ] handlers-folder
     jobs/README.md                 [ ] jobs-folder
-    queries/                       [ ] queries
+    queries/README.md              [ ] queries
     services/README.md             [ ] services-folder
     tests/test_main.py             [x] first-test
     .env.example                   [x] env-example
@@ -62,6 +62,8 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [ ] [`services-folder`](../parts/services-folder/README.md): For a service in Python: a folder `services/` for the work of your program, with a short `README.md`.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
 - [ ] [`operations-pages`](../parts/operations-pages/README.md): Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage.
+- [ ] [`deploy`](../parts/deploy/README.md): A folder for the files that put your program online.
+- [ ] [`queries`](../parts/queries/README.md): A folder for the SQL files of your program, one query in each.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
 
 After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
@@ -72,8 +74,6 @@ After step 7 you can add these, or others from the [list](../README.md#parts), e
 - [ ] [`contributing`](../parts/contributing/README.md): How to contribute
 - [ ] [`security-policy`](../parts/security-policy/README.md): Security policy
 - [ ] [`issue-forms`](../parts/issue-forms/README.md): Issue forms
-- [ ] [`deploy`](../parts/deploy/README.md): Folder for going online. You choose its path.
-- [ ] [`queries`](../parts/queries/README.md): Folder for SQL queries. You choose its path.
 
 ## Before you start
 
@@ -143,61 +143,58 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+
 ## 3. See what will be added
 
 **You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/python-app/agents-file.patch ../template-draft/patches/python-app/first-test.patch ../template-draft/patches/python-app/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-dev.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/python-app/agents-file.patch ../template-draft/patches/python-app/first-test.patch ../template-draft/patches/python-app/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-dev.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look python-app/agents-file python-app/first-test python-app/ci env-example operations docs-dev
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/agents-file.toml
- create mode 100644 AGENTS.md
- create mode 100644 .parts/first-test.toml
- create mode 100644 tests/test_main.py
- create mode 100644 .github/workflows/check.yml
- create mode 100644 .parts/ci.toml
- create mode 100644 .env.example
- create mode 100644 .parts/env-example.toml
- create mode 100644 .parts/operations.toml
- create mode 100644 docs/operations/run.md
- create mode 100644 .parts/docs-dev.toml
- create mode 100644 docs/dev/README.md
+python-app/agents-file at the top folder
+  add AGENTS.md
+python-app/first-test at the top folder
+  add tests/test_main.py
+python-app/ci at the top folder
+  add .github/workflows/check.yml
+env-example at the top folder
+  add .env.example
+operations at the top folder
+  add docs/operations/run.md
+docs-dev at the top folder
+  add docs/dev/README.md
+Nothing was changed.
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
 
   ```text
-  ../template-draft/patches/python-app/handlers-folder.patch
-  ../template-draft/patches/python-app/jobs-folder.patch
-  ../template-draft/patches/python-app/services-folder.patch
-  ../template-draft/patches/decisions.patch
-  ../template-draft/patches/operations-pages.patch
-  ../template-draft/patches/docs-user.patch
+  python-app/handlers-folder
+  python-app/jobs-folder
+  python-app/services-folder
+  decisions
+  operations-pages
+  deploy
+  queries
+  docs-user
   ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/python-app/agents-file.patch ../template-draft/patches/python-app/first-test.patch ../template-draft/patches/python-app/ci.patch ../template-draft/patches/env-example.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-dev.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add python-app/agents-file python-app/first-test python-app/ci env-example operations docs-dev
 ```
 
-This prints nothing.
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Fill in the blanks
 
@@ -213,7 +210,7 @@ Only with `agents-file`, but without `first-test`: delete the row "Test" from `A
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`, and with `operations`, `docs-dev`, `handlers-folder`, `jobs-folder`, `services-folder`, `decisions`, `operations-pages` or `docs-user`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `operations`, `docs-dev`, `handlers-folder`, `jobs-folder`, `services-folder`, `decisions` or `docs-user`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
@@ -222,9 +219,10 @@ Only with `agents-file`, and with `operations`, `docs-dev`, `handlers-folder`, `
 | What the clock starts | `jobs/TOPIC.py` |
 | The work itself | `services/TOPIC.py` |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
-| Steps for one job or failure, or a report on an outage | `docs/operations/runbooks/` or `docs/operations/postmortems/` |
 | A page for people who use the project | `docs/user/`, see its README |
 ```
+
+Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
 
 ## 6. Check the result
 
@@ -291,8 +289,8 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists`: you did step 4 before.
-- `'--index' outside a repository`: you are not in the top folder of your project.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - To start over, begin at step 1 with another name.
 

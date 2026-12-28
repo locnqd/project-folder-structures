@@ -1,18 +1,11 @@
-diff --git a/.parts/jobs-folder.toml b/.parts/jobs-folder.toml
-new file mode 100644
-index 0000000..280b4ed
---- /dev/null
-+++ b/.parts/jobs-folder.toml
-@@ -0,0 +1,6 @@
-+part = "jobs-folder"
-+ecosystem = "python-app"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "jobs/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
 diff --git a/jobs/README.md b/jobs/README.md
 new file mode 100644
-index 0000000..01e1396
+index 0000000000000000000000000000000000000000..01e13961406385ea56ddb19129d42dce6fbe4616
 --- /dev/null
 +++ b/jobs/README.md
 @@ -0,0 +1,5 @@

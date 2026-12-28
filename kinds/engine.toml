@@ -5,7 +5,5 @@ For a game in Godot or Unity, this is the wrong page: begin with a new project i
 choose = "A **game with an engine of your own**: you also write the code that draws, plays sound and reads keys"
 link = "Rust"
 
-ticked = ["agents-file", "ci", "gitignore", "docs-dev"]
-placed = ["assets-game"]
-listed = ["docs-user", "decisions"]
-anywhere = ["assets-source"]
+ticked = ["agents-file", "ci", "gitignore", "docs-dev", "assets-game"]
+listed = ["docs-user", "decisions", "assets-source"]

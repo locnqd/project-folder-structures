@@ -3,7 +3,7 @@ group = "assets"
 title = "Assets of an app"
 what = "Folders for the pictures, icons and fonts that your app shows."
 
-[free] # the reader chooses the path: the page and patches/folder/assets-app.patch come from this
+[free] # the reader chooses the path: the page and patches/assets-app.patch come from this
 path = "src/assets"
 others = [ # other usual paths, and when each is right
     ["assets", "with Expo, or if your app has no `src/` folder"],

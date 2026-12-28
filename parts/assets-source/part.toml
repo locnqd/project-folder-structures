@@ -2,8 +2,11 @@ id = "assets-source"
 group = "assets"
 title = "Working files of artists"
 what = "One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files. The program does not load them."
+place = "root"
+needs = ""
+check = ""
 
-[free] # the reader chooses the path: the page and patches/folder/assets-source.patch come from this
+[free] # the reader chooses the path: the page and patches/assets-source.patch come from this
 path = "assets-source"
 others = [ # other usual paths, and when each is right
     ["game/assets-source", "your game is in the folder `game/` of your project"],
@@ -17,3 +20,8 @@ notes = [ # said before the reader picks the path
     "- `res/` of [Android](https://developer.android.com/guide/topics/resources/providing-resources): the app does not build. Android's `assets/` folder is another thing: [its files go into the app](https://developer.android.com/studio/projects).",
     "- `Assets/` of Unity: Unity [imports each file that you put there](https://docs.unity3d.com/Manual/ImportingAssets.html).",
 ]
+
+[[shared]]
+file = "AGENTS.md"
+under = "Where new things go"
+add = "| A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |"

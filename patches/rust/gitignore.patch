@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..1d94e52
+index 0000000000000000000000000000000000000000..1d94e52833b8d7f1168f05b52008f7b736c9c945
 --- /dev/null
 +++ b/.gitignore
 @@ -0,0 +1,9 @@
@@ -13,15 +17,3 @@ index 0000000..1d94e52
 +# Private keys
 +*.pem
 +*.key
-diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
-new file mode 100644
-index 0000000..19dd2c7
---- /dev/null
-+++ b/.parts/gitignore.toml
-@@ -0,0 +1,6 @@
-+part = "gitignore"
-+ecosystem = "rust"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".gitignore",
-+]

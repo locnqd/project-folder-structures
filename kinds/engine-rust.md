@@ -11,7 +11,7 @@ Already have a project? Take single parts from the [list](../README.md#parts). T
 
 ## Choose your parts
 
-This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. After a folder, the box counts for all in it. No box: step 1 makes it.
+This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part that you can add. No box: step 1 makes it.
 
 ```text
 my-project/
@@ -25,7 +25,7 @@ my-project/
         sounds/README.md         [x] assets-game
         textures/README.md       [x] assets-game
         README.md                [x] assets-game
-    assets-source/               [ ] assets-source
+    assets-source/README.md      [ ] assets-source
     docs/
         decisions/README.md      [ ] decisions
         dev/README.md            [x] docs-dev
@@ -51,10 +51,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [x] [`assets-game`](../parts/assets-game/README.md): Folders for the files that your game loads while it runs: pictures, 3D models, sounds, music, fonts and shaders.
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
-
-After step 7 you can add these, or others from the [list](../README.md#parts), each from its own page:
-
-- [ ] [`assets-source`](../parts/assets-source/README.md): Working files of artists. You choose its path.
+- [ ] [`assets-source`](../parts/assets-source/README.md): One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files.
 
 ## Before you start
 
@@ -153,53 +150,29 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Skip the command of a part that you do not take, and a command that has no name left.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
 
-This looks whether the files fit, and changes nothing:
-
-```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/rust/agents-file.patch ../template-draft/patches/rust/ci.patch ../template-draft/patches/rust/gitignore.patch ../template-draft/patches/docs-dev.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/rust/agents-file.patch ../template-draft/patches/rust/ci.patch ../template-draft/patches/rust/gitignore.patch ../template-draft/patches/docs-dev.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look rust/agents-file rust/ci rust/gitignore docs-dev assets-game
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/agents-file.toml
- create mode 100644 AGENTS.md
- create mode 100644 .github/workflows/check.yml
- create mode 100644 .parts/ci.toml
- create mode 100644 .gitignore
- create mode 100644 .parts/gitignore.toml
- create mode 100644 .parts/docs-dev.toml
- create mode 100644 docs/dev/README.md
-```
-
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
-
-  ```text
-  ../template-draft/patches/docs-user.patch
-  ../template-draft/patches/decisions.patch
-  ```
-
-Only with `assets-game`: this changes nothing. The script [`part.sh`](../part.sh) adds this part. The last word is its folder:
-
-```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look assets-game assets
-```
-
-You see:
-
-```text
+rust/agents-file at the top folder
+  add AGENTS.md
+rust/ci at the top folder
+  add .github/workflows/check.yml
+rust/gitignore at the top folder
+  add .gitignore
+docs-dev at the top folder
+  add docs/dev/README.md
 assets-game at assets
   add assets/README.md
   add assets/fonts/README.md
@@ -213,37 +186,23 @@ Put this row into the table "Where new things go" in AGENTS.md:
 Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
+
+  ```text
+  docs-user
+  decisions
+  assets-source
+  ```
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/rust/agents-file.patch ../template-draft/patches/rust/ci.patch ../template-draft/patches/rust/gitignore.patch ../template-draft/patches/docs-dev.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add rust/agents-file rust/ci rust/gitignore docs-dev assets-game
 ```
 
-This prints nothing.
-
-Only with `assets-game`: it ends with `Now run git commit`. Wait with that until step 7.
-
-```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add assets-game assets
-```
-
-You see:
-
-```text
-assets-game at assets
-  add assets/README.md
-  add assets/fonts/README.md
-  add assets/models/README.md
-  add assets/music/README.md
-  add assets/shaders/README.md
-  add assets/sounds/README.md
-  add assets/textures/README.md
-Put this row into the table "Where new things go" in AGENTS.md:
-| Picture, sound, 3D model or other file that the game loads | `assets/`, in the folder of its type |
-Added. The note is .parts/assets-game.assets.toml. Now run `git commit`.
-```
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Fill in the blanks
 
@@ -257,14 +216,21 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`, and with `docs-dev`, `docs-user`, `decisions` or `assets-game`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-dev`, `assets-game`, `docs-user`, `decisions` or `assets-source`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who change the project | `docs/dev/`, see its README |
+| Picture, sound, 3D model or other file that the game loads | `assets/`, in the folder of its type |
 | A page for people who use the project | `docs/user/`, see its README |
 | A choice that somebody will question later | `docs/decisions/`, see its README |
-| Picture, sound, 3D model or other file that the game loads | `assets/`, in the folder of its type |
+| A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
 ```
+
+Only with `assets-game`: `add` prints the row for `assets-game` too: put it into the table only once.
+
+Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
+
+Only with `assets-source`: `add` prints the row for `assets-source` too: put it into the table only once.
 
 Only with `agents-file`: in `AGENTS.md`, put these rows in the place of the rows from "Install" to "Build" in the table under "Commands":
 
@@ -365,10 +331,9 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists`: you did step 4 before.
-- `'--index' outside a repository`: you are not in the top folder of your project.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
-- A line that begins with `stop:` comes from the script `part.sh`, and says what to do.
 - To start over, begin at step 1 with another name.
 
 To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

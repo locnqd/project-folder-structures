@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..54241bf
+index 0000000000000000000000000000000000000000..54241bfec7389f89dcbd54911b0efa77e07795fa
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,18 @@
@@ -22,15 +26,3 @@ index 0000000..54241bf
 +      - run: pipx install uv
 +      - run: uv sync --locked
 +      - run: uv run python -m pytest || test $? -eq 5  # 5: there is no test yet
-diff --git a/.parts/ci.toml b/.parts/ci.toml
-new file mode 100644
-index 0000000..8cf6104
---- /dev/null
-+++ b/.parts/ci.toml
-@@ -0,0 +1,6 @@
-+part = "ci"
-+ecosystem = "python-app"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".github/workflows/check.yml",
-+]

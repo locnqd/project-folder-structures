@@ -6,6 +6,5 @@ An API is different: other programs send it requests at an address. For an API, 
 choose = "A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other"
 
 ticked = ["agents-file", "code-folders", "first-test", "ci", "env-example", "gitignore", "operations", "docs-user", "docs-dev"]
-listed = ["handlers-folder", "jobs-folder", "services-folder", "code-by-feature", "code-ports-adapters", "decisions", "operations-pages"]
-anywhere = ["deploy", "queries"]
+listed = ["handlers-folder", "jobs-folder", "services-folder", "code-by-feature", "code-ports-adapters", "decisions", "operations-pages", "deploy", "queries"]
 after = ["tests-by-kind", "docs-product", "agent-limits", "changelog", "contributing", "security-policy", "issue-forms"]

@@ -2,6 +2,9 @@ id = "queries"
 group = "code"
 title = "Folder for SQL queries"
 what = "A folder for the SQL files of your program, one query in each. It has only a short `README.md` with the rules."
+place = "root"
+needs = ""
+check = ""
 
 [free] # the reader chooses the path: the page and patches/folder/queries.patch come from this
 path = "queries"

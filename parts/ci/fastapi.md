@@ -27,66 +27,52 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
-
-Skip step 2. Make a new folder:
-
-```shell
-mkdir ../template-draft-fastapi-ci
-```
-
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
-
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
-
-```shell
-curl -fsSL -o ../template-draft-fastapi-ci/ci.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/fastapi/ci.patch
-```
-
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-fastapi-ci/ci.patch` instead of `../template-draft/patches/fastapi/ci.patch`. Keep the file: you need it to remove this part.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
 
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/fastapi/ci.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/fastapi/ci.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look fastapi/ci
 ```
 
 You see:
 
 ```text
- create mode 100644 .github/workflows/check.yml
- create mode 100644 .parts/ci.toml
+fastapi/ci at the top folder
+  add .github/workflows/check.yml
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- `keep`: you have a file of that name, and it stays as it is. Your project already has a check. If it runs your tests, you do not need this part. If not, copy whole steps that it lacks.
+
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 6 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/fastapi/ci.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add fastapi/ci
 ```
 
-This prints nothing.
+You see:
+
+```text
+fastapi/ci at the top folder
+  add .github/workflows/check.yml
+Added. The note is .parts/fastapi.ci.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Make it fit your project
 
@@ -104,34 +90,65 @@ git add .github/workflows/check.yml
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3.
+You see a single `A`, for added, before each file that `add` named and before the note.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of ci"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Your project already has a check. If it runs your tests, you do not need this part. If not, copy whole steps that it lacks.
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/fastapi.ci.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
+
+  ```shell
+  git add .github/workflows/check.yml
+  ```
+
+  ```shell
+  git rm -f .github/workflows/check.yml
+  ```
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again.
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse --exclude=.github/workflows/check.yml ../template-draft/patches/fastapi/ci.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove fastapi/ci
 ```
 
-This prints nothing.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+removed: .github/workflows/check.yml
+```
+
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+
+Check the result:
 
 ```shell
 git status --short --untracked-files=no
 ```
 
-You see `D`, for deleted, before each file that you removed. `.github/workflows/check.yml` may hold your own words, so it stays. If you do not need it, delete it and run `git add .github/workflows/check.yml`. Then commit.
+You see `D`, for deleted, before each file that was removed and before the note.
 
-Several projects in one repository? Add this part once, at the top. `.parts/ci.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Then:
+
+```shell
+git commit -m "Remove the files of ci"
+```
+
+Several projects in one repository? Add this part once, at the top. `.parts/fastapi.ci.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

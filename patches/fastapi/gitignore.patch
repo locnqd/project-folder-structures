@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..44cc8c9
+index 0000000000000000000000000000000000000000..44cc8c91dcc5fc84bbec6394d34978d1ebf65821
 --- /dev/null
 +++ b/.gitignore
 @@ -0,0 +1,18 @@
@@ -22,15 +26,3 @@ index 0000000..44cc8c9
 +*.key
 +
 +!uv.lock
-diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
-new file mode 100644
-index 0000000..eb52acc
---- /dev/null
-+++ b/.parts/gitignore.toml
-@@ -0,0 +1,6 @@
-+part = "gitignore"
-+ecosystem = "fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".gitignore",
-+]

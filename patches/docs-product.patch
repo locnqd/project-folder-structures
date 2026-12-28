@@ -1,17 +1,11 @@
-diff --git a/.parts/docs-product.toml b/.parts/docs-product.toml
-new file mode 100644
-index 0000000..23bcf41
---- /dev/null
-+++ b/.parts/docs-product.toml
-@@ -0,0 +1,5 @@
-+part = "docs-product"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "docs/product/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
 diff --git a/docs/product/README.md b/docs/product/README.md
 new file mode 100644
-index 0000000..bf62bdd
+index 0000000000000000000000000000000000000000..bf62bdd6a53cc77af895a5d21975d1fcfd492410
 --- /dev/null
 +++ b/docs/product/README.md
 @@ -0,0 +1,19 @@

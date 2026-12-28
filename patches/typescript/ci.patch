@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000..2ab6ca2
+index 0000000000000000000000000000000000000000..2ab6ca283b3fc65cb1b1bd177b2f5d5d969decfc
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,22 @@
@@ -26,15 +30,3 @@ index 0000000..2ab6ca2
 +      - run: npx --no -- tsc --noEmit --skipLibCheck --allowImportingTsExtensions
 +      - run: npx --no -- vitest run --passWithNoTests
 +      - run: npm run build --if-present
-diff --git a/.parts/ci.toml b/.parts/ci.toml
-new file mode 100644
-index 0000000..26d8a74
---- /dev/null
-+++ b/.parts/ci.toml
-@@ -0,0 +1,6 @@
-+part = "ci"
-+ecosystem = "typescript"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".github/workflows/check.yml",
-+]

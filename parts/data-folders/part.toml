@@ -12,3 +12,11 @@ exists = "Keep your own page."
 file = "AGENTS.md"
 under = "Where new things go"
 add = "| Data that several scripts or trials use | `data/raw/` as it came, never changed. `data/processed/` if a script made it |"
+
+[free] # the reader chooses the path: the page and patches/data-folders.patch come from this
+path = "data"
+was = "data" # where older pages put it
+others = [["ml/data", "the data belongs to the code in `ml/`"]]
+also = ["ml/data", "datasets"]
+notes = ["Do your scripts look for the data in another folder? Then write that path."]
+row = "| Data that several scripts or trials use | `{}/raw/` as it came, never changed. `{}/processed/` if a script made it |"

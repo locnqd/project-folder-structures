@@ -2,6 +2,9 @@ id = "deploy"
 group = "code"
 title = "Folder for going online"
 what = "A folder for the files that put your program online. It has only a short `README.md` that says what belongs there."
+place = "root"
+needs = ""
+check = ""
 
 [free] # the reader chooses the path: the page and patches/folder/deploy.patch come from this
 path = "deploy"

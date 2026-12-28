@@ -1,0 +1,48 @@
+row: | For people who use or change the project: a lesson, the steps to a goal, facts to look up, or how something works | `{}/tutorials/`, `{}/how-to/`, `{}/reference/` or `{}/explanation/` |
+path: docs/user
+also: doc documentation
+source: https://github.com/nguyenquocduyloc/template-draft
+diff --git a/explanation/README.md b/explanation/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7ae4d61412320c89357628875b7d9c39f98dc3f
+--- /dev/null
++++ b/explanation/README.md
+@@ -0,0 +1,5 @@
++# Explanation
++
++How something works and how its parts belong together, for a reader who wants to understand it and not do something at once.
++
++Steps belong in `how-to/`, and why one way was chosen over another in a decision record. Name a page after its subject, such as `how-it-fits-together.md`.
+diff --git a/how-to/README.md b/how-to/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f603189a674cff96531916eb9351a9d6ae54319
+--- /dev/null
++++ b/how-to/README.md
+@@ -0,0 +1,5 @@
++# How-to guides
++
++The steps to one goal, for somebody who already knows the basics.
++
++Lists of all options belong in `reference/`, and steps for the people who keep an app running in a runbook. Name a page after the goal, such as `change-password.md`.
+diff --git a/reference/README.md b/reference/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c973d8d838eae48e9731cc277cbf16d98731229e
+--- /dev/null
++++ b/reference/README.md
+@@ -0,0 +1,5 @@
++# Reference
++
++Facts that a reader looks up, such as every setting, command, field or word, complete and exact.
++
++Steps belong in `how-to/`, and reasons in `explanation/`. Name a page after what it describes, such as `settings.md`.
+diff --git a/tutorials/README.md b/tutorials/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ad4a50b2488a7ad343ae506ca8563905cb58d34
+--- /dev/null
++++ b/tutorials/README.md
+@@ -0,0 +1,5 @@
++# Tutorials
++
++Lessons for somebody who is new to this. Each one leads from the first step to a result that is sure to work.
++
++Somebody who knows the basics and wants to get one thing done needs a page in `how-to/`. Name a page after what the learner makes, such as `first-report.md`.
