@@ -668,8 +668,8 @@ def reader_of(home: Path, name: str) -> Path:
     return repo
 
 
-def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take]) -> None:
-    """Every step after "add", as the page says."""
+def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: set[build.Take], theirs: bool = False) -> None:
+    """Every step after "add", as the page says. `theirs`: the reader kept a file of their own, so nothing in it has to fit."""
     for section in sections[sections.index(next(section for section in sections if section.key == "add")) + 1:]:
         if not section.step or section.key == "finish":
             continue  # "finish" installs a tool, and that needs a real project: try_choices has one
@@ -681,7 +681,7 @@ def steps_done(label: str, sections: list[build.Section], repo: Path, chosen: se
                 if "FILL_ME_IN" in item.run:
                     fill_blanks(repo)
                     note(f"{label}: no blank is left", run(item.run, repo) == (1, ""))
-            elif isinstance(item, build.Edit):
+            elif isinstance(item, build.Edit) and (item.add or item.drop or not theirs):
                 prepare(item, repo)
                 note(f"{label}: {item.file} can be changed as the page says", edit(item, repo))
 
@@ -834,7 +834,7 @@ def try_set(label: str, path: str, takes: list[build.Take]) -> None:
         works(f"{label}, with an own AGENTS.md: {look.run}", look.run, repo)
         code, out = run(add.run, repo)
         note(f"{label}, with an own AGENTS.md: it stays", code == 0 and "keep AGENTS.md: you have a file of that name" in out, out)
-        steps_done(f"{label}, with an own AGENTS.md", sections, repo, chosen)
+        steps_done(f"{label}, with an own AGENTS.md", sections, repo, chosen, theirs=True)
         page = (repo / "AGENTS.md").read_text(encoding="utf-8")
         missing = [line for take in chosen - set(bring) for item in build.shared(take) for line in item["add"].splitlines() if line not in page]
         note(f"{label}: the reader's own words stay, and each row and section is there", page.startswith(own) and not missing, f"{missing} {page}")
