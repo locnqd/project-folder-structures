@@ -63,7 +63,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 - `public/` of [Vite](https://vite.dev/guide/assets) and [Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/public-folder): the file gets an address on your website.
 - `res/` of [Android](https://developer.android.com/guide/topics/resources/providing-resources): the app does not build.
 - A folder that `pubspec.yaml` of [Flutter](https://docs.flutter.dev/ui/assets/assets-and-images) lists: the files directly in it go into the app.
-- `Resources/` and `StreamingAssets/` of [Unity](https://docs.unity3d.com/Manual/SpecialFolders.html): their files go into the game.
+- [`Resources/`](https://docs.unity3d.com/Manual/LoadingResourcesatRuntime.html) and [`StreamingAssets/`](https://docs.unity3d.com/Manual/StreamingAssets.html) of Unity: their files go into the game.
 - Resources of a [Swift package](https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package): several files named `README.md` can stop the build.
 
 ## 4. See what will be added
