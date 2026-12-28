@@ -62,8 +62,8 @@ esac
 part=${2:-} raw=${3:-}
 [ -n "$part" ] && [ -n "$raw" ] && [ $# = 3 ] || stop "Write one part and one path, such as \`part $mode decisions docs/decisions\`."
 patch=$here/patches/folder/$part.patch
-case $part in *[!A-Za-z0-9_-]*) patch='' ;; esac
-[ -f "$patch" ] || stop "There is no part \`$part\`. Look up its name in the list of parts."
+case $part in *[!A-Za-z0-9_-]*) mode='' ;; esac
+[ -n "$mode" ] && { [ -f "$patch" ] || [ "$mode" = remove ]; } || stop "There is no part \`$part\`. Look up its name in the list of parts."  # `remove` needs only the note
 p=${raw%/}
 [ "$p" = . ] || case /$p/ in
   *[!A-Za-z0-9._/-]* | *//* | *./* | /-*) stop "Write the path like \`docs/decisions\`: only letters, digits and \`. _ - /\`, from the top folder of your project." ;;

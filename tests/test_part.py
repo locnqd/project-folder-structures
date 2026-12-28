@@ -307,6 +307,14 @@ class Autocrlf(unittest.TestCase):
         self.assertFalse((clone / "docs").exists())
         self.assertFalse((clone / ".parts").exists())
 
+    def test_remove_a_part_that_left_the_collection(self):
+        self.ok("add", "sample", "docs/decisions")
+        (self.collection / "patches/folder/sample.patch").unlink()
+        self.stops("There is no part `sample`.", "look", "sample", "docs/decisions")
+        self.stops("There is no part `../sample`.", "remove", "../sample", "docs/decisions")
+        self.assertIn("removed: docs/decisions/template.md", self.ok("remove", "sample", "docs/decisions"))
+        self.assertEqual(self.staged(), [])
+
     def test_remove_keeps_a_changed_file(self):
         self.ok("add", "sample", "docs/decisions")
         self.write("docs/decisions/template.md")
