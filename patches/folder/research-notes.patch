@@ -1,0 +1,70 @@
+row: | A source, as soon as you have read it | `{}/sources.md`, with a number that `findings.md` can name |
+row: | What you conclude, how sure it is and what shows it | `{}/findings.md` |
+row: | The answer, when it changes | `{}/README.md`. It must agree with `findings.md` |
+also: research docs/research
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0973b70eca42ddfef22f8807f978555bc9a8265
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,14 @@
++# FILL_ME_IN (your question, in one sentence)
++
++**Why it matters:** FILL_ME_IN (who needs the answer, and what they will decide with it)
++
++**Status:** open. Nothing has been read or tried yet.
++
++## Answer so far
++
++Not known yet. When this changes, write the answer here in a few sentences, with the numbers of its findings, such as F1. Say how sure it is.
++
++## Where it comes from
++
++- [Findings](findings.md): what we found, how sure each point is and what shows it
++- [Sources](sources.md): what was read, when, and what it says
+diff --git a/findings.md b/findings.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..22de64ed0beed5e8a7b1a9dbece7ef0cdcd566f6
+--- /dev/null
++++ b/findings.md
+@@ -0,0 +1,16 @@
++# Findings
++
++One row for each point that helps to answer the question. The last column names what shows it: the number of a [source](sources.md), such as S1, or the folder of a trial of your own, such as `battery-life/` in your folder for experiments.
++
++A number stays with its finding. If a finding turns out to be wrong, keep the row, write **Wrong** and say what shows it.
++
++| How sure | When |
++|---|---|
++| **Sure** | You tried it yourself, or two sources say it that do not copy each other |
++| **Likely** | One good source says it, and none says the opposite |
++| **Open** | There is only a hint, or what you have disagrees |
++
++## List
++
++| Number | What we found | How sure | Shown by |
++|---|---|---|---|
+diff --git a/sources.md b/sources.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..505983009aaa44bfdb6c414582028279d19edd30
+--- /dev/null
++++ b/sources.md
+@@ -0,0 +1,15 @@
++# Sources
++
++One row for each source that you have read yourself. Add it when you read it: pages change, and later nobody knows what they said.
++
++- **Number:** S1, S2 and so on. It never changes, because the [findings](findings.md) use it.
++- **Source:** a link with the title, and who wrote it. For a talk, say what it was and where the notes are. A trial of your own is no source: it has its own folder, and the finding names it.
++- **Read on:** the day, such as 2030-01-31.
++- **What it says:** the point that matters here, in your own words. Put exact words in quotation marks.
++
++A source that you looked at and did not use belongs here too, with the reason. Then nobody reads it again.
++
++## List
++
++| Number | Source | Read on | What it says |
++|---|---|---|---|

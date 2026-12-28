@@ -1,6 +1,6 @@
 # Findings
 
-One row for each point that helps to answer the question. The last column names what shows it: the number of a [source](sources.md), such as S1, or the folder of a trial of your own, such as `experiments/battery-life/`.
+One row for each point that helps to answer the question. The last column names what shows it: the number of a [source](sources.md), such as S1, or the folder of a trial of your own, such as `battery-life/` in your folder for experiments.
 
 A number stays with its finding. If a finding turns out to be wrong, keep the row, write **Wrong** and say what shows it.
 

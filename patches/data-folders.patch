@@ -12,23 +12,23 @@ index 0000000..b614f70
 +]
 diff --git a/data/processed/README.md b/data/processed/README.md
 new file mode 100644
-index 0000000..e050fab
+index 0000000..f481412
 --- /dev/null
 +++ b/data/processed/README.md
 @@ -0,0 +1,5 @@
 +# Processed data
 +
-+Data that a script made from `data/raw/`. Never change it by hand: change the script and run it again.
++Data that a script made from the files in the folder `raw/` beside this one. Never change it by hand: change the script and run it again.
 +
 +Name a file after what it holds, such as `rain-by-month.csv`, and write here which script makes it. What the script makes quickly can stay out of Git.
 diff --git a/data/raw/README.md b/data/raw/README.md
 new file mode 100644
-index 0000000..5217fec
+index 0000000..f07043d
 --- /dev/null
 +++ b/data/raw/README.md
 @@ -0,0 +1,5 @@
 +# Raw data
 +
-+Data as it came. Never change a file here: whatever you clean or combine goes into `data/processed/`.
++Data as it came. Never change a file here: whatever you clean or combine goes into the folder `processed/` beside this one.
 +
 +Name a file after its source and the day you got it, such as `city-weather-2030-01-31.csv`. Keep large files and data about people out of Git: name them in `.gitignore`, and write here where to get them.

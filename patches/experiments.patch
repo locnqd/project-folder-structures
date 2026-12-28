@@ -11,7 +11,7 @@ index 0000000..7a85c31
 +]
 diff --git a/experiments/README.md b/experiments/README.md
 new file mode 100644
-index 0000000..dbdcc12
+index 0000000..0626748
 --- /dev/null
 +++ b/experiments/README.md
 @@ -0,0 +1,8 @@
@@ -22,4 +22,4 @@ index 0000000..dbdcc12
 +- `README.md`: the question, how you measure it, and what came out
 +- `results/`: one folder for each run, such as `results/2030-01-31/`, with the day, the machine, the versions, the command and what the run wrote
 +
-+Data that several trials use belongs in `data/`, and what others wrote belongs with your sources.
++Data that several trials use belongs in a folder of its own, outside this one, and what others wrote belongs with your sources.

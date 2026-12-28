@@ -15,3 +15,19 @@ add = """
 | A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
 | The answer, when it changes | `README.md`. It must agree with `findings.md` |"""
+
+[free] # the reader chooses the path: the page and patches/folder/research-notes.patch come from this
+path = "."
+was = "." # where older pages put it
+top = true
+readme = true # its README.md holds the question and the answer: it is added beside other files too
+others = [
+    ["research", "the project is more than this question"],
+    ["docs/research", "you keep it with your other pages"],
+]
+also = ["research", "docs/research"]
+keep = "Keep your own page. If it is `README.md`, add the question, the answer so far and a link to `findings.md`."
+row = """
+| A source, as soon as you have read it | `{}/sources.md`, with a number that `findings.md` can name |
+| What you conclude, how sure it is and what shows it | `{}/findings.md` |
+| The answer, when it changes | `{}/README.md`. It must agree with `findings.md` |"""

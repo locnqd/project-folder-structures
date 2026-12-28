@@ -520,7 +520,7 @@ def try_arrangements() -> None:
     """Each known arrangement alone, and all at once with the folders for documentation: no dead link, and AGENTS.md names only folders that are there."""
     repo = own_project(new_folder("folders") / "project")
     agents, check = build.Take("agents-file", "python"), build.Take("text-check", None)
-    each = [build.Take(part, None) for part in ("docs-user-diataxis", "docs-dev-diataxis", "operations-pages", "experiments", "data-folders", "reading-notes", "benchmark-folders", "skills-folder")]
+    each = [build.Take(part, None) for part in ("experiments", "data-folders", "reading-notes", "skills-folder")]
     git(f"clone -q {build.SOURCE} {build.NEAR}", repo)
     for some in [*[[take] for take in each], [*build.set_pages("docs")["docs"], build.Take("research-notes", None), *each]]:
         wrong = []
@@ -595,7 +595,7 @@ def try_work_tracker() -> None:
 
 def try_ignored() -> None:
     """Git ignores a file of the reader that a command of the page names. Git says why, and the page explains those words."""
-    for part, name in {"decisions": "AGENTS.md", "changelog": "docs/dev/releasing.md"}.items():
+    for part, name in {"docs-map": "AGENTS.md", "changelog": "docs/dev/releasing.md"}.items():
         steps = by_key(build.part_sections([build.Take(part, None)], PATCHES))
         repo = own_project(new_folder(f"ignored {part}") / "project")
         (repo / ".gitignore").write_text(f"{name}\n")

@@ -11,10 +11,10 @@ index 0000000..91b2c49
 +]
 diff --git a/docs/README.md b/docs/README.md
 new file mode 100644
-index 0000000..f83c0da
+index 0000000..8538ca6
 --- /dev/null
 +++ b/docs/README.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# Documentation
 +
 +Who reads the page decides its folder:
@@ -26,6 +26,8 @@ index 0000000..f83c0da
 +| Decides what the project does next | `product/` |
 +| Asks why something was decided | `decisions/` |
 +| Keeps the app running | `operations/` |
++
++A folder has another name or place in your project? Change it in the table.
 +
 +A folder is missing? Create it with its first page. If a folder has a `README.md` or `run.md`, read it first.
 +

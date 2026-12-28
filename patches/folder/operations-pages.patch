@@ -1,0 +1,26 @@
+row: | Steps for one job or failure, or a report on an outage | `{}/runbooks/` or `{}/postmortems/` |
+also: runbooks postmortems docs/runbooks
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+diff --git a/postmortems/README.md b/postmortems/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9af34e474ea941680c0347285df2d82d592ade7d
+--- /dev/null
++++ b/postmortems/README.md
+@@ -0,0 +1,5 @@
++# Postmortems
++
++One page for each outage: what happened, whom it hit, the causes, and what will be changed. It looks for causes, not for somebody to blame.
++
++Steps that help next time belong in `runbooks/`. Name a page `YYYY-MM-DD-short-name.md`, with the day of the outage.
+diff --git a/runbooks/README.md b/runbooks/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb9bea2decfe35c1f72ed43741736441732dee0d
+--- /dev/null
++++ b/runbooks/README.md
+@@ -0,0 +1,5 @@
++# Runbooks
++
++The steps for one job or one known failure, for whoever runs the app, even at 3 a.m. Write what to run and what you expect to see.
++
++What happened in one outage belongs in `postmortems/`. Name a page after the job or what is seen, such as `restore-backup.md` or `disk-full.md`.

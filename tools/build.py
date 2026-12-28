@@ -739,7 +739,7 @@ def older_section(part: str) -> Section:
     rows = free_rows(part)
     inside_folder = f" Is `.parts/` in a folder, such as `{inside(None)}/`? Then write `{inside(None)}/` before each name." if PARTS[part]["place"] == "package" else ""
     return Section("older", "Added it without a path?", [
-        f"Older pages of this collection, and its pages for a whole project, put the files at one fixed place. Then your note is `{note}`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}",
+        f"Older pages of this collection{', and its pages for a whole project,' if kept(part) else ''} put the files at one fixed place. Then your note is `{note}`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}",
         Do(f"git --no-pager log --oneline --name-only -- {' '.join(names)}", "In the top folder of your project, first look whether anybody changed one of them. This only reads:",
            after="A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there."),
         "Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command."
@@ -858,7 +858,7 @@ def free_page(part: str) -> bytes:
     shown = tree({at(data["free"]["path"], name): "" for name in sources(part)})
     where = "In the top folder" if data["free"]["path"] == "." else "At the usual path"
     top = [
-        MADE.format("part.toml"), f"# Add `{part}` to your project", "", data["what"], "",
+        MADE.format("part.toml"), f"# Add `{part}` to your project", "", data["free"].get("what", data["what"]), "",
         f"{where} you get this. [Read the files first](../../{folder_patch(part)}): lines with `+` land in your project.", "",
         *text(*shown),
         "You choose the path, and you add only what you do not have: a file of yours is never overwritten.", "",
@@ -1311,7 +1311,7 @@ def front_page(patches: Patches) -> bytes:
     parts = []
     for group, title in GROUPS.items():
         parts += [f"### {title}", "", "| Part | What you get | Creates | Also |", "|---|---|---|---|"]
-        parts += [f"| [`{part}`](parts/{part}/README.md) | {short(part)} | {creates(part, patches)} | {touches(part)} |" for part, data in PARTS.items() if data["group"] == group]
+        parts += [f"| [`{part}`](parts/{part}/README.md) | {data.get('free', {}).get('what') or short(part)} | {creates(part, patches)} | {touches(part)} |" for part, data in PARTS.items() if data["group"] == group]
         parts.append("")
     parts.pop()
     sets = [f"- [{data['title']}](sets/{name}.md): {listing(data['parts'], 'and')}" for name, data in SETS.items()]
