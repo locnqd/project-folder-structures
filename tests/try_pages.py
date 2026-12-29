@@ -353,13 +353,18 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
     if item.prints:
         said = list(item.prints)
-        if item.takes and item.run.startswith(f"{build.PART} look "):  # the reader took out some names, or added some; `line` may name a second clone
+        adds = item.run.startswith(f"{build.PART} add ")  # `run`, not `line`: the line may name a second clone
+        if item.takes and (adds or item.run.startswith(f"{build.PART} look ")):  # the reader took out some names, or added some
             blocks: dict[str, list[str]] = {}
             for words in item.prints[:-1]:
-                if not words.startswith((" ", "|", "Put ")):
+                if " at " in words and not words.startswith((" ", "|", "Put ")):  # the first line about a part
                     block = blocks.setdefault(words.partition(" at ")[0], [])
                 block.append(words)
-            said = [words for take in (*item.takes, *item.more) if take in chosen for words in blocks.get(take.word, build.looked([take], PATCHES))] + [item.prints[-1]]
+            said = []
+            for take in [take for take in (*item.takes, *item.more) if take in chosen]:
+                noted = [f"Added. The note is {build.note_of(take.word, build.base(take))}."] if adds else []
+                said += blocks.get(take.word, [*build.looked([take], PATCHES), *noted])
+            said.append(item.prints[-1])
         good = good and out.splitlines() == said
     if printed is not None:
         printed.append(out)
