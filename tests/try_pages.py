@@ -1689,7 +1689,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if not chosen and not programs:
         note(f"{label}: an empty Git repository, as the page says", not names(folder) and may_start(folder) and (folder / ".git").is_dir())
         return None
-    if (folder / ".parts").is_dir():
+    if (folder / ".parts").is_dir() and any(take.part == "agents-file" for take in chosen):  # without it, a reader skips `part check`
         code, out = run(f"{build.PART} check", folder)
         note(f"{label}: `part check` reminds of no row", code == 0 and "does not contain" not in out, out)
     no_secrets(label, folder, places, keeps_keys(components) and any(take.part == "gitignore" for take in chosen))  # .git/info/exclude is not in a copy
