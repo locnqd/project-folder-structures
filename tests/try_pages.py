@@ -328,7 +328,7 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     line = line or with_parts(item, chosen)
     code, out = run(line, folder, in_order=item.last)
     good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
-    if item.prints and line.startswith(f"{build.PART} "):
+    if item.prints:
         said = list(item.prints)
         if item.takes and line.startswith(f"{build.PART} look "):  # the reader took out some names, or added some
             blocks: dict[str, list[str]] = {}
@@ -2893,8 +2893,6 @@ def main() -> int:
     if "choices" in WHAT:
         tasks += [(try_first_tests,), (try_own_test,), (try_workspaces,)]
     first, tasks = first[SLICE - 1::SLICES], tasks[SLICE - 1::SLICES]
-    if SLICES > 1 and not first:  # still one alone, to fill the stores for the others
-        first, tasks = tasks[:1], tasks[1:]
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()
