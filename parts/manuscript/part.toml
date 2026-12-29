@@ -1,0 +1,8 @@
+id = "manuscript"
+group = "docs"
+title = "Chapters of a story"
+what = "A page that says what your story is, a folder with one file for each chapter, and a page with what is written so far."
+place = "root"
+needs = ""
+check = ""
+exists = "Keep your own page. If it is `README.md`, add point of view, tense and voice to it."

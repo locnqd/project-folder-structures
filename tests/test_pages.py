@@ -48,7 +48,7 @@ class Pages(unittest.TestCase):
 
     def test_a_kind_without_a_program(self):
         """Git alone is enough, and no command is there for a tool of a language."""
-        for name in ("research", "collection"):
+        for name in ("novel", "research", "collection"):
             [[_, components]] = build.pages_of(name).items()
             lines = [item.run for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Do)]
             self.assertIn("git init", lines)

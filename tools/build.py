@@ -91,10 +91,21 @@ class Row(NamedTuple):
     folder: str = ""
 
 
+def written_by_hand(eco: str | None) -> str:
+    """The AGENTS.md of a kind of text, or nothing."""
+    path = ROOT / "parts" / "agents-file" / f"files-{eco}" / "AGENTS.md"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def holds_names(text: str, row: str) -> bool:
+    """Whether the text has every name in backticks of the row: then `part.sh add` does not print the row."""
+    return bool(text) and all(name in text for name in re.findall("`[^`]*`", row))
+
+
 def rows_of(eco: str) -> list[Row]:
     """The rows of the part "agents-file" that a reader may have to delete, and for code all that it brings."""
     if is_text(eco):  # its AGENTS.md is written by hand, with the rows of parts that fit every project
-        return [Row(item["under"], item["add"].strip(), part) for part in PARTS for item in asked(part, None, "shared") if item.get("brought") and item["file"] == "AGENTS.md"]
+        return [Row(item["under"], item["add"].strip(), part) for part in PARTS for item in asked(part, None, "shared") if item.get("brought") and item["file"] == "AGENTS.md" and item["add"].strip() in written_by_hand(eco)]
     found = []
     for folder, one in programs_of(eco).items():
         place = f" `{folder}/` |" if folder else ""
@@ -301,6 +312,7 @@ class Take(NamedTuple):
     part: str
     eco: str | None
     folder: str = ""
+    path: str = ""  # of a free part, where the kind puts it, if not at its usual path
 
     @property
     def key(self) -> tuple[str, str | None]:
@@ -445,7 +457,7 @@ def base(take: Take) -> str:
     free = PARTS[take.part].get("free")
     if free and take.folder:
         raise Wrong(f"{take.part}: a part with a path of the reader's choice is added at the top of a page, not in `{take.folder}/`")
-    return free.get("was", free["path"]) if free else take.folder
+    return take.path or free.get("was", free["path"]) if free else take.folder
 
 
 def word_of(take: Take) -> str:
@@ -526,10 +538,10 @@ def added(patch: bytes, name: str) -> list[str]:
     return [line[1:] for line in found.splitlines() if line.startswith("+") and not line.startswith("+++ ")]
 
 
-def here(names: list[str], eco: str | None, folder: str = "") -> list[Take]:
+def here(names: list[str], eco: str | None, folder: str = "", paths: dict[str, str] = {}) -> list[Take]:
     """Those of the named parts that exist for this ecosystem. A part for the whole repository stays at the top."""
     return [
-        Take(part, eco if eco in ecosystems_of(part) else None, folder if PARTS[part]["place"] == "package" else "")
+        Take(part, eco if eco in ecosystems_of(part) else None, folder if PARTS[part]["place"] == "package" else "", paths.get(part, ""))
         for part in names if part in PARTS and {eco, None} & set(ecosystems_of(part))
     ]
 
@@ -1012,7 +1024,7 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
     def program(one: dict, eco: str, start: str, folder: str = "") -> Component:
         writes = set(ECOSYSTEMS[eco][start].get("writes", [])) if start else set()  # a part that brings nothing more is not on the page
         without = ECOSYSTEMS[eco][start].get("without", []) if start else []
-        ticked, *others = ([take for take in here(one.get(key, []), eco or None, folder) if take.part not in without and (not (files := {at(PARTS[take.part].get("free", {}).get("was") or PARTS[take.part].get("free", {}).get("path", ""), name) for name in sources(*take.key)}) or not files <= writes)] for key in ("ticked", "listed", "after"))
+        ticked, *others = ([take for take in here(one.get(key, []), eco or None, folder, one.get("paths", {})) if take.part not in without and (not (files := {at(PARTS[take.part].get("free", {}).get("was") or PARTS[take.part].get("free", {}).get("path", ""), name) for name in sources(*take.key)}) or not files <= writes)] for key in ("ticked", "listed", "after"))
         listed, after = others
         unticked = ECOSYSTEMS[eco][start].get("unticked", []) if start else []  # offered, but not in the commands as printed
         listed = [*listed, *[take for take in ticked if take.part in unticked]]
@@ -1185,13 +1197,16 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 edits.append(Edit(item["file"], f"in `{item['file']}`, {replaced(item | {'add': item['add'].strip()}, '')}", item["add"].strip(), item["under"], replace=item["replace"].strip(), when=When(every=(take,))))
     printed = tuple(take for take in takes if PARTS[take.part].get("free", {}).get("row"))
     for agents in [take for take in takes if take.part == "agents-file" and not take.folder] if printed else []:
+        if all(holds_names(written_by_hand(agents.eco), row) for take in printed for row in free_rows(take.part, base(take))):
+            look.append("With `agents-file`: a row that `look` shows for `AGENTS.md` is in that file already, so `add` does not ask for it.")
+            continue
         edits.append(Edit("AGENTS.md", PRINTED_ROWS, under="Where new things go", when=When(every=(agents,), some=printed)))
     finish = [step for take in takes for step in steps_of(take, alone=False)]
     found = [Section("create", "Create the project", create)]
     if takes:
         found += [
             Section("clone", "Download the parts next to your project", [CLONE, SCRIPT.format("../")]),
-            Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else "") + (" Do not add `=` and a folder to a name: the later steps use the usual folders." if any("free" in PARTS[take.part] for take in offered(components)) else ""), *look, KEEP_LINE, NO_STOP]),
+            Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else "") + ((" Keep each `=` and folder that a name has here, and add no other: the later steps use these folders." if any(take.path for take in offered(components)) else " Do not add `=` and a folder to a name: the later steps use the usual folders.") if any("free" in PARTS[take.part] for take in offered(components)) else ""), *look, KEEP_LINE, NO_STOP]),
             Section("add", "Add the files", add),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]

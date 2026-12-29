@@ -1608,7 +1608,7 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
 
 # The pages whose reader must end up with private keys out of Git. Written here: the file under trial does not say.
 KEEP_KEYS = (
-    "app-nextjs", "app-web-api", "backend-fastapi", "backend-go", "collection", "engine-rust", "monorepo",
+    "app-nextjs", "app-web-api", "backend-fastapi", "backend-go", "collection", "engine-rust", "monorepo", "novel",
     "package-go", "package-python", "package-rust", "package-typescript", "research", "service-go", "service-python-app",
 )
 PAGE_KEEPS_KEYS = ("python-app",)  # the page has the reader add the lines in step 1, so a copy has them with any parts
