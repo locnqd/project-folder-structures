@@ -133,7 +133,7 @@ In `AGENTS.md`, add the rows for the parts that you took at the end of the table
 
 `add` printed the row for `decisions` too: put it into the table only once. No such table? Say the same in your own words.
 
-In `AGENTS.md`, change or delete each row that does not fit your project.
+In `AGENTS.md`, change or delete each row that does not fit your project, and each path where your chapters or notes are somewhere else.
 
 This shows where your own words belong. No name left in the command? Then skip it:
 

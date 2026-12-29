@@ -1,10 +1,10 @@
-row: | The plan of the story, a secret, or a person or place in it | `{}/`, see its `README.md` |
+row: | The plan of the story, a secret, or a person or place in it | `{}/` |
 path: docs/story
 also: notes story lore
 source: https://github.com/nguyenquocduyloc/repo-parts
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..fe5d817b9f4dc8d55fc404e43e60861f04e555bc
+index 0000000000000000000000000000000000000000..c8a2e20a5278037c1840492f80ae71a6ab49161d
 --- /dev/null
 +++ b/README.md
 @@ -0,0 +1,15 @@
@@ -15,23 +15,23 @@ index 0000000000000000000000000000000000000000..fe5d817b9f4dc8d55fc404e43e60861f
 +| File | What it holds | Read it |
 +|---|---|---|
 +| `outline.md` | What is planned: acts, chapters or quests in order, and who appears | Before you write one of them |
-+| `secrets.md` | What must not come out early, and where it does | Only for the outline, or for a chapter or quest in which one comes out |
++| `secrets.md` | What must not come out early, where it does, and what may show before | All of it only for the outline. For a chapter or quest, only the entries that its lines in the outline name |
 +| `world.md` | Rules, groups, things and history | When it matters |
 +| `characters/` | One file for each person | For those who appear |
 +| `locations/` | One file for each place | For those who appear |
 +
-+Is there a `story-so-far.md`? It holds what is written, not what is planned.
++In a novel, `story-so-far.md` here holds what is written, not what is planned.
 +
 +These notes give the story away. Anybody who can see your repository can read them, and they do not belong in the files that the players of a game get.
 diff --git a/characters/README.md b/characters/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..c6d913b56a6076b021add247991e077d3e4fa1f0
+index 0000000000000000000000000000000000000000..ca72fdf54d4cd2fdd136070a41f240949d4cfc2a
 --- /dev/null
 +++ b/characters/README.md
 @@ -0,0 +1,13 @@
 +# Characters
 +
-+One file for each person, named after them, such as `FIRST-LAST.md`, in this shape:
++One file for each person, in this shape. Its name is the name that the story uses, also a single name or a title: small letters, `-` between words, and `.md` at the end.
 +
 +```text
 +# NAME
@@ -40,17 +40,17 @@ index 0000000000000000000000000000000000000000..c6d913b56a6076b021add247991e077d
 +Who they are: what they look like, what they want, how they talk
 +
 +## Changes
-+- NAME_OF_THE_CHAPTER: what is different from there on
++- CHAPTER_OR_QUEST: what is different from there on
 +```
 diff --git a/locations/README.md b/locations/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..9595672b86632df7a6183b0d10ab9767141cbb51
+index 0000000000000000000000000000000000000000..544dac7a85df967de99adceac2ebc316e67f9f29
 --- /dev/null
 +++ b/locations/README.md
 @@ -0,0 +1,13 @@
 +# Locations
 +
-+One file for each place, named after it, in this shape:
++One file for each place, in this shape. Its name is the name that the story uses: small letters, `-` between words, and `.md` at the end.
 +
 +```text
 +# NAME
@@ -59,26 +59,26 @@ index 0000000000000000000000000000000000000000..9595672b86632df7a6183b0d10ab9767
 +What it is: what you see, hear and smell there, and who is there
 +
 +## Changes
-+- NAME_OF_THE_CHAPTER: what is different from there on
++- CHAPTER_OR_QUEST: what is different from there on
 +```
 diff --git a/outline.md b/outline.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..df6fac7032e8f1eaf773e3734c8d8a23e45f7c1d
+index 0000000000000000000000000000000000000000..8c9567c7c944b5b06a7a1d776317e1e7e44f6d0c
 --- /dev/null
 +++ b/outline.md
 @@ -0,0 +1,3 @@
 +# Outline
 +
-+What is planned. For each act, chapter or quest, in order: its name, what happens and who appears. Does a secret come out there? Write `secret` in its lines.
++What is planned. For each act, chapter or quest, in order: its name, what happens and who appears. Does a secret come out there, or does a sign of it show? Write `secret: NAME` in its lines, with a harmless name for the secret, such as `secret: the tin box`.
 diff --git a/secrets.md b/secrets.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..9e7cf73bcba5c97ad2451754d95bb1a4ed8bb1bd
+index 0000000000000000000000000000000000000000..785abadefff66b9cee6d8b989425c7561dbe59cd
 --- /dev/null
 +++ b/secrets.md
 @@ -0,0 +1,3 @@
 +# Secrets
 +
-+What must not come out early. For each: what it is, and the name of the chapter or quest in which it comes out.
++What must not come out early. One heading for each, with the harmless name that the outline uses, such as `## the tin box`. Below it: what the secret is, the name of the chapter or quest in which it comes out, and what may show before.
 diff --git a/world.md b/world.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..90922c0943b0d8c611f57e1e3071f28f2707bd68

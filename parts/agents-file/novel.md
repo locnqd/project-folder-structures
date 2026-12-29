@@ -78,7 +78,7 @@ Now run `git commit`.
 
 ## 5. Fill in the blanks
 
-In `AGENTS.md`, change or delete each row that does not fit your project.
+In `AGENTS.md`, change or delete each row that does not fit your project, and each path where your chapters or notes are somewhere else.
 
 This shows where your own words belong. No name left in the command? Then skip it:
 

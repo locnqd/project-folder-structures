@@ -76,7 +76,7 @@ story-notes at docs/story
   add docs/story/secrets.md
   add docs/story/world.md
 Put this row into the table "Where new things go" in AGENTS.md:
-| The plan of the story, a secret, or a person or place in it | `docs/story/`, see its `README.md` |
+| The plan of the story, a secret, or a person or place in it | `docs/story/` |
 Nothing was changed.
 ```
 
@@ -109,7 +109,7 @@ story-notes at docs/story
   add docs/story/secrets.md
   add docs/story/world.md
 Put this row into the table "Where new things go" in AGENTS.md:
-| The plan of the story, a secret, or a person or place in it | `docs/story/`, see its `README.md` |
+| The plan of the story, a secret, or a person or place in it | `docs/story/` |
 Added. The note is .parts/story-notes.docs.story.toml.
 Now run `git commit`.
 ```
@@ -121,7 +121,7 @@ Must you leave `AGENTS.md` as it is ([Before you start](#before-you-start))? The
 `add` printed a row. Add it at the end of the table under "Where new things go" in `AGENTS.md`:
 
 ```text
-| The plan of the story, a secret, or a person or place in it | `docs/story/`, see its `README.md` |
+| The plan of the story, a secret, or a person or place in it | `docs/story/` |
 ```
 
 Did `add` print something else, for another path or fewer rows? Then copy what it printed. No such table? Say the same in your own words. No `AGENTS.md`? Skip this step and the command `part check`. Did `add` print no row? Then `AGENTS.md` holds its paths already: go on to the next step.
@@ -237,7 +237,7 @@ Did you rename the folder? Then `remove` stops: give the folder its old name bac
 Take out of `AGENTS.md` only the row that you added in step 6, and no other. Did you add none? Then change nothing. At the usual path, it is:
 
 ```text
-| The plan of the story, a secret, or a person or place in it | `docs/story/`, see its `README.md` |
+| The plan of the story, a secret, or a person or place in it | `docs/story/` |
 ```
 
 If you changed it, run:

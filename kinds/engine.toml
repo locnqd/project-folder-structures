@@ -6,4 +6,4 @@ choose = "A **game** with an engine of your own: you also write the code that dr
 link = "Rust"
 
 ticked = ["agents-file", "ci", "gitignore", "docs-dev", "assets-game"]
-listed = ["docs-user", "decisions", "assets-source"]
+listed = ["docs-user", "decisions", "assets-source", "story-notes"]

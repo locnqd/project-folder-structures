@@ -15,29 +15,36 @@ This comes out. `[x]`: a part that you get if you change nothing. `[ ]`: a part 
 
 ```text
 my-project/
-    .github/workflows/check.yml  [x] ci
-    .parts/                      notes on the parts you took
+    .github/workflows/check.yml   [x] ci
+    .parts/                       notes on the parts you took
     assets/
-        fonts/README.md          [x] assets-game
-        models/README.md         [x] assets-game
-        music/README.md          [x] assets-game
-        shaders/README.md        [x] assets-game
-        sounds/README.md         [x] assets-game
-        textures/README.md       [x] assets-game
-        README.md                [x] assets-game
-    assets-source/README.md      [ ] assets-source
+        fonts/README.md           [x] assets-game
+        models/README.md          [x] assets-game
+        music/README.md           [x] assets-game
+        shaders/README.md         [x] assets-game
+        sounds/README.md          [x] assets-game
+        textures/README.md        [x] assets-game
+        README.md                 [x] assets-game
+    assets-source/README.md       [ ] assets-source
     docs/
-        decisions/README.md      [ ] decisions
-        dev/README.md            [x] docs-dev
-        user/README.md           [ ] docs-user
+        decisions/README.md       [ ] decisions
+        dev/README.md             [x] docs-dev
+        story/
+            characters/README.md  [ ] story-notes
+            locations/README.md   [ ] story-notes
+            outline.md            [ ] story-notes
+            README.md             [ ] story-notes
+            secrets.md            [ ] story-notes
+            world.md              [ ] story-notes
+        user/README.md            [ ] docs-user
     engine/
         src/lib.rs
         Cargo.toml
     game/
         src/main.rs
         Cargo.toml
-    .gitignore                   [x] gitignore
-    AGENTS.md                    [x] agents-file
+    .gitignore                    [x] gitignore
+    AGENTS.md                     [x] agents-file
     Cargo.lock
     Cargo.toml
 ```
@@ -52,6 +59,7 @@ The parts with a tick are in the commands below. No part is required. If you tak
 - [ ] [`docs-user`](../parts/docs-user/README.md): A folder for pages that help people use your project.
 - [ ] [`decisions`](../parts/decisions/README.md): One short page per decision that somebody will question later.
 - [ ] [`assets-source`](../parts/assets-source/README.md): One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files.
+- [ ] [`story-notes`](../parts/story-notes/README.md): Notes behind the story of a book or a game: the plan, the secrets, the world, and one file for each person and place.
 
 ## Before you start
 
@@ -192,6 +200,7 @@ Nothing was changed.
   docs-user
   decisions
   assets-source
+  story-notes
   ```
 
 **Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
@@ -244,7 +253,7 @@ Only with `agents-file`: in `AGENTS.md`, put these rows in the place of the rows
 | Runnable example of the engine | `engine/examples/EXAMPLE_NAME.rs`. Run it with `cargo run -p engine --example EXAMPLE_NAME` |
 ```
 
-Only with `agents-file`, and with `assets-game`, `decisions` or `assets-source`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
+Only with `agents-file`, and with `assets-game`, `decisions`, `assets-source` or `story-notes`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 

@@ -97,15 +97,21 @@ def written_by_hand(eco: str | None) -> str:
     return path.read_text(encoding="utf-8") if path.is_file() else ""
 
 
-def holds_names(text: str, row: str) -> bool:
-    """Whether the text has every name in backticks of the row: then `part.sh add` does not print the row."""
-    return bool(text) and all(name in text for name in re.findall("`[^`]*`", row))
+def brought_by_hand(eco: str | None, rows: list[str]) -> bool:
+    """Whether the hand-written AGENTS.md of a kind of text has these rows itself. `part.sh add` looks only for their names, so
+    a file with the names in another row would get no row from anybody: that is an error."""
+    text = written_by_hand(eco)
+    if text and all(row in text.splitlines() for row in rows):
+        return True
+    if text and all(name in text for row in rows for name in re.findall("`[^`]*`", row)):
+        raise Wrong(f"parts/agents-file/files-{eco}/AGENTS.md names the paths of a row, so `add` prints none, but lacks the row itself: {rows}")
+    return False
 
 
 def rows_of(eco: str) -> list[Row]:
     """The rows of the part "agents-file" that a reader may have to delete, and for code all that it brings."""
     if is_text(eco):  # its AGENTS.md is written by hand, with the rows of parts that fit every project
-        return [Row(item["under"], item["add"].strip(), part) for part in PARTS for item in asked(part, None, "shared") if item.get("brought") and item["file"] == "AGENTS.md" and item["add"].strip() in written_by_hand(eco)]
+        return [Row(item["under"], item["add"].strip(), part) for part in PARTS for item in asked(part, None, "shared") if item.get("brought") and item["file"] == "AGENTS.md" and item["add"].strip() in written_by_hand(eco).splitlines()]
     found = []
     for folder, one in programs_of(eco).items():
         place = f" `{folder}/` |" if folder else ""
@@ -132,7 +138,7 @@ def values(eco: str) -> dict[str, str]:
     """What the markers stand for in one ecosystem, or in several that stand together, each in its folder."""
     data = ECOSYSTEMS[eco]
     if is_text(eco):
-        return {"name": data["name"], "fit_example": ""}
+        return {"name": data["name"], "fit_example": data.get("fit_example", "")}
     programs, rows = programs_of(eco), rows_of(eco)
     several = "together" in data
     tables = {
@@ -1197,7 +1203,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
                 edits.append(Edit(item["file"], f"in `{item['file']}`, {replaced(item | {'add': item['add'].strip()}, '')}", item["add"].strip(), item["under"], replace=item["replace"].strip(), when=When(every=(take,))))
     printed = tuple(take for take in takes if PARTS[take.part].get("free", {}).get("row"))
     for agents in [take for take in takes if take.part == "agents-file" and not take.folder] if printed else []:
-        if all(holds_names(written_by_hand(agents.eco), row) for take in printed for row in free_rows(take.part, base(take))):
+        if brought_by_hand(agents.eco, [row for take in printed for row in free_rows(take.part, base(take))]):
             look.append("With `agents-file`: a row that `look` shows for `AGENTS.md` is in that file already, so `add` does not ask for it.")
             continue
         edits.append(Edit("AGENTS.md", PRINTED_ROWS, under="Where new things go", when=When(every=(agents,), some=printed)))
@@ -1223,7 +1229,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     if not programs:  # no starter, so no .gitignore
         ignores.append(Edit(".gitignore", "Add this at the end of `.gitignore`, or create the file:", KEY_LINES))
     must = [name for part in programs for name in ECOSYSTEMS[part.eco][part.start].get("must_ignore", [])]
-    hold = next((ECOSYSTEMS[part.eco][part.start]["must_ignore_hold"] for part in programs if "must_ignore_hold" in ECOSYSTEMS[part.eco][part.start]), "secrets or installed packages" if must else "secrets")
+    hold = next((ECOSYSTEMS[part.eco][part.start]["must_ignore_hold"] for part in programs if "must_ignore_hold" in ECOSYSTEMS[part.eco][part.start]), "secrets or installed packages" if must else "private keys")
     found.append(Section("save", "Save your first commit", [
         *ignores,
         Do(f"git check-ignore {' '.join([*must, *KEY_FILES])}", f"The next command asks about {hold}.{MADE_UP} It shows each name that Git leaves out:", prints=(*must, *KEY_FILES), after="**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`."),

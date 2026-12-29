@@ -103,7 +103,7 @@ story-notes at notes
   add notes/secrets.md
   add notes/world.md
 Put this row into the table "Where new things go" in AGENTS.md:
-| The plan of the story, a secret, or a person or place in it | `notes/`, see its `README.md` |
+| The plan of the story, a secret, or a person or place in it | `notes/` |
 manuscript at the top folder
   add README.md
   add chapters/01-the-storm.md
@@ -150,7 +150,7 @@ Add this at the end of `.gitignore`, or create the file:
 *.key
 ```
 
-The next command asks about secrets. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
+The next command asks about private keys. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore private.pem private.key
@@ -192,10 +192,14 @@ git commit -m "Start the project"
 - `error` only in step 4: some files may be missing. Start over.
 - To start over, begin at step 1 with another name.
 
-## Short stories, a script or a writing app
+## Begin to write, also a script or short stories
 
+- **Plan first,** as far as you know it: the outline, the people, the places and the secrets, in `notes/`.
+- **Name your first chapter:** `git mv chapters/01-the-storm.md chapters/01-YOUR-NAME.md`, and change its heading. With `git mv` the folder stays; if you delete the file first, an empty folder is gone.
+- **After each chapter and its notes,** save both: `git add --all`, then `git commit -m "Write a chapter"`.
+- **A part left out, added later or put somewhere else?** Change the paths in `AGENTS.md`, if you have it.
 - **Short stories:** one file in `chapters/` for each story.
-- **A script:** call the folder `episodes/`. With `manuscript`, run `git mv chapters episodes`, write `episodes` for `chapters` in `README.md` and `AGENTS.md`, and run `git commit -am "Call the folder episodes"`.
+- **A script:** call the folder `episodes/`. With `manuscript`, run `git mv chapters episodes`, write `episodes` for `chapters` in `README.md` and, if you have it, in `AGENTS.md`, and run `git commit -am "Call the folder episodes"`.
 - **Scrivener, novelWriter and other writing apps** own their folder: do not edit its files by hand. Keep that folder apart from `chapters/`.
 
 To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
