@@ -4,60 +4,32 @@
 
 A repo, short for repository, is a project folder whose history Git keeps. The folders here are arranged so that you, other people and coding agents find things quickly. You add what you want with a few commands, and the files are yours.
 
+**You have a project already?** Choose from [the list of parts](#parts), such as tests, a changelog or a page for coding agents. **Your coding agent does the work?** [Copy a text for it](#with-a-coding-agent).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
-  <img src=".github/images/parts-light.svg" width="800" alt="Four parts go into a project folder. ci goes to .github/workflows, decisions to docs/decisions, first-test to tests, and agents-file becomes AGENTS.md. The folder src stays your own code.">
+  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md.">
 </picture>
-
-| You want to | Go to |
-|---|---|
-| **Start a new project** | [Choose what you make](#start-a-new-project): an app, an API, a library, a bot, a game engine, research |
-| **Add one part to a project that you have** | [Choose a part](#parts): tests, pages for your documentation, a page for coding agents, folders for pictures and sounds |
-| **Let your coding agent do it** | [Copy a text for it](#with-a-coding-agent) |
 
 **This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
 
-## How it works
-
-Each part has a page with all its steps. It shows which files you get, and you copy its commands into a terminal, the window where you type commands.
-
-For example, the part [`security-policy`](parts/security-policy/README.md) adds a page that tells people how to report a security hole. Its page first has you download this collection next to your project. Then you look, which changes nothing:
-
-```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part look security-policy
-```
-
-```text
-security-policy at the top folder
-  add SECURITY.md
-Nothing was changed.
-```
-
-With `add` in place of `look`, the file comes into your project:
-
-```text
-security-policy at the top folder
-  add SECURITY.md
-Added. The note is .parts/security-policy.top.toml.
-Now run `git commit`.
-```
-
-The page also says which words you fill in before you commit, and how to take the part out again.
-
 ## Start a new project
 
+Open the page of what you make and follow its steps, or [give a text to your coding agent](#with-a-coding-agent). The page shows all folders first, and you choose the parts.
+
 <!-- kinds: written by tools/build.py -->
-| People get | Open |
+| What do you make? | Open its page |
 |---|---|
-| An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
-| An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
-| A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
-| **Several** packages or programs that share code | [Python with uv](kinds/monorepo.md) |
-| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
-| A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other | [Python](kinds/service-python-app.md), [Go](kinds/service-go.md) |
-| **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
-| A **game with an engine of your own**: you also write the code that draws, plays sound and reads keys | [Rust](kinds/engine-rust.md) |
-| The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
+| An **app** with web pages that you put online as **one** part | [Next.js](kinds/app-nextjs.md) |
+| An **app** that you put online as **two** parts: a web page, and an API in Python | [Vite with React and FastAPI](kinds/app-web-api.md) |
+| An **API** alone, a backend: a program that answers requests from other programs, with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
+| **Several packages or programs** that share code | [Python with uv](kinds/monorepo.md) |
+| A **library** or a **command-line tool** | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
+| A **service** that works by itself in the background, such as a **bot** | [Python](kinds/service-python-app.md), [Go](kinds/service-go.md) |
+| A **collection** of many small things, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
+| A **game** with an engine of your own: you also write the code that draws, plays sound and reads keys. With Godot or Unity, see [their guides](#something-else) | [Rust](kinds/engine-rust.md) |
+| **Research**: the answer to a question, with the sources that show it | [Research](kinds/research.md) |
+| An app for **phones** or **computers**, or servers described in files | [Guides, and parts that fit](#something-else) |
 <!-- end of kinds -->
 
 **First question: one project, or several that share code?** If two or more packages or programs need the same code of yours, take **Several packages or programs that share code**. All else is one project, also an app with a web page and an API.
@@ -67,7 +39,7 @@ The page also says which words you fill in before you commit, and how to take th
 - **One part:** one `package.json` at the top holds all of it, the pages and what runs on the server.
 - **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your app has a web page and its server code is Python.
 
-No part is required. Each page shows all folders first, and you leave out what you do not want.
+No part is required: you leave out what you do not want.
 
 A finished project looks like this. It is a Python package. Each name on the right is a part of this collection, and you choose the parts. The rest comes from the official starter.
 
@@ -96,9 +68,6 @@ my-project/
 
 A game made with Godot or Unity, an app for phones or computers, or servers described in files? Begin with the tool or guide of its makers. Then add [single parts](#parts).
 
-<details>
-<summary>Show the guides, and the parts that fit</summary>
-
 - **A game:** the editor of your engine makes the project. For the folders, see the guide of [Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) or [Unity](https://unity.com/how-to/organizing-your-project). These fit afterwards: [`assets-game`](parts/assets-game/README.md) for the pictures and sounds that the game loads, [`assets-source`](parts/assets-source/README.md) for the files that artists edit, `docs-product`, `decisions`, `docs-dev`, `issue-forms`.
 - **An app for phones or computers:** use the starter of one of these tools. These fit afterwards: [`assets-app`](parts/assets-app/README.md) for the pictures, icons and fonts that the app shows, `docs-user`, `docs-product`, `decisions`, `issue-forms`.
   - Computers: [Electron](https://www.electronjs.org/docs/latest/tutorial/tutorial-first-app) or [Tauri](https://v2.tauri.app/start/create-project/): a desktop app whose screens you build like web pages; for Tauri you also [install Rust](https://v2.tauri.app/start/prerequisites/). [Xcode](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app) makes apps for the Mac and runs only on a Mac.
@@ -107,7 +76,32 @@ A game made with Godot or Unity, an app for phones or computers, or servers desc
   - To build an app for the iPhone on your own computer, you need a Mac. If you use Expo, [its servers can build your iPhone app](https://docs.expo.dev/build/introduction/) without a Mac. To install that build on an iPhone, you need a [paid Apple Developer account](https://docs.expo.dev/build/internal-distribution/).
 - **Infrastructure, such as servers described in files:** follow the guide of [Terraform](https://developer.hashicorp.com/terraform/language/style) or [OpenTofu](https://opentofu.org/docs/language/modules/develop/structure/). These fit afterwards: `docs-dev`, `decisions`, `operations-pages`, `agent-limits`.
 
-</details>
+## How a part gets into your project
+
+Each part has a page with all its steps. It shows which files you get, and you copy its commands into a terminal, the window where you type commands.
+
+For example, the part [`security-policy`](parts/security-policy/README.md) adds a page that tells people how to report a security hole. Its page first has you download this collection next to your project. Then you look, which changes nothing:
+
+```shell
+git -c alias.part='!sh ../repo-parts/part.sh' part look security-policy
+```
+
+```text
+security-policy at the top folder
+  add SECURITY.md
+Nothing was changed.
+```
+
+With `add` in place of `look`, the file comes into your project:
+
+```text
+security-policy at the top folder
+  add SECURITY.md
+Added. The note is .parts/security-policy.top.toml.
+Now run `git commit`.
+```
+
+The page also says which words you fill in before you commit, and how to take the part out again.
 
 ## Parts
 
@@ -121,9 +115,11 @@ Several at once, for one purpose:
 - [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
 <!-- end of sets -->
 
-Or one at a time:
+Or one at a time, by what it is for:
 
 <!-- parts: written by tools/build.py -->
+[Code and tests](#code-and-tests) · [Documentation](#documentation) · [Research, data and collections](#research-data-and-collections) · [Coding agents](#coding-agents) · [Users and contributors](#users-and-contributors) · [Pictures, sounds and other assets](#pictures-sounds-and-other-assets)
+
 ### Code and tests
 
 | Part | What you get | Creates | Also |

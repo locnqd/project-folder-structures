@@ -1,6 +1,6 @@
 title = "Start a new collection of skills"
 what = "You get a place for many small things of one sort, from which people take single ones. The page uses skills: pages of instructions that a coding agent opens when a task needs them."
-choose = "**Many small things** of one sort, such as skills or prompts, and people take single ones"
+choose = "A **collection** of many small things, such as skills or prompts, and people take single ones"
 link = "Collection"
 ecosystem = "collection"
 ticked = ["agents-file", "collection-readme", "skills-folder", "text-check"]

@@ -1435,10 +1435,11 @@ def creates(part: str, patches: Patches) -> str:
 def front_page(patches: Patches) -> bytes:
     """README.md with its lists renewed."""
     page = (ROOT / "README.md").read_text(encoding="utf-8")
-    kinds = ["| People get | Open |", "|---|---|"]
+    kinds = ["| What do you make? | Open its page |", "|---|---|"]
     for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1] and "start" not in item[1]):  # those without a program last
         kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(short_name(part.eco) for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
-    parts = []
+    kinds.append("| An app for **phones** or **computers**, or servers described in files | [Guides, and parts that fit](#something-else) |")
+    parts = [" · ".join(f"[{title}](#{title.lower().replace(',', '').replace(' ', '-')})" for title in GROUPS.values()), ""]
     for group, title in GROUPS.items():
         parts += [f"### {title}", "", "| Part | What you get | Creates | Also |", "|---|---|---|---|"]
         parts += [f"| [`{part}`](parts/{part}/README.md) | {data.get('free', {}).get('what') or short(part)} | {creates(part, patches)} | {touches(part)} |" for part, data in PARTS.items() if data["group"] == group]

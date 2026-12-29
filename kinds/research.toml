@@ -1,6 +1,6 @@
 title = "Start new research"
 what = "You get a place for one question: the answer so far, what you found, and what shows it. Everything is plain text. You measure something yourself? Take `experiments` and `data-folders` too."
-choose = "The **answer** to a question, with the sources that show it"
+choose = "**Research**: the answer to a question, with the sources that show it"
 link = "Research"
 ecosystem = "research"
 ticked = ["agents-file", "research-notes", "text-check"]
