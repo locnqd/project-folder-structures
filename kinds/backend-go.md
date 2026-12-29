@@ -221,6 +221,10 @@ Only with `env-example`, but without `gitignore`: add this at the end of `.gitig
 .env
 .env.*
 !.env.example
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add a line below, such as: !ca.pem
+*.pem
+*.key
 ```
 
 Only with `agents-file`, and with `operations`, `docs-user` or `docs-dev`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":

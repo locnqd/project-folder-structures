@@ -4,14 +4,19 @@ top: yes
 ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000000000000000000000000000000000000..037a0218843e4e2987568d4e983ea9f989032878
+index 0000000000000000000000000000000000000000..c7ccc07be5982c8d775e5d13ea1d109e8a01032e
 --- /dev/null
 +++ b/.gitignore
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,12 @@
 +node_modules/
 +dist/
 +*.log
 +.env
 +.env.*
 +!.env.example
++
++# Private keys. Is one of these a public certificate that Git should keep?
++# Then add a line below, such as: !ca.pem
++*.pem
++*.key
 +!/package-lock.json

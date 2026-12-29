@@ -13,4 +13,8 @@ under = ""
 add = """
 .env
 .env.*
-!.env.example"""
+!.env.example
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add a line below, such as: !ca.pem
+*.pem
+*.key"""

@@ -55,8 +55,8 @@ start = [
     { say = "Cargo writes the project and makes it a Git repository. It takes the name from the folder:", run = "cargo init --lib", sees = "Creating" },
     { say = "Write `Cargo.lock`, the list of the exact packages that your project uses. The check on GitHub needs it:", run = "cargo generate-lockfile" },
 ]
-# The .gitignore that Cargo writes holds only /target. Many people have Cargo.lock in an ignore file for all their projects.
-ignore_lacks = [".env", ".env.*", "!.env.example", "!/Cargo.lock"]
+# The .gitignore that Cargo writes holds only /target: no file with secrets. Many people have Cargo.lock in an ignore file for all their projects.
+ignore_lacks = [".env", ".env.*", "!.env.example", "# Private keys. Is one of these a public certificate that Git should keep?", "# Then add a line below, such as: !ca.pem", "*.pem", "*.key", "!/Cargo.lock"]
 
 # Another way to do it. The trials follow swap, also, first_line and try, and "say" must name each of them. makes: a file that only this way writes. early: the page says it before the first command.
 [[package.ways]]

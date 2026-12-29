@@ -564,7 +564,14 @@ BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your 
 KEPT = "- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it."
 NO_STOP = "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do."
 KEEP_LINE = "**Does a line say `keep`?** Step [[create]] writes none of these files, so your folder was not empty. Stop, and look at that file before you go on."
+# Every page makes sure before the first commit that Git leaves private keys out.
+KEY_FILES = ("private.pem", "private.key")
 MADE_UP = " `private.pem` and `private.key` stand for any private key: you need no such file."
+KEY_LINES = """\
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add a line below, such as: !ca.pem
+*.pem
+*.key"""
 PRINTED_ROWS = "did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under \"Where new things go\" in `AGENTS.md`, once."
 NO_SCRIPT = f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command."
 SCRIPT = "The commands below run the script [`part.sh`]({}part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute."
@@ -1133,7 +1140,10 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         file = f"{take.folder}/" if take.folder else ""
         for item in shared(take):
             if item["file"] == ".gitignore":  # the starter, or a part, may have these lines already. A file at the top counts for all folders
-                item = item | {"add": "\n".join(line for line in item["add"].splitlines() if line not in known)}
+                lines = [line for line in item["add"].splitlines() if line not in known]
+                while lines and lines[-1].startswith("#"):  # a comment about lines that are all there already
+                    lines.pop()
+                item = item | {"add": "\n".join(lines)}
                 above = tuple(other for other in ignoring if other.folder in ("", take.folder) and set(item["add"].splitlines()) <= set(added(patches[other.key], ".gitignore")))
                 if item["add"]:
                     edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`{', or create the file' if above else ''}:", item["add"], when=When(every=(take,), none=above)))
@@ -1195,10 +1205,13 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         if lacks:
             name = f"{part.folder}/.gitignore" if part.folder else ".gitignore"
             ignores.append(Edit(name, f"add this at the end of `{name}`:" if ignoring else f"Add this at the end of `{name}`:", "\n".join(lacks), when=When(none=ignoring)))
+    if not programs:  # no starter, so no .gitignore
+        ignores.append(Edit(".gitignore", "Add this at the end of `.gitignore`, or create the file:", KEY_LINES))
+    must = [name for part in programs for name in ECOSYSTEMS[part.eco][part.start].get("must_ignore", [])]
+    hold = next((ECOSYSTEMS[part.eco][part.start]["must_ignore_hold"] for part in programs if "must_ignore_hold" in ECOSYSTEMS[part.eco][part.start]), "secrets or installed packages" if must else "secrets")
     found.append(Section("save", "Save your first commit", [
         *ignores,
-        *[Do(f"git check-ignore {' '.join(names)}", f"These hold {ECOSYSTEMS[part.eco][part.start].get('must_ignore_hold', 'secrets or installed packages')}.{MADE_UP if any(name.startswith('private.') for name in names) else ''} This shows each name that Git leaves out:", prints=tuple(names), after="**Stop if a name is missing,** and add it to `.gitignore`." + (" For `private.pem` or `private.key`, add `*.pem` or `*.key`." if "private.pem" in names else ""))
-          for part in programs if (names := ECOSYSTEMS[part.eco][part.start].get("must_ignore"))],
+        Do(f"git check-ignore {' '.join([*must, *KEY_FILES])}", f"These hold {hold}.{MADE_UP} This shows each name that Git leaves out:", prints=(*must, *KEY_FILES), after="**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`."),
         Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`."),
         Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),
@@ -1247,6 +1260,7 @@ def places(components: list[Component], patches: Patches) -> list[Place]:
         *[Place(at(part.folder, name), only=data.get("only", {}).get(name, "")) for part in components if part.start for data in [ECOSYSTEMS[part.eco][part.start]] for name in data.get("writes", [])],
         *[Place(name, (take,)) for take in takes for name in [*files_of(take, patches), *[at(take.folder, other) for other in written_by(take)]]],
         Place(".parts/", tuple(take for take in takes if patches[take.key])),
+        *([] if any(part.start for part in components) else [Place(".gitignore", only="step [[save]]")]),
     ]
 
 

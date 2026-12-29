@@ -387,6 +387,12 @@ class Pages(unittest.TestCase):
             brought = {file for take in [*build.offered(components), *build.added_after(components)] for file in build.files_of(take, PATCHES)}
             self.assertEqual(written & brought, set(), name)
 
+    def test_each_kind_page_looks_for_private_keys_before_the_first_commit(self):
+        for name, components in build.pages_of_all().items():
+            save = dict((section.key, section.items) for section in build.kind_sections(components, PATCHES))["save"]
+            [check] = [item for item in save if isinstance(item, build.Do) and item.run.startswith("git check-ignore ")]
+            self.assertEqual(check.prints[-2:], build.KEY_FILES, name)
+
     def test_each_kind_is_tried_on_each_system(self):
         """try.yml names the kinds of each job, so a new kind is not tried until it is in its lists.
 

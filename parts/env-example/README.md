@@ -85,6 +85,10 @@ Add this at the end of `.gitignore`, or create the file:
 .env
 .env.*
 !.env.example
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add a line below, such as: !ca.pem
+*.pem
+*.key
 ```
 
 Then run:
