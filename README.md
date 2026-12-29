@@ -39,6 +39,7 @@ my-project/
 | A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
 | A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other | [Python](kinds/service-python-app.md), [Go](kinds/service-go.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
+| A **game with an engine of your own**: you also write the code that draws, plays sound and reads keys | [Rust](kinds/engine-rust.md) |
 | The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
 <!-- end of kinds -->
 

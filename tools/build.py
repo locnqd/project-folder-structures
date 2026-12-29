@@ -490,7 +490,9 @@ def inside(eco: str | None) -> str:
 def replaced(item: dict, folder: str) -> str:
     """What a page calls the row of AGENTS.md whose place a part takes."""
     where = f" of `{folder}/`" if folder else ""
-    return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the row \"{item['replace'].split('|')[1].strip()}\"{where} in the table under \"{item['under']}\":"
+    old = [line.split("|")[1].strip() for line in item["replace"].strip().splitlines()]
+    named = f'rows from "{old[0]}" to "{old[-1]}"' if len(old) > 1 else f'row "{old[0]}"'
+    return f"put {'these rows' if chr(10) in item['add'] else 'this row'} in the place of the {named}{where} in the table under \"{item['under']}\":"
 
 
 def ends_with_it(eco: str | None) -> str:
@@ -1104,7 +1106,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
         check += found
     check += start_steps([part for part in reversed(programs) if "answer" in ECOSYSTEMS[part.eco] | ECOSYSTEMS[part.eco].get(part.start, {})], takes, several)
-    check += [Do(**runs, starts=True, serves="stops" in runs) for part in programs if (runs := ECOSYSTEMS[part.eco][part.start].get("runs"))]
+    check += [Do(**runs, starts=True, serves="stops" in runs) for part in programs for found in [ECOSYSTEMS[part.eco][part.start].get("runs", [])] for runs in (found if isinstance(found, list) else [found])]
     check += [ECOSYSTEMS[part.eco][part.start]["finally"] for part in programs if "finally" in ECOSYSTEMS[part.eco][part.start]]
     if not programs:
         check += [Do(say(take, "check"), say(take, "check_new"), sees=say(take, "sees"), when=When(every=(take,))) for take in takes if say(take, "check_new")]
@@ -1170,7 +1172,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     for part in programs:  # rows that only this way to start needs
         for item in ECOSYSTEMS[part.eco][part.start].get("shared", []):
             for take in [take for take in takes if take.part == "agents-file"]:
-                edits.append(Edit(item["file"], f"in `{item['file']}`, {replaced(item | {'add': item['add'].strip()}, '')}", item["add"].strip(), item["under"], replace=item["replace"], when=When(every=(take,))))
+                edits.append(Edit(item["file"], f"in `{item['file']}`, {replaced(item | {'add': item['add'].strip()}, '')}", item["add"].strip(), item["under"], replace=item["replace"].strip(), when=When(every=(take,))))
     printed = tuple(take for take in takes if PARTS[take.part].get("free", {}).get("row"))
     for agents in [take for take in takes if take.part == "agents-file" and not take.folder] if printed else []:
         edits.append(Edit("AGENTS.md", PRINTED_ROWS, under="Where new things go", when=When(every=(agents,), some=printed)))
@@ -1195,14 +1197,14 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             ignores.append(Edit(name, f"add this at the end of `{name}`:" if ignoring else f"Add this at the end of `{name}`:", "\n".join(lacks), when=When(none=ignoring)))
     found.append(Section("save", "Save your first commit", [
         *ignores,
-        *[Do(f"git check-ignore {' '.join(names)}", f"These hold secrets or installed packages.{MADE_UP if any(name.startswith('private.') for name in names) else ''} This shows each name that Git leaves out:", prints=tuple(names), after="**Stop if a name is missing,** and add it to `.gitignore`." + (" For `private.pem` or `private.key`, add `*.pem` or `*.key`." if "private.pem" in names else ""))
+        *[Do(f"git check-ignore {' '.join(names)}", f"These hold {ECOSYSTEMS[part.eco][part.start].get('must_ignore_hold', 'secrets or installed packages')}.{MADE_UP if any(name.startswith('private.') for name in names) else ''} This shows each name that Git leaves out:", prints=tuple(names), after="**Stop if a name is missing,** and add it to `.gitignore`." + (" For `private.pem` or `private.key`, add `*.pem` or `*.key`." if "private.pem" in names else ""))
           for part in programs if (names := ECOSYSTEMS[part.eco][part.start].get("must_ignore"))],
         Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`."),
         Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),
     ]))
     trouble = ["- A line that begins with `stop:` says what to do.", NO_SCRIPT, "- `error` only in step [[add]]: some files may be missing. Start over."] if takes else []
-    trouble += [f"- {line}" for eco in dict.fromkeys(part.eco for part in programs) for line in ECOSYSTEMS[eco]["trouble"]]
+    trouble += [f"- {line}" for line in dict.fromkeys(line for part in programs for line in ECOSYSTEMS[part.eco][part.start].get("trouble", ECOSYSTEMS[part.eco]["trouble"]))]
     trouble.append("- To start over, begin at step [[create]] with another name.")
     found.append(Section("wrong", "If something goes wrong", trouble, step=False))
     return found

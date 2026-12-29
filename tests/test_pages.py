@@ -334,7 +334,7 @@ class Pages(unittest.TestCase):
         for part, data in build.PARTS.items():
             rows = [line for item in data.get("shared", []) if item["file"] == "AGENTS.md" for line in item["add"].splitlines()]
             if data.get("free", {}).get("row") and rows:
-                self.assertEqual(build.free_rows(part, data["free"]["was"]), rows, part)
+                self.assertEqual(build.free_rows(part, data["free"].get("was") or data["free"]["path"]), rows, part)  # as build.base
 
     def test_a_part_that_guards_a_secret_is_not_skipped(self):
         text = (ROOT / "parts/env-example/README.md").read_text(encoding="utf-8")

@@ -281,10 +281,11 @@ def edit(item: build.Edit, folder: Path) -> bool:
         done = len(lines) - len(kept) == len(item.drop)
         lines = kept
     elif item.replace:
-        found = [number for number, line in enumerate(lines) if line.strip() == item.replace.strip()]
+        old = [line.strip() for line in item.replace.strip().splitlines()]
+        found = [number for number in range(len(lines)) if [line.strip() for line in lines[number:number + len(old)]] == old]
         done = len(found) == 1
         for number in found[:1]:
-            lines[number:number + 1] = item.add.splitlines()
+            lines[number:number + len(old)] = item.add.splitlines()
     elif item.under:
         done = f"## {item.under}" in lines
         place = lines.index(f"## {item.under}") + 1 if done else 0
@@ -447,7 +448,7 @@ def try_kept_ignore() -> None:
             continue
         label = f"{name}, a .gitignore of the reader"
         repo = repository(new_folder(f"kept ignore {name}") / "project")
-        theirs = [word for check in checks for word in check.prints if not word.startswith("private.")]
+        theirs = [check.prints[0] for check in checks]
         write(repo / ".gitignore", "".join(f"{word}\n" for word in theirs))
         [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
         works(f"{label}: {clone.run}", clone.run, repo)
@@ -459,8 +460,8 @@ def try_kept_ignore() -> None:
         for check in checks:
             code, out = run(check.run, repo)
             missing = [word for word in check.prints if word not in out.splitlines()]
-            note(f"{label}: {check.run} shows that the keys are missing", bool(missing) and all(word.startswith("private.") for word in missing), out)
-            write(repo / ".gitignore", "".join(f"{word}\n" for word in [*theirs, "*.pem", "*.key"]))
+            note(f"{label}: {check.run} shows that names are missing", missing == list(check.prints[1:]), out)
+            write(repo / ".gitignore", "".join(f"{word}\n" for word in [*theirs, *[word.replace("private.", "*.") for word in missing]]))
             follow(label, check, repo, set())
 
 
@@ -1042,9 +1043,48 @@ def locks_kept(label: str, folder: Path) -> None:
 def rust_only(label: str, folder: Path) -> None:
     """What the page says about the row "Test": it stays exactly when there is a test."""
     if is_ours(folder / "AGENTS.md"):
-        tests = [path for path in [*folder.glob("src/*.rs"), *folder.glob("tests/*.rs")] if "#[test]" in path.read_text(encoding="utf-8")]
+        tests = [path for path in [*folder.glob("src/*.rs"), *folder.glob("tests/*.rs"), *folder.glob("*/src/*.rs")] if "#[test]" in path.read_text(encoding="utf-8")]
         rows = [line for line in (folder / "AGENTS.md").read_text(encoding="utf-8").splitlines() if line.startswith("| Test | `")]
         note(f"{label}: AGENTS.md has the row Test exactly if there is a test", bool(tests) == bool(rows), f"{tests} {rows}")
+
+
+# What find() in finds_assets does, in the words of the README. Change the one only with the other.
+SEARCH = "With an engine of your own: start at the program file (in Rust, `std::env::current_exe()`) and go up, folder by folder, until one holds this folder, at its path from the top of your project."
+RENAME = "put it beside the program, at the same path. If the path begins with the name of the program, give the program another name."
+
+
+def finds_assets(label: str, folder: Path) -> None:
+    """The README of the assets says how a game with an engine of its own finds them. Here the engine does that.
+
+    At the usual path, and at one that the reader chose: in the folder of the game, which has the name of the program.
+    """
+    said = (folder / "assets" / "README.md").read_text(encoding="utf-8")
+    if not note(f"{label}: assets/README.md says how the search goes, and when the program needs another name", SEARCH in said and RENAME in said, said):
+        return
+    for path in ("assets", "game/assets"):
+        found, here = f"found at {path}", f"{label}, {path}/"
+        repo = copy_of(folder, f"finds assets {path.replace('/', ' ')} {label}")
+        if path != "assets":
+            git(f"mv assets {path}", repo)
+        with (repo / "engine" / "src" / "lib.rs").open("a", encoding="utf-8") as file:
+            file.write(f'\npub fn find(name: &str) -> std::path::PathBuf {{\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}}\n\n#[test]\nfn finds_a_file() {{\n    assert_eq!(std::fs::read_to_string(find("{path}").join("textures/hero.txt")).unwrap().trim_end(), "{found}");\n}}\n')
+        write(repo / "game" / "src" / "main.rs", f'fn main() {{\n    print!("{{}}", std::fs::read_to_string(engine::find("{path}").join("textures/hero.txt")).unwrap());\n}}\n')
+        write(repo / path / "textures" / "hero.txt", f"{found}\n")
+        for place in ("", "game"):
+            code, out = run("cargo run -p game", repo / place)
+            note(f"{here}: the game finds a file there, started in {place or 'the top folder'}", code == 0 and found in out.splitlines(), out)
+        works(f"{here}: cargo test --workspace", "cargo test --workspace", repo)
+        works(f"{here}: cargo build --release", "cargo build --release", repo)
+        sent = new_folder(f"sent game {path.replace('/', ' ')} {label}") / "a game"  # a folder with a space
+        end_of_name = ".exe" if os.name == "nt" else ""
+        program = "game" + end_of_name
+        name = "my game" + end_of_name if path.split("/")[0] == "game" else program
+        sent.mkdir()
+        shutil.copy2(repo / "target" / "release" / program, sent / name)
+        shutil.copytree(repo / path, sent / path)
+        shutil.rmtree(repo / "target")  # nothing of the project is left to find
+        done = subprocess.run([str(sent / name)], cwd=sent.parent, env=ENV, capture_output=True, text=True)
+        note(f"{here}: the program and the folder side by side work elsewhere", done.returncode == 0 and done.stdout == f"{found}\n", done.stdout + done.stderr)
 
 
 def try_rust_example() -> None:
@@ -1550,11 +1590,12 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
 # Where private keys must stay out of Git. Written here: the file under trial does not say.
 KEEP_KEYS = ("fastapi", "go")  # our part "gitignore" for these names them
 PAGE_KEEPS_KEYS = ("python-app",)  # the page itself has the reader add the lines, with or without parts
+KEEP_STARTS = ("engine",)  # here our part "gitignore" for Rust names them
 
 
 def keeps_keys(components: list[build.Component]) -> bool:
     """Whether a reader of this page must end up with private keys out of Git."""
-    return any(take.part == "gitignore" and take.eco in KEEP_KEYS for take in build.offered(components)) or any(part.eco in PAGE_KEEPS_KEYS for part in components)
+    return any(take.part == "gitignore" and take.eco in KEEP_KEYS or take.part == "gitignore" and any(part.start in KEEP_STARTS for part in components) for take in build.offered(components)) or any(part.eco in PAGE_KEEPS_KEYS for part in components)
 
 
 def alembic(label: str, folder: Path, words: str) -> None:
@@ -1627,6 +1668,11 @@ ABOVE = {  # a project of somebody else in the folder above
     "go.mod": "module above\n",
     "Cargo.toml": '[workspace]\nresolver = "3"\nmembers = []\n',
 }
+
+
+def said_of(sections: list[build.Section]) -> str:
+    """The words of a page, without its commands."""
+    return " ".join(item for section in sections for item in section.items if isinstance(item, str))
 
 
 def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Take], other: dict | None, inside: str) -> Path | None:
@@ -1728,7 +1774,10 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                     path.write_text(other["write"][1] + "\n" + "".join(rest), encoding="utf-8")
         if section.key == "check":
             words = " ".join(item for item in section.items if isinstance(item, str))
-            for build_line in re.findall(r"`(go build -o bin/ [^`]*)` puts", words):
+            builds = re.findall(r"`(go build -o bin/ [^`]*)` puts", said_of(sections))
+            if any(part.eco == "go" for part in programs):
+                note(f"{label}: the page says once how to build the program", len(builds) == 1, str(builds))
+            for build_line in builds:
                 if build_line.endswith(" .") and not (folder / "main.go").exists():  # a library builds no program
                     continue
                 rule = re.findall(r"The line `([^`]+)` leaves it out: is it in neither `([^`]+)` nor `([^`]+)`\?", words)
@@ -1783,6 +1832,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         before_commit(f"{label}, and more", folder, components, chosen, served)
     if (folder / "Cargo.toml").exists():
         rust_only(label, folder)
+        if way == "as printed" and (folder / "engine").is_dir():
+            finds_assets(label, folder)
     locks_kept(label, folder)
     if way in ("as printed", "all but .gitignore"):
         still_works(f"{label}, saved", folder)

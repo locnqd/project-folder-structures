@@ -4,11 +4,16 @@ top: yes
 ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000000000000000000000000000000000000..40aaf6144c4ca6cc02fb8cdaf4de7c613e9f180e
+index 0000000000000000000000000000000000000000..1d94e52833b8d7f1168f05b52008f7b736c9c945
 --- /dev/null
 +++ b/.gitignore
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,9 @@
 +/target/
++# The list of the exact packages: Git must keep it, also if your list for all projects leaves it out
++!/Cargo.lock
 +.env
 +.env.*
 +!.env.example
++# Private keys
++*.pem
++*.key
