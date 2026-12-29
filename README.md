@@ -10,7 +10,7 @@ Repo is short for repository: a project folder whose history Git keeps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
-  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code, text or data.">
+  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, collection, or novel. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code, text or data.">
 </picture>
 
 **This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
@@ -30,6 +30,7 @@ Open the page of what you make and follow its steps, or [give a text to your cod
 | A **service** that works by itself in the background, such as a **bot** | [Python](kinds/service-python-app.md), [Go](kinds/service-go.md) |
 | A **collection** of many small things, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
 | A **game** with an engine of your own: you also write the code that draws, plays sound and reads keys. With Godot or Unity, see [their guides](#something-else) | [Rust](kinds/engine-rust.md) |
+| A **novel** or another long story, also short stories or a script | [Novel](kinds/novel.md) |
 | **Research**: the answer to a question, with the sources that show it | [Research](kinds/research.md) |
 | An app for **phones** or **computers**, or servers described in files | [Guides, and parts that fit](#something-else) |
 <!-- end of kinds -->
@@ -155,8 +156,10 @@ Or one at a time, by what it is for:
 | [`docs-map`](parts/docs-map/README.md) | One page that says which folder in `docs/` a page goes in, by who reads it. | `docs/README.md` | Changes `AGENTS.md`. |
 | [`docs-product`](parts/docs-product/README.md) | One page that says who your project is for, which problem it solves and what it will not do. | `docs/product/README.md` | Changes `AGENTS.md`. |
 | [`docs-user`](parts/docs-user/README.md) | A folder for pages that help people use your project. | `docs/user/README.md` | Changes `AGENTS.md`. |
+| [`manuscript`](parts/manuscript/README.md) | A page that says what your story is, a folder with one file for each chapter, and a page with what is written so far. | `README.md`<br>`chapters/01-the-storm.md`<br>`notes/story-so-far.md` |  |
 | [`operations`](parts/operations/README.md) | One page for the person who runs your app: start, stop, read the logs, go back and ask for help. | `docs/operations/run.md` | Changes `AGENTS.md`. |
 | [`operations-pages`](parts/operations-pages/README.md) | Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. | `docs/operations/`, or your path | Changes `AGENTS.md`. |
+| [`story-notes`](parts/story-notes/README.md) | Notes behind the story of a book or a game: the plan, the secrets, the world, and one file for each person and place. | `docs/story/`, or your path | Changes `AGENTS.md`. |
 | [`text-check`](parts/text-check/README.md) | Finds dead links between your own Markdown files, and skills that agents cannot load. | `.github/workflows/text.yml`<br>`tests/check-text.sh` | Changes `AGENTS.md`. |
 
 ### Research, data and collections

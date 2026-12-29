@@ -1,0 +1,18 @@
+title = "Start a new novel"
+what = "You get a place for your chapters and for the notes behind them, so that you and a coding agent find what is written and what is planned. It fits any long story, also short stories and a script, but no comic or course. The last step saves it all as a commit: a state of your files that you can go back to."
+choose = "A **novel** or another long story, also short stories or a script"
+link = "Novel"
+ecosystem = "novel"
+ticked = ["agents-file", "story-notes", "manuscript"]
+listed = []
+components = []
+paths = { story-notes = "notes" } # a part with a free path goes here, not to its usual one
+later_title = "Begin to write, also a script or short stories"
+later = """
+- **Plan first,** with `story-notes`, as far as you know it: the outline, the people, the places and the secrets, in `notes/`.
+- **Name your first chapter,** with `manuscript`: `git mv chapters/01-the-storm.md chapters/01-YOUR-NAME.md`, and change its heading. With `git mv` the folder stays; if you delete the file first, an empty folder is gone.
+- **After each chapter,** save it with all that you noted: `git add --all`, then `git commit -m "Write a chapter"`.
+- **A part left out, added later or put somewhere else?** Change the paths in `AGENTS.md`, if you have it.
+- **Short stories:** one file in `chapters/` for each story.
+- **A script:** call the folder `episodes/`. With `manuscript`, run `git mv chapters episodes`. Write `episodes` for `chapters` in `README.md` and `AGENTS.md`, where you have them. If that changed anything, run `git commit -am "Call the folder episodes"`.
+- **Scrivener, novelWriter and other writing apps** own their folder: do not edit its files by hand. Keep that folder apart from `chapters/`."""

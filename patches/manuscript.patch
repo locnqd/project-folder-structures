@@ -1,0 +1,45 @@
+path: .
+source: https://github.com/nguyenquocduyloc/repo-parts
+top: yes
+readme: yes
+ignored: add
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b83cc41e1bf60d6765083f24d46468c4a51305e
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,8 @@
++# FILL_ME_IN (the title of your story)
++
++- **About:** FILL_ME_IN (what happens, and to whom, without the ending)
++- **Point of view:** FILL_ME_IN (who tells it, such as "I", or "she" close to one person)
++- **Tense:** FILL_ME_IN (past or present)
++- **Voice:** FILL_ME_IN (how it sounds, such as short and dry)
++
++The text is in `chapters/`, one file for each chapter, such as `02-the-ferry.md`. The number gives the order. The name stays.
+diff --git a/chapters/01-the-storm.md b/chapters/01-the-storm.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac7585cce4a1a447bcee5898b13ca5f1c728b323
+--- /dev/null
++++ b/chapters/01-the-storm.md
+@@ -0,0 +1,3 @@
++# The storm
++
++Write your first chapter here, in place of this line. Another title? Change the heading and the name of the file.
+diff --git a/notes/story-so-far.md b/notes/story-so-far.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e305cf19ac6d03f80c976022a11063f759179a3f
+--- /dev/null
++++ b/notes/story-so-far.md
+@@ -0,0 +1,11 @@
++# Story so far
++
++What is written, not what is planned. Add to it after each chapter.
++
++## Open threads
++
++What is not solved yet, and what somebody who reads still waits for.
++
++## Chapters
++
++For each chapter, in order: its name, then a few lines on what happens.

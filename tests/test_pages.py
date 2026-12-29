@@ -48,7 +48,7 @@ class Pages(unittest.TestCase):
 
     def test_a_kind_without_a_program(self):
         """Git alone is enough, and no command is there for a tool of a language."""
-        for name in ("research", "collection"):
+        for name in ("novel", "research", "collection"):
             [[_, components]] = build.pages_of(name).items()
             lines = [item.run for section in build.kind_sections(components, PATCHES) for item in section.items if isinstance(item, build.Do)]
             self.assertIn("git init", lines)
@@ -335,6 +335,17 @@ class Pages(unittest.TestCase):
             rows = [line for item in data.get("shared", []) if item["file"] == "AGENTS.md" for line in item["add"].splitlines()]
             if data.get("free", {}).get("row") and rows:
                 self.assertEqual(build.free_rows(part, data["free"].get("was") or data["free"]["path"]), rows, part)  # as build.base
+
+    def test_another_row_with_the_same_path_does_not_stand_for_a_row(self):
+        row = "| The plan | `notes/` |"
+        for text, wanted in ((f"{row}\n", True), ("| A chapter | `chapters/` |\n", False)):
+            with mock.patch.object(build, "written_by_hand", return_value=text):
+                self.assertEqual(build.brought_by_hand("novel", [row]), wanted)
+        with mock.patch.object(build, "written_by_hand", return_value="| What we read | `notes/` |\n"), self.assertRaises(build.Wrong):
+            build.brought_by_hand("novel", [row])
+        # A second row, which the file rightly lacks, does not let the first one through.
+        with mock.patch.object(build, "written_by_hand", return_value="| What we read | `notes/` |\n"), self.assertRaises(build.Wrong):
+            build.brought_by_hand("novel", [row, "| A decision | `docs/decisions/` |"])
 
     def test_a_part_that_guards_a_secret_is_not_skipped(self):
         text = (ROOT / "parts/env-example/README.md").read_text(encoding="utf-8")

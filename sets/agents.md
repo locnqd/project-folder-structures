@@ -11,6 +11,7 @@ Choose what you use:
 - [FastAPI](agents-fastapi.md)
 - [Go](agents-go.md)
 - [Next.js](agents-nextjs.md)
+- [Novel or story, only text](agents-novel.md)
 - [Python, a program with `main.py`](agents-python-app.md)
 - [Python](agents-python.md)
 - [Research, only text](agents-research.md)
