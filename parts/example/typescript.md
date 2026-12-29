@@ -85,7 +85,7 @@ Now run `git commit`.
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file that `add` named and before the note.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the note.
 
 Then run:
 
@@ -123,7 +123,7 @@ git commit -m "Add the files of example"
 
 ## Remove it again
 
-**Do you keep `tests/examples.test.ts`, changed or not?** Then do not remove this part: the test needs a `.ts` file directly in `examples/`. Once you have one of your own there, you may delete `examples/quickstart.ts` and `git add` it.
+**Do you keep `tests/examples.test.ts`, changed or not?** Then do not remove this part: the test needs a `.ts` file directly in `examples/`.
 
 [Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/example.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
 

@@ -165,7 +165,7 @@ git add web/api-types/package-lock.json web/api-types/api.d.ts
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if you changed it. The files from step 8 are in the list too.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the note, and `A` or `M` before `api/main.py`, `web/vite.config.ts` and `AGENTS.md` if you changed it. The files from step 8 are in the list too.
 
 Save them in Git:
 

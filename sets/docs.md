@@ -157,7 +157,7 @@ git add docs/product/README.md docs/operations/run.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file that `add` named and before the notes, and `A` or `M` before `AGENTS.md` if you changed it.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the notes, and `A` or `M` before `AGENTS.md` if you changed it.
 
 Save them in Git:
 

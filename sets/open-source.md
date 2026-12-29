@@ -120,7 +120,7 @@ git add CONTRIBUTING.md SECURITY.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file that `add` named and before the notes.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the notes.
 
 Save them in Git:
 
