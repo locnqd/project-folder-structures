@@ -2,13 +2,13 @@
 
 **A well-arranged folder structure for your project. What you make in it is yours.**
 
-Each thing has its place, so you, other people and coding agents find it quickly. Take a whole skeleton for a new project, or one part for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js.
+Each thing has its place, so you, other people and coding agents find it quickly. Take a whole skeleton for a new project, or just the parts you want for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js.
 
 **You have a project already?** Choose from [the list of parts](#parts), such as tests, a changelog or a page for coding agents. **Your coding agent does the work?** [Copy a text for it](#with-a-coding-agent).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
-  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, collection, or novel. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code, text or data.">
+  <img src=".github/images/parts-light.svg" width="720" alt="A tree of folders grows from one root, my-project/. Above the root stand the kinds of project: web app, web and API, API, library or tool, service or bot, several packages, collection, game, novel, research. Lines lead from the root to three groups. You have: README.md, docs/ and app/. You added two parts: tests-by-kind with tests/unit/ and tests/integration/, and docs-user with docs/user/. You can add more parts: code-folders with components/, lib/ and app/api/; story-notes with docs/story/characters/ and docs/story/locations/; data-folders with data/raw/ and data/processed/; assets-game with models/, music/, sounds/ and textures/ in assets/.">
 </picture>
 
 **This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
