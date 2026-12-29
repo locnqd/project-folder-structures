@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # "shell parts" takes longer than a job may, so it is split. "shell" is alone: test_part takes a quarter of an hour there.
+          # "shell parts" takes longer than a job may, so it is split. "shell" is alone: with test_part (powershell) or with "pages" it comes too near the limit on a slow machine.
           # Each shell and each line ending once: the other two pairs ran the same trials.
           - { os: windows-latest, shell: powershell, crlf: "true", what: shell }
           - { os: windows-latest, shell: powershell, crlf: "true", what: pages }
