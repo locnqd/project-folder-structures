@@ -10,7 +10,7 @@ Repo is short for repository: a project folder whose history Git keeps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
-  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code, text or data.">
+  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, collection, or novel. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code, text or data.">
 </picture>
 
 **This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
