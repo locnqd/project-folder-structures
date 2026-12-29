@@ -12,6 +12,7 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 
 ## 1. Go to the top folder of your project

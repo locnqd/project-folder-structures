@@ -1,18 +1,11 @@
-diff --git a/.parts/first-test.toml b/.parts/first-test.toml
-new file mode 100644
-index 0000000..4878550
---- /dev/null
-+++ b/.parts/first-test.toml
-@@ -0,0 +1,6 @@
-+part = "first-test"
-+ecosystem = "rust"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "tests/first.rs",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: conftest.py vitest.config.mts
 diff --git a/tests/first.rs b/tests/first.rs
 new file mode 100644
-index 0000000..1b6d2db
+index 0000000000000000000000000000000000000000..1b6d2db521dc7a3ca9c4976f192adfef54e587c2
 --- /dev/null
 +++ b/tests/first.rs
 @@ -0,0 +1,5 @@

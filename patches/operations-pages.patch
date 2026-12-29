@@ -1,4 +1,5 @@
 row: | Steps for one job or failure, or a report on an outage | `{}/runbooks/` or `{}/postmortems/` |
+path: docs/operations
 also: docs/ops
 source: https://github.com/nguyenquocduyloc/template-draft
 top: yes

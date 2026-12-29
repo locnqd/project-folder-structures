@@ -62,7 +62,7 @@ class Pages(unittest.TestCase):
             {"ecosystem": "python", "start": "trial", "folder": "api", "ticked": ["agents-file", "first-test"], "listed": ["env-example"]},
         ]})
         self.well_formed(text)
-        for wanted in ("--directory=web ", "--directory=api ", " api/tests/test_package.py\n", "`first-test` in `web`"):
+        for wanted in ("first-test=web", "first-test=api", " api/tests/test_package.py\n", "`first-test` in `web`"):
             self.assertIn(wanted, text)
 
     def test_two_programs_that_belong_together(self):
@@ -254,8 +254,7 @@ class Pages(unittest.TestCase):
             for take in [take for take in takes if PATCHES[take.key]]:  # the others bring no file
                 box, hidden = f"[{'x' if take in ticked else ' '}] {take.part}", take not in build.in_place_of(takes)
                 self.assertEqual(any(box in sign for sign in paths.values()), not hidden, f"{name}: {take}")
-                for file in [] if hidden else build.own_files(PATCHES[take.key]):
-                    file = f"{take.folder}/{file}".lstrip("/")
+                for file in [] if hidden else build.files_of(take, PATCHES):
                     self.assertTrue([path for path, sign in paths.items() if sign == box and (path == file or (path.endswith("/") and file.startswith(path)))], f"{name}: {file}")
             self.assertEqual("The tree shows `code-folders`. The other" in text, any(take not in build.in_place_of(takes) for take in takes), name)
 
@@ -298,7 +297,7 @@ class Pages(unittest.TestCase):
         for part, eco in PATCHES:
             tool = build.ECOSYSTEMS.get(eco, {}).get("test_tool", {})
             if "add" in tool and tool["add"] in build.say(build.Take(part, eco), "needs"):
-                saved = build.part_sections([build.Take(part, eco)], PATCHES)[0].items[1]
+                [saved] = [item for item in build.part_sections([build.Take(part, eco)], PATCHES)[0].items if f"`{build.START}`" in item]
                 self.assertIn(f"`{tool['manifest']}`", saved, f"{part}, {eco}")
 
     def test_no_page_and_no_part_throws_work_away(self):
@@ -306,6 +305,41 @@ class Pages(unittest.TestCase):
             if path.is_file() and "__pycache__" not in path.parts:
                 found = re.search(r"branch -D|--force|reset --hard|git clean|checkout --|rm -r|[Dd]elete the (files|folder)", path.read_text(encoding="utf-8"))
                 self.assertIsNone(found, path)
+
+    def test_a_list_of_notes_is_not_taken_apart(self):
+        for path in [*ROOT.glob("sets/*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("parts/*/*.md")]:
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"`.`, `.`, `.`", path)
+
+    def test_no_page_takes_a_file_back_with_git(self):
+        for path in [*ROOT.glob("sets/*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("parts/*/*.md")]:
+            if path.parent.name != "work-tracker":
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"git (restore|checkout)", path)
+
+    def test_add_prints_the_row_that_the_pages_of_kinds_show(self):
+        for part, data in build.PARTS.items():
+            rows = [line for item in data.get("shared", []) if item["file"] == "AGENTS.md" for line in item["add"].splitlines()]
+            if data.get("free", {}).get("row") and rows:
+                self.assertEqual(build.free_rows(part, data["free"]["was"]), rows, part)
+
+    def test_a_part_that_guards_a_secret_is_not_skipped(self):
+        text = (ROOT / "parts/env-example/README.md").read_text(encoding="utf-8")
+        [nothing] = [line for line in text.splitlines() if "`Nothing to add.`" in line]
+        self.assertIn("Still do what they say about `.gitignore`", nothing)
+        self.assertNotIn("skip all other steps", nothing)
+
+    def test_a_page_warns_before_it_changes_or_chooses_a_file(self):
+        """A file of the reader may stand where one of ours would go, and it may be a link."""
+        for path in [*ROOT.glob("sets/*.md"), *ROOT.glob("kinds/*.md"), *ROOT.glob("parts/*/*.md")]:
+            text = path.read_text(encoding="utf-8")
+            changes = [found.start() for found in re.finditer(r"(?m)^ *git add |at the end of (the table|`)|in the place of|Replace each `FILL_ME_IN`", text)]
+            added = re.search(r"(?m)^git -c alias\.part=.* part add ", text)
+            if path.parent.name == "kinds":  # its folder was empty a minute ago
+                self.assertFalse(build.EDITS in text or build.KEPT in text, path)
+            elif re.search(r"(?m)^## \d+\. ", text):
+                first = text.find("## Before you start")
+                for said in [build.EDITS, *([build.KEPT] if added else [])]:
+                    self.assertTrue(first < text.find(said) < min([at for at in changes if at > first] + [text.find("## 1. ")]), path)
+                    self.assertNotRegex(text[first:text.find(said)], "`git add|ignore", path)
 
     def test_a_function_that_a_page_names_is_in_the_file(self):
         for eco, data in build.ECOSYSTEMS.items():
@@ -325,10 +359,10 @@ class Pages(unittest.TestCase):
     def test_before_you_start_names_lock_files_that_install_steps_change(self):
         """A loose lock file must be committed first if a step on the page rewrites and stages it."""
         for eco, wanted in (("nextjs", "package-lock.json"), ("vite-fastapi", "web/package-lock.json")):
-            before = build.part_sections([build.Take("e2e", eco)], PATCHES)[0].items[1]
+            [before] = [item for item in build.part_sections([build.Take("e2e", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
         for eco, wanted in (("nextjs", "package-lock.json"), ("vite", "package-lock.json"), ("fastapi", "uv.lock")):
-            before = build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items[1]
+            [before] = [item for item in build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
 
 

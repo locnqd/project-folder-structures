@@ -1,19 +1,10 @@
-diff --git a/.parts/e2e.toml b/.parts/e2e.toml
-new file mode 100644
-index 0000000..6006889
---- /dev/null
-+++ b/.parts/e2e.toml
-@@ -0,0 +1,7 @@
-+part = "e2e"
-+ecosystem = "nextjs"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "e2e/start.e2e.ts",
-+    "playwright.config.ts",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/e2e/start.e2e.ts b/e2e/start.e2e.ts
 new file mode 100644
-index 0000000..3c4186a
+index 0000000000000000000000000000000000000000..3c4186ac505193623bda31fd22a1c2a7ac00791c
 --- /dev/null
 +++ b/e2e/start.e2e.ts
 @@ -0,0 +1,10 @@
@@ -29,7 +20,7 @@ index 0000000..3c4186a
 +});
 diff --git a/playwright.config.ts b/playwright.config.ts
 new file mode 100644
-index 0000000..deec0fc
+index 0000000000000000000000000000000000000000..deec0fc51f10ad8c132c87ec7a20cb3a8e566161
 --- /dev/null
 +++ b/playwright.config.ts
 @@ -0,0 +1,13 @@

@@ -1,4 +1,5 @@
 row: | Picture, sound, 3D model or other file that the game loads | `{}/`, in the folder of its type |
+path: assets
 also: data content media src/assets
 source: https://github.com/nguyenquocduyloc/template-draft
 diff --git a/README.md b/README.md

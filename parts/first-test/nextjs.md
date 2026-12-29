@@ -12,6 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `package.json` and `package-lock.json` if they have `??`, but never `.env`.
 - The start page of your app is in `app/page.tsx`, not in `src/app/`, and is not an `async` function. If Vitest is missing, run `npm install --save-dev vitest @types/node@latest`, then `git status --short`, and `git add` each file it made or changed, but no folder.
 - Several projects in one repository? See [how the commands change](#several-projects-in-one-repository).
@@ -28,67 +30,54 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
-
-Skip step 2. Make a new folder:
-
-```shell
-mkdir ../template-draft-nextjs-first-test
-```
-
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
-
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
-
-```shell
-curl -fsSL -o ../template-draft-nextjs-first-test/first-test.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/nextjs/first-test.patch
-```
-
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-nextjs-first-test/first-test.patch` instead of `../template-draft/patches/nextjs/first-test.patch`. Keep the file: you need it to remove this part.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/nextjs/first-test.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/nextjs/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look nextjs/first-test
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/first-test.toml
- create mode 100644 tests/page.test.tsx
- create mode 100644 vitest.config.mts
+nextjs/first-test at the top folder
+  add tests/page.test.tsx
+  add vitest.config.mts
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- `keep`: you have a file of that name, and it stays as it is. You do not need this part.
+
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 5 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/nextjs/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add nextjs/first-test
 ```
 
-This prints nothing.
+You see:
+
+```text
+nextjs/first-test at the top folder
+  add tests/page.test.tsx
+  add vitest.config.mts
+Added. The note is .parts/nextjs.first-test.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Check the result
 
@@ -96,7 +85,7 @@ This prints nothing.
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the note.
 
 Then run:
 
@@ -106,70 +95,110 @@ npx vitest run
 
 You see `passed` at the end, without `failed` or `error`.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of first-test"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. You do not need this part.
-
-  To take the other files of this part, leave out that file and the note in `.parts/`. First look again, for example:
-
-  ```shell
-  git --git-dir=.git apply --index --check --exclude=tests/page.test.tsx --exclude=.parts/first-test.toml ../template-draft/patches/nextjs/first-test.patch
-  ```
-
-  This prints nothing. Then:
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell
-  git --git-dir=.git apply --check --summary --exclude=tests/page.test.tsx --exclude=.parts/first-test.toml ../template-draft/patches/nextjs/first-test.patch
+  git status --short --untracked-files=all
   ```
 
-  You see only the other files. Stop if you see `error`. Then add them:
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/nextjs.first-test.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
 
   ```shell
-  git --git-dir=.git apply --index --exclude=tests/page.test.tsx --exclude=.parts/first-test.toml ../template-draft/patches/nextjs/first-test.patch
+  git add tests/page.test.tsx vitest.config.mts
   ```
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+
+  ```shell
+  git rm -f tests/page.test.tsx vitest.config.mts
+  ```
 
 ## Remove it again
 
-**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part. **Do you keep only tests of your own?** `vitest.config.mts` lets them import with `@/`. If they do, write `--exclude=vitest.config.mts` after `--index`.
+**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part. `remove` leaves `vitest.config.mts`: your own tests may need it, to import with `@/`.
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/first-test.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse ../template-draft/patches/nextjs/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove nextjs/first-test
 ```
 
-This prints nothing. If you left out a file, write the same `--exclude` words after `--index`.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+kept, because your own code may need it: vitest.config.mts
+removed: tests/page.test.tsx
+```
+
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+
+Was this the last test that `npx vitest run` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before those that you changed.
+
+Then:
+
+```shell
+git commit -m "Remove the files of first-test"
+```
+
+## Several projects in one repository
+
+Is your project in a folder such as `packages/ui`? Write `=packages/ui` right behind `nextjs/first-test`, in `look`, `add` and `remove`:
+
+```shell
+git -c alias.part='!sh ../template-draft/part.sh' part look nextjs/first-test=packages/ui
+```
+
+- **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
+- **The note** is then `.parts/nextjs.first-test.packages.ui.toml`.
+- **Other commands**, such as `npx vitest run`: run them in `packages/ui`.
+- **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
+
+## Added it without a path?
+
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/first-test.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
+
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- tests/page.test.tsx
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/first-test.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm tests/page.test.tsx .parts/first-test.toml
+```
+
+`vitest.config.mts` is not in the command either: your own code may need it.
 
 Was this the last test that `npx vitest run` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
 ```shell
-git status --short --untracked-files=no
+git commit -m "Remove the files of first-test"
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. Then commit.
-
-## Several projects in one repository
-
-Is your project in a folder such as `packages/ui`?
-
-- **Commands that begin with `git`:** run them in the top folder, and `mkdir` and `curl` too. Write `--directory=packages/ui` after `apply`, and `packages/ui/` before each file of your project, but not before the `.patch` file, nor before a file in the top folder, such as the lock file of a workspace.
-- **Other commands**, such as `npx vitest run`: run them in `packages/ui`.
-- **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
-
-For example, the first command of step 3 when you leave out a file:
-
-```shell
-git --git-dir=.git apply --directory=packages/ui --index --check --exclude=packages/ui/tests/page.test.tsx --exclude=packages/ui/.parts/first-test.toml ../template-draft/patches/nextjs/first-test.patch
-```
-
-`.parts/first-test.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/nextjs.first-test.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

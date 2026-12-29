@@ -1,17 +1,11 @@
-diff --git a/.parts/reading-notes.toml b/.parts/reading-notes.toml
-new file mode 100644
-index 0000000..9f95242
---- /dev/null
-+++ b/.parts/reading-notes.toml
-@@ -0,0 +1,5 @@
-+part = "reading-notes"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "notes/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
 diff --git a/notes/README.md b/notes/README.md
 new file mode 100644
-index 0000000..13b25c8
+index 0000000000000000000000000000000000000000..13b25c8899c002811d1adee9b925b17a078373c3
 --- /dev/null
 +++ b/notes/README.md
 @@ -0,0 +1,5 @@

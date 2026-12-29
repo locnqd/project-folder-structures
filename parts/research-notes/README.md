@@ -3,7 +3,7 @@
 
 The question with the answer so far, what you found and how sure it is, and where it comes from.
 
-In the top folder you get this. [Read the files first](../../patches/folder/research-notes.patch): lines with `+` land in your project.
+In the top folder you get this. [Read the files first](../../patches/research-notes.patch): lines with `+` land in your project.
 
 ```text
 my-project/
@@ -21,8 +21,9 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 - A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 
 ## 1. Go to the top folder of your project
 
@@ -42,7 +43,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. Choose the path
 
@@ -58,13 +59,13 @@ The commands below run the script [`part.sh`](../../part.sh) from that folder. I
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look research-notes .
+git -c alias.part='!sh ../template-draft/part.sh' part look research-notes=.
 ```
 
 You see:
 
 ```text
-research-notes at .
+research-notes at the top folder
   add README.md
   add findings.md
   add sources.md
@@ -89,13 +90,13 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the rows for `AGENTS.md` come first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add research-notes .
+git -c alias.part='!sh ../template-draft/part.sh' part add research-notes=.
 ```
 
 You see:
 
 ```text
-research-notes at .
+research-notes at the top folder
   add README.md
   add findings.md
   add sources.md
@@ -103,7 +104,8 @@ Put these rows into the table "Where new things go" in AGENTS.md:
 | A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
 | The answer, when it changes | `README.md`. It must agree with the findings page |
-Added. The note is .parts/research-notes.top.toml. Now run `git commit`.
+Added. The note is .parts/research-notes.top.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add rows to `AGENTS.md`
@@ -130,13 +132,13 @@ This prints nothing.
 
 ## 7. Fill in the blanks
 
-This shows where your own words belong:
+This shows where your own words belong. No name left in the command? Then skip it:
 
 ```shell
 git grep FILL_ME_IN -- README.md
 ```
 
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing. Did `add` keep a file of yours in its place? Then skip this command. If you changed that file, run the next one, and if not, skip it too.
+Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
 Then run:
 
@@ -168,7 +170,7 @@ Did you add several parts this way? Then you see a line for each that has a row 
 git status --short --untracked-files=no
 ```
 
-You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it, and `M` before a file of yours that you changed.
+You see `A`, for added, before each file on a line that begins with `add` and before the note, and `A` or `M` before `AGENTS.md` if you changed it, and `M` before a file of yours that you changed.
 
 Save them in Git:
 
@@ -203,7 +205,7 @@ git commit -m "Add the files of research-notes"
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove research-notes .
+git -c alias.part='!sh ../template-draft/part.sh' part remove research-notes=.
 ```
 
 You see:

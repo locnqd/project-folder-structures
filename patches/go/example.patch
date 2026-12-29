@@ -1,18 +1,10 @@
-diff --git a/.parts/example.toml b/.parts/example.toml
-new file mode 100644
-index 0000000..6fef41c
---- /dev/null
-+++ b/.parts/example.toml
-@@ -0,0 +1,6 @@
-+part = "example"
-+ecosystem = "go"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "example_test.go",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/example_test.go b/example_test.go
 new file mode 100644
-index 0000000..70b5c69
+index 0000000000000000000000000000000000000000..70b5c697870cf398f81830e94e0b72cfe2ff132c
 --- /dev/null
 +++ b/example_test.go
 @@ -0,0 +1,10 @@

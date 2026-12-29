@@ -55,12 +55,14 @@ class Autocrlf(unittest.TestCase):
             (made / name).write_bytes(text.encode())
         self.git("-c", "core.autocrlf=false", "add", ".", cwd=made)
         difference = self.git("diff", "--cached", "--default-prefix", "--no-color", cwd=made)
-        target = self.collection / "patches" / "folder" / f"{part}.patch"
+        target = self.collection / "patches" / f"{part}.patch"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((head + difference).encode())
 
     def part(self, *args, cwd=None, script="../template-draft/part.sh"):
-        """The line that a page prints."""
+        """The line that a page prints. Here a part and its path may stand as two words."""
+        if len(args) == 3 and args[1] in ("sample", "content", "bare", "top", "choices", "notes", "../sample", "nothing") and "=" not in args[2]:
+            args = (args[0], f"{args[1]}={args[2]}")
         return subprocess.run(["git", "-c", f"alias.part=!sh {script}", "part", *args], cwd=cwd or self.project, env=self.env, capture_output=True, text=True, timeout=60)
 
     def ok(self, *args, **how):
@@ -324,7 +326,7 @@ class Autocrlf(unittest.TestCase):
 
     def test_remove_a_part_that_left_the_collection(self):
         self.ok("add", "sample", "docs/decisions")
-        (self.collection / "patches/folder/sample.patch").unlink()
+        (self.collection / "patches/sample.patch").unlink()
         self.stops("There is no part `sample`.", "look", "sample", "docs/decisions")
         self.stops("There is no part `../sample`.", "remove", "../sample", "docs/decisions")
         self.assertIn("removed: docs/decisions/template.md", self.ok("remove", "sample", "docs/decisions"))
@@ -479,7 +481,7 @@ class Autocrlf(unittest.TestCase):
         path = "/".join(["0" * 125] * 2)  # the note would be `sample.<251 bytes>.toml`
         self.write("docs/mine.md")
         for mode in ("look", "add"):
-            self.stops("This path is too long", mode, "sample", path)
+            self.stops("This path is too long", mode, "sample=" + path)
 
     def test_remove_with_a_hash_that_is_none(self):
         self.ok("add", "sample", "docs/decisions")
@@ -502,7 +504,7 @@ class Autocrlf(unittest.TestCase):
 
     def test_check_of_a_part_that_left_the_collection(self):
         self.ok("add", "sample", "docs/decisions")
-        (self.dir / "template-draft/patches/folder/sample.patch").unlink()
+        (self.dir / "template-draft/patches/sample.patch").unlink()
         self.assertEqual(self.ok("check").splitlines(), ["sample at docs/decisions: this part is no longer in the collection, so its row cannot be shown."])
 
     # --- check
@@ -518,6 +520,135 @@ class Autocrlf(unittest.TestCase):
         self.assertEqual(done.stderr, "")
         self.write("AGENTS.md", ROW.format("docs/decisions") + "\n")
         self.assertEqual(self.ok("check").splitlines(), ["AGENTS.md contains the paths of sample at docs/decisions."])
+
+    # --- several parts with one command
+
+    def two(self):
+        self.patch("first", {"a.md": "a\n", "same.txt": "first\n"}, "path: one\n")
+        self.patch("second", {"b.md": "b\n", "same.txt": "second\n"}, "path: one\n")
+        self.patch("language/third", {"c.md": "c\n"}, "path: .\ntop: yes\n")
+
+    def test_several_parts_go_to_their_usual_paths_or_to_the_written_one(self):
+        self.two()
+        out = self.ok("add", "first", "second=two", "language/third")
+        self.assertEqual(self.staged(), [".parts/first.one.toml", ".parts/language.third.top.toml", ".parts/second.two.toml", "c.md", "one/a.md", "one/same.txt", "two/b.md", "two/same.txt"])
+        self.assertEqual((out.count("Now run `git commit`."), out.splitlines()[-1]), (1, "Now run `git commit`."))
+        self.assertEqual(self.note("language.third.top")["part"], "language/third")
+        self.commit()
+        out = self.ok("remove", "first", "second=two", "language/third")
+        self.assertEqual(sorted(self.staged()), [".parts/first.one.toml", ".parts/language.third.top.toml", ".parts/second.two.toml", "c.md", "one/a.md", "one/same.txt", "two/b.md", "two/same.txt"])
+
+    def test_a_file_that_two_parts_bring_is_the_first_ones(self):
+        self.two()
+        said = "keep one/same.txt: an earlier part of this command brings it"
+        looked = self.ok("look", "first", "second")
+        self.assertIn(said, looked)
+        self.assertEqual(looked.count("Nothing was changed."), 1)
+        self.assertEqual(self.staged(), [])
+        self.assertIn(said, self.ok("add", "first", "second"))
+        self.assertEqual((self.project / "one/same.txt").read_text(), "first\n")
+        self.assertNotIn("same.txt", self.note("second.one")["files"])
+
+    def test_a_readme_of_ours_is_not_left_out_because_of_an_earlier_part(self):
+        self.patch("pages", {"note.md": "n\n", "sub/x.md": "x\n"}, "path: one\n")
+        self.patch("folder", {"README.md": "r\n"}, "path: one\n")
+        for mode in ("look", "add"):
+            self.assertIn("add one/README.md", self.ok(mode, "pages", "folder"))
+        self.assertTrue((self.project / "one/README.md").exists())
+        self.write("two/mine.md")
+        self.assertIn("leave out two/README.md", self.ok("look", "pages=two", "folder=two"))
+
+    def test_our_noted_files_do_not_make_a_folder_the_readers(self):
+        self.patch("log", {"docs/dev/releasing.md": "r\n"}, "path: .\ntop: yes\n")
+        self.patch("dev", {"docs/dev/README.md": "d\n"}, "path: .\ntop: yes\n")
+        for first, second in (("log", "dev"), ("dev", "log")):
+            with self.subTest(first=first):
+                self.ok("add", first)
+                self.commit()
+                self.assertIn("add docs/dev/", self.ok("add", second))
+                self.commit()
+                self.assertTrue((self.project / "docs/dev/README.md").exists() and (self.project / "docs/dev/releasing.md").exists())
+                self.ok("remove", first, second)
+                self.commit()
+        self.ok("add", "log")
+        self.commit()
+        for mine in ("docs/dev/mine.md", "docs/dev/deeper/mine.md"):  # beside ours, and in a folder of its own
+            self.write(mine)
+            self.assertIn("leave out docs/dev/README.md: the folder holds other files already", self.ok("look", "dev"))
+            (self.project / mine).unlink()
+
+    def test_a_noted_file_of_a_folder_path_counts_too(self):
+        self.patch("log", {"releasing.md": "r\n"})
+        self.patch("dev", {"README.md": "d\n"})
+        self.ok("add", "log=docs/dev")
+        self.assertIn("add docs/dev/README.md", self.ok("add", "dev=docs/dev"))
+
+    def test_one_stop_stops_all_before_anything_is_written(self):
+        self.two()
+        for mode in ("add", "remove"):
+            if mode == "remove":
+                self.ok("add", "first")
+            done = self.stops("There is no part `nothing`", mode, "first", "nothing", "language/third")
+            self.assertIn("stop: nothing was changed, for none of the parts.", done.stderr)
+        done = self.stops("You wrote `second` twice for `one`.", "add", "second", "second=one")
+        self.stops("would give the same note, `.parts/second.a.b.toml`", "add", "second=a/b", "second=a.b")
+
+    def test_a_folder_and_one_in_it_are_two_paths(self):
+        self.two()
+        self.ok("add", "second=doc/sub", "second=doc")
+        self.assertTrue((self.project / "doc" / "sub").is_dir())
+
+    def test_other_capitals_stop_and_name_the_right_spelling(self):
+        self.two()
+        self.ok("add", "second=docs/dev")
+        self.commit()
+        for mode in ("look", "add", "remove"):
+            self.stops("the note of `second=docs/dev`" if mode == "remove" else "have no capitals: write `second`", mode, "SECOND=docs/dev")
+            self.stops("the note of `second=docs/dev`", mode, "second=Docs/dev")
+
+    def test_an_earlier_version_wrote_a_note_with_capitals(self):
+        self.two()
+        self.ok("add", "second=docs/dev")
+        os.replace(self.project / ".parts" / "second.docs.dev.toml", self.project / ".parts" / "old")
+        old = self.project / ".parts" / "SECOND.docs.dev.toml"
+        os.replace(self.project / ".parts" / "old", old)
+        old.write_bytes(old.read_bytes().replace(b'part = "second"', b'part = "SECOND"'))
+        self.commit()
+        self.stops("the note of `SECOND=docs/dev`", "remove", "second=docs/dev")
+        self.ok("remove", "SECOND=docs/dev")
+        self.assertFalse(old.exists() or (self.project / "docs" / "dev" / "b.md").exists())
+
+    def test_the_look_sees_the_folders_of_an_earlier_word(self):
+        self.two()
+        for mode in ("add", "look"):
+            done = self.part(mode, "first=docs/dev", "second=Docs/adr")
+            self.assertNotEqual(done.returncode, 0, done.stdout)
+            self.assertIn("An earlier part of this command makes `docs`, with other capitals than `Docs`.", done.stderr)
+            self.assertFalse((self.project / "docs").exists())
+
+    def test_the_look_sees_a_file_of_an_earlier_word(self):
+        self.two()
+        done = self.part("look", "first=docs/dev", "second=docs/dev/a.md")
+        self.assertNotEqual(done.returncode, 0, done.stdout)
+        self.assertIn("makes the file `docs/dev/a.md`", done.stderr)
+
+    def test_look_goes_through_all_parts(self):
+        self.two()
+        done = self.part("look", "nothing", "first", "second=no!", "language/third")
+        self.assertNotEqual(done.returncode, 0)
+        for words in ("first at one", "language/third at the top folder"):
+            self.assertIn(words, done.stdout)
+        for words in ("There is no part `nothing`.", "Write the path like"):
+            self.assertIn(words, done.stderr)
+
+    def test_a_failure_after_the_first_part_says_which_are_in(self):
+        self.two()
+        script = self.collection / "part.sh"
+        script.write_text(script.read_text(encoding="utf-8").replace('git apply --index --whitespace=nowarn "$@" "$patch" ||', '{ [ "$part" != second ] && git apply --index --whitespace=nowarn "$@" "$patch"; } ||'), encoding="utf-8", newline="")
+        done = self.part("add", "first", "second", "language/third")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("stop: done before this one: first", done.stderr)
+        self.assertEqual(self.staged(), [".parts/first.one.toml", "one/a.md", "one/same.txt"])
 
     # --- the rule of `check`: exact text of the names that a row printed, and nothing else
 
@@ -574,7 +705,7 @@ class Autocrlf(unittest.TestCase):
         self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
         self.git("commit", "-qm", "out again", "--allow-empty")
         self.ok("add", "sample", "docs/decisions")
-        (self.dir / "template-draft/patches/folder/sample.patch").unlink()  # no row any more: the folders of the note
+        (self.dir / "template-draft/patches/sample.patch").unlink()  # no row any more: the folders of the note
         self.write("AGENTS.md", "`docs/decisions/old/`\n")
         self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
         self.patch("notes", {"findings.md": "b\n"}, "row: | Answer | `{}/README.md` |\ntop: yes\n")  # that name alone says little
@@ -604,22 +735,22 @@ class Autocrlf(unittest.TestCase):
     def test_wrong_words(self):
         self.stops("Write look, add, remove or check", "ad", "sample", "docs")
         self.stops("Write look, add, remove or check")
-        self.stops("Write one part and one path", "add")
-        self.stops("Write one part and one path", "add", "sample")
-        self.stops("Write one part and one path", "add", "sample", "docs", "more")
+        self.stops("Write the parts after `add`", "add")
+        self.stops("A path goes right behind its part", "add", "sample", "docs/decisions", "more")
+        self.stops("Write a path after `sample=`", "add", "sample=")
         self.stops("There is no part `nothing`.", "add", "nothing", "docs")
-        shutil.copy(self.collection / "patches/folder/sample.patch", self.collection / "patches/outside.patch")
+        shutil.copy(self.collection / "patches/sample.patch", self.collection / "patches/outside.patch")
         self.stops("There is no part `../outside`.", "add", "../outside", "docs")
 
     def test_paths_that_are_not_plain(self):
         for path in ("/docs", "C:/docs", "a\\b", "..", "a/../b", "../a", "./docs", "a/./b", "a//b", "docs//", "-docs", "a b", "a*", "a?", "a[1]", "docs.", "a./b", "~a", "é"):
             with self.subTest(path=path):
-                self.stops("Write the path like `docs/decisions`", "add", "sample", path)
+                self.stops("Write the path like `docs/decisions`", "add", "sample=" + path)
 
     def test_git_folder(self):
         for path in (".git", ".GIT/x", "a/.Git"):
             with self.subTest(path=path):
-                self.stops("`.git` belongs to Git.", "add", "sample", path)
+                self.stops("`.git` belongs to Git.", "add", "sample=" + path)
 
     def test_a_link_in_the_path(self):
         (self.dir / "outside").mkdir()
@@ -681,13 +812,28 @@ class Autocrlf(unittest.TestCase):
         self.write(".gitignore", "template.md\n")
         self.stops("Git ignores `docs/decisions/template.md`", "add", "sample", "docs/decisions")
 
+    def test_a_name_of_ours_that_git_ignores_is_added_all_the_same(self):
+        self.patch("fixed", {".env.example": "X=\n"}, "path: .\ntop: yes\nignored: add\n")
+        self.write(".gitignore", ".env*\n")
+        self.assertIn("your .gitignore ignores .env.example", self.ok("look", "fixed"))
+        self.ok("add", "fixed")
+        self.assertIn(".env.example", self.git("ls-files"))
+
+    def test_remove_leaves_what_the_patch_says_stays(self):
+        self.patch("fixed", {"pkg/README.md": "r\n", "pkg/__init__.py": ""}, "path: .\ntop: yes\nstay: __init__.py\n")
+        self.ok("add", "fixed")
+        self.assertIn("kept, because your own code may need it: pkg/__init__.py", self.ok("remove", "fixed"))
+        self.assertTrue((self.project / "pkg/__init__.py").exists())
+        self.assertFalse((self.project / "pkg/README.md").exists())
+        self.assertFalse((self.project / ".parts/fixed.top.toml").exists())
+
     def test_an_ignored_note(self):
         self.write(".gitignore", ".parts/\n")
         for mode in ("look", "add"):
             self.stops("Git ignores `.parts/sample.docs.decisions.toml`", mode, "sample", "docs/decisions")
 
     def test_look_refuses_what_git_refuses(self):
-        patch = self.collection / "patches/folder/sample.patch"
+        patch = self.collection / "patches/sample.patch"
         patch.write_bytes(patch.read_bytes().replace(b"@@ -0,0 +1 @@", b"@@ -0,0 +1,9 @@", 1))
         for mode in ("look", "add"):
             self.stops("Git cannot add these files here.", mode, "sample", "docs/decisions")

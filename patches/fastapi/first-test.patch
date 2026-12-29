@@ -1,26 +1,18 @@
-diff --git a/.parts/first-test.toml b/.parts/first-test.toml
-new file mode 100644
-index 0000000..1948c14
---- /dev/null
-+++ b/.parts/first-test.toml
-@@ -0,0 +1,7 @@
-+part = "first-test"
-+ecosystem = "fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "conftest.py",
-+    "tests/test_main.py",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: conftest.py vitest.config.mts
 diff --git a/conftest.py b/conftest.py
 new file mode 100644
-index 0000000..c6abf3d
+index 0000000000000000000000000000000000000000..c6abf3d8f60e785e5c86b875ab8bfda7712b0ce9
 --- /dev/null
 +++ b/conftest.py
 @@ -0,0 +1 @@
 +"""pytest makes the folder of this file known to Python, so that a test can import main."""
 diff --git a/tests/test_main.py b/tests/test_main.py
 new file mode 100644
-index 0000000..a3bd52f
+index 0000000000000000000000000000000000000000..a3bd52fd6e1f9e64b8105c6c3608ed5a05fd9362
 --- /dev/null
 +++ b/tests/test_main.py
 @@ -0,0 +1,11 @@

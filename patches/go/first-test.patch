@@ -1,18 +1,11 @@
-diff --git a/.parts/first-test.toml b/.parts/first-test.toml
-new file mode 100644
-index 0000000..9a03c2c
---- /dev/null
-+++ b/.parts/first-test.toml
-@@ -0,0 +1,6 @@
-+part = "first-test"
-+ecosystem = "go"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "first_test.go",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: conftest.py vitest.config.mts
 diff --git a/first_test.go b/first_test.go
 new file mode 100644
-index 0000000..ec6a3f6
+index 0000000000000000000000000000000000000000..ec6a3f6f9348b51fcb9a2997edd2e4919c2db259
 --- /dev/null
 +++ b/first_test.go
 @@ -0,0 +1,7 @@

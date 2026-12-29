@@ -12,6 +12,8 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 
 ## 1. Go to the top folder of your project
@@ -26,66 +28,52 @@ You see an empty line. If not, go to the folder above and repeat.
 
 ## 2. Download the parts next to your project
 
-Do you want only this part? Skip this step, and [download one file](#only-this-part).
-
 ```shell
 git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 ```
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-## Only this part?
-
-Skip step 2. Make a new folder:
-
-```shell
-mkdir ../template-draft-scripts-folder
-```
-
-**Stop if you see an error:** the name is taken. Write another one, here and in all later commands.
-
-Download one file into it. On Windows, write `curl.exe` instead of `curl`:
-
-```shell
-curl -fsSL -o ../template-draft-scripts-folder/scripts-folder.patch https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/patches/scripts-folder.patch
-```
-
-This prints nothing. **Stop if you see an error:** the file may be cut off. Delete that new folder and begin this section again.
-
-In all later commands, write `../template-draft-scripts-folder/scripts-folder.patch` instead of `../template-draft/patches/scripts-folder.patch`. Keep the file: you need it to remove this part.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/scripts-folder.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/scripts-folder.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look scripts-folder
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/scripts-folder.toml
- create mode 100644 scripts/README.md
+scripts-folder at the top folder
+  add scripts/README.md
+Nothing was changed.
 ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+- `keep`: you have a file of that name, and it stays as it is.
+
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip all other steps.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 7 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/scripts-folder.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add scripts-folder
 ```
 
-This prints nothing.
+You see:
+
+```text
+scripts-folder at the top folder
+  add scripts/README.md
+Added. The note is .parts/scripts-folder.top.toml.
+Now run `git commit`.
+```
 
 ## 5. Add to `AGENTS.md`
 
@@ -119,39 +107,97 @@ git add scripts/README.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the files of scripts-folder"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Compare it with [the new one](../../patches/scripts-folder.patch) and copy what you miss.
-- `No valid patches in input`: the downloaded file is not a part. Delete its new folder and [download it again](#only-this-part).
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows the note, `.parts/scripts-folder.top.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
+
+  ```shell
+  git add scripts/README.md
+  ```
+
+  ```shell
+  git rm -f scripts/README.md
+  ```
 
 ## Remove it again
 
-In the top folder of your project, [check for saved work](#before-you-start). You need the unchanged folder from step 2, or the `.patch` file that you kept.
+[Check for saved work](#before-you-start). You need the folder from step 2. Has it gone? Do that step again. Is your note `.parts/scripts-folder.toml`, without a path, or is there no note at all? Then see [Added it without a path?](#added-it-without-a-path).
+
+In the top folder of your project:
 
 ```shell
-git --git-dir=.git apply --index --reverse --exclude=scripts/README.md ../template-draft/patches/scripts-folder.patch
+git -c alias.part='!sh ../template-draft/part.sh' part remove scripts-folder
 ```
 
-This prints nothing.
+You see:
 
-**If you see `error`, nothing was removed.** Each line such as `error: FILE_NAME: patch does not apply` names a file that you changed, renamed or deleted. Begin this section again, and write `--exclude=FILE_NAME` after `--index` for each of them, with the name as the error shows it. That file stays yours. If you do not want it, delete it and run `git add` with its name.
+```text
+removed: scripts/README.md
+```
+
+Did you change `scripts/README.md`, as step 6 says? Then you see `kept, because you changed it or took it out of Git: scripts/README.md` in place of its `removed:` line.
+
+A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
+
+Take the row "A script that somebody starts by hand" with `scripts/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
+
+Check the result:
+
+```shell
+git status --short --untracked-files=no
+```
+
+You see `D`, for deleted, before each file that was removed and before the note, and `M` before those that you changed.
+
+Then:
+
+```shell
+git commit -m "Remove the files of scripts-folder"
+```
+
+## Added it without a path?
+
+Older pages of this collection added these files with `git apply`. Then your note is `.parts/scripts-folder.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).
+
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- scripts/README.md
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/scripts-folder.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm scripts/README.md .parts/scripts-folder.toml
+```
 
 Take the row "A script that somebody starts by hand" with `scripts/` out of `AGENTS.md`. If you changed it, run `git add AGENTS.md`.
 
 Then:
 
 ```shell
-git status --short --untracked-files=no
+git commit -m "Remove the files of scripts-folder"
 ```
 
-You see `D`, for deleted, before each file that you removed, and `M` before those that you changed. `scripts/README.md` may hold your own words, so it stays. If you do not need it, delete it and run `git add scripts/README.md`. Then commit.
-
-Several projects in one repository? Add this part once, at the top. `.parts/scripts-folder.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Several projects in one repository? Add this part once, at the top. `.parts/scripts-folder.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

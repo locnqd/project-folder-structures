@@ -1,19 +1,11 @@
-diff --git a/.parts/tests-by-kind.toml b/.parts/tests-by-kind.toml
-new file mode 100644
-index 0000000..4a04160
---- /dev/null
-+++ b/.parts/tests-by-kind.toml
-@@ -0,0 +1,7 @@
-+part = "tests-by-kind"
-+ecosystem = "typescript"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "tests/integration/README.md",
-+    "tests/unit/README.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
 diff --git a/tests/integration/README.md b/tests/integration/README.md
 new file mode 100644
-index 0000000..f0ac6d7
+index 0000000000000000000000000000000000000000..f0ac6d7f7c179c118204e2493ca9f26d44f0e848
 --- /dev/null
 +++ b/tests/integration/README.md
 @@ -0,0 +1,5 @@
@@ -24,7 +16,7 @@ index 0000000..f0ac6d7
 +- **Name:** what works together, such as `checkout.test.ts`.
 diff --git a/tests/unit/README.md b/tests/unit/README.md
 new file mode 100644
-index 0000000..dc02237
+index 0000000000000000000000000000000000000000..dc022378779e3f1b86cf792a714dfd90e140a871
 --- /dev/null
 +++ b/tests/unit/README.md
 @@ -0,0 +1,5 @@

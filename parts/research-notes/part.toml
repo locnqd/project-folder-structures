@@ -6,17 +6,17 @@ place = "package"
 needs = ""
 check = ""
 exists = "Keep your own page. If it is `README.md`, add the question, the answer so far and a link to `findings.md`."
-named = "findings.md"
+named = "findings"
 
 [[shared]]
 file = "AGENTS.md"
 under = "Where new things go"
 add = """
-| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with `findings.md` |"""
+| The answer, when it changes | `README.md`. It must agree with the findings page |"""
 
-[free] # the reader chooses the path: the page and patches/folder/research-notes.patch come from this
+[free] # the reader chooses the path: the page and patches/research-notes.patch come from this
 path = "."
 was = "." # where older pages put it
 top = true
@@ -31,3 +31,7 @@ row = """
 | A source, as soon as you have read it | `{}/sources.md`, with a number that the findings page can name |
 | What you conclude, how sure it is and what shows it | `{}/findings.md` |
 | The answer, when it changes | `{}/README.md`. It must agree with the findings page |"""
+older_rows = { research-notes = """
+| A source, as soon as you have read it | `sources.md`, with a number that `findings.md` can name |
+| What you conclude, how sure it is and what shows it | `findings.md` |
+| The answer, when it changes | `README.md`. It must agree with `findings.md` |""" } # what older pages gave

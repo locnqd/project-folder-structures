@@ -1,19 +1,11 @@
-diff --git a/.parts/first-test.toml b/.parts/first-test.toml
-new file mode 100644
-index 0000000..822794d
---- /dev/null
-+++ b/.parts/first-test.toml
-@@ -0,0 +1,7 @@
-+part = "first-test"
-+ecosystem = "nextjs"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "tests/page.test.tsx",
-+    "vitest.config.mts",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: conftest.py vitest.config.mts
 diff --git a/tests/page.test.tsx b/tests/page.test.tsx
 new file mode 100644
-index 0000000..13917ba
+index 0000000000000000000000000000000000000000..13917bafbcf95143a690665e2bd3ab18baea4d3f
 --- /dev/null
 +++ b/tests/page.test.tsx
 @@ -0,0 +1,9 @@
@@ -28,7 +20,7 @@ index 0000000..13917ba
 +});
 diff --git a/vitest.config.mts b/vitest.config.mts
 new file mode 100644
-index 0000000..dafc02f
+index 0000000000000000000000000000000000000000..dafc02f134d57bd9bd6024ab68cc51e4182fb341
 --- /dev/null
 +++ b/vitest.config.mts
 @@ -0,0 +1,6 @@

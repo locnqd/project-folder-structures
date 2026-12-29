@@ -1,18 +1,10 @@
-diff --git a/.parts/agents-file.toml b/.parts/agents-file.toml
-new file mode 100644
-index 0000000..d6cb89d
---- /dev/null
-+++ b/.parts/agents-file.toml
-@@ -0,0 +1,6 @@
-+part = "agents-file"
-+ecosystem = "typescript"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "AGENTS.md",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000..31559f9
+index 0000000000000000000000000000000000000000..31559f94d410a13df9fe16d06b350d84d8a7bf1d
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,21 @@

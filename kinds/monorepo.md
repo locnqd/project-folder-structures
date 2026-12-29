@@ -25,7 +25,6 @@ my-project/
         user/README.md              [ ] docs-user
     packages/
         my-lib/
-            .parts/                 notes on the parts you took
             examples/quickstart.py  [ ] example
             src/my_lib/
                 __init__.py
@@ -134,6 +133,8 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
+
 ## 3. See what will be added
 
 **You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Skip a command that has no name left.
@@ -141,86 +142,68 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/uv-workspace/agents-file.patch ../template-draft/patches/uv-workspace/workspace-folders.patch ../template-draft/patches/uv-workspace/ci.patch ../template-draft/patches/uv-workspace/gitignore.patch
-```
-
-This prints nothing.
-
-This shows the files:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/uv-workspace/agents-file.patch ../template-draft/patches/uv-workspace/workspace-folders.patch ../template-draft/patches/uv-workspace/ci.patch ../template-draft/patches/uv-workspace/gitignore.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look uv-workspace/agents-file uv-workspace/workspace-folders uv-workspace/ci uv-workspace/gitignore
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/agents-file.toml
- create mode 100644 AGENTS.md
- create mode 100644 .parts/workspace-folders.toml
- create mode 100644 apps/README.md
- create mode 100644 packages/README.md
- create mode 100644 .github/workflows/check.yml
- create mode 100644 .parts/ci.toml
- create mode 100644 .gitignore
- create mode 100644 .parts/gitignore.toml
+uv-workspace/agents-file at the top folder
+  add AGENTS.md
+uv-workspace/workspace-folders at the top folder
+  add apps/README.md
+  add packages/README.md
+uv-workspace/ci at the top folder
+  add .github/workflows/check.yml
+uv-workspace/gitignore at the top folder
+  add .gitignore
+Nothing was changed.
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
 
   ```text
-  ../template-draft/patches/docs-user.patch
-  ../template-draft/patches/docs-dev.patch
-  ../template-draft/patches/docs-product.patch
-  ../template-draft/patches/decisions.patch
+  docs-user
+  docs-dev
+  docs-product
+  decisions
   ```
 
 For `packages/my-lib`:
 
 ```shell
-git --git-dir=.git apply --index --check --directory=packages/my-lib ../template-draft/patches/python/first-test.patch
-```
-
-This prints nothing.
-
-This shows the files:
-
-```shell
-git --git-dir=.git apply --check --summary --directory=packages/my-lib ../template-draft/patches/python/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look python/first-test=packages/my-lib
 ```
 
 You see:
 
 ```text
- create mode 100644 packages/my-lib/.parts/first-test.toml
- create mode 100644 packages/my-lib/tests/test_package.py
+python/first-test at packages/my-lib
+  add packages/my-lib/tests/test_package.py
+Nothing was changed.
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
 
   ```text
-  ../template-draft/patches/python/example.patch
+  python/example=packages/my-lib
   ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
-For the top folder:
-
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/uv-workspace/agents-file.patch ../template-draft/patches/uv-workspace/workspace-folders.patch ../template-draft/patches/uv-workspace/ci.patch ../template-draft/patches/uv-workspace/gitignore.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add uv-workspace/agents-file uv-workspace/workspace-folders uv-workspace/ci uv-workspace/gitignore
 ```
 
-This prints nothing.
-
-For `packages/my-lib`:
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ```shell
-git --git-dir=.git apply --index --directory=packages/my-lib ../template-draft/patches/python/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add python/first-test=packages/my-lib
 ```
 
-This prints nothing.
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Fill in the blanks
 
@@ -244,8 +227,10 @@ Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `de
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
+
+Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
 
 ## 6. Check the result
 
@@ -306,8 +291,8 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists`: you did step 4 before.
-- `'--index' outside a repository`: you are not in the top folder of your project.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - `import file mismatch`: two members have a test file with the same name. Run the tests with `--import-mode=importlib`, as the page says.
 - To start over, begin at step 1 with another name.

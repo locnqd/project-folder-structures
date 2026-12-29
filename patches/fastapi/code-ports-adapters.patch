@@ -1,23 +1,11 @@
-diff --git a/.parts/code-ports-adapters.toml b/.parts/code-ports-adapters.toml
-new file mode 100644
-index 0000000..1178788
---- /dev/null
-+++ b/.parts/code-ports-adapters.toml
-@@ -0,0 +1,11 @@
-+part = "code-ports-adapters"
-+ecosystem = "fastapi"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "adapters/README.md",
-+    "adapters/__init__.py",
-+    "core/README.md",
-+    "core/__init__.py",
-+    "ports/README.md",
-+    "ports/__init__.py",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: __init__.py
 diff --git a/adapters/README.md b/adapters/README.md
 new file mode 100644
-index 0000000..66ecc16
+index 0000000000000000000000000000000000000000..66ecc165d727ab65367bf5914f481031c153da9f
 --- /dev/null
 +++ b/adapters/README.md
 @@ -0,0 +1,6 @@
@@ -29,10 +17,10 @@ index 0000000..66ecc16
 +- **Import:** `from adapters import postgres_rates`, without a dot before `adapters`.
 diff --git a/adapters/__init__.py b/adapters/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/core/README.md b/core/README.md
 new file mode 100644
-index 0000000..2aa1503
+index 0000000000000000000000000000000000000000..2aa15038e685e93f0addd55881744b0724e0d3da
 --- /dev/null
 +++ b/core/README.md
 @@ -0,0 +1,5 @@
@@ -43,10 +31,10 @@ index 0000000..2aa1503
 +- **Import:** `from core import prices`, without a dot before `core`.
 diff --git a/core/__init__.py b/core/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/ports/README.md b/ports/README.md
 new file mode 100644
-index 0000000..ed40036
+index 0000000000000000000000000000000000000000..ed400364a05a6c587541d0ac8e8b73edb63f6f70
 --- /dev/null
 +++ b/ports/README.md
 @@ -0,0 +1,6 @@
@@ -58,4 +46,4 @@ index 0000000..ed40036
 +- **Import:** `from ports import rates`, without a dot before `ports`.
 diff --git a/ports/__init__.py b/ports/__init__.py
 new file mode 100644
-index 0000000..e69de29
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391

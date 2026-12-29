@@ -7,7 +7,7 @@ needs = ""
 check = ""
 named = "docs/decisions/"
 
-[free] # the reader chooses the path: the page and patches/folder/decisions.patch come from this
+[free] # the reader chooses the path: the page and patches/decisions.patch come from this
 path = "docs/decisions"
 was = "docs/decisions" # where older pages put it
 others = [ # other usual paths, and when each is right
@@ -16,8 +16,9 @@ others = [ # other usual paths, and when each is right
 ]
 also = ["doc/adr", "adr", "docs/adr"] # folders that `look` reminds of, as the reader may keep these files there
 row = "| A choice that somebody will question later | `{}/`, see its README if there is one |"
+older_rows = { decisions = "| A choice that somebody will question later | `docs/decisions/`, see its README |" } # what older pages gave
 
 [[shared]]
 file = "AGENTS.md"
 under = "Where new things go"
-add = "| A choice that somebody will question later | `docs/decisions/`, see its README |"
+add = "| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |"

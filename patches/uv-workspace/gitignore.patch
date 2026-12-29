@@ -1,6 +1,10 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000..ac1e66b
+index 0000000000000000000000000000000000000000..ac1e66b2c27fa52e5e5d13a8d762b086e5b00fe2
 --- /dev/null
 +++ b/.gitignore
 @@ -0,0 +1,10 @@
@@ -14,15 +18,3 @@ index 0000000..ac1e66b
 +.env.*
 +!.env.example
 +!/uv.lock
-diff --git a/.parts/gitignore.toml b/.parts/gitignore.toml
-new file mode 100644
-index 0000000..45f07bc
---- /dev/null
-+++ b/.parts/gitignore.toml
-@@ -0,0 +1,6 @@
-+part = "gitignore"
-+ecosystem = "uv-workspace"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    ".gitignore",
-+]

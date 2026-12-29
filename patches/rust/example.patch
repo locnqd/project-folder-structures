@@ -1,18 +1,10 @@
-diff --git a/.parts/example.toml b/.parts/example.toml
-new file mode 100644
-index 0000000..0ff7c15
---- /dev/null
-+++ b/.parts/example.toml
-@@ -0,0 +1,6 @@
-+part = "example"
-+ecosystem = "rust"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "examples/quickstart.rs",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
 diff --git a/examples/quickstart.rs b/examples/quickstart.rs
 new file mode 100644
-index 0000000..0ca596b
+index 0000000000000000000000000000000000000000..0ca596b0bc2d7283f9dedc312e4604a57bb43806
 --- /dev/null
 +++ b/examples/quickstart.rs
 @@ -0,0 +1,5 @@

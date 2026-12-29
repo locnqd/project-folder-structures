@@ -19,6 +19,8 @@ No project yet? [Start a new one](../README.md#start-a-new-project). The command
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
+- A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
 - `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 - For `work-tracker`: You do not keep this list somewhere else, such as in the issues on GitHub. Two lists soon differ.
 
@@ -40,46 +42,66 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
+
 ## 3. See what will be added
 
-This looks whether the files fit, and changes nothing:
+No part is required. To leave one out, delete its name here and in step 4, and skip what is for it below.
+
+This changes nothing:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/uv-workspace/agents-file.patch ../template-draft/patches/work-tracker.patch ../template-draft/patches/decisions.patch
-```
-
-This prints nothing.
-
-This shows them, and changes nothing:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/uv-workspace/agents-file.patch ../template-draft/patches/work-tracker.patch ../template-draft/patches/decisions.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look uv-workspace/agents-file work-tracker decisions
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/agents-file.toml
- create mode 100644 AGENTS.md
- create mode 100644 .parts/work-tracker.toml
- create mode 100644 work/README.md
- create mode 100644 work/archive/README.md
- create mode 100644 work/items/README.md
- create mode 100644 .parts/decisions.toml
- create mode 100644 docs/decisions/README.md
+uv-workspace/agents-file at the top folder
+  add AGENTS.md
+work-tracker at the top folder
+  add work/README.md
+  add work/archive/README.md
+  add work/items/README.md
+decisions at docs/decisions
+  add docs/decisions/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
+Nothing was changed.
 ```
 
-No part is required. To leave one out, delete its name in both commands and in step 4, and skip what is for it below. Skip a command that then has nothing left to do: `git apply` without a name, or `git add` of a file that you do not have.
+- `keep`: you have a file of that name, and it stays as it is. The page of its part says what to copy from ours.
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+**Does it end with `Nothing to add.`?** Then you have these files, or a line says why one is left out. No note is written: skip step 4, and what later steps say about new files.
+
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
+Do not commit yet: step 6 comes first.
+
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/uv-workspace/agents-file.patch ../template-draft/patches/work-tracker.patch ../template-draft/patches/decisions.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add uv-workspace/agents-file work-tracker decisions
 ```
 
-This prints nothing.
+You see:
+
+```text
+uv-workspace/agents-file at the top folder
+  add AGENTS.md
+Added. The note is .parts/uv-workspace.agents-file.top.toml.
+work-tracker at the top folder
+  add work/README.md
+  add work/archive/README.md
+  add work/items/README.md
+Added. The note is .parts/work-tracker.top.toml.
+decisions at docs/decisions
+  add docs/decisions/README.md
+Put this row into the table "Where new things go" in AGENTS.md:
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
+Added. The note is .parts/decisions.docs.decisions.toml.
+Now run `git commit`.
+```
 
 ## 5. Add to `AGENTS.md`, and fill in the blanks
 
@@ -106,14 +128,14 @@ In `AGENTS.md`, add the rows for the parts that you took at the end of the table
 
 ```text
 | A piece of work, or an idea for later | `work/items/`, finished work in `work/archive/`, see `work/README.md`. No name under "Who", no start |
-| A choice that somebody will question later | `docs/decisions/`, see its README |
+| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
 
-No such table? Say the same in your own words.
+`add` printed the row for `decisions` too: put it into the table only once. No such table? Say the same in your own words.
 
 In `AGENTS.md`, change or delete each row that does not fit your project, such as "Test" without tests.
 
-This shows where your own words belong:
+This shows where your own words belong. No name left in the command? Then skip it:
 
 ```shell
 git grep FILL_ME_IN -- AGENTS.md
@@ -121,7 +143,7 @@ git grep FILL_ME_IN -- AGENTS.md
 
 Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
 
-Then choose your changes, without a file that you left out:
+Then choose your changes, without a file that you left out. No name left? Then skip the command:
 
 ```shell
 git add AGENTS.md
@@ -133,17 +155,34 @@ git add AGENTS.md
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file from step 3, and `A` or `M` before `AGENTS.md` if you changed it.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the notes, and `A` or `M` before `AGENTS.md` if you changed it.
 
-Commit only these files.
+Save them in Git:
+
+```shell
+git commit -m "Add the parts"
+```
 
 ## If something goes wrong
 
-- `already exists in working directory` or `already exists in index`: your file with that name stays as it is. Leave out the part that brings it: delete its name in steps 3 and 4, and begin again at step 3. Leave out its row for `AGENTS.md` too, if it has one. Then open its page from the list above. Step 5 is for your own `AGENTS.md` too.
-- `is beyond a symbolic link`: a folder of yours is a link to another place, and Git could overwrite files there. Do not go on. This needs a real folder with that name.
-- `'--index' outside a repository`: this is not the top folder of a Git repository.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
-- `error` only in step 4: files from step 3 may be there already. Remove the cause, move those files out of your project and begin again at step 3.
+- Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
+
+  ```shell
+  git status --short --untracked-files=all
+  ```
+
+  Choose them and take them out. Write only the names that `add` printed with `add` and that `git status` shows: `add` prints this list before it writes. Is the list gone from your screen, or are you not sure whether you wrote in a file? Then leave that file alone. Any other file is yours. If it shows one of the notes, `.parts/uv-workspace.agents-file.top.toml`, `.parts/work-tracker.top.toml` or `.parts/decisions.docs.decisions.toml` (with another path, its name holds your path), add that name to both commands too. Then begin again at step 3.
+
+  ```shell
+  git add AGENTS.md work/README.md work/archive/README.md work/items/README.md docs/decisions/README.md
+  ```
+
+  ```shell
+  git rm -f AGENTS.md work/README.md work/archive/README.md work/items/README.md docs/decisions/README.md
+  ```
 
 ## Remove it again
 

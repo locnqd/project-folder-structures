@@ -18,7 +18,6 @@ my-project/
         workflows/check.yml        [x] ci
     .parts/                        notes on the parts you took
     api/
-        .parts/                    notes on the parts you took
         models/                    [ ] code-folders
         routers/
             __init__.py            [ ] code-folders
@@ -45,7 +44,6 @@ my-project/
         product/README.md          [ ] docs-product
         user/README.md             [x] docs-user
     web/
-        .parts/                    notes on the parts you took
         api-types/                 [x] api-types
         e2e/start.e2e.ts           [ ] e2e
         public/
@@ -193,6 +191,8 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
+The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
+
 ## 3. See what will be added
 
 **You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Skip a command that has no name left.
@@ -200,126 +200,99 @@ If it says `already exists`, write any name that is not taken yet, such as `../t
 For the top folder:
 
 ```shell
-git --git-dir=.git apply --index --check ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
-```
-
-This prints nothing.
-
-This shows the files:
-
-```shell
-git --git-dir=.git apply --check --summary ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look vite-fastapi/agents-file vite-fastapi/ci operations docs-user docs-dev vite-fastapi/api-types vite-fastapi/gitignore
 ```
 
 You see:
 
 ```text
- create mode 100644 .parts/agents-file.toml
- create mode 100644 AGENTS.md
- create mode 100644 .github/workflows/check.yml
- create mode 100644 .parts/ci.toml
- create mode 100644 .parts/operations.toml
- create mode 100644 docs/operations/run.md
- create mode 100644 .parts/docs-user.toml
- create mode 100644 docs/user/README.md
- create mode 100644 .parts/docs-dev.toml
- create mode 100644 docs/dev/README.md
- create mode 100644 .parts/api-types.toml
- create mode 100644 api/routers/health.py
- create mode 100644 web/api-types/.gitignore
- create mode 100644 web/api-types/package.json
- create mode 100644 web/api-types/types.js
- create mode 100644 .gitignore
- create mode 100644 .parts/gitignore.toml
+vite-fastapi/agents-file at the top folder
+  add AGENTS.md
+vite-fastapi/ci at the top folder
+  add .github/workflows/check.yml
+operations at the top folder
+  add docs/operations/run.md
+docs-user at the top folder
+  add docs/user/README.md
+docs-dev at the top folder
+  add docs/dev/README.md
+vite-fastapi/api-types at the top folder
+  add api/routers/health.py
+  add web/api-types/.gitignore
+  add web/api-types/package.json
+  add web/api-types/types.js
+vite-fastapi/gitignore at the top folder
+  add .gitignore
+Nothing was changed.
 ```
 
 For `web`:
 
 ```shell
-git --git-dir=.git apply --index --check --directory=web ../template-draft/patches/vite/first-test.patch
-```
-
-This prints nothing.
-
-This shows the files:
-
-```shell
-git --git-dir=.git apply --check --summary --directory=web ../template-draft/patches/vite/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look vite/first-test=web
 ```
 
 You see:
 
 ```text
- create mode 100644 web/.parts/first-test.toml
- create mode 100644 web/src/App.test.tsx
+vite/first-test at web
+  add web/src/App.test.tsx
+Nothing was changed.
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
 
   ```text
-  ../template-draft/patches/vite/code-folders.patch
-  ../template-draft/patches/vite/code-by-feature.patch
+  vite/code-folders=web
+  vite/code-by-feature=web
   ```
 
 For `api`:
 
 ```shell
-git --git-dir=.git apply --index --check --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
-```
-
-This prints nothing.
-
-This shows the files:
-
-```shell
-git --git-dir=.git apply --check --summary --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+git -c alias.part='!sh ../template-draft/part.sh' part look fastapi/first-test=api env-example=api
 ```
 
 You see:
 
 ```text
- create mode 100644 api/.parts/first-test.toml
- create mode 100644 api/conftest.py
- create mode 100644 api/tests/test_main.py
- create mode 100644 api/.env.example
- create mode 100644 api/.parts/env-example.toml
+fastapi/first-test at api
+  add api/conftest.py
+  add api/tests/test_main.py
+env-example at api
+  add api/.env.example
+Nothing was changed.
 ```
 
-- To add one, open its page to see what it needs. Then put a space and its name at the end of both commands:
+- To add one, open its page to see what it needs. Then put a space and its name at the end of the command, here and in step 4:
 
   ```text
-  ../template-draft/patches/fastapi/code-folders.patch
-  ../template-draft/patches/fastapi/code-by-feature.patch
-  ../template-draft/patches/fastapi/code-ports-adapters.patch
+  fastapi/code-folders=api
+  fastapi/code-by-feature=api
+  fastapi/code-ports-adapters=api
   ```
 
-**Stop if you see `error`, or no list.** See [If something goes wrong](#if-something-goes-wrong).
+**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
 
-For the top folder:
-
 ```shell
-git --git-dir=.git apply --index ../template-draft/patches/vite-fastapi/agents-file.patch ../template-draft/patches/vite-fastapi/ci.patch ../template-draft/patches/operations.patch ../template-draft/patches/docs-user.patch ../template-draft/patches/docs-dev.patch ../template-draft/patches/vite-fastapi/api-types.patch ../template-draft/patches/vite-fastapi/gitignore.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add vite-fastapi/agents-file vite-fastapi/ci operations docs-user docs-dev vite-fastapi/api-types vite-fastapi/gitignore
 ```
 
-This prints nothing.
-
-For `web`:
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ```shell
-git --git-dir=.git apply --index --directory=web ../template-draft/patches/vite/first-test.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add vite/first-test=web
 ```
 
-This prints nothing.
-
-For `api`:
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ```shell
-git --git-dir=.git apply --index --directory=api ../template-draft/patches/fastapi/first-test.patch ../template-draft/patches/env-example.patch
+git -c alias.part='!sh ../template-draft/part.sh' part add fastapi/first-test=api env-example=api
 ```
 
-This prints nothing.
+It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Finish the parts
 
@@ -525,8 +498,8 @@ git commit -m "Start the project"
 
 ## If something goes wrong
 
-- `already exists`: you did step 4 before.
-- `'--index' outside a repository`: you are not in the top folder of your project.
+- A line that begins with `stop:` says what to do.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
 - The web page starts with another address: open that one.

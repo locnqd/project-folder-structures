@@ -6,7 +6,7 @@ place = "package"
 needs = "Several people keep your app running. For one person, the part `operations` is enough."
 check = ""
 
-[free] # the reader chooses the path: the page and patches/folder/operations-pages.patch come from this
+[free] # the reader chooses the path: the page and patches/operations-pages.patch come from this
 path = "docs/operations"
 was = "docs/operations" # where older pages put it
 top = true

@@ -6,7 +6,7 @@ place = "root"
 needs = "Use this when your project's product is a comparison of systems on fixed tasks, which others can repeat. To answer one question with a trial, take `experiments`."
 check = ""
 
-[free] # the reader chooses the path: the page and patches/folder/benchmark-folders.patch come from this
+[free] # the reader chooses the path: the page and patches/benchmark-folders.patch come from this
 path = "."
 was = "." # where older pages put it
 top = true

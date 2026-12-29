@@ -3,7 +3,7 @@
 
 Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. They replace one page that holds everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/).
 
-At the usual path you get this. [Read the files first](../../patches/folder/operations-pages.patch): lines with `+` land in your project.
+At the usual path you get this. [Read the files first](../../patches/operations-pages.patch): lines with `+` land in your project.
 
 ```text
 my-project/
@@ -21,8 +21,9 @@ No project yet? [Start a new one](../../README.md#start-a-new-project). The comm
 ## Before you start
 
 - `git --version` shows a version number. Git keeps the history of your files.
-- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 - A later step may ask you to change a file by hand. Look first with `git ls-files -s NAME`, with the name of that file for `NAME`. It prints nothing for a file that is not saved in Git, and a line that begins with `120000` for a link to another place. Do not change such a file through this page.
+- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it.
+- `git status --short --untracked-files=all` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first, and `AGENTS.md` if it has `??`, but never `.env`.
 - Several people keep your app running. For one person, the part `operations` is enough.
 
 ## 1. Go to the top folder of your project
@@ -43,7 +44,7 @@ git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
 
 If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
 
-The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first.
+The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
 ## 3. Choose the path
 
@@ -59,7 +60,7 @@ A path begins at the top folder of your project. It has only the letters a to z,
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look operations-pages docs/operations
+git -c alias.part='!sh ../template-draft/part.sh' part look operations-pages=docs/operations
 ```
 
 You see:
@@ -88,7 +89,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add operations-pages docs/operations
+git -c alias.part='!sh ../template-draft/part.sh' part add operations-pages=docs/operations
 ```
 
 You see:
@@ -99,7 +100,8 @@ operations-pages at docs/operations
   add docs/operations/runbooks/README.md
 Put this row into the table "Where new things go" in AGENTS.md:
 | Steps for one job or failure, or a report on an outage | `docs/operations/runbooks/` or `docs/operations/postmortems/` |
-Added. The note is .parts/operations-pages.docs.operations.toml. Now run `git commit`.
+Added. The note is .parts/operations-pages.docs.operations.toml.
+Now run `git commit`.
 ```
 
 ## 6. Add a row to `AGENTS.md`
@@ -142,7 +144,7 @@ Did you add several parts this way? Then you see a line for each that has a row 
 git status --short --untracked-files=no
 ```
 
-You see `A`, for added, before each file that `add` named and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
+You see `A`, for added, before each file on a line that begins with `add` and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
 
 Save them in Git:
 
@@ -203,7 +205,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove operations-pages docs/operations
+git -c alias.part='!sh ../template-draft/part.sh' part remove operations-pages=docs/operations
 ```
 
 You see:

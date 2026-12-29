@@ -1,18 +1,11 @@
-diff --git a/.parts/first-test.toml b/.parts/first-test.toml
-new file mode 100644
-index 0000000..a7a8b0e
---- /dev/null
-+++ b/.parts/first-test.toml
-@@ -0,0 +1,6 @@
-+part = "first-test"
-+ecosystem = "typescript"
-+source = "https://github.com/nguyenquocduyloc/template-draft"
-+files = [
-+    "tests/package.test.ts",
-+]
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: conftest.py vitest.config.mts
 diff --git a/tests/package.test.ts b/tests/package.test.ts
 new file mode 100644
-index 0000000..271acfb
+index 0000000000000000000000000000000000000000..271acfba0b6689483e2c3fffbd019b8d37575b48
 --- /dev/null
 +++ b/tests/package.test.ts
 @@ -0,0 +1,7 @@

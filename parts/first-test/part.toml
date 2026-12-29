@@ -12,7 +12,8 @@ check = "<<test>>"
 sees = "<<passed>>"
 exists = "You do not need this part."
 shared = []
+stay = ["conftest.py", "vitest.config.mts"]  # tests of the reader may need them
 
 [needed]
-fastapi = "**Do you keep `tests/test_main.py`, changed or not?** Then do not remove this part: the test needs its `conftest.py`. **Do you keep only tests of your own?** They need that file to import `main`: write `--exclude=conftest.py` after `--index`."
-nextjs = "**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part. **Do you keep only tests of your own?** `vitest.config.mts` lets them import with `@/`. If they do, write `--exclude=vitest.config.mts` after `--index`."
+fastapi = "**Do you keep `tests/test_main.py`, changed or not?** Then do not remove this part. `remove` leaves `conftest.py`: your own tests may need it too, to import `main`."
+nextjs = "**Do you keep `tests/page.test.tsx`, changed or not?** Then do not remove this part. `remove` leaves `vitest.config.mts`: your own tests may need it, to import with `@/`."
