@@ -3,7 +3,7 @@ what = "You get a place for your chapters and for the notes behind them, so that
 choose = "A **novel** or another long story, also short stories or a script"
 link = "Novel"
 ecosystem = "novel"
-ticked = ["agents-file", "manuscript", "story-notes"]
+ticked = ["agents-file", "story-notes", "manuscript"]
 listed = []
 components = []
 paths = { story-notes = "notes" } # a part with a free path goes here, not to its usual one

@@ -83,9 +83,10 @@ Nothing was changed.
 Do you have files there already? Then some lines differ, and all your files stay as they are:
 
 - `keep`: you have a file of that name.
+- `leave out`: our `README.md`, because the folder holds other files already.
 - `You have ... already`: you may keep these files in another folder. Then write that path instead.
 
-**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. A link to a file of yours that Git does not hold leads nowhere for other people. If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
+**Does it end with `Nothing to add.`?** Then no note is written. If you want the row that it printed, put it into `AGENTS.md` as in step 6. Then run `git add` with the name of each file that you changed, commit, and skip all other steps.
 
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
@@ -135,8 +136,6 @@ This prints nothing.
 
 ## 7. Check and save
 
-A file of yours that `add` kept and that Git does not hold is still only on this computer, also if a page of this part links to it. If others may see that file, add it with `git add` and its name. If it stays private, take each link to it out of the other pages, and run `git add` with the names of those pages.
-
 This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.
 
 ```shell
@@ -162,6 +161,32 @@ Save them in Git:
 ```shell
 git commit -m "Add the files of story-notes"
 ```
+
+## Take the README files out again
+
+You may not want them. Do this only once each of these folders holds a file of yours that is saved in Git (committed): Git keeps no empty folder, so without one, other people would not get it. You may do this for some of the folders only: take the other names out of the command.
+
+First look whether anybody changed one of them. This only reads:
+
+```shell
+git --no-pager log --oneline --name-only -- docs/story/README.md docs/story/characters/README.md docs/story/locations/README.md
+```
+
+In the usual case you see one line that begins with letters and digits, for the commit (a saved step) that added the folders, and below it each name once. A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there. Leave both out of the next command. No name left? Then skip the next two commands.
+
+Take out of the command each name that `look` did not show with `add`, and each `README.md` in which you or anybody else wrote: Git would delete that file.
+
+```shell
+git rm docs/story/README.md docs/story/characters/README.md docs/story/locations/README.md
+```
+
+Then:
+
+```shell
+git commit -m "Take out the README files"
+```
+
+Took them all out? Then the note still lists them, and `part remove` says `gone already` for them.
 
 ## If something goes wrong
 

@@ -31,8 +31,8 @@ my-project/
 The parts with a tick are in the commands below. No part is required. If you take none, stop after step 1: you have an empty Git repository.
 
 - [x] [`agents-file`](../parts/agents-file/novel.md): One page that tells coding agents and new people your commands and where new things go.
-- [x] [`manuscript`](../parts/manuscript/README.md): A page that says what your story is, a folder with one file for each chapter, and a page with what is written so far.
 - [x] [`story-notes`](../parts/story-notes/README.md): Notes behind the story of a book or a game: the plan, the secrets, the world, and one file for each person and place.
+- [x] [`manuscript`](../parts/manuscript/README.md): A page that says what your story is, a folder with one file for each chapter, and a page with what is written so far.
 
 ## Before you start
 
@@ -87,7 +87,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part look novel/agents-file manuscript story-notes=notes
+git -c alias.part='!sh ../repo-parts/part.sh' part look novel/agents-file story-notes=notes manuscript
 ```
 
 You see:
@@ -95,10 +95,6 @@ You see:
 ```text
 novel/agents-file at the top folder
   add AGENTS.md
-manuscript at the top folder
-  add README.md
-  add chapters/01-the-storm.md
-  add notes/story-so-far.md
 story-notes at notes
   add notes/README.md
   add notes/characters/README.md
@@ -108,6 +104,10 @@ story-notes at notes
   add notes/world.md
 Put this row into the table "Where new things go" in AGENTS.md:
 | The plan of the story, a secret, or a person or place in it | `notes/`, see its `README.md` |
+manuscript at the top folder
+  add README.md
+  add chapters/01-the-storm.md
+  add notes/story-so-far.md
 Nothing was changed.
 ```
 
@@ -120,7 +120,7 @@ With `agents-file`: a row that `look` shows for `AGENTS.md` is in that file alre
 ## 4. Add the files
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part add novel/agents-file manuscript story-notes=notes
+git -c alias.part='!sh ../repo-parts/part.sh' part add novel/agents-file story-notes=notes manuscript
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.

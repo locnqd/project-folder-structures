@@ -12,5 +12,4 @@ others = [ # other usual paths, and when each is right
     ["notes", "in a novel or another long story"],
 ]
 also = ["notes", "story", "lore"] # folders that `look` reminds of, as the reader may keep these notes there
-readme = true # it says which file holds what, also beside files that are there already
 row = "| The plan of the story, a secret, or a person or place in it | `{}/`, see its `README.md` |"
