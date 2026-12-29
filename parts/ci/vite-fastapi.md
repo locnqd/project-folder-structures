@@ -93,7 +93,7 @@ git add .github/workflows/check.yml
 git status --short --untracked-files=no
 ```
 
-You see a single `A`, for added, before each file that `add` named and before the note.
+You see a single `A`, for added, before each file on a line that begins with `add` and before the note.
 
 Save them in Git:
 
@@ -137,6 +137,8 @@ You see:
 ```text
 removed: .github/workflows/check.yml
 ```
+
+Did you change `.github/workflows/check.yml`, as step 5 says? Then you see `kept, because you changed it or took it out of Git: .github/workflows/check.yml` in place of its `removed:` line.
 
 A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
 

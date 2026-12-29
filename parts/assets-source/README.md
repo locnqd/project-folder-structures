@@ -128,7 +128,7 @@ This prints nothing.
 
 Make an empty file named `.gdignore` in `assets-source/`, with your editor, if there is none yet. Without it, Godot [tries to import](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html#ignoring-specific-folders) the files there. On Windows, the name may need a dot at the end too while you make it: `.gdignore.`
 
-Then run:
+Did you make it in this step? Then run:
 
 ```shell
 git add assets-source/.gdignore
@@ -156,7 +156,7 @@ Did you add several parts this way? Then you see a line for each that has a row 
 git status --short --untracked-files=no
 ```
 
-You see `A`, for added, before each file that `add` named, before `.gdignore` if you made it, and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
+You see `A`, for added, before each file on a line that begins with `add`, before `.gdignore` if you made it, and before the note, and `A` or `M` before `AGENTS.md` if you changed it.
 
 Save them in Git:
 
