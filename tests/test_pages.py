@@ -343,6 +343,9 @@ class Pages(unittest.TestCase):
                 self.assertEqual(build.brought_by_hand("novel", [row]), wanted)
         with mock.patch.object(build, "written_by_hand", return_value="| What we read | `notes/` |\n"), self.assertRaises(build.Wrong):
             build.brought_by_hand("novel", [row])
+        # A second row, which the file rightly lacks, does not let the first one through.
+        with mock.patch.object(build, "written_by_hand", return_value="| What we read | `notes/` |\n"), self.assertRaises(build.Wrong):
+            build.brought_by_hand("novel", [row, "| A decision | `docs/decisions/` |"])
 
     def test_a_part_that_guards_a_secret_is_not_skipped(self):
         text = (ROOT / "parts/env-example/README.md").read_text(encoding="utf-8")

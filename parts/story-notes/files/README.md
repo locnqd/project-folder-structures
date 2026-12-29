@@ -10,6 +10,6 @@ What is behind the story: the plan, the people, the places, and what must not co
 | `characters/` | One file for each person | For those who appear |
 | `locations/` | One file for each place | For those who appear |
 
-In a novel, `story-so-far.md` here holds what is written, not what is planned.
+Do you have a `story-so-far.md`, as a novel with `manuscript` does? It holds what is written, not what is planned.
 
 These notes give the story away. Anybody who can see your repository can read them, and they do not belong in the files that the players of a game get.

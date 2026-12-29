@@ -101,11 +101,11 @@ def brought_by_hand(eco: str | None, rows: list[str]) -> bool:
     """Whether the hand-written AGENTS.md of a kind of text has these rows itself. `part.sh add` looks only for their names, so
     a file with the names in another row would get no row from anybody: that is an error."""
     text = written_by_hand(eco)
-    if text and all(row in text.splitlines() for row in rows):
-        return True
-    if text and all(name in text for row in rows for name in re.findall("`[^`]*`", row)):
-        raise Wrong(f"parts/agents-file/files-{eco}/AGENTS.md names the paths of a row, so `add` prints none, but lacks the row itself: {rows}")
-    return False
+    lacks = [row for row in rows if row not in text.splitlines()]
+    for row in lacks:
+        if text and all(name in text for name in re.findall("`[^`]*`", row)):
+            raise Wrong(f"parts/agents-file/files-{eco}/AGENTS.md names the paths of a row, so `add` prints none, but lacks the row itself: {row}")
+    return bool(text) and not lacks
 
 
 def rows_of(eco: str) -> list[Row]:

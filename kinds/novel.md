@@ -194,9 +194,9 @@ git commit -m "Start the project"
 
 ## Begin to write, also a script or short stories
 
-- **Plan first,** as far as you know it: the outline, the people, the places and the secrets, in `notes/`.
-- **Name your first chapter:** `git mv chapters/01-the-storm.md chapters/01-YOUR-NAME.md`, and change its heading. With `git mv` the folder stays; if you delete the file first, an empty folder is gone.
-- **After each chapter and its notes,** save both: `git add --all`, then `git commit -m "Write a chapter"`.
+- **Plan first,** with `story-notes`, as far as you know it: the outline, the people, the places and the secrets, in `notes/`.
+- **Name your first chapter,** with `manuscript`: `git mv chapters/01-the-storm.md chapters/01-YOUR-NAME.md`, and change its heading. With `git mv` the folder stays; if you delete the file first, an empty folder is gone.
+- **After each chapter,** save it with all that you noted: `git add --all`, then `git commit -m "Write a chapter"`.
 - **A part left out, added later or put somewhere else?** Change the paths in `AGENTS.md`, if you have it.
 - **Short stories:** one file in `chapters/` for each story.
 - **A script:** call the folder `episodes/`. With `manuscript`, run `git mv chapters episodes`, write `episodes` for `chapters` in `README.md` and, if you have it, in `AGENTS.md`, and run `git commit -am "Call the folder episodes"`.

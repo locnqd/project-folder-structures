@@ -12,4 +12,5 @@ others = [ # other usual paths, and when each is right
     ["notes", "in a novel or another long story"],
 ]
 also = ["notes", "story", "lore"] # folders that `look` reminds of, as the reader may keep these notes there
+notes = ["Does your `AGENTS.md` name these files at another place, such as `notes/outline.md`? Then change those paths too, in step [[row]]. The `story-so-far.md` of `manuscript` stays where it is."]
 row = "| The plan of the story, a secret, or a person or place in it | `{}/` |"
