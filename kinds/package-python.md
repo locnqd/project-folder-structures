@@ -223,7 +223,7 @@ Add this at the end of `.gitignore`:
 
 ```text
 # Private keys. Is one of these a public certificate that Git should keep?
-# Then add a line below, such as: !ca.pem
+# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 !/uv.lock

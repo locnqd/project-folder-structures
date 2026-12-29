@@ -118,6 +118,8 @@ uv's `.gitignore` does not name `.env`, the file for passwords and keys, or file
 .env
 .env.*
 !.env.example
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 ```
