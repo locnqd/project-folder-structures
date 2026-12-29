@@ -330,10 +330,10 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
     good = (code != 0) == item.fails and says(out, item.sees, item.last) and not (item.silent and out)
     if item.prints:
         said = list(item.prints)
-        if item.takes and item.run.startswith(f"{build.PART} look "):  # the reader took out some names, or added some; `line` may name a second clone
+        if item.takes:  # `look` or `add`, where the reader took out some names, or added some. `line` may name a second clone
             blocks: dict[str, list[str]] = {}
             for words in item.prints[:-1]:
-                if not words.startswith((" ", "|", "Put ")):
+                if not words.startswith((" ", "|", "Put ", "Added. ")):
                     block = blocks.setdefault(words.partition(" at ")[0], [])
                 block.append(words)
             said = [words for take in (*item.takes, *item.more) if take in chosen for words in blocks.get(take.word, build.looked([take], PATCHES))] + [item.prints[-1]]
