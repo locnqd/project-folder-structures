@@ -13,7 +13,7 @@ check = "go vet ./..."
 [places]
 code = "The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import"
 tests = "`FILE_NAME_test.go`, beside the code"
-examples = "`example_test.go`, as `func Example()` or `func Example_name()`"
+examples = "`example_test.go` in the same folder as the Go files of the package that it shows, as `func Example()` or `func Example_name()`"
 
 # The new project starts as a program, so the files of the parts begin with "package main".
 [first_test]
@@ -108,7 +108,7 @@ notes = [
     "Go reads no `.env` file by itself. Your program gets its settings from the environment, with `os.Getenv`.",
     "A test stands beside its code, in a file whose name ends in `_test.go`.",
 ]
-finally = "`go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them."
+finally = "`go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them. In `docs/operations/run.md`, if you have it, the start command is that built program, such as `bin/my-project`, not `go run`; how to stop it and to read its logs depends on what runs it on your server."
 shared = [
     { file = "AGENTS.md", under = "Commands", replace = "| Install | `go mod download` |", add = """
 | Install | `go mod download` |
@@ -164,7 +164,7 @@ notes = [
     "A test stands beside its code, in a file whose name ends in `_test.go`.",
     "In `docs/operations/run.md`, if you have it, write how somebody sees that the program still runs, such as the message `Still running`, and where its messages go.",
 ]
-finally = "`go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them."
+finally = "`go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them. In `docs/operations/run.md`, if you have it, the start command is that built program, such as `bin/my-project`, not `go run`; how to stop it and to read its logs depends on what runs it on your server."
 shared = [
     { file = "AGENTS.md", under = "Commands", replace = "| Install | `go mod download` |", add = """
 | Install | `go mod download` |

@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/app.toml or ecosystems/, not this page. -->
 # Start a new Next.js app
 
-You get an app that keeps running and that you put online as one part: the web page and what it needs from a server are one program.
+You get the skeleton for an app that keeps running and that you put online as one part: the web page and what it needs from a server are one program.
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
@@ -133,10 +133,10 @@ You see `added`.
 ## 2. Download the parts next to your project
 
 ```shell
-git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+git clone https://github.com/nguyenquocduyloc/repo-parts ../repo-parts
 ```
 
-If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write any name that is not taken yet, such as `../repo-parts-2`, here and in all later commands.
 
 The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
@@ -147,7 +147,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look nextjs/agents-file nextjs/first-test nextjs/ci env-example operations docs-user docs-dev
+git -c alias.part='!sh ../repo-parts/part.sh' part look nextjs/agents-file nextjs/first-test nextjs/ci env-example operations docs-user docs-dev
 ```
 
 You see:
@@ -186,14 +186,14 @@ Nothing was changed.
 ## 4. Add the files
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add nextjs/agents-file nextjs/first-test nextjs/ci env-example operations docs-user docs-dev
+git -c alias.part='!sh ../repo-parts/part.sh' part add nextjs/agents-file nextjs/first-test nextjs/ci env-example operations docs-user docs-dev
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `env-example` or `operations`: some words only you know. This shows where they belong:
+Only with `agents-file` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -269,7 +269,7 @@ Press the keys Ctrl and C together to stop the app.
 
 Next.js also writes a block for coding agents into `AGENTS.md`, or makes that file. Keep the block: it comes back at each start. Its documentation says [how to turn that off](https://nextjs.org/docs/app/guides/ai-agents).
 
-Your project is ready.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 
@@ -282,7 +282,7 @@ Add this at the end of `.gitignore`:
 !/package-lock.json
 ```
 
-These hold secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore private.pem private.key
@@ -320,10 +320,10 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - A line that begins with `stop:` says what to do.
-- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../repo-parts`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
 - The app starts with another address: the usual one is taken. Open the one that you see.
 - To start over, begin at step 1 with another name.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

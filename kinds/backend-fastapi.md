@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/backend.toml or ecosystems/, not this page. -->
 # Start a new FastAPI backend
 
-A backend that is an API: a program that waits for requests and answers them, and has no web page of its own. Other programs ask it, such as a phone app or a web page that lives elsewhere.
+You get the skeleton for a backend that is an API: a program that waits for requests and answers them, and has no web page of its own. Other programs ask it, such as a phone app or a web page that lives elsewhere.
 
 A program that runs on without anybody asking it, such as a bot or a worker that does jobs one after the other, is something else: a service, in [Python](service-python-app.md) or in [Go](service-go.md).
 
@@ -149,10 +149,10 @@ You see `+ pytest`.
 ## 2. Download the parts next to your project
 
 ```shell
-git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+git clone https://github.com/nguyenquocduyloc/repo-parts ../repo-parts
 ```
 
-If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write any name that is not taken yet, such as `../repo-parts-2`, here and in all later commands.
 
 The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
@@ -163,7 +163,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look fastapi/agents-file fastapi/code-folders fastapi/first-test fastapi/ci env-example fastapi/gitignore operations docs-user docs-dev
+git -c alias.part='!sh ../repo-parts/part.sh' part look fastapi/agents-file fastapi/code-folders fastapi/first-test fastapi/ci env-example fastapi/gitignore operations docs-user docs-dev
 ```
 
 You see:
@@ -214,14 +214,14 @@ Nothing was changed.
 ## 4. Add the files
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add fastapi/agents-file fastapi/code-folders fastapi/first-test fastapi/ci env-example fastapi/gitignore operations docs-user docs-dev
+git -c alias.part='!sh ../repo-parts/part.sh' part add fastapi/agents-file fastapi/code-folders fastapi/first-test fastapi/ci env-example fastapi/gitignore operations docs-user docs-dev
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `env-example` or `operations`: some words only you know. This shows where they belong:
+Only with `agents-file` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -300,7 +300,7 @@ Open `http://127.0.0.1:8000` in your browser. You see `Hello World`. `http://127
 
 Press the keys Ctrl and C together to stop the app.
 
-Your project is ready.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 
@@ -320,14 +320,14 @@ __pycache__/
 !.env.example
 
 # Private keys. Is one of these a public certificate that Git should keep?
-# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
+# Then add its own path below: !/ca.pem for one in the project's top folder, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 
 !uv.lock
 ```
 
-These hold secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore .env .venv private.pem private.key
@@ -367,9 +367,9 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - A line that begins with `stop:` says what to do.
-- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../repo-parts`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - `address already in use`: stop the other program that uses this address, then start the API again.
 - To start over, begin at step 1 with another name.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

@@ -22,8 +22,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = "https://github.com/nguyenquocduyloc/template-draft"
-NEAR = "../template-draft"  # where a reader has the collection, seen from the project
+SOURCE = "https://github.com/nguyenquocduyloc/repo-parts"
+NEAR = "../repo-parts"  # where a reader has the collection, seen from the project
 RUNS = f"{SOURCE}/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess"
 MADE = "<!-- Written by tools/build.py. Change {}, not this page. -->"
 MARKER = re.compile(r"<<(\w+)>>")
@@ -1195,9 +1195,9 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             Section("add", "Add the files", add),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]
-    found.append(Section("check", "Check the result", [*check, "Your project is ready."]))
+    found.append(Section("check", "Check the result", [*check, "The skeleton is ready. What you make in it is yours."]))
     ignores = [  # whoever leaves out the part gets no file, but installed packages must not land in the commit
-        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
+        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip().replace("beside this file", "in the project's top folder"), when=When(none=(take,)))  # in that list, no .gitignore stands beside the path
         for take in ignoring for path, _ in sources(*take.key).values()
     ]
     for part in programs:  # an ignore file of the starter that does not know files with secrets, or lets the reader's list for all projects take the lock file
@@ -1211,7 +1211,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     hold = next((ECOSYSTEMS[part.eco][part.start]["must_ignore_hold"] for part in programs if "must_ignore_hold" in ECOSYSTEMS[part.eco][part.start]), "secrets or installed packages" if must else "secrets")
     found.append(Section("save", "Save your first commit", [
         *ignores,
-        Do(f"git check-ignore {' '.join([*must, *KEY_FILES])}", f"These hold {hold}.{MADE_UP} This shows each name that Git leaves out:", prints=(*must, *KEY_FILES), after="**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`."),
+        Do(f"git check-ignore {' '.join([*must, *KEY_FILES])}", f"The next command asks about {hold}.{MADE_UP} It shows each name that Git leaves out:", prints=(*must, *KEY_FILES), after="**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`."),
         Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`."),
         Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),
@@ -1435,10 +1435,11 @@ def creates(part: str, patches: Patches) -> str:
 def front_page(patches: Patches) -> bytes:
     """README.md with its lists renewed."""
     page = (ROOT / "README.md").read_text(encoding="utf-8")
-    kinds = ["| People get | Open |", "|---|---|"]
+    kinds = ["| What do you make? | Open its page |", "|---|---|"]
     for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1] and "start" not in item[1]):  # those without a program last
         kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(short_name(part.eco) for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
-    parts = []
+    kinds.append("| An app for **phones** or **computers**, or servers described in files | [Guides, and parts that fit](#something-else) |")
+    parts = [" · ".join(f"[{title}](#{title.lower().replace(',', '').replace(' ', '-')})" for title in GROUPS.values()), ""]
     for group, title in GROUPS.items():
         parts += [f"### {title}", "", "| Part | What you get | Creates | Also |", "|---|---|---|---|"]
         parts += [f"| [`{part}`](parts/{part}/README.md) | {data.get('free', {}).get('what') or short(part)} | {creates(part, patches)} | {touches(part)} |" for part, data in PARTS.items() if data["group"] == group]

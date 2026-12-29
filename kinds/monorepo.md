@@ -128,10 +128,10 @@ You see `+ pytest`.
 ## 2. Download the parts next to your project
 
 ```shell
-git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+git clone https://github.com/nguyenquocduyloc/repo-parts ../repo-parts
 ```
 
-If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write any name that is not taken yet, such as `../repo-parts-2`, here and in all later commands.
 
 The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
@@ -142,7 +142,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 For the top folder:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look uv-workspace/agents-file uv-workspace/workspace-folders uv-workspace/ci uv-workspace/gitignore
+git -c alias.part='!sh ../repo-parts/part.sh' part look uv-workspace/agents-file uv-workspace/workspace-folders uv-workspace/ci uv-workspace/gitignore
 ```
 
 You see:
@@ -172,7 +172,7 @@ Nothing was changed.
 For `packages/my-lib`:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look python/first-test=packages/my-lib
+git -c alias.part='!sh ../repo-parts/part.sh' part look python/first-test=packages/my-lib
 ```
 
 You see:
@@ -196,13 +196,13 @@ Nothing was changed.
 ## 4. Add the files
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add uv-workspace/agents-file uv-workspace/workspace-folders uv-workspace/ci uv-workspace/gitignore
+git -c alias.part='!sh ../repo-parts/part.sh' part add uv-workspace/agents-file uv-workspace/workspace-folders uv-workspace/ci uv-workspace/gitignore
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add python/first-test=packages/my-lib
+git -c alias.part='!sh ../repo-parts/part.sh' part add python/first-test=packages/my-lib
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
@@ -251,7 +251,7 @@ uv build --all-packages
 
 It ends without an error.
 
-Your project is ready.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 
@@ -269,13 +269,13 @@ dist/
 !.env.example
 
 # Private keys. Is one of these a public certificate that Git should keep?
-# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
+# Then add its own path below: !/ca.pem for one in the project's top folder, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 !/uv.lock
 ```
 
-These hold secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore private.pem private.key
@@ -313,7 +313,7 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - A line that begins with `stop:` says what to do.
-- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../repo-parts`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - `import file mismatch`: two members have a test file with the same name. Run the tests with `--import-mode=importlib`, as the page says.
 - To start over, begin at step 1 with another name.
@@ -330,4 +330,4 @@ Nothing moves. Each new member is a step of its own: begin from saved work, in t
 - Run `uv lock`, which writes the new member into `uv.lock`. Then save everything as in step 7.
 - Only now add parts to it, such as [`first-test`](../parts/first-test/python.md). "Several projects in one repository" on that page says how its commands change. Write `apps/my-app` where it says `packages/ui`.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

@@ -26,7 +26,7 @@ class Autocrlf(unittest.TestCase):
         config = self.dir / "config"
         config.write_text(f"[user]\n\tname = t\n\temail = t@example.invalid\n[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = {self.crlf}\n", encoding="utf-8")
         self.env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1"}
-        self.collection = self.dir / "template-draft"
+        self.collection = self.dir / "repo-parts"
         self.collection.mkdir()
         shutil.copy(os.environ.get("PART_SH", ROOT / "part.sh"), self.collection / "part.sh")
         self.patch("sample", FILES, HEAD)
@@ -59,7 +59,7 @@ class Autocrlf(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((head + difference).encode())
 
-    def part(self, *args, cwd=None, script="../template-draft/part.sh"):
+    def part(self, *args, cwd=None, script="../repo-parts/part.sh"):
         """The line that a page prints. Here a part and its path may stand as two words."""
         if len(args) == 3 and args[1] in ("sample", "content", "bare", "top", "choices", "notes", "../sample", "nothing") and "=" not in args[2]:
             args = (args[0], f"{args[1]}={args[2]}")
@@ -504,7 +504,7 @@ class Autocrlf(unittest.TestCase):
 
     def test_check_of_a_part_that_left_the_collection(self):
         self.ok("add", "sample", "docs/decisions")
-        (self.dir / "template-draft/patches/sample.patch").unlink()
+        (self.dir / "repo-parts/patches/sample.patch").unlink()
         self.assertEqual(self.ok("check").splitlines(), ["sample at docs/decisions: this part is no longer in the collection, so its row cannot be shown."])
 
     # --- check
@@ -705,7 +705,7 @@ class Autocrlf(unittest.TestCase):
         self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
         self.git("commit", "-qm", "out again", "--allow-empty")
         self.ok("add", "sample", "docs/decisions")
-        (self.dir / "template-draft/patches/sample.patch").unlink()  # no row any more: the folders of the note
+        (self.dir / "repo-parts/patches/sample.patch").unlink()  # no row any more: the folders of the note
         self.write("AGENTS.md", "`docs/decisions/old/`\n")
         self.assertIn(said, self.ok("remove", "sample", "docs/decisions"))
         self.patch("notes", {"findings.md": "b\n"}, "row: | Answer | `{}/README.md` |\ntop: yes\n")  # that name alone says little

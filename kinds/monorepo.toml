@@ -1,6 +1,6 @@
 title = "Start a new monorepo"
 what = "You get one Git repository for several Python packages or programs that share code. Each has its own folder, and uv, the tool that installs Python and packages, keeps them together. uv calls this a workspace, and each package or program in it a member."
-choose = "**Several** packages or programs that share code"
+choose = "**Several packages or programs** that share code"
 link = "Python with uv"
 ecosystem = "uv-workspace"
 start = "workspace"

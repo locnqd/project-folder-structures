@@ -440,7 +440,6 @@ def try_kept_env() -> None:
 
 def try_kept_ignore() -> None:
     """The reader has a .gitignore that names no key. `add` keeps it where a part brings one, and the page says stop."""
-    note("the written list of pages that must keep keys out names each page", set(KEEP_KEYS) == set(build.pages_of_all()), str(set(KEEP_KEYS) ^ set(build.pages_of_all())))
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
         steps = by_key(build.kind_sections(components, PATCHES))
         [check] = [item for item in steps["save"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore ")]
@@ -1084,7 +1083,7 @@ def finds_assets(label: str, folder: Path) -> None:
         if path != "assets":
             git(f"mv assets {path}", repo)
         with (repo / "engine" / "src" / "lib.rs").open("a", encoding="utf-8") as file:
-            file.write(f'\npub fn find(name: &str) -> std::path::PathBuf {{\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}}\n\n#[test]\nfn finds_a_file() {{\n    assert_eq!(std::fs::read_to_string(find("{path}").join("textures/hero.txt")).unwrap().trim_end(), "{found}");\n}}\n')
+            file.write(f'\npub fn find(name: &str) -> std::path::PathBuf {{\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}}\n\n#[test]\nfn finds_a_file() {{\n    assert_eq!(std::fs::read_to_string(find("{path}").join("textures/hero.txt")).unwrap().trim_end_matches([\'\\r\', \'\\n\']), "{found}");\n}}\n')
         write(repo / "game" / "src" / "main.rs", f'fn main() {{\n    print!("{{}}", std::fs::read_to_string(engine::find("{path}").join("textures/hero.txt")).unwrap());\n}}\n')
         write(repo / path / "textures" / "hero.txt", f"{found}\n")
         for place in ("", "game"):
@@ -1606,11 +1605,6 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
             (folder / place / name).write_text("KEY=dummy\n")
 
 
-# The pages whose reader must end up with private keys out of Git. Written here: the file under trial does not say.
-KEEP_KEYS = (
-    "app-nextjs", "app-web-api", "backend-fastapi", "backend-go", "collection", "engine-rust", "monorepo",
-    "package-go", "package-python", "package-rust", "package-typescript", "research", "service-go", "service-python-app",
-)
 PAGE_KEEPS_KEYS = ("python-app",)  # the page has the reader add the lines in step 1, so a copy has them with any parts
 # Pages with several folders, without the part `gitignore`: the folders that an ignore file in Git still covers. At the
 # top folder such a page writes into .git/info/exclude alone, which a copy does not have.
@@ -1722,8 +1716,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             continue
         if section.key == "save":
             write_secrets(folder, places, SECRETS)
-            if name in KEEP_KEYS:
-                write_secrets(folder, sorted({"", *places}), KEYS)
+            write_secrets(folder, sorted({"", *places}), KEYS)  # every page keeps private keys out of Git
         for item in section.items:
             if isinstance(item, str) or not item.when.fits(chosen):
                 continue
@@ -1843,7 +1836,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         code, out = run(f"{build.PART} check", folder)
         note(f"{label}: `part check` reminds of no row", code == 0 and "does not contain" not in out, out)
     below = () if any(take.part == "gitignore" for take in chosen) else KEPT_BELOW.get(name, ())
-    no_secrets(label, folder, places, name in KEEP_KEYS and copy_keeps_keys(components, chosen), below)
+    no_secrets(label, folder, places, copy_keeps_keys(components, chosen), below)
     if "uv add alembic" in other.get("also", []):
         note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
     if "later" in other:
@@ -1903,7 +1896,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             works(f"{label}: without {take}", 'git commit -m "Remove a part"', folder)
             no_traces(label, folder, take)
     if inside:
-        note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir() if not p.name.startswith("template-draft-")} <= {inside, "my-project", "template-draft"})
+        note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir() if not p.name.startswith("repo-parts-")} <= {inside, "my-project", "repo-parts"})
     return folder
 
 
@@ -2621,7 +2614,7 @@ def try_free(part: str) -> None:
     def add(home: Path, repo: Path, path: str, rows: bool = True, without: tuple[str, ...] = ()) -> None:
         """Each step of the page, from the download to the commit."""
         found = steps(path)
-        if not (home / "template-draft").exists():
+        if not (home / "repo-parts").exists():
             [clone] = [item for item in found["clone"] if isinstance(item, build.Do)]
             do(repo, clone)
         before = names(repo)
@@ -2909,7 +2902,7 @@ def try_free(part: str) -> None:
     if mine:
         write(repo / mine, "my own words\n")
     before = status(repo)
-    script = home / "template-draft/part.sh"  # the trial's own download: the script dies right after it has written the files
+    script = home / "repo-parts/part.sh"  # the trial's own download: the script dies right after it has written the files
     whole, last = script.read_text(encoding="utf-8"), 'stop "Git could not add the files. Its message is above."\n'
     write(script, whole.replace(last, last + "kill -9 $$\n"))
     _, out = run(one(path, "add", " add ").run, repo, in_order=True)  # on Windows, Git ends with 0 after a killed script

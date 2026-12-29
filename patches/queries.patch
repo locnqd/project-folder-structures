@@ -1,7 +1,7 @@
 row: | SQL query for the database | `{}/`, one query per file |
 path: queries
 also: sql db/queries
-source: https://github.com/nguyenquocduyloc/template-draft
+source: https://github.com/nguyenquocduyloc/repo-parts
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..b54f79fe1d65e96aeab979497c62d73838d7ffba

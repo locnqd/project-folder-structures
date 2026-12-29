@@ -1,13 +1,13 @@
 path: .
-source: https://github.com/nguyenquocduyloc/template-draft
+source: https://github.com/nguyenquocduyloc/repo-parts
 top: yes
 ignored: add
 diff --git a/.env.example b/.env.example
 new file mode 100644
-index 0000000000000000000000000000000000000000..fc0bad42c149d36f482766bef94d58c36fa51e82
+index 0000000000000000000000000000000000000000..4f2452f387bad3aa5b79c5e24afd55b272b7e93f
 --- /dev/null
 +++ b/.env.example
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,14 @@
 +# The settings of this project, without secret values. Git keeps this file.
 +#
 +# On your computer, copy this file to a new file named .env in the same folder, and write the values there.
@@ -21,5 +21,4 @@ index 0000000000000000000000000000000000000000..fc0bad42c149d36f482766bef94d58c3
 +# Write names in capital letters, with no spaces around the = sign.
 +# Leave a secret empty. Other settings may have a safe default.
 +
-+# FILL_ME_IN (what this setting does and where to get its value)
-+FILL_ME_IN_NAME=
++# No setting yet. Add one when your program reads it.

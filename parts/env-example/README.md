@@ -31,10 +31,10 @@ You see an empty line. If not, go to the folder above and repeat.
 ## 2. Download the parts next to your project
 
 ```shell
-git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+git clone https://github.com/nguyenquocduyloc/repo-parts ../repo-parts
 ```
 
-If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write any name that is not taken yet, such as `../repo-parts-2`, here and in all later commands.
 
 The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
@@ -43,7 +43,7 @@ The commands below run the script [`part.sh`](../../part.sh) from that folder. I
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look env-example
+git -c alias.part='!sh ../repo-parts/part.sh' part look env-example
 ```
 
 You see:
@@ -62,10 +62,10 @@ Nothing was changed.
 
 ## 4. Add the files
 
-Do not commit yet: step 7 comes first.
+Do not commit yet: step 6 comes first.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add env-example
+git -c alias.part='!sh ../repo-parts/part.sh' part add env-example
 ```
 
 You see:
@@ -97,23 +97,7 @@ Then run:
 git add .gitignore
 ```
 
-## 6. Fill in the blanks
-
-This shows where your own words belong. No name left in the command? Then skip it:
-
-```shell
-git grep FILL_ME_IN -- .env.example
-```
-
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
-
-Then choose your changes for the next commit:
-
-```shell
-git add .env.example
-```
-
-## 7. Check the result
+## 6. Check the result
 
 ```shell
 git status --short --untracked-files=no
@@ -138,7 +122,7 @@ git commit -m "Add the files of env-example"
 ## If something goes wrong
 
 - A line that begins with `stop:` says what to do.
-- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../repo-parts`. Write its real place in the command.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
@@ -163,13 +147,13 @@ git commit -m "Add the files of env-example"
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part remove env-example
+git -c alias.part='!sh ../repo-parts/part.sh' part remove env-example
 ```
 
 You see:
 
 ```text
-kept, because you changed it or took it out of Git: .env.example
+removed: .env.example
 ```
 
 A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
@@ -193,7 +177,7 @@ git commit -m "Remove the files of env-example"
 Is your project in a folder such as `packages/ui`? Write `=packages/ui` right behind `env-example`, in `look`, `add` and `remove`:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look env-example=packages/ui
+git -c alias.part='!sh ../repo-parts/part.sh' part look env-example=packages/ui
 ```
 
 - **Commands that begin with `git`:** run them in the top folder, and write `packages/ui/` before each file of your project, but not before a file in the top folder, such as the lock file of a workspace.
@@ -203,10 +187,20 @@ git -c alias.part='!sh ../template-draft/part.sh' part look env-example=packages
 
 Older pages of this collection added these files with `git apply`. Then your note is `.parts/env-example.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
 
-`.env.example` may hold your own words, so keep it. Only the note goes. **No `.parts/env-example.toml`?** Then skip the command.
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
 
 ```shell
-git rm .parts/env-example.toml
+git --no-pager log --oneline --name-only -- .env.example
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/env-example.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm .env.example .parts/env-example.toml
 ```
 
 Then:
@@ -215,4 +209,4 @@ Then:
 git commit -m "Remove the files of env-example"
 ```
 
-`.parts/env-example.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/env-example.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

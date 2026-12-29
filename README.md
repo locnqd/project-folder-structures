@@ -1,10 +1,49 @@
-# template-draft
+# repo-parts
 
-Folders for your project, already well arranged, so that you, other people and coding agents find things quickly. Take the whole frame for one kind of project, or a single part. To add a part, you paste a few commands, and the files are yours.
+**A well-arranged folder structure for your project. What you make in it is yours.**
 
-**This is a draft.** It will change.
+Each thing has its place, so you, other people and coding agents find it quickly. Take a whole skeleton for a new project, or one part for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js.
 
-A finished project looks like this. It is a Python package. Each name on the right is a part of this collection, and you choose the parts. The rest comes from the official starter.
+Repo is short for repository: a project folder whose history Git keeps.
+
+**You have a project already?** Choose from [the list of parts](#parts), such as tests, a changelog or a page for coding agents. **Your coding agent does the work?** [Copy a text for it](#with-a-coding-agent).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
+  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code, text or data.">
+</picture>
+
+**This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
+
+## Start a new project
+
+Open the page of what you make and follow its steps, or [give a text to your coding agent](#with-a-coding-agent). The page shows all folders first, and you choose the parts. Then you fill the folders with your own work.
+
+<!-- kinds: written by tools/build.py -->
+| What do you make? | Open its page |
+|---|---|
+| An **app** with web pages that you put online as **one** part | [Next.js](kinds/app-nextjs.md) |
+| An **app** that you put online as **two** parts: a web page, and an API in Python | [Vite with React and FastAPI](kinds/app-web-api.md) |
+| An **API** alone, a backend: a program that answers requests from other programs, with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
+| **Several packages or programs** that share code | [Python with uv](kinds/monorepo.md) |
+| A **library** or a **command-line tool** | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
+| A **service** that works by itself in the background, such as a **bot** | [Python](kinds/service-python-app.md), [Go](kinds/service-go.md) |
+| A **collection** of many small things, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
+| A **game** with an engine of your own: you also write the code that draws, plays sound and reads keys. With Godot or Unity, see [their guides](#something-else) | [Rust](kinds/engine-rust.md) |
+| **Research**: the answer to a question, with the sources that show it | [Research](kinds/research.md) |
+| An app for **phones** or **computers**, or servers described in files | [Guides, and parts that fit](#something-else) |
+<!-- end of kinds -->
+
+**First question: one project, or several that share code?** If two or more packages or programs need the same code of yours, take **Several packages or programs that share code**. All else is one project, also an app with a web page and an API.
+
+**For an app, one question: how many parts do you deploy on their own?** To deploy is to put online. The files tell you:
+
+- **One part:** one `package.json` at the top holds all of it, the pages and what runs on the server.
+- **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your app has a web page and its server code is Python.
+
+No part is required: you leave out what you do not want.
+
+After these steps, a new project looks like this. It is a Python package, and your code goes into `src/my_project/`. Each name on the right is a part of this collection, and you choose the parts. The rest comes from the official starter.
 
 <!-- tree: written by tools/build.py -->
 ```text
@@ -27,32 +66,9 @@ my-project/
 ```
 <!-- end of tree -->
 
-## Start a new project
+### Something else
 
-<!-- kinds: written by tools/build.py -->
-| People get | Open |
-|---|---|
-| An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
-| An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
-| A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
-| **Several** packages or programs that share code | [Python with uv](kinds/monorepo.md) |
-| A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
-| A **service**: a program that runs on by itself in the background, such as a bot, or a worker that does jobs one after the other | [Python](kinds/service-python-app.md), [Go](kinds/service-go.md) |
-| **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
-| A **game with an engine of your own**: you also write the code that draws, plays sound and reads keys | [Rust](kinds/engine-rust.md) |
-| The **answer** to a question, with the sources that show it | [Research](kinds/research.md) |
-<!-- end of kinds -->
-
-**First question: one project, or several that share code?** If two or more packages or programs need the same code of yours, take **Several packages or programs that share code**. All else is one project, also an app with a web page and an API.
-
-**For an app, one question: how many parts do you deploy on their own?** To deploy is to put online. The files tell you:
-
-- **One part:** one `package.json` at the top holds all of it, the pages and what runs on the server.
-- **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your app has a web page and its server code is Python.
-
-No part is required. Each page shows all folders first, and you leave out what you do not want.
-
-**Something else?** Begin with the tool or guide of its makers. Then add [single parts](#parts):
+A game made with Godot or Unity, an app for phones or computers, or servers described in files? Begin with the tool or guide of its makers. Then add [single parts](#parts).
 
 - **A game:** the editor of your engine makes the project. For the folders, see the guide of [Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) or [Unity](https://unity.com/how-to/organizing-your-project). These fit afterwards: [`assets-game`](parts/assets-game/README.md) for the pictures and sounds that the game loads, [`assets-source`](parts/assets-source/README.md) for the files that artists edit, `docs-product`, `decisions`, `docs-dev`, `issue-forms`.
 - **An app for phones or computers:** use the starter of one of these tools. These fit afterwards: [`assets-app`](parts/assets-app/README.md) for the pictures, icons and fonts that the app shows, `docs-user`, `docs-product`, `decisions`, `issue-forms`.
@@ -62,11 +78,50 @@ No part is required. Each page shows all folders first, and you leave out what y
   - To build an app for the iPhone on your own computer, you need a Mac. If you use Expo, [its servers can build your iPhone app](https://docs.expo.dev/build/introduction/) without a Mac. To install that build on an iPhone, you need a [paid Apple Developer account](https://docs.expo.dev/build/internal-distribution/).
 - **Infrastructure, such as servers described in files:** follow the guide of [Terraform](https://developer.hashicorp.com/terraform/language/style) or [OpenTofu](https://opentofu.org/docs/language/modules/develop/structure/). These fit afterwards: `docs-dev`, `decisions`, `operations-pages`, `agent-limits`.
 
+## How a part gets into your project
+
+Each part has a page with all its steps. It shows which files you get, and you copy its commands into a terminal, the window where you type commands.
+
+For example, the part [`security-policy`](parts/security-policy/README.md) adds a page that tells people how to report a security hole. Its page first has you download this collection next to your project. Then you look, which changes nothing:
+
+```shell
+git -c alias.part='!sh ../repo-parts/part.sh' part look security-policy
+```
+
+```text
+security-policy at the top folder
+  add SECURITY.md
+Nothing was changed.
+```
+
+With `add` in place of `look`, the file comes into your project:
+
+```text
+security-policy at the top folder
+  add SECURITY.md
+Added. The note is .parts/security-policy.top.toml.
+Now run `git commit`.
+```
+
+The page also says which words you fill in before you commit, and how to take the part out again.
+
 ## Parts
 
-Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A script of this collection, [`part.sh`](part.sh), adds the files, and it needs only Git. It writes a small note into `.parts/`, so that it can take the part out again.
+Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A script of this collection, [`part.sh`](part.sh), adds the files, and it needs only Git. It writes a small note into `.parts/`, so that it can take the part out again. Only `agent-limits` has no files: its page gives you a text that you put into `AGENTS.md` yourself.
+
+Several at once, for one purpose:
+
+<!-- sets: written by tools/build.py -->
+- [Prepare a project for several coding agents](sets/agents.md): `agents-file`, `agent-limits`, `work-tracker` and `decisions`
+- [Add folders for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
+- [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
+<!-- end of sets -->
+
+Or one at a time, by what it is for:
 
 <!-- parts: written by tools/build.py -->
+[Code and tests](#code-and-tests) · [Documentation](#documentation) · [Research, data and collections](#research-data-and-collections) · [Coding agents](#coding-agents) · [Users and contributors](#users-and-contributors) · [Pictures, sounds and other assets](#pictures-sounds-and-other-assets)
+
 ### Code and tests
 
 | Part | What you get | Creates | Also |
@@ -142,21 +197,13 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`assets-source`](parts/assets-source/README.md) | One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files. | `assets-source/`, or your path | Changes `AGENTS.md`. |
 <!-- end of parts -->
 
-Take several at once:
-
-<!-- sets: written by tools/build.py -->
-- [Prepare a project for several coding agents](sets/agents.md): `agents-file`, `agent-limits`, `work-tracker` and `decisions`
-- [Add a frame for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
-- [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
-<!-- end of sets -->
-
 ## With a coding agent
 
 Copy one of these, change the first line and give it to your agent. For a new project, start the agent in the folder that holds your projects:
 
 ```text
 Set up a new Python library called my-project, in a new folder inside this one.
-Follow https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/README.md
+Follow https://raw.githubusercontent.com/nguyenquocduyloc/repo-parts/main/README.md
 and its links. Read them with curl: search results can be old.
 Show me the tree and the list of parts from the page, and wait for my choice.
 Before I choose, create, download and install nothing.
@@ -171,7 +218,7 @@ For a project that you already have, start it in that project:
 
 ```text
 Add decision records to the project in this folder.
-Follow https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/README.md
+Follow https://raw.githubusercontent.com/nguyenquocduyloc/repo-parts/main/README.md
 and its links. Read them with curl: search results can be old.
 Show me the parts that fit, with what each creates, changes and installs, and wait.
 Before I choose, create, download and install nothing.
@@ -183,12 +230,12 @@ Stop and tell me if a command does not show what the page says.
 
 ## What is safe here
 
-- A part is plain text files. You can read them first: each part's page links to them.
+- A part is plain text files. You can read them first: each part's page links to them, and the page of `agent-limits` shows its text.
 - Adding a part never overwrites a file of yours. `part.sh` leaves your file as it is and adds the others.
 - `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
-- Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+- Every Monday the commands are tried on Windows, macOS and Linux. [See how the last runs ended](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule).
 
 ## Use it freely
 
@@ -196,31 +243,4 @@ The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
 
-You need Python 3.11 or newer.
-
-| To | Do |
-|---|---|
-| Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py`. A part with `[free]` in its `part.toml` goes to any path: its files lie right in `files/`, without the folders of a path |
-| Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test`, `example` and, if the starter writes no `.gitignore`, `gitignore`. `git add` them, then run `python3 tools/build.py` |
-| Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app`. For the pages where you choose the path, add `free` |
-| Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
-| Try `part.sh` | Run `python3 -m unittest tests/test_part.py` |
-| Check the workflows | Install [actionlint](https://github.com/rhysd/actionlint), then run `python3 tests/try_workflows.py` |
-
-### Add a folder of your own
-
-The part `docs-dev` is a good example. It is two files:
-
-```text
-parts/docs-dev/
-    part.toml
-    files/docs/dev/README.md    a project gets it as docs/dev/README.md
-```
-
-To offer a folder `docs/meetings/` in the same way:
-
-1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
-2. In the new `README.md`, say in a few lines what belongs in the folder.
-3. In the new `part.toml`, write your own words, with `meetings` in place of `docs-dev` and `docs/meetings` in place of `docs/dev`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
-4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml`, `kinds/app-web-api.toml`, `kinds/backend.toml` or `kinds/service.toml`.
-5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says how to change a part, add a language or add a folder of your own.

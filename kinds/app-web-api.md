@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/app-web-api.toml or ecosystems/, not this page. -->
 # Start a new app with a web page and an API
 
-You get one Git repository for an app that you put online as two parts: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python).
+You get the skeleton for an app that you put online as two parts, in one Git repository: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python).
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 
@@ -186,10 +186,10 @@ You see `+ pytest`.
 ## 2. Download the parts next to your project
 
 ```shell
-git clone https://github.com/nguyenquocduyloc/template-draft ../template-draft
+git clone https://github.com/nguyenquocduyloc/repo-parts ../repo-parts
 ```
 
-If it says `already exists`, write any name that is not taken yet, such as `../template-draft-2`, here and in all later commands.
+If it says `already exists`, write any name that is not taken yet, such as `../repo-parts-2`, here and in all later commands.
 
 The commands below run the script [`part.sh`](../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
@@ -200,7 +200,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 For the top folder:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look vite-fastapi/agents-file vite-fastapi/ci operations docs-user docs-dev vite-fastapi/api-types vite-fastapi/gitignore
+git -c alias.part='!sh ../repo-parts/part.sh' part look vite-fastapi/agents-file vite-fastapi/ci operations docs-user docs-dev vite-fastapi/api-types vite-fastapi/gitignore
 ```
 
 You see:
@@ -229,7 +229,7 @@ Nothing was changed.
 For `web`:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look vite/first-test=web
+git -c alias.part='!sh ../repo-parts/part.sh' part look vite/first-test=web
 ```
 
 You see:
@@ -250,7 +250,7 @@ Nothing was changed.
 For `api`:
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part look fastapi/first-test=api env-example=api
+git -c alias.part='!sh ../repo-parts/part.sh' part look fastapi/first-test=api env-example=api
 ```
 
 You see:
@@ -279,26 +279,26 @@ Nothing was changed.
 ## 4. Add the files
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add vite-fastapi/agents-file vite-fastapi/ci operations docs-user docs-dev vite-fastapi/api-types vite-fastapi/gitignore
+git -c alias.part='!sh ../repo-parts/part.sh' part add vite-fastapi/agents-file vite-fastapi/ci operations docs-user docs-dev vite-fastapi/api-types vite-fastapi/gitignore
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add vite/first-test=web
+git -c alias.part='!sh ../repo-parts/part.sh' part add vite/first-test=web
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ```shell
-git -c alias.part='!sh ../template-draft/part.sh' part add fastapi/first-test=api env-example=api
+git -c alias.part='!sh ../repo-parts/part.sh' part add fastapi/first-test=api env-example=api
 ```
 
 It names each file again, and asks you to commit. Wait with that: step 7 does it.
 
 ## 5. Finish the parts
 
-Only with `agents-file`, `operations` or `env-example` in `api`: some words only you know. This shows where they belong:
+Only with `agents-file` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -454,7 +454,7 @@ Only with `api-types`: open `http://localhost:5173/api/health` in your browser. 
 
 Press the keys Ctrl and C together to stop each, in its own terminal. Close the second terminal.
 
-Your project is ready.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 
@@ -472,7 +472,7 @@ __pycache__/
 !.env.example
 
 # Private keys. Is one of these a public certificate that Git should keep?
-# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
+# Then add its own path below: !/ca.pem for one in the project's top folder, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 !package-lock.json
@@ -491,7 +491,7 @@ Only without `gitignore`: add this at the end of `web/.gitignore`:
 *.key
 ```
 
-These hold secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore private.pem private.key
@@ -529,7 +529,7 @@ git commit -m "Start the project"
 ## If something goes wrong
 
 - A line that begins with `stop:` says what to do.
-- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../template-draft`. Write its real place in the command.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../repo-parts`. Write its real place in the command.
 - `error` only in step 4: some files may be missing. Start over.
 - `running scripts is disabled on this system`, in PowerShell: write `npx.cmd` and `npm.cmd` instead of `npx` and `npm`.
 - The web page starts with another address: open that one.
@@ -543,4 +543,4 @@ A part such as `worker/` or `mobile/` goes beside `web/` and `api/`. Nothing mov
 - In the top folder, run its starter, but without a new Git repository. With uv, `uv init --no-workspace --author-from none worker` also leaves out your e-mail address. Then `uv --directory worker sync` writes the `uv.lock` that CI needs.
 - Add its commands to `AGENTS.md` and `.github/workflows/check.yml`, with its folder, like those of `api`.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
