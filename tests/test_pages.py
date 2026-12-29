@@ -396,9 +396,10 @@ class Pages(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/try.yml").read_text(encoding="utf-8")
         tried: dict[tuple[str, str, str], set[str]] = {}
         slices: dict[tuple[str, str, str], list[str]] = {}
-        for system, shell, what in re.findall(r'- \{ os: (\w+)-latest, shell: (\w+), crlf: "\w+", what: ([^}]+) \}', workflow):
+        for system, shell, what in re.findall(r'(?m)^ *- \{ os: (\w+)-latest, shell: (\w+), crlf: "\w+", what: ([^}]+) \}', workflow):
             words = what.split()
             cut = [word for word in words if re.fullmatch(r"\d+of\d+", word)]
+            self.assertLessEqual(len(cut), 1, what)  # try_pages.py reads one
             slices.setdefault((system, shell, " ".join(word for word in words if word not in cut)), []).extend(cut or ["1of1"])
             for way in {"kinds", "choices"} & set(words):
                 tried.setdefault((system, shell, way), set()).update(set(words) & set(build.KINDS) or set(build.KINDS))
