@@ -285,7 +285,8 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 .env
 .env.*
 !.env.example
-# Private keys
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 ```
