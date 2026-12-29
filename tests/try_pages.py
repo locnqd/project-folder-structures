@@ -451,10 +451,10 @@ def try_kept_ignore() -> None:
         if any(take.part == "gitignore" for take in build.offered(components)):
             [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
             works(f"{label}: {clone.run}", clone.run, repo)
-            for key in ("look", "add"):
-                [item] = [item for item in steps[key] if isinstance(item, build.Do)]
-                code, out = run(item.run, repo)
-                note(f"{label}: {item.run} says keep", code == 0 and any(line.startswith("  keep .gitignore") for line in out.splitlines()), out)
+            for key in ("look", "add"):  # one command for each folder
+                found = [run(item.run, repo) for item in steps[key] if isinstance(item, build.Do)]
+                out = "\n".join(words for _, words in found)
+                note(f"{label}: step {key} says keep", not any(code for code, _ in found) and any(line.startswith("  keep .gitignore") for line in out.splitlines()), out)
             note(f"{label}: the page says stop at that word", build.KEEP_LINE in steps["look"])
         code, out = run(check.run, repo)
         missing = [word for word in check.prints if word not in out.splitlines()]
