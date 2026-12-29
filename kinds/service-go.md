@@ -215,7 +215,7 @@ It names each file again, and asks you to commit. Wait with that: step 7 does it
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `env-example` or `operations`: some words only you know. This shows where they belong:
+Only with `agents-file` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -278,7 +278,7 @@ go run ./cmd/my-project
 
 You see `Running`. Then press the keys Ctrl and C together: you see `Stopped`.
 
-`go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them.
+`go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them. In `docs/operations/run.md`, if you have it, the start command is that built program, such as `bin/my-project`, not `go run`; how to stop it and to read its logs depends on what runs it on your server.
 
 Your project is ready.
 
@@ -298,13 +298,13 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 !.env.example
 
 # Private keys. Is one of these a public certificate that Git should keep?
-# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
+# Then add its own path below: !/ca.pem for one in the project's top folder, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 !/go.sum
 ```
 
-These hold secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore .env private.pem private.key

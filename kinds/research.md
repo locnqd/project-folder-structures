@@ -180,7 +180,7 @@ Add this at the end of `.gitignore`, or create the file:
 *.key
 ```
 
-These hold secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore private.pem private.key

@@ -193,7 +193,7 @@ It names each file again, and asks you to commit. Wait with that: step 7 does it
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `env-example` or `operations`: some words only you know. This shows where they belong:
+Only with `agents-file` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -282,7 +282,7 @@ Add this at the end of `.gitignore`:
 !/package-lock.json
 ```
 
-These hold secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore private.pem private.key

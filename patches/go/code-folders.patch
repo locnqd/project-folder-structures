@@ -6,7 +6,7 @@ ignored: add
 stay: __init__.py
 diff --git a/internal/README.md b/internal/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..3247c09ed98c4b6f336b70d1c3ad3805c896aefb
+index 0000000000000000000000000000000000000000..0794bc191bdbf3f9e97b8f4129b7e01ff88f90db
 --- /dev/null
 +++ b/internal/README.md
 @@ -0,0 +1,5 @@
@@ -14,4 +14,4 @@ index 0000000000000000000000000000000000000000..3247c09ed98c4b6f336b70d1c3ad3805
 +
 +Packages of this project that your program uses, one folder for each, such as `internal/users/`. Go lets no other project import them.
 +
-+Put there what your program does. Keep in `cmd/` only what starts it.
++When your program grows, move what it does here. `cmd/` then only starts it.

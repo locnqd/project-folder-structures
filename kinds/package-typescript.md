@@ -254,13 +254,13 @@ dist/
 !.env.example
 
 # Private keys. Is one of these a public certificate that Git should keep?
-# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
+# Then add its own path below: !/ca.pem for one in the project's top folder, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 !/package-lock.json
 ```
 
-These hold secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore private.pem private.key

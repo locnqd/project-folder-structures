@@ -221,7 +221,7 @@ It names each file again, and asks you to commit. Wait with that: step 7 does it
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `env-example` or `operations`: some words only you know. This shows where they belong:
+Only with `agents-file` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -320,14 +320,14 @@ __pycache__/
 !.env.example
 
 # Private keys. Is one of these a public certificate that Git should keep?
-# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
+# Then add its own path below: !/ca.pem for one in the project's top folder, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 
 !uv.lock
 ```
 
-These hold secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore .env .venv private.pem private.key

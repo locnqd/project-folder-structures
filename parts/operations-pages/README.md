@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change part.toml, not this page. -->
 # Add `operations-pages` to your project
 
-Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. They replace one page that holds everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/).
+Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. With them, `run.md` does not have to hold everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/).
 
 At the usual path you get this. [Read the files first](../../patches/operations-pages.patch): lines with `+` land in your project.
 

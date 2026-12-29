@@ -135,7 +135,7 @@ You see `+ pytest`.
 - A server stops a program with the signal SIGTERM, not with Ctrl and C. It ends a Python program at once, in the middle of its work. To finish the work first, handle the signal with [`signal`](https://docs.python.org/3/library/signal.html).
 - Nobody watches such a program. Write what it does with [`logging`](https://docs.python.org/3/library/logging.html): what `print` writes into a file can come much later, or be lost.
 - Python reads no `.env` file by itself. If you have a `.env` file, start with `uv run --env-file .env main.py`. Your program gets each setting with `os.environ`.
-- In `docs/operations/run.md`, if you have it, write how somebody sees that the program still runs, such as a message once an hour, and where its messages go.
+- Once your program runs on by itself, write in `docs/operations/run.md`, if you have it, how somebody sees that it still runs, such as a message once an hour, and where its messages go.
 
 ## 2. Download the parts next to your project
 
@@ -202,7 +202,7 @@ It names each file again, and asks you to commit. Wait with that: step 7 does it
 
 ## 5. Fill in the blanks
 
-Only with `agents-file`, `env-example` or `operations`: some words only you know. This shows where they belong:
+Only with `agents-file` or `operations`: some words only you know. This shows where they belong:
 
 ```shell
 git grep FILL_ME_IN
@@ -255,7 +255,7 @@ Add this at the end of `.gitignore`:
 !/uv.lock
 ```
 
-These hold secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+The next command asks about secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. It shows each name that Git leaves out:
 
 ```shell
 git check-ignore .env .venv private.pem private.key
