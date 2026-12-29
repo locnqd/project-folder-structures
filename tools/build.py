@@ -205,12 +205,6 @@ def ecosystems_of(part: str) -> list[str | None]:
     return [eco for eco, data in ECOSYSTEMS.items() if eco in own or (marked and not own_code and not is_text(eco) and "in" not in data and part in data.get("only", [part]))] or [None]
 
 
-def in_whole_page(part: str) -> bool:
-    """A part that a page in kinds/ or sets/ adds too."""
-    listed = [one.get(key, []) for data in KINDS.values() for one in [data, *data.get("components", [])] for key in ("ticked", "listed", "after")]
-    return any(part in names for names in [*listed, *[data["parts"] for data in SETS.values()]])
-
-
 def patch_name(part: str, eco: str | None) -> str:
     """The patch that part.sh reads."""
     return f"patches/{eco}/{part}.patch" if eco else f"patches/{part}.patch"
@@ -565,6 +559,9 @@ BLANKS = "Replace each `FILL_ME_IN` and the hint in brackets after it with your 
 
 KEPT = "- A later step adds files. Does `add` name one with `keep`? It is yours: leave it as it is, and take its name out of the `git` commands of the later steps, unless it is saved in Git, is no link, and you want in it what a step says. A command with no name left? Skip it."
 NO_STOP = "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do."
+KEEP_LINE = "**Does a line say `keep`?** Step [[create]] writes none of these files, so your folder was not empty. Stop, and look at that file before you go on."
+MADE_UP = " `private.pem` and `private.key` stand for any private key: you need no such file."
+PRINTED_ROWS = "did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under \"Where new things go\" in `AGENTS.md`, once."
 NO_SCRIPT = f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command."
 SCRIPT = "The commands below run the script [`part.sh`]({}part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute."
 
@@ -815,7 +812,7 @@ def older_section(part: str) -> Section:
     inside_folder = f" Are they inside a folder of your project, such as `{inside(None)}/`? Then write `{inside(None)}/` before each name in the commands below." if PARTS[part]["place"] == "package" else ""
     notes = " or ".join(f"`.parts/{name}.toml`" for name in found)
     items: list[str | Do] = [
-        f"Older pages of this collection{', and its pages for a whole project,' if in_whole_page(part) else ''} put the files at one fixed place. Then your note is {notes}, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}"]
+        f"Older pages of this collection put the files at one fixed place. Then your note is {notes}, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start).{inside_folder}"]
     for name, was in found.items():
         files = {at(was, file): path for file, (path, _) in sources(part).items()}
         filled = [file for file, path in files.items() if b"FILL_ME_IN" in path.read_bytes()]
@@ -1130,9 +1127,9 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             elif not item["under"]:
                 edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`:", item["add"], when=When(every=(take,))))
             elif not item.get("brought"):
+                if PARTS[take.part].get("free", {}).get("row"):  # `add` prints it: see PRINTED_ROWS
+                    continue
                 tables = [other for other in takes if other.folder in ("", take.folder) and PARTS[other.part].get("commands")]
-                if tables and PARTS[take.part].get("free", {}).get("row"):
-                    edits.append(f"{When(every=(take,))}`add` prints the row for {take} too: put it into the table only once.")
                 for other in tables:  # the page may be in the folder of the part, or at the top for all folders
                     page, where = f"{other.folder}/{item['file']}".lstrip("/"), f"at the end of the table under \"{item['under']}\":"
                     words = replaced(item, take.folder if whole_of(take.eco) else "") if item["replace"] else f"add {'these rows' if chr(10) in item['add'] else 'this row'} {where}"
@@ -1160,12 +1157,15 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         for item in ECOSYSTEMS[part.eco][part.start].get("shared", []):
             for take in [take for take in takes if take.part == "agents-file"]:
                 edits.append(Edit(item["file"], f"in `{item['file']}`, {replaced(item | {'add': item['add'].strip()}, '')}", item["add"].strip(), item["under"], replace=item["replace"], when=When(every=(take,))))
+    printed = tuple(take for take in takes if PARTS[take.part].get("free", {}).get("row"))
+    for agents in [take for take in takes if take.part == "agents-file" and not take.folder] if printed else []:
+        edits.append(Edit("AGENTS.md", PRINTED_ROWS, under="Where new things go", when=When(every=(agents,), some=printed)))
     finish = [step for take in takes for step in steps_of(take, alone=False)]
     found = [Section("create", "Create the project", create)]
     if takes:
         found += [
             Section("clone", "Download the parts next to your project", [CLONE, SCRIPT.format("../")]),
-            Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else ""), *look, NO_STOP]),
+            Section("look", "See what will be added", ["**You choose the part names, the same here and in step [[add]].** Delete those you do not take" + (", and add others that you take." if any(part.listed for part in components) else ".") + (" Skip a command that has no name left." if several else "") + (" Do not add `=` and a folder to a name: the later steps use the usual folders." if any("free" in PARTS[take.part] for take in offered(components)) else ""), *look, KEEP_LINE, NO_STOP]),
             Section("add", "Add the files", add),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]
@@ -1181,7 +1181,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             ignores.append(Edit(name, f"add this at the end of `{name}`:" if ignoring else f"Add this at the end of `{name}`:", "\n".join(lacks), when=When(none=ignoring)))
     found.append(Section("save", "Save your first commit", [
         *ignores,
-        *[Do(f"git check-ignore {' '.join(names)}", "These hold secrets or installed packages. This shows each name that Git leaves out:", prints=tuple(names), after="**Stop if a name is missing,** and add it to `.gitignore`.")
+        *[Do(f"git check-ignore {' '.join(names)}", f"These hold secrets or installed packages.{MADE_UP if any(name.startswith('private.') for name in names) else ''} This shows each name that Git leaves out:", prints=tuple(names), after="**Stop if a name is missing,** and add it to `.gitignore`." + (" For `private.pem` or `private.key`, add `*.pem` or `*.key`." if "private.pem" in names else ""))
           for part in programs if (names := ECOSYSTEMS[part.eco][part.start].get("must_ignore"))],
         Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`."),
         Do("git add --all", "Choose them all:"),
