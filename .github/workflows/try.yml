@@ -92,7 +92,8 @@ jobs:
           - { os: windows-latest, shell: powershell, crlf: "true", what: cases 1of2 }
           - { os: windows-latest, shell: powershell, crlf: "true", what: cases 2of2 }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: shell }
-          - { os: windows-latest, shell: pwsh, crlf: "false", what: pages }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: pages 1of2 }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: pages 2of2 }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: cases }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 1of3 }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 2of3 }
