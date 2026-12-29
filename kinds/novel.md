@@ -199,7 +199,7 @@ git commit -m "Start the project"
 - **After each chapter,** save it with all that you noted: `git add --all`, then `git commit -m "Write a chapter"`.
 - **A part left out, added later or put somewhere else?** Change the paths in `AGENTS.md`, if you have it.
 - **Short stories:** one file in `chapters/` for each story.
-- **A script:** call the folder `episodes/`. With `manuscript`, run `git mv chapters episodes`. Write `episodes` for `chapters` in `README.md` and `AGENTS.md`, where you have them, and run `git commit -am "Call the folder episodes"`.
+- **A script:** call the folder `episodes/`. With `manuscript`, run `git mv chapters episodes`. Write `episodes` for `chapters` in `README.md` and `AGENTS.md`, where you have them. If that changed anything, run `git commit -am "Call the folder episodes"`.
 - **Scrivener, novelWriter and other writing apps** own their folder: do not edit its files by hand. Keep that folder apart from `chapters/`.
 
 To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

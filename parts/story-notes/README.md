@@ -57,7 +57,7 @@ The commands below run the script [`part.sh`](../../part.sh) from that folder. I
 
 A path begins at the top folder of your project. It has only the letters a to z, digits and `. _ - /`.
 
-Does your `AGENTS.md` name these files at another place, such as `notes/outline.md`? Then change those paths too, in step 6. The `story-so-far.md` of `manuscript` stays where it is.
+Does your `AGENTS.md` name these files at another place, such as `notes/outline.md`? Then change those paths too, in step 6. Is there a row for the story already? Change that one, and add no second. The `story-so-far.md` of `manuscript` stays where it is.
 
 ## 4. See what will be added
 
