@@ -1,6 +1,6 @@
 """Run the commands that are printed on the pages, in a real shell, in throwaway folders.
 
-Usage: try_pages.py <bash|zsh|pwsh|powershell> <autocrlf: true|false> [shell] [parts] [free] [pages] [cases] [kinds] [choices] [name of a kind ...]
+Usage: try_pages.py <bash|zsh|pwsh|powershell> <autocrlf: true|false> [shell] [parts] [free] [pages] [cases] [kinds] [choices] [name of a kind ...] [1of3]
   shell  the way in which this script calls the shell: a command that fails must be seen
   parts  every page of a part or a set: add, look, remove; and what happens in the wrong folder or with a file in the way
   free   only the pages of parts whose path the reader chooses; "parts" has them too
@@ -39,7 +39,9 @@ import build  # noqa: E402
 
 SHELL, CRLF = sys.argv[1:3]
 ONLY = [word for word in sys.argv[3:] if word in build.KINDS]
-WHAT = [word for word in sys.argv[3:] if word not in ONLY] or ["shell", "parts", "kinds", "choices"]
+# "2of3": the second of three slices of the trials, for a job that would take too long.
+SLICE, SLICES = next((map(int, word.split("of")) for word in sys.argv[3:] if re.fullmatch(r"\d+of\d+", word)), (1, 1))
+WHAT = [word for word in sys.argv[3:] if word not in ONLY and not re.fullmatch(r"\d+of\d+", word)] or ["shell", "parts", "kinds", "choices"]
 POWERSHELL = SHELL in ("powershell", "pwsh")
 PORTS = threading.Lock()  # an app has one address, so only one trial at a time may start it
 SYSTEM = threading.Lock()  # apt, which installs what a browser needs, runs only once at a time
@@ -343,7 +345,7 @@ def try_words() -> None:
         note(f"the words of the page, {label}", says(out, sees, last) == good, out)
 
 
-def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], line: str = "") -> bool:
+def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], line: str = "", printed: list[str] | None = None) -> bool:
     """Run one command of a page and check each claim that the page makes about it."""
     line = line or with_parts(item, chosen)
     code, out = run(line, folder, in_order=item.last)
@@ -358,7 +360,19 @@ def follow(label: str, item: build.Do, folder: Path, chosen: set[build.Take], li
                 block.append(words)
             said = [words for take in (*item.takes, *item.more) if take in chosen for words in blocks.get(take.word, build.looked([take], PATCHES))] + [item.prints[-1]]
         good = good and out.splitlines() == said
+    if printed is not None:
+        printed.append(out)
     return note(f"{label}: {line}", good, out)
+
+
+def rows_printed(out: str) -> str:
+    """The rows of a table that `add` of part.sh printed, each below a line that begins with `Put`."""
+    rows, below = [], False
+    for line in out.splitlines():
+        below = line.startswith(("Put this row ", "Put these rows ")) or (below and line.startswith("|"))
+        if below and line.startswith("|"):
+            rows.append(line)
+    return "\n".join(rows)
 
 
 def by_key(sections: list[build.Section]) -> dict[str, list]:
@@ -421,6 +435,33 @@ def try_kept_env() -> None:
         note(f"kept .env {folder}: its contents are not printed", "hidden-words" not in out, out)
         note(f"kept .env {folder}: the page does not promise a line for a .gitignore that is saved already", "before `.gitignore` if you changed it" in by_key(build.part_sections([build.Take("env-example", None)], PATCHES))["check"][0].after)
         note(f"kept .env {folder}: out of Git, still there, and nothing is left to save", git("ls-files", repo) == (f"{folder}/" if folder else "") + ".gitignore" and (place / ".env").is_file() and not status(repo), out)
+
+
+def try_kept_ignore() -> None:
+    """The folder of a new project was not empty: its .gitignore names no key. `add` keeps it, and the page says stop."""
+    for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
+        steps = by_key(build.kind_sections(components, PATCHES))
+        checks = [item for item in steps["save"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore ")]
+        takes = [take for take in build.offered(components) if take.part == "gitignore"]
+        if not (checks and takes):
+            continue
+        label = f"{name}, a .gitignore of the reader"
+        repo = repository(new_folder(f"kept ignore {name}") / "project")
+        theirs = [word for check in checks for word in check.prints if not word.startswith("private.")]
+        write(repo / ".gitignore", "".join(f"{word}\n" for word in theirs))
+        [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
+        works(f"{label}: {clone.run}", clone.run, repo)
+        for key in ("look", "add"):
+            [item] = [item for item in steps[key] if isinstance(item, build.Do)]
+            code, out = run(item.run, repo)
+            note(f"{label}: {item.run} says keep", code == 0 and any(line.startswith("  keep .gitignore") for line in out.splitlines()), out)
+        note(f"{label}: the page says stop at that word", build.KEEP_LINE in steps["look"])
+        for check in checks:
+            code, out = run(check.run, repo)
+            missing = [word for word in check.prints if word not in out.splitlines()]
+            note(f"{label}: {check.run} shows that the keys are missing", bool(missing) and all(word.startswith("private.") for word in missing), out)
+            write(repo / ".gitignore", "".join(f"{word}\n" for word in [*theirs, "*.pem", "*.key"]))
+            follow(label, check, repo, set())
 
 
 def try_loose_env() -> None:
@@ -1593,7 +1634,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     components, other = build.pages_of_all()[name], other or {}
     sections, label = build.kind_sections(components, PATCHES), f"{name}, {way}"
     home = folder = new_folder(f"kind {label}")
-    served, asked = set(), []
+    served, asked, printed = set(), [], []
     programs = [part for part in components if part.start]
     places = ["", *{part.folder for part in programs} - {""}] if any("answer" in build.ECOSYSTEMS[part.eco] for part in programs) or any(build.PARTS[take.part].get("ignores") for take in build.offered(components)) or any("ignore_lacks" in build.ECOSYSTEMS[part.eco][part.start] and "must_ignore" in build.ECOSYSTEMS[part.eco][part.start] for part in programs) else []
     if inside:
@@ -1610,6 +1651,12 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             if isinstance(item, build.Edit):
                 if section.key == "create" and "write" in other:
                     written, item = item, item._replace(file=other["write"][0], add=other["write"][1])
+                if item.say == build.PRINTED_ROWS:  # what `add` printed just now
+                    item = item._replace(add=rows_printed("\n".join(printed)))
+                    if not item.add:
+                        continue
+                    note(f"{label}: {item.file} takes the rows that `add` printed", edit(item, folder))
+                    continue
                 note(f"{label}: {item.file} can be changed as the page says", edit(rows_for(item, chosen), folder))
                 continue
             if isinstance(item, build.Ask):
@@ -1653,7 +1700,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             if section.key == "save" and line.startswith("git status "):
                 shown = [name for name in run(line, folder)[1].splitlines() if Path(name[3:]).name in SECRETS + KEYS]
                 note(f"{label}: Git shows no .env and no key before the commit", not shown, str(shown))
-            if not follow(label, item, folder, chosen, line):
+            if not follow(label, item, folder, chosen, line, printed if line.startswith(f"{build.PART} add ") else None):
                 return None
             if item.starts:
                 served.add(line)
@@ -1710,6 +1757,9 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if not chosen and not programs:
         note(f"{label}: an empty Git repository, as the page says", not names(folder) and may_start(folder) and (folder / ".git").is_dir())
         return None
+    if (folder / ".parts").is_dir() and any(take.part == "agents-file" for take in chosen):  # without it, a reader skips `part check`
+        code, out = run(f"{build.PART} check", folder)
+        note(f"{label}: `part check` reminds of no row", code == 0 and "does not contain" not in out, out)
     no_secrets(label, folder, places, keeps_keys(components) and (any(take.part == "gitignore" for take in chosen) or any(part.eco in PAGE_KEEPS_KEYS for part in components)))  # .git/info/exclude is not in a copy
     if "uv add alembic" in other.get("also", []):
         note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
@@ -2892,7 +2942,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if {"parts", "cases"} & set(WHAT):
-        tasks += [(try_start,), (try_kept_env,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
+        tasks += [(try_start,), (try_kept_env,), (try_kept_ignore,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
     if {"parts", "pages"} & set(WHAT):
         tasks += [(try_page, f"{part} {eco or ''}".strip(), build.page_name(part, eco), build.Take(part, eco)) for part, eco in PATCHES if "free" not in build.PARTS[part]]
         tasks += [(try_set, page, f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
@@ -2910,6 +2960,9 @@ def main() -> int:
             tasks += [*(groups if "kinds" in WHAT else groups[1:]), (try_later, name, components), *[(try_folders, name, components, part) for part in IN_FOLDERS], (try_tests_by_kind, name, components)]
     if "choices" in WHAT:
         tasks += [(try_first_tests,), (try_own_test,), (try_workspaces,)]
+    first, tasks = first[SLICE - 1::SLICES], tasks[SLICE - 1::SLICES]
+    if SLICES > 1 and not first:  # still one alone, to fill the stores for the others
+        first, tasks = tasks[:1], tasks[1:]
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()
@@ -2940,7 +2993,7 @@ def main() -> int:
             for done in TRIALS:  # the list grows meanwhile
                 done.result()
     print("The slowest trials, with the time that they waited for a port:", *[f"{seconds:5.0f} s  {name}" for seconds, name in sorted(SECONDS, reverse=True)[:10]], sep="\n")
-    print(f"{SHELL} autocrlf={CRLF} {' '.join([*WHAT, *ONLY])}: {sum(results)} of {len(results)} passed")
+    print(f"{SHELL} autocrlf={CRLF} {' '.join([*WHAT, *ONLY])}{f' {SLICE}of{SLICES}' if SLICES > 1 else ''}: {sum(results)} of {len(results)} passed")
     return 0 if results and all(results) else 1
 
 

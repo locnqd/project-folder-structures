@@ -147,7 +147,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Do not add `=` and a folder to a name: the later steps use the usual folders.
 
 This changes nothing:
 
@@ -186,6 +186,8 @@ Nothing was changed.
   docs-user
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
@@ -210,7 +212,7 @@ Only with `agents-file`, but without `first-test`: delete the row "Test" from `A
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`, and with `operations`, `docs-dev`, `handlers-folder`, `jobs-folder`, `services-folder`, `decisions` or `docs-user`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `operations`, `docs-dev`, `handlers-folder`, `jobs-folder`, `services-folder` or `docs-user`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
@@ -218,11 +220,10 @@ Only with `agents-file`, and with `operations`, `docs-dev`, `handlers-folder`, `
 | What happens when a message or an event comes in | `handlers/TOPIC.py` |
 | What the clock starts | `jobs/TOPIC.py` |
 | The work itself | `services/TOPIC.py` |
-| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 | A page for people who use the project | `docs/user/`, see its README |
 ```
 
-Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
+Only with `agents-file`, and with `decisions`, `operations-pages`, `deploy` or `queries`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 
@@ -252,10 +253,10 @@ Add this at the end of `.gitignore`:
 !/uv.lock
 ```
 
-These hold secrets or installed packages. This shows each name that Git leaves out:
+These hold secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
 
 ```shell
-git check-ignore .env .venv
+git check-ignore .env .venv private.pem private.key
 ```
 
 You see:
@@ -263,9 +264,11 @@ You see:
 ```text
 .env
 .venv
+private.pem
+private.key
 ```
 
-**Stop if a name is missing,** and add it to `.gitignore`.
+**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`.
 
 A commit is a state that you can go back to. This lists its files:
 

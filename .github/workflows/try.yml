@@ -83,18 +83,29 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # "shell parts" takes longer than a job may, so it is split. "shell" is alone for powershell, where test_part takes a quarter of an hour.
+          # One job would take longer than a job may, so the work is split, and each part takes a quarter of an hour or so.
+          # "1of3" is the first of three slices of the same trials.
           # Each shell and each line ending once: the other two pairs ran the same trials.
           - { os: windows-latest, shell: powershell, crlf: "true", what: shell }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: pages }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: cases }
-          - { os: windows-latest, shell: pwsh, crlf: "false", what: shell pages }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: pages 1of2 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: pages 2of2 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: cases 1of2 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: cases 2of2 }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: shell }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: pages }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: cases }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend service }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 1of3 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 2of3 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 3of3 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app 1of2 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app 2of2 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api 1of2 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api 2of2 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend service 1of3 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend service 2of3 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend service 3of3 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app 1of2 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app 2of2 }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app-web-api }
           - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package monorepo research collection backend service }
     steps: *pages

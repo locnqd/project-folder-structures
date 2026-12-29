@@ -37,7 +37,7 @@ needs = "Your Go files are in the top folder of your project, beside `go.mod`."
 exists = "Keep your own file. Copy the function `Example_itWorks` if you want it, under a name that is not used yet. It needs `fmt` among the imports of your file."
 
 [package]
-names = "Use only small letters, digits and `-`, and begin with a letter."
+names = "Use only small letters, digits and `-`, and begin with a letter. Not `v` with a number, such as `v1`: Go reads that as a version."
 writes = ["go.mod", "main.go", "myproject.go"]
 only = { "main.go" = "in a program", "myproject.go" = "in a library" }
 start = [
@@ -71,12 +71,12 @@ also = ["go mod edit -module github.com/YOUR_NAME/my-project"]
 # keeps_tests: go brings its test tool, so the row "Test" of AGENTS.md stays also without the part "first-test",
 # whose file is for a program in the top folder. shared: rows of AGENTS.md that differ here.
 [backend]
-names = "Use only small letters, digits and `-`, and begin with a letter."
+names = "Use only small letters, digits and `-`, and begin with a letter. Not `v` with a number, such as `v1`: Go reads that as a version."
 writes = ["go.mod", "cmd/my-project/main.go"]
 without = ["first-test"]
 before = ["`go version` shows `go1.22` or a higher number: an older Go does not know the address in this program. Missing or older? [Install Go](https://go.dev/doc/install)."]
 keeps_tests = true
-must_ignore = [".env"]
+must_ignore = [".env", "private.pem", "private.key"]
 serve = "go run ./cmd/my-project"
 answer = { url = "http://127.0.0.1:8080", shows = "It works", say = "You see `It works`. The program answers only at this address, and only to your own computer." }
 start = [
@@ -119,11 +119,11 @@ shared = [
 # A program that runs on by itself. It stops cleanly when Ctrl and C, or a server, tells it to: https://pkg.go.dev/os/signal#NotifyContext
 # stops: the words that it writes then.
 [service]
-names = "Use only small letters, digits and `-`, and begin with a letter."
+names = "Use only small letters, digits and `-`, and begin with a letter. Not `v` with a number, such as `v1`: Go reads that as a version."
 writes = ["go.mod", "cmd/my-project/main.go"]
 without = ["first-test"]
 keeps_tests = true
-must_ignore = [".env"]
+must_ignore = [".env", "private.pem", "private.key"]
 start = [
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
     { say = "Give your code its module path, the name under which Go finds it. If it will be on GitHub, write `github.com/YOUR_NAME/my-project`. Not sure yet? Keep `example.com`:", run = "go mod init example.com/my-project", sees = "creating new go.mod" },
@@ -157,7 +157,7 @@ func main() {
 	}
 }""" },
 ]
-runs = { say = "Start the program. It runs until you stop it:", run = "go run ./cmd/my-project", sees = "Running", stops = "Stopped", after = "Wait until you see `Running`. Then press the keys Ctrl and C together: you see `Stopped`." }
+runs = { say = "Start the program. It runs until you stop it:", run = "go run ./cmd/my-project", sees = "Running", stops = "Stopped", after = "Then press the keys Ctrl and C together: you see `Stopped`." }
 notes = [
     "A server stops a program with the signal SIGTERM. This program then ends as it does with Ctrl and C.",
     "Go reads no `.env` file by itself. Your program gets its settings from the environment, with `os.Getenv`.",

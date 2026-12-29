@@ -82,7 +82,7 @@ git rev-parse --show-toplevel
 
 Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
 
-Make a new folder, with the name of your project instead of `my-project`. Use only small letters, digits and `-`, and begin with a letter.
+Make a new folder, with the name of your project instead of `my-project`. Use only small letters, digits and `-`, and begin with a letter. Not `v` with a number, such as `v1`: Go reads that as a version.
 
 ```shell
 mkdir my-project
@@ -152,7 +152,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Do not add `=` and a folder to a name: the later steps use the usual folders.
 
 This changes nothing:
 
@@ -191,6 +191,8 @@ Nothing was changed.
   queries
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
@@ -221,16 +223,13 @@ Only with `env-example`, but without `gitignore`: add this at the end of `.gitig
 !.env.example
 ```
 
-Only with `agents-file`, and with `operations`, `docs-user`, `docs-dev` or `decisions`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `operations`, `docs-user` or `docs-dev`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | What somebody needs to keep the app running | `docs/operations/`, see `run.md` |
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
-| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
-
-Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
 
 Only with `agents-file`: in `AGENTS.md`, put these rows in the place of the row "Install" in the table under "Commands":
 
@@ -244,6 +243,8 @@ Only with `agents-file`: in `AGENTS.md`, put this row in the place of the row "C
 ```text
 | Code | `cmd/my-project/` for the program, `internal/NAME/` for the packages that it uses |
 ```
+
+Only with `agents-file`, and with `decisions`, `operations-pages`, `deploy` or `queries`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 
@@ -293,19 +294,21 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 !/go.sum
 ```
 
-These hold secrets or installed packages. This shows each name that Git leaves out:
+These hold secrets or installed packages. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
 
 ```shell
-git check-ignore .env
+git check-ignore .env private.pem private.key
 ```
 
 You see:
 
 ```text
 .env
+private.pem
+private.key
 ```
 
-**Stop if a name is missing,** and add it to `.gitignore`.
+**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`.
 
 A commit is a state that you can go back to. This lists its files:
 
