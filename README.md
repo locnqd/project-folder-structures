@@ -1,31 +1,48 @@
 # repo-parts
 
-Folders for your project, already well arranged, so that you, other people and coding agents find things quickly. Take the whole frame for one kind of project, or a single part. To add a part, you paste a few commands, and the files are yours.
+**Ready folders and files for your project: a whole frame to start with, or one part for a project that you already have.**
 
-**This is a draft.** It will change.
+A repo, short for repository, is a project folder whose history Git keeps. The folders here are arranged so that you, other people and coding agents find things quickly. You add what you want with a few commands, and the files are yours.
 
-A finished project looks like this. It is a Python package. Each name on the right is a part of this collection, and you choose the parts. The rest comes from the official starter.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
+  <img src=".github/images/parts-light.svg" width="800" alt="Four parts go into a project folder. ci goes to .github/workflows, decisions to docs/decisions, first-test to tests, and agents-file becomes AGENTS.md. The folder src stays your own code.">
+</picture>
 
-<!-- tree: written by tools/build.py -->
-```text
-my-project/
-    .github/workflows/check.yml  ci
-    .parts/                      notes on the parts you took
-    examples/quickstart.py       example
-    src/my_project/
-        __init__.py
-        py.typed                 in a library
-    tests/
-        test_examples.py         example
-        test_package.py          first-test
-    .gitignore
-    .python-version
-    AGENTS.md                    agents-file
-    pyproject.toml
-    README.md                    not with --no-readme
-    uv.lock                      once a package is installed
+| You want to | Go to |
+|---|---|
+| **Start a new project** | [Choose what you make](#start-a-new-project): an app, an API, a library, a bot, a game engine, research |
+| **Add one part to a project that you have** | [Choose a part](#parts): tests, pages for your documentation, a page for coding agents, folders for pictures and sounds |
+| **Let your coding agent do it** | [Copy a text for it](#with-a-coding-agent) |
+
+**This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
+
+## How it works
+
+Each part has a page with all its steps. It shows which files you get, and you copy its commands into a terminal, the window where you type commands.
+
+For example, the part [`security-policy`](parts/security-policy/README.md) adds a page that tells people how to report a security hole. Its page first has you download this collection next to your project. Then you look, which changes nothing:
+
+```shell
+git -c alias.part='!sh ../repo-parts/part.sh' part look security-policy
 ```
-<!-- end of tree -->
+
+```text
+security-policy at the top folder
+  add SECURITY.md
+Nothing was changed.
+```
+
+With `add` in place of `look`, the file comes into your project:
+
+```text
+security-policy at the top folder
+  add SECURITY.md
+Added. The note is .parts/security-policy.top.toml.
+Now run `git commit`.
+```
+
+The page also says which words you fill in before you commit, and how to take the part out again.
 
 ## Start a new project
 
@@ -52,7 +69,35 @@ my-project/
 
 No part is required. Each page shows all folders first, and you leave out what you do not want.
 
-**Something else?** Begin with the tool or guide of its makers. Then add [single parts](#parts):
+A finished project looks like this. It is a Python package. Each name on the right is a part of this collection, and you choose the parts. The rest comes from the official starter.
+
+<!-- tree: written by tools/build.py -->
+```text
+my-project/
+    .github/workflows/check.yml  ci
+    .parts/                      notes on the parts you took
+    examples/quickstart.py       example
+    src/my_project/
+        __init__.py
+        py.typed                 in a library
+    tests/
+        test_examples.py         example
+        test_package.py          first-test
+    .gitignore
+    .python-version
+    AGENTS.md                    agents-file
+    pyproject.toml
+    README.md                    not with --no-readme
+    uv.lock                      once a package is installed
+```
+<!-- end of tree -->
+
+### Something else
+
+A game made with Godot or Unity, an app for phones or computers, or servers described in files? Begin with the tool or guide of its makers. Then add [single parts](#parts).
+
+<details>
+<summary>Show the guides, and the parts that fit</summary>
 
 - **A game:** the editor of your engine makes the project. For the folders, see the guide of [Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) or [Unity](https://unity.com/how-to/organizing-your-project). These fit afterwards: [`assets-game`](parts/assets-game/README.md) for the pictures and sounds that the game loads, [`assets-source`](parts/assets-source/README.md) for the files that artists edit, `docs-product`, `decisions`, `docs-dev`, `issue-forms`.
 - **An app for phones or computers:** use the starter of one of these tools. These fit afterwards: [`assets-app`](parts/assets-app/README.md) for the pictures, icons and fonts that the app shows, `docs-user`, `docs-product`, `decisions`, `issue-forms`.
@@ -62,9 +107,21 @@ No part is required. Each page shows all folders first, and you leave out what y
   - To build an app for the iPhone on your own computer, you need a Mac. If you use Expo, [its servers can build your iPhone app](https://docs.expo.dev/build/introduction/) without a Mac. To install that build on an iPhone, you need a [paid Apple Developer account](https://docs.expo.dev/build/internal-distribution/).
 - **Infrastructure, such as servers described in files:** follow the guide of [Terraform](https://developer.hashicorp.com/terraform/language/style) or [OpenTofu](https://opentofu.org/docs/language/modules/develop/structure/). These fit afterwards: `docs-dev`, `decisions`, `operations-pages`, `agent-limits`.
 
+</details>
+
 ## Parts
 
 Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A script of this collection, [`part.sh`](part.sh), adds the files, and it needs only Git. It writes a small note into `.parts/`, so that it can take the part out again.
+
+Several at once, for one purpose:
+
+<!-- sets: written by tools/build.py -->
+- [Prepare a project for several coding agents](sets/agents.md): `agents-file`, `agent-limits`, `work-tracker` and `decisions`
+- [Add a frame for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
+- [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
+<!-- end of sets -->
+
+Or one at a time:
 
 <!-- parts: written by tools/build.py -->
 ### Code and tests
@@ -142,14 +199,6 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`assets-source`](parts/assets-source/README.md) | One folder for the files that artists edit, such as `.blend`, `.psd` or `.kra` files. | `assets-source/`, or your path | Changes `AGENTS.md`. |
 <!-- end of parts -->
 
-Take several at once:
-
-<!-- sets: written by tools/build.py -->
-- [Prepare a project for several coding agents](sets/agents.md): `agents-file`, `agent-limits`, `work-tracker` and `decisions`
-- [Add a frame for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
-- [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
-<!-- end of sets -->
-
 ## With a coding agent
 
 Copy one of these, change the first line and give it to your agent. For a new project, start the agent in the folder that holds your projects:
@@ -183,12 +232,13 @@ Stop and tell me if a command does not show what the page says.
 
 ## What is safe here
 
+
 - A part is plain text files. You can read them first: each part's page links to them.
 - Adding a part never overwrites a file of yours. `part.sh` leaves your file as it is and adds the others.
 - `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
-- Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+- Every Monday the commands are tried on Windows, macOS and Linux. [See how the last runs ended](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule).
 
 ## Use it freely
 
@@ -196,31 +246,4 @@ The [licence](LICENSE) is MIT-0. No credit needed.
 
 ## Change this collection
 
-You need Python 3.11 or newer.
-
-| To | Do |
-|---|---|
-| Change a part | Edit `parts/<part>/part.toml` and its files, `git add` them, run `python3 tools/build.py`. A part with `[free]` in its `part.toml` goes to any path: its files lie right in `files/`, without the folders of a path |
-| Add a language | Write `ecosystems/<name>.toml` and a folder `files-<name>/` in `first-test`, `example` and, if the starter writes no `.gitignore`, `gitignore`. `git add` them, then run `python3 tools/build.py` |
-| Try all pages | Commit first, then run `python3 tests/try_pages.py bash false`. For one kind only, add `kinds choices` and the name of its file in `kinds/`, such as `app`. For the pages where you choose the path, add `free` |
-| Try the page writer | Run `python3 -m unittest tests/test_report.py tests/test_pages.py` |
-| Try `part.sh` | Run `python3 -m unittest tests/test_part.py` |
-| Check the workflows | Install [actionlint](https://github.com/rhysd/actionlint), then run `python3 tests/try_workflows.py` |
-
-### Add a folder of your own
-
-The part `docs-dev` is a good example. It is two files:
-
-```text
-parts/docs-dev/
-    part.toml
-    files/docs/dev/README.md    a project gets it as docs/dev/README.md
-```
-
-To offer a folder `docs/meetings/` in the same way:
-
-1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
-2. In the new `README.md`, say in a few lines what belongs in the folder.
-3. In the new `part.toml`, write your own words, with `meetings` in place of `docs-dev` and `docs/meetings` in place of `docs/dev`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
-4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml`, `kinds/app-web-api.toml`, `kinds/backend.toml` or `kinds/service.toml`.
-5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says how to change a part, add a language or add a folder of your own.

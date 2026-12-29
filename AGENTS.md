@@ -23,6 +23,7 @@ Does a new part, file or sentence serve none of this? Do not add it.
 | Several parts for one purpose | `sets/` |
 | What differs for each language | `ecosystems/`, and `parts/PART_NAME/files-LANGUAGE/` for code |
 | The program that writes the pages and patches | `tools/build.py` |
+| The pictures of the `README.md`, one for light and one for dark mode, and the one for sharing | `.github/images/` |
 | Tests of the page writer, and trials of the printed commands and workflows | `tests/` |
 
-The `.md` pages in `kinds/` and `sets/` and directly in `parts/PART_NAME/`, all of `patches/` and the lists in `README.md` are generated: change their source, then run `python3 tools/build.py`. All commands stand under "Change this collection" in the `README.md`.
+The `.md` pages in `kinds/` and `sets/` and directly in `parts/PART_NAME/`, all of `patches/` and the lists in `README.md` are generated: change their source, then run `python3 tools/build.py`. All commands stand in `CONTRIBUTING.md`.
