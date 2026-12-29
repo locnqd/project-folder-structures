@@ -272,6 +272,8 @@ Nothing was changed.
   fastapi/code-ports-adapters=api
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
@@ -419,7 +421,7 @@ It ends without an error.
 Only with `first-test` in `api`: run the tests of `api`:
 
 ```shell
-uv --directory api run pytest
+uv --directory api run python -m pytest
 ```
 
 You see `passed` in the last line, without `failed` or `error`.
@@ -482,7 +484,7 @@ A commit is a state that you can go back to. This lists its files:
 git status --short --untracked-files=all
 ```
 
-**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`.
+**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`.
 
 Choose them all:
 

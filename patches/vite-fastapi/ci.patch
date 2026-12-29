@@ -4,7 +4,7 @@ top: yes
 ignored: add
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
 new file mode 100644
-index 0000000000000000000000000000000000000000..174811d9780f158e5cb4fddf8112ffdabb377278
+index 0000000000000000000000000000000000000000..8b5a01439a1731d676009090a4e6574f0f54f6fd
 --- /dev/null
 +++ b/.github/workflows/check.yml
 @@ -0,0 +1,43 @@
@@ -37,7 +37,7 @@ index 0000000000000000000000000000000000000000..174811d9780f158e5cb4fddf8112ffda
 +        working-directory: web
 +      - run: uv sync --locked
 +        working-directory: api
-+      - run: uv run pytest || test $? -eq 5  # 5: there is no test yet
++      - run: uv run python -m pytest || test $? -eq 5  # 5: there is no test yet
 +        working-directory: api
 +      - if: hashFiles('web/api-types/types.js') != ''
 +        run: npm ci

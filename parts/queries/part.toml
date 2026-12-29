@@ -1,0 +1,15 @@
+id = "queries"
+group = "code"
+title = "Folder for SQL queries"
+what = "A folder for the SQL files of your program, one query in each. It has only a short `README.md` with the rules."
+place = "root"
+needs = ""
+check = ""
+
+[free] # the reader chooses the path: the page and patches/folder/queries.patch come from this
+path = "queries"
+others = [ # other usual paths, and when each is right
+    ["internal/db/queries", "with Go, if the program reads the files with `embed`, from a package in `internal/db/`"],
+]
+also = ["sql", "db/queries"] # folders that `look` reminds of, as the reader may keep these files there
+row = "| SQL query for the database | `{}/`, one query per file |"

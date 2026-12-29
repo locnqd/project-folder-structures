@@ -1,0 +1,29 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5b5be139abf05034a26b02e3a2acd400b70b030
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,19 @@
++# About this project
++
++FILL_ME_IN (one sentence that says what this project does and for whom)
++
++## Commands
++| To | Run |
++|---|---|
++| Install | `uv sync` |
++| Start | `uv run fastapi dev` |
++| Test | `uv run python -m pytest` |
++| Start, with a `.env` file | `uv run --env-file .env fastapi dev` |
++
++## Where new things go
++| New thing | Goes in |
++|---|---|
++| Code | `main.py` |
++| Test, if no other row fits | `tests/test_NAME.py` |
++
++Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.

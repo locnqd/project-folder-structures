@@ -5,6 +5,7 @@ GitHub tests every pull request, a change that somebody proposes, and every push
 
 Choose what you use:
 
+- [FastAPI](fastapi.md)
 - [Go](go.md)
 - [Next.js](nextjs.md)
 - [Python](python.md)

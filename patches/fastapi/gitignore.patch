@@ -1,0 +1,28 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000000000000000000000000000000000000..44cc8c91dcc5fc84bbec6394d34978d1ebf65821
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,18 @@
++# Installed packages, and what Python and pytest write while they run
++.venv/
++__pycache__/
++.pytest_cache/
++
++*.log
++
++# Settings and passwords
++.env
++.env.*
++!.env.example
++
++# Private keys. Is one of these a public certificate that Git should keep?
++# Then add a line below, such as: !ca.pem
++*.pem
++*.key
++
++!uv.lock

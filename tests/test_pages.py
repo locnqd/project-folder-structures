@@ -68,12 +68,19 @@ class Pages(unittest.TestCase):
     def test_two_programs_that_belong_together(self):
         """One AGENTS.md and one workflow at the top speak of both, each with its folder."""
         text = PATCHES["agents-file", "vite-fastapi"].decode()
-        for wanted in ("| Test | `web/` | `npx vitest run` |", "| Test | `api/` | `uv run pytest` |", "| Code | `api/main.py` |"):
+        for wanted in ("| Test | `web/` | `npx vitest run` |", "| Test | `api/` | `uv run python -m pytest` |", "| Code | `api/main.py` |"):
             self.assertIn(f"+{wanted}\n", text)
         steps = re.findall(r"(?m)^\+      - ((?:if|run): .*(?:\n\+        .*)*)", PATCHES["ci", "vite-fastapi"].decode())
         self.assertGreater(len(steps), 5)
         for step in steps:
             self.assertTrue("working-directory: " in step or step.startswith("run: pipx "), step)
+
+    def test_a_file_of_the_part_gets_the_folder_too(self):
+        """In a folder, AGENTS.md is where the part put it, so no page may leave it without the folder."""
+        for (part, eco), patch in PATCHES.items():
+            if patch and "free" not in build.PARTS[part] and "AGENTS.md" in build.own_files(patch):
+                text = (ROOT / build.page_name(part, eco)).read_text(encoding="utf-8")
+                self.assertNotIn("or `AGENTS.md`", text, f"{part} {eco}")
 
     def test_a_row_that_only_one_part_needs(self):
         """AGENTS.md brings the rows about the types, so whoever does not take them is told to delete them."""
@@ -155,19 +162,24 @@ class Pages(unittest.TestCase):
                 self.assertEqual(text.count(f"Only with `{part}` in `{place}` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 1)
 
     def test_ways_to_arrange_the_code_name_each_other(self):
-        """Nobody finds out only later that there was another way, or that one is enough. No kind ticks one."""
+        """Nobody finds out only later that there was another way, or that one is enough. Only a backend ticks one."""
         ways = [part for part in build.PARTS if build.PARTS[part].get("one_of") == "code"]
         self.assertGreater(len(ways), 2)
         for part in ways:
             for eco in build.ecosystems_of(part):
                 text = (ROOT / build.page_name(part, eco)).read_text(encoding="utf-8")
-                self.assertIn("Take one of them, or none:", text)
+                if sum(eco in build.ecosystems_of(other) for other in ways) > 1:  # else there is no other to name
+                    self.assertIn("Take one of them, or none:", text)
                 for other in ways:
-                    self.assertEqual(f"is for {build.PARTS[other]['suits']}." in text, eco in build.ecosystems_of(other), f"{part}, {eco}: {other}")
+                    named = eco in build.ecosystems_of(other) and sum(eco in build.ecosystems_of(one) for one in ways) > 1
+                    self.assertEqual(f"is for {build.PARTS[other]['suits']}." in text, named, f"{part}, {eco}: {other}")
         for name, components in build.pages_of_all().items():
-            self.assertFalse({take.part for part in components for take in part.ticked} & set(ways), name)
+            ticked = {take.part for part in components for take in part.ticked} & set(ways)
+            self.assertEqual(bool(ticked), name.startswith("backend-"), name)
+            offered = {take.part for take in build.offered(components)} & set(ways)
             text = (ROOT / f"kinds/{name}.md").read_text(encoding="utf-8")
-            self.assertEqual(text.count("Take one of them, or none:"), int(bool({take.part for take in build.offered(components)} & set(ways))), name)
+            # one way, and it is ticked: there is no other to name
+            self.assertEqual(text.count("Take one of them, or none:"), int(bool(offered) and not (ticked and len(offered) == 1)), name)
 
     def test_code_folders_pages_speak_only_of_their_own_ecosystem(self):
         for eco, forbidden in {
@@ -364,6 +376,39 @@ class Pages(unittest.TestCase):
         for eco, wanted in (("nextjs", "package-lock.json"), ("vite", "package-lock.json"), ("fastapi", "uv.lock")):
             [before] = [item for item in build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
+
+    def test_no_part_of_a_kind_brings_a_file_that_the_starter_writes(self):
+        """A kind page says that a `keep` line at `look` means that the folder was not empty."""
+        for name, components in build.pages_of_all().items():
+            written = {f"{part.folder}/{file}".lstrip("/") for part in components if part.start for file in build.ECOSYSTEMS[part.eco][part.start].get("writes", [])}
+            brought = {file for take in [*build.offered(components), *build.added_after(components)] for file in build.files_of(take, PATCHES)}
+            self.assertEqual(written & brought, set(), name)
+
+    def test_each_kind_is_tried_on_each_system(self):
+        """try.yml names the kinds of each job, so a new kind is not tried until it is in its lists.
+
+        Linux with zsh runs only the apps. The choices run only on Linux, with bash.
+        A word such as "1of3" gives a job one slice of its trials, so all slices have to be there.
+        """
+        workflow = (ROOT / ".github/workflows/try.yml").read_text(encoding="utf-8")
+        tried: dict[tuple[str, str, str], set[str]] = {}
+        slices: dict[tuple[str, str, str], list[str]] = {}
+        for system, shell, what in re.findall(r'(?m)^ *- \{ os: (\w+)-latest, shell: (\w+), crlf: "\w+", what: ([^}]+) \}', workflow):
+            words = what.split()
+            cut = [word for word in words if re.fullmatch(r"\d+of\d+", word)]
+            self.assertLessEqual(len(cut), 1, what)  # try_pages.py reads one
+            slices.setdefault((system, shell, " ".join(word for word in words if word not in cut)), []).extend(cut or ["1of1"])
+            for way in {"kinds", "choices"} & set(words):
+                tried.setdefault((system, shell, way), set()).update(set(words) & set(build.KINDS) or set(build.KINDS))
+            for word in {"shell", "parts", "pages", "cases"} & set(words):
+                tried.setdefault((system, shell, "words"), set()).update({"pages", "cases"} if word == "parts" else {word})
+        for job, found in slices.items():
+            count = len(found)
+            self.assertEqual(sorted(found), [f"{number}of{count}" for number in range(1, count + 1)], job)
+        for job in [("ubuntu", "bash", "kinds"), ("ubuntu", "bash", "choices"), ("windows", "powershell", "kinds"), ("windows", "pwsh", "kinds"), ("macos", "zsh", "kinds")]:
+            self.assertEqual(set(build.KINDS) - tried.get(job, set()), set(), job)
+        for system, shell in [("ubuntu", "bash"), ("windows", "powershell"), ("windows", "pwsh"), ("macos", "zsh")]:
+            self.assertEqual(tried.get((system, shell, "words")), {"shell", "pages", "cases"}, (system, shell))
 
 
 if __name__ == "__main__":

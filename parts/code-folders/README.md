@@ -12,6 +12,7 @@ Folders for your code, each with a short `README.md` that says what belongs ther
 Choose what you use:
 
 - [FastAPI](fastapi.md)
+- [Go](go.md)
 - [Next.js](nextjs.md)
 - [Vite with React](vite.md)
 

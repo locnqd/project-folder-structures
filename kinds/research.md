@@ -86,7 +86,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Do not add `=` and a folder to a name: the later steps use the usual folders.
 
 This changes nothing:
 
@@ -122,6 +122,8 @@ Nothing was changed.
   reading-notes
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
@@ -144,27 +146,15 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `agents-file`, but without `text-check`: delete the row with `check-text` from `AGENTS.md`.
 
-Only with `research-notes`: `add` prints the row for `research-notes` too: put it into the table only once.
+Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
 
-Only with `agents-file`, and with `research-notes`, `decisions`, `experiments`, `data-folders` or `reading-notes`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `reading-notes` and `agents-file`: in `AGENTS.md`, add this row at the end of the table under "Where new things go":
 
 ```text
-| A source, as soon as you have read it | `sources.md`, with a number that the findings page can name |
-| What you conclude, how sure it is and what shows it | `findings.md` |
-| The answer, when it changes | `README.md`. It must agree with the findings page |
-| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
-| Something that you measure or try, with its results | `experiments/SHORT_NAME/`, see `experiments/README.md` if there is one |
-| Data that several scripts or trials use | `data/raw/` as it came, never changed. `data/processed/` if a script made it |
 | What one source says, if one row in `sources.md` is not enough space | `notes/`, named after its number, such as `S1.md` |
 ```
 
-Only with `text-check`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/text.yml`.
-
-Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
-
-Only with `experiments`: `add` prints the row for `experiments` too: put it into the table only once.
-
-Only with `data-folders`: `add` prints the row for `data-folders` too: put it into the table only once.
+Only with `agents-file`, and with `research-notes`, `decisions`, `experiments` or `data-folders`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 
@@ -186,7 +176,7 @@ A commit is a state that you can go back to. This lists its files:
 git status --short --untracked-files=all
 ```
 
-**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`.
+**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`.
 
 Choose them all:
 

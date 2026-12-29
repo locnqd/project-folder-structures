@@ -4,14 +4,22 @@ top: yes
 ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000000000000000000000000000000000000..8fdecb5f392c8ff088e794da8b5725451c05914e
+index 0000000000000000000000000000000000000000..eadc2536f3a92c4df7c5dce750f40f6d8c64f775
 --- /dev/null
 +++ b/.gitignore
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,15 @@
 +*.exe
 +*.test
 +*.out
++
++# Programs built with `go build -o bin/`
++/bin/
 +.env
 +.env.*
 +!.env.example
++
++# Private keys. Is one of these a public certificate that Git should keep?
++# Then add a line below, such as: !ca.pem
++*.pem
++*.key
 +!/go.sum

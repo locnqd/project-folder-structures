@@ -71,7 +71,7 @@ git rev-parse --show-toplevel
 
 Go on if you see `fatal: not a git repository`. Stop if you see the name of a folder, and go to another one.
 
-Make a new folder, with the name of your project instead of `my-project`:
+Make a new folder, with the name of your project instead of `my-project`. Use only small letters, digits and `-`, and begin with a letter. Not `v` with a number, such as `v1`: Go reads that as a version.
 
 ```shell
 mkdir my-project
@@ -129,7 +129,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Do not add `=` and a folder to a name: the later steps use the usual folders.
 
 This changes nothing:
 
@@ -166,6 +166,8 @@ Nothing was changed.
   issue-forms
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
@@ -194,16 +196,15 @@ Only with `ci`: if your main branch is not called `main` or `master`, write its 
 
 Only with `example`: in `example_test.go`, replace `package main` with the `package` line of your Go files. A program has it already.
 
-Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `decisions`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-user`, `docs-dev` or `docs-product`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
-| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
 
-Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
+Only with `agents-file`, and with `decisions`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 
@@ -223,7 +224,7 @@ go vet ./...
 
 It ends without an error.
 
-Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list.
+Did you make a program? `go build` puts the finished program into this folder, and Git must not keep it. Add its name to `.gitignore`, or if you have no such file, to `.git/info/exclude`, Git's private list. Write `/` before the name, as in `/my-project` (on Windows `/my-project.exe`): without it, Git would also leave out each folder and file with that name.
 
 Your project is ready.
 
@@ -235,9 +236,17 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 *.exe
 *.test
 *.out
+
+# Programs built with `go build -o bin/`
+/bin/
 .env
 .env.*
 !.env.example
+
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add a line below, such as: !ca.pem
+*.pem
+*.key
 !/go.sum
 ```
 
@@ -247,7 +256,7 @@ A commit is a state that you can go back to. This lists its files:
 git status --short --untracked-files=all
 ```
 
-**Stop if you see a file that Git must not keep,** such as `.env`. Its name belongs in `.gitignore`.
+**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`.
 
 Choose them all:
 

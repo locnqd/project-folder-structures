@@ -90,7 +90,7 @@ You see a single `A`, for added, before each file on a line that begins with `ad
 Then run:
 
 ```shell
-uv run pytest
+uv run python -m pytest
 ```
 
 You see `passed` in the last line, without `failed` or `error`.
@@ -142,7 +142,7 @@ removed: tests/test_main.py
 
 A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
 
-Was this the last test that `uv run pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `uv run python -m pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Check the result:
 
@@ -168,7 +168,7 @@ git -c alias.part='!sh ../template-draft/part.sh' part look fastapi/first-test=a
 
 - **Commands that begin with `git`:** run them in the top folder, and write `api/` before each file of your project but `AGENTS.md`.
 - **The note** is then `.parts/fastapi.first-test.api.toml`.
-- **Other commands**, such as `uv run pytest`: run them in `api`.
+- **Other commands**, such as `uv run python -m pytest`: run them in `api`.
 
 ## Added it without a path?
 
@@ -192,7 +192,7 @@ git rm tests/test_main.py .parts/first-test.toml
 
 `conftest.py` is not in the command either: your own code may need it.
 
-Was this the last test that `uv run pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
+Was this the last test that `uv run python -m pytest` runs? Take its row "Test" out of `AGENTS.md`, from the table "Commands". With several projects in one repository, only that of `api/`. A row that you worded yourself stays as you wrote it. If you changed it, run `git add AGENTS.md`.
 
 Then:
 

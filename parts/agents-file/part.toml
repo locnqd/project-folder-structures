@@ -3,6 +3,7 @@ group = "agents"
 title = "AGENTS.md"
 what = "One page that tells coding agents and new people your commands and where new things go."
 place = "package"
+new_in = ["fastapi"] # no older page added it here
 needs = ""
 fit = "change or delete each row that does not fit your project<<fit_example>>."
 commands = true

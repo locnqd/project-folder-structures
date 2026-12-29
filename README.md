@@ -34,6 +34,7 @@ my-project/
 |---|---|
 | An app that keeps running, and you put **one** part online | [Next.js](kinds/app-nextjs.md) |
 | An app that keeps running, and you put **two** parts online, each on its own: a web page and an API | [Vite with React and FastAPI](kinds/app-web-api.md) |
+| A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own | [FastAPI](kinds/backend-fastapi.md), [Go](kinds/backend-go.md) |
 | **Several** packages or programs that share code | [Python with uv](kinds/monorepo.md) |
 | A library or a command-line tool | [Go](kinds/package-go.md), [Python](kinds/package-python.md), [Rust](kinds/package-rust.md), [TypeScript](kinds/package-typescript.md) |
 | **Many small things** of one sort, such as skills or prompts, and people take single ones | [Collection](kinds/collection.md) |
@@ -45,7 +46,7 @@ my-project/
 **For an app, one question: how many parts do you deploy on their own?** To deploy is to put online. The files tell you:
 
 - **One part:** one `package.json` at the top holds all of it, the pages and what runs on the server.
-- **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your server code is Python.
+- **Two parts:** the web page has a `package.json` in its own folder, and beside it the API has a `pyproject.toml` in another. You need this if your app has a web page and its server code is Python.
 
 No part is required. Each page shows all folders first, and you leave out what you do not want.
 
@@ -73,11 +74,13 @@ Add one of these to a project that you already have. If you have an `AGENTS.md`,
 | [`code-by-feature`](parts/code-by-feature/README.md) | One place for each thing that your app does: its code and tests stay together. | By language, such as<br>`features/`<br>`shared/` | Changes `AGENTS.md`. |
 | [`code-folders`](parts/code-folders/README.md) | Folders for your code, each with a short `README.md` that says what belongs there. | By language, such as<br>`models/`<br>`routers/`<br>`services/` | Changes `AGENTS.md`. |
 | [`code-ports-adapters`](parts/code-ports-adapters/README.md) | For FastAPI: the rules of your app stay apart from its database and other outside services, so you can exchange one, or test the rules without it. | `adapters/`<br>`core/`<br>`ports/` | Changes `AGENTS.md`. |
+| [`deploy`](parts/deploy/README.md) | A folder for the files that put your program online. | `deploy/`, or your path | Changes `AGENTS.md`. |
 | [`e2e`](parts/e2e/README.md) | A test that starts the whole app, opens it in a real browser and looks for errors. | By language, such as<br>`e2e/start.e2e.ts`<br>`playwright.config.ts` | Changes `AGENTS.md`. Installs packages. |
 | [`env-example`](parts/env-example/README.md) | `.env.example` lists the settings of your project without their secret values, and Git ignores your own `.env`. | `.env.example` | Changes `.gitignore`. |
 | [`example`](parts/example/README.md) | A small example for the people who use your code. | By language, such as<br>`example_test.go` | Installs a test tool, if you have none. |
 | [`first-test`](parts/first-test/README.md) | A small test that passes at once. | By language, such as<br>`conftest.py`<br>`tests/test_main.py` | Installs a test tool, if you have none. |
 | [`gitignore`](parts/gitignore/README.md) | Keeps files such as build results and settings with passwords out of Git, also for everybody who gets a copy of your project. | `.gitignore` |  |
+| [`queries`](parts/queries/README.md) | A folder for the SQL files of your program, one query in each. | `queries/`, or your path | Changes `AGENTS.md`. |
 | [`scripts-folder`](parts/scripts-folder/README.md) | `scripts/` keeps your helper scripts in one place, with a table that says what each one does and how to run it. | `scripts/README.md` | Changes `AGENTS.md`. |
 | [`tests-by-kind`](parts/tests-by-kind/README.md) | Keeps fast tests of one piece of code apart from slower tests of several pieces together, so you can run the fast ones alone. | `tests/integration/README.md`<br>`tests/unit/README.md` | Changes `AGENTS.md`. |
 | [`workspace-folders`](parts/workspace-folders/README.md) | `packages/` for code that others use and `apps/` for programs, each with a short `README.md` that says what belongs there. | `apps/README.md`<br>`packages/README.md` | Changes `AGENTS.md`. |
@@ -214,5 +217,5 @@ To offer a folder `docs/meetings/` in the same way:
 1. Copy the two files to `parts/meetings/part.toml` and `parts/meetings/files/docs/meetings/README.md`.
 2. In the new `README.md`, say in a few lines what belongs in the folder.
 3. In the new `part.toml`, write your own words, with `meetings` in place of `docs-dev` and `docs/meetings` in place of `docs/dev`. `group` says under which heading of the list above it stands: `code`, `docs`, `research`, `agents`, `community` or `assets`.
-4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml` or `kinds/app-web-api.toml`.
+4. For new projects too, add `"meetings"` to `listed` or `after` in `kinds/package.toml`, `kinds/monorepo.toml`, `kinds/app.toml`, `kinds/app-web-api.toml` or `kinds/backend.toml`.
 5. Run `git add parts/meetings`, then `python3 tools/build.py`. It writes the page `parts/meetings/README.md` and puts the folder into the trees.
