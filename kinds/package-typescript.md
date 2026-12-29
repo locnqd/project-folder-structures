@@ -147,7 +147,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Do not add `=` and a folder to a name: the later steps use the usual folders.
 
 This changes nothing:
 
@@ -185,6 +185,8 @@ Nothing was changed.
   issue-forms
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
@@ -209,16 +211,15 @@ Only with `agents-file`, but without `first-test` and `example`: delete the row 
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`, and with `docs-user`, `docs-dev`, `docs-product` or `decisions`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-user`, `docs-dev` or `docs-product`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who use the project | `docs/user/`, see its README |
 | A page for people who change the project | `docs/dev/`, see its README |
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
-| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
 ```
 
-Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
+Only with `agents-file`, and with `decisions`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 

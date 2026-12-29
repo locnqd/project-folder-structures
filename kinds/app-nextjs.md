@@ -179,6 +179,8 @@ Nothing was changed.
   nextjs/code-by-feature
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files

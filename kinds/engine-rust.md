@@ -154,7 +154,7 @@ The commands below run the script [`part.sh`](../part.sh) from that folder. It u
 
 ## 3. See what will be added
 
-**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take.
+**You choose the part names, the same here and in step 4.** Delete those you do not take, and add others that you take. Do not add `=` and a folder to a name: the later steps use the usual folders.
 
 This changes nothing:
 
@@ -194,6 +194,8 @@ Nothing was changed.
   assets-source
   ```
 
+**Does a line say `keep`?** Step 1 writes none of these files, so your folder was not empty. Stop, and look at that file before you go on.
+
 **Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do.
 
 ## 4. Add the files
@@ -216,21 +218,12 @@ Replace each `FILL_ME_IN` and the hint in brackets after it with your own words.
 
 Only with `ci`: if your main branch is not called `main` or `master`, write its name into `.github/workflows/check.yml`.
 
-Only with `agents-file`, and with `docs-dev`, `assets-game`, `docs-user`, `decisions` or `assets-source`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
+Only with `agents-file`, and with `docs-dev` or `docs-user`: in `AGENTS.md`, add the rows for the parts that you took at the end of the table under "Where new things go":
 
 ```text
 | A page for people who change the project | `docs/dev/`, see its README |
-| Picture, sound, 3D model or other file that the game loads | `assets/`, in the folder of its type |
 | A page for people who use the project | `docs/user/`, see its README |
-| A choice that somebody will question later | `docs/decisions/`, see its README if there is one |
-| A file that an artist edits, such as a `.blend` or `.psd` file | `assets-source/` |
 ```
-
-Only with `assets-game`: `add` prints the row for `assets-game` too: put it into the table only once.
-
-Only with `decisions`: `add` prints the row for `decisions` too: put it into the table only once.
-
-Only with `assets-source`: `add` prints the row for `assets-source` too: put it into the table only once.
 
 Only with `agents-file`: in `AGENTS.md`, put these rows in the place of the rows from "Install" to "Build" in the table under "Commands":
 
@@ -250,6 +243,8 @@ Only with `agents-file`: in `AGENTS.md`, put these rows in the place of the rows
 | Test, if no other row fits | At the end of the file with the code. `engine/tests/NAME.rs` for a test that uses the engine from outside, as the game does |
 | Runnable example of the engine | `engine/examples/EXAMPLE_NAME.rs`. Run it with `cargo run -p engine --example EXAMPLE_NAME` |
 ```
+
+Only with `agents-file`, and with `assets-game`, `decisions` or `assets-source`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 
@@ -295,16 +290,17 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 *.key
 ```
 
-These hold what Cargo builds. This shows each name that Git leaves out:
+These hold what Cargo builds and secrets. This shows each name that Git leaves out:
 
 ```shell
-git check-ignore target/
+git check-ignore target/ .env
 ```
 
 You see:
 
 ```text
 target/
+.env
 ```
 
 **Stop if a name is missing,** and add it to `.gitignore`.

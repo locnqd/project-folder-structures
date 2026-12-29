@@ -367,19 +367,6 @@ class Pages(unittest.TestCase):
         for eco in build.ecosystems_of("ci"):
             self.assertRegex(PATCHES["ci", eco].decode(), r"(?m)^\+  pull_request:\n\+  push:\n\+    branches: \[main, master\] #")
 
-    def test_each_kind_is_tried_on_each_system(self):
-        """try.yml names the kinds of each job, so a new kind is not tried until it is in its lists.
-
-        Linux with zsh runs only the apps. The choices run only on Linux, with bash.
-        """
-        workflow = (ROOT / ".github/workflows/try.yml").read_text(encoding="utf-8")
-        tried: dict[tuple[str, str, str], set[str]] = {}
-        for system, shell, what in re.findall(r'- \{ os: (\w+)-latest, shell: (\w+), crlf: "\w+", what: ([^}]+) \}', workflow):
-            for way in {"kinds", "choices"} & set(what.split()):
-                tried.setdefault((system, shell, way), set()).update(set(what.split()) & set(build.KINDS) or set(build.KINDS))
-        for job in [("ubuntu", "bash", "kinds"), ("ubuntu", "bash", "choices"), ("windows", "powershell", "kinds"), ("windows", "pwsh", "kinds"), ("macos", "zsh", "kinds")]:
-            self.assertEqual(set(build.KINDS) - tried.get(job, set()), set(), job)
-
     def test_a_receipt_names_nothing_that_cannot_be_found(self):
         for patch in PATCHES.values():
             self.assertNotRegex(patch.decode(), r"(?m)^\+.*\b[0-9a-f]{40}\b")
@@ -392,6 +379,38 @@ class Pages(unittest.TestCase):
         for eco, wanted in (("nextjs", "package-lock.json"), ("vite", "package-lock.json"), ("fastapi", "uv.lock")):
             [before] = [item for item in build.part_sections([build.Take("first-test", eco)], PATCHES)[0].items if f"`{build.START}`" in item]
             self.assertIn(f"`{wanted}`", before)
+
+    def test_no_part_of_a_kind_brings_a_file_that_the_starter_writes(self):
+        """A kind page says that a `keep` line at `look` means that the folder was not empty."""
+        for name, components in build.pages_of_all().items():
+            written = {f"{part.folder}/{file}".lstrip("/") for part in components if part.start for file in build.ECOSYSTEMS[part.eco][part.start].get("writes", [])}
+            brought = {file for take in [*build.offered(components), *build.added_after(components)] for file in build.files_of(take, PATCHES)}
+            self.assertEqual(written & brought, set(), name)
+
+    def test_each_kind_is_tried_on_each_system(self):
+        """try.yml names the kinds of each job, so a new kind is not tried until it is in its lists.
+
+        Linux with zsh runs only the apps. The choices run only on Linux, with bash.
+        A word such as "1of3" gives a job one slice of its trials, so all slices have to be there.
+        """
+        workflow = (ROOT / ".github/workflows/try.yml").read_text(encoding="utf-8")
+        tried: dict[tuple[str, str, str], set[str]] = {}
+        slices: dict[tuple[str, str, str], list[str]] = {}
+        for system, shell, what in re.findall(r'- \{ os: (\w+)-latest, shell: (\w+), crlf: "\w+", what: ([^}]+) \}', workflow):
+            words = what.split()
+            cut = [word for word in words if re.fullmatch(r"\d+of\d+", word)]
+            slices.setdefault((system, shell, " ".join(word for word in words if word not in cut)), []).extend(cut or ["1of1"])
+            for way in {"kinds", "choices"} & set(words):
+                tried.setdefault((system, shell, way), set()).update(set(words) & set(build.KINDS) or set(build.KINDS))
+            for word in {"shell", "parts", "pages", "cases"} & set(words):
+                tried.setdefault((system, shell, "words"), set()).update({"pages", "cases"} if word == "parts" else {word})
+        for job, found in slices.items():
+            count = len(found)
+            self.assertEqual(sorted(found), [f"{number}of{count}" for number in range(1, count + 1)], job)
+        for job in [("ubuntu", "bash", "kinds"), ("ubuntu", "bash", "choices"), ("windows", "powershell", "kinds"), ("windows", "pwsh", "kinds"), ("macos", "zsh", "kinds")]:
+            self.assertEqual(set(build.KINDS) - tried.get(job, set()), set(), job)
+        for system, shell in [("ubuntu", "bash"), ("windows", "powershell"), ("windows", "pwsh"), ("macos", "zsh")]:
+            self.assertEqual(tried.get((system, shell, "words")), {"shell", "pages", "cases"}, (system, shell))
 
 
 if __name__ == "__main__":

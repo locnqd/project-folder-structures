@@ -76,8 +76,8 @@ names = "Write a name without spaces. Keep the names `engine` and `game` in the 
 trouble = []
 keeps_tests = true # Cargo writes a test into the engine
 check = "cargo test --workspace"
-must_ignore = ["target/"]
-must_ignore_hold = "what Cargo builds"
+must_ignore = ["target/", ".env"]
+must_ignore_hold = "what Cargo builds and secrets"
 first = { say = "Look for a Rust project in the folders above. It would take your new one in:", run = "cargo locate-project --workspace", sees = "or any parent directory", fails = true, after = "Go on if you see `or any parent directory`. Stop if you see the name of a file, and go to a folder outside that project." }
 start = [
     { say = "Make it a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
