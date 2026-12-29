@@ -223,7 +223,7 @@ Only with `agents-file`, and with `operations`, `docs-dev`, `handlers-folder`, `
 | A page for people who use the project | `docs/user/`, see its README |
 ```
 
-Only with `agents-file`, and with `decisions`, `operations-pages`, `deploy` or `queries`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
+Only with `agents-file`, and with `decisions`, `operations-pages`, `deploy` or `queries`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 

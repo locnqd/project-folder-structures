@@ -154,7 +154,7 @@ Only with `reading-notes` and `agents-file`: in `AGENTS.md`, add this row at the
 | What one source says, if one row in `sources.md` is not enough space | `notes/`, named after its number, such as `S1.md` |
 ```
 
-Only with `agents-file`, and with `research-notes`, `decisions`, `experiments` or `data-folders`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
+Only with `agents-file`, and with `research-notes`, `decisions`, `experiments` or `data-folders`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 

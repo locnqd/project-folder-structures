@@ -244,7 +244,7 @@ Only with `agents-file`: in `AGENTS.md`, put these rows in the place of the rows
 | Runnable example of the engine | `engine/examples/EXAMPLE_NAME.rs`. Run it with `cargo run -p engine --example EXAMPLE_NAME` |
 ```
 
-Only with `agents-file`, and with `assets-game`, `decisions` or `assets-source`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
+Only with `agents-file`, and with `assets-game`, `decisions` or `assets-source`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 
