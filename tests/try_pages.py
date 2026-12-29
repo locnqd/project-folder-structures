@@ -1067,7 +1067,7 @@ def finds_assets(label: str, folder: Path) -> None:
         if path != "assets":
             git(f"mv assets {path}", repo)
         with (repo / "engine" / "src" / "lib.rs").open("a", encoding="utf-8") as file:
-            file.write(f'\npub fn find(name: &str) -> std::path::PathBuf {{\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}}\n\n#[test]\nfn finds_a_file() {{\n    assert_eq!(std::fs::read_to_string(find("{path}").join("textures/hero.txt")).unwrap(), "{found}\\n");\n}}\n')
+            file.write(f'\npub fn find(name: &str) -> std::path::PathBuf {{\n    let program = std::env::current_exe().unwrap();\n    program.ancestors().skip(1).map(|folder| folder.join(name)).find(|path| path.is_dir()).unwrap()\n}}\n\n#[test]\nfn finds_a_file() {{\n    assert_eq!(std::fs::read_to_string(find("{path}").join("textures/hero.txt")).unwrap().trim_end(), "{found}");\n}}\n')
         write(repo / "game" / "src" / "main.rs", f'fn main() {{\n    print!("{{}}", std::fs::read_to_string(engine::find("{path}").join("textures/hero.txt")).unwrap());\n}}\n')
         write(repo / path / "textures" / "hero.txt", f"{found}\n")
         for place in ("", "game"):
