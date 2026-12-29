@@ -1,5 +1,5 @@
 title = "Start a new app with a web page and an API"
-what = "You get one Git repository for an app that you put online as two parts: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python)."
+what = "You get the skeleton for an app that you put online as two parts, in one Git repository: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python)."
 choose = "An **app** that you put online as **two** parts: a web page, and an API in Python"
 ecosystem = "vite-fastapi"
 ticked = ["agents-file", "ci", "operations", "docs-user", "docs-dev", "api-types", "gitignore"]

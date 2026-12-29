@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/engine.toml or ecosystems/, not this page. -->
 # Start a new game with your own engine, in Rust
 
-A game whose engine you write too: the engine is the code that draws, plays sound and reads keys. Both are in one Git repository, a library `engine` and a program `game` that uses it.
+You get the skeleton for a game whose engine you write too: the engine is the code that draws, plays sound and reads keys. Both are in one Git repository, a library `engine` and a program `game` that uses it.
 
 For a game in Godot or Unity, this is the wrong page: begin with a new project in their editor.
 

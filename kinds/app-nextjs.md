@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/app.toml or ecosystems/, not this page. -->
 # Start a new Next.js app
 
-You get an app that keeps running and that you put online as one part: the web page and what it needs from a server are one program.
+You get the skeleton for an app that keeps running and that you put online as one part: the web page and what it needs from a server are one program.
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 

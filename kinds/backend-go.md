@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/backend.toml or ecosystems/, not this page. -->
 # Start a new Go backend
 
-A backend that is an API: a program that waits for requests and answers them, and has no web page of its own. Other programs ask it, such as a phone app or a web page that lives elsewhere.
+You get the skeleton for a backend that is an API: a program that waits for requests and answers them, and has no web page of its own. Other programs ask it, such as a phone app or a web page that lives elsewhere.
 
 A program that runs on without anybody asking it, such as a bot or a worker that does jobs one after the other, is something else: a service, in [Python](service-python-app.md) or in [Go](service-go.md).
 

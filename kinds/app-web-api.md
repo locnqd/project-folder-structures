@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/app-web-api.toml or ecosystems/, not this page. -->
 # Start a new app with a web page and an API
 
-You get one Git repository for an app that you put online as two parts: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python).
+You get the skeleton for an app that you put online as two parts, in one Git repository: a web page in `web/` (Vite, React, TypeScript), and in `api/` an API, the program that the page asks for data (FastAPI, Python).
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 

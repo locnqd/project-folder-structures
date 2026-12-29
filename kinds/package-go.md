@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/package.toml or ecosystems/, not this page. -->
 # Start a new Go package
 
-You get a project whose code other people can install and import, or run as a command.
+You get the skeleton for code that other people can install and import, or run as a command.
 
 Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.
 

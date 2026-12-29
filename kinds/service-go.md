@@ -1,7 +1,7 @@
 <!-- Written by tools/build.py. Change kinds/service.toml or ecosystems/, not this page. -->
 # Start a new Go service
 
-A service: a program that runs on by itself in the background. It has no web page. For example a bot, a worker that does jobs one after the other, or a program that wakes up every hour. A service may wait for messages, such as those of a chat.
+You get the skeleton for a service: a program that runs on by itself in the background. It has no web page. For example a bot, a worker that does jobs one after the other, or a program that wakes up every hour. A service may wait for messages, such as those of a chat.
 
 An API is different: other programs send it requests at an address. For an API, start a [backend](../README.md#start-a-new-project).
 
