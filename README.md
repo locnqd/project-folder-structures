@@ -4,8 +4,6 @@
 
 Each thing has its place, so you, other people and coding agents find it quickly. Take a whole skeleton for a new project, or one part for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js.
 
-A repository is a project folder whose history Git keeps.
-
 **You have a project already?** Choose from [the list of parts](#parts), such as tests, a changelog or a page for coding agents. **Your coding agent does the work?** [Copy a text for it](#with-a-coding-agent).
 
 <picture>
