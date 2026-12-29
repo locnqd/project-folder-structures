@@ -1152,14 +1152,24 @@ def take_out(label: str, repo: Path, take: build.Take, real: bool = False, their
     folder = f"{take.folder}/" if take.folder else ""
     if remove:
         line = f"{build.PART} remove {build.word_of(take)}"
+        free = build.PARTS[take.part].get("free")
+        under = build.base(take) if free else "."  # a free part: its page prints the path too
+        page, typed = section, remove.run
+        if free:
+            page, typed = by_key(build.free_sections(take.part, under))["remove"], f"{build.PART} remove {take.part}={under}"
+        shown = [row for item in page if isinstance(item, build.Do) and item.run == typed for row in item.prints if row.startswith(("removed: ", "kept, "))]
+        kept = repo / build.note_of(take.word, build.base(take))
+        noted = [build.at(under, name) for name in re.findall(r'(?m)^"(.+)" = ', kept.read_text(encoding="utf-8"))] if kept.is_file() else []
         code, out = run(line, repo)
         note(f"{label}, removed: {line}", code == 0, out)
-        free, page, typed = build.PARTS[take.part].get("free"), section, line
-        if free:  # its page asks for a path, and shows the files at the usual one
-            page, typed = by_key(build.free_sections(take.part, free["path"]))["remove"], f"{build.PART} remove {take.part}={free['path']}"
-        shown = [row for item in page if isinstance(item, build.Do) and item.run == typed for row in item.prints]
-        unsaid = [row for row in (row.replace(f": {folder}", ": ", 1) for row in out.splitlines() if row.startswith(("removed: ", "kept, "))) if row not in shown and f"`{row}`" not in said]
-        note(f"{label}, removed: the page shows each line that `remove` prints", not unsaid, str(unsaid))
+        printed = [row.replace(f": {folder}", ": ", 1) for row in out.splitlines() if row.startswith(("removed: ", "kept, ", "gone already: "))]
+        name_of = lambda row: row.partition(": ")[2]
+        other = {name_of(row) for row in printed if row.startswith("gone already: ") or f"`{row}`" in said}  # as the page says it may be
+        wrong = [f"printed, not on the page: {row}" for row in printed if row not in shown and f"`{row}`" not in said and not row.startswith("gone already: ")]
+        wrong += [f"on the page, not printed: {row}" for row in shown if name_of(row) in noted and row not in printed and name_of(row) not in other]
+        wrong += [f"nothing is printed for {name}" for name in noted if name not in map(name_of, printed)]
+        wrong += [f"the page names a file that the part has not: {name_of(row)}" for row in shown if name_of(row) not in [build.at(under, name) for name in build.own_files(PATCHES[take.key])]]
+        note(f"{label}, removed: what `remove` prints and what the page shows are the same", noted and not wrong, f"{noted} {wrong}")
         for name in re.findall(r"(?m)^kept, [^:]*: (.+)$", out):  # "If you do not need it, delete it and run `git add` with its name"
             if repo / name in theirs:
                 continue
