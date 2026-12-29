@@ -4,7 +4,7 @@ top: yes
 ignored: add
 diff --git a/.gitignore b/.gitignore
 new file mode 100644
-index 0000000000000000000000000000000000000000..44cc8c91dcc5fc84bbec6394d34978d1ebf65821
+index 0000000000000000000000000000000000000000..e4417abc2605443c803d317a14c48afa72c7ed79
 --- /dev/null
 +++ b/.gitignore
 @@ -0,0 +1,18 @@
@@ -21,7 +21,7 @@ index 0000000000000000000000000000000000000000..44cc8c91dcc5fc84bbec6394d34978d1
 +!.env.example
 +
 +# Private keys. Is one of these a public certificate that Git should keep?
-+# Then add a line below, such as: !ca.pem
++# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
 +*.pem
 +*.key
 +

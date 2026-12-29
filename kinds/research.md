@@ -22,6 +22,7 @@ my-project/
     experiments/README.md       [ ] experiments
     notes/README.md             [ ] reading-notes
     tests/check-text.sh         [x] text-check
+    .gitignore                  step 7
     AGENTS.md                   [x] agents-file
     findings.md                 [x] research-notes
     README.md                   [x] research-notes
@@ -169,6 +170,30 @@ You see `Nothing is wrong`.
 Your project is ready.
 
 ## 7. Save your first commit
+
+Add this at the end of `.gitignore`, or create the file:
+
+```text
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
+*.pem
+*.key
+```
+
+These hold secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
+
+```shell
+git check-ignore private.pem private.key
+```
+
+You see:
+
+```text
+private.pem
+private.key
+```
+
+**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`.
 
 A commit is a state that you can go back to. This lists its files:
 

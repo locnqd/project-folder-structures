@@ -285,15 +285,16 @@ Only without `gitignore`: add this at the end of `.git/info/exclude`, Git's priv
 .env
 .env.*
 !.env.example
-# Private keys
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
 *.pem
 *.key
 ```
 
-These hold what Cargo builds and secrets. This shows each name that Git leaves out:
+These hold what Cargo builds and secrets. `private.pem` and `private.key` stand for any private key: you need no such file. This shows each name that Git leaves out:
 
 ```shell
-git check-ignore target/ .env
+git check-ignore target/ .env private.pem private.key
 ```
 
 You see:
@@ -301,9 +302,11 @@ You see:
 ```text
 target/
 .env
+private.pem
+private.key
 ```
 
-**Stop if a name is missing,** and add it to `.gitignore`.
+**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`.
 
 A commit is a state that you can go back to. This lists its files:
 

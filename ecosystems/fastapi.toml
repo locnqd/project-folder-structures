@@ -47,10 +47,10 @@ start = [
 ]
 
 # A backend that stands alone, without a web page: the same starter, in the folder of the project.
-# must_ignore: before the first commit, the page makes sure that Git leaves these out.
+# must_ignore: before the first commit, the page makes sure that Git leaves these out, and private keys on every page.
 [backend]
 writes = ["README.md", "main.py", "pyproject.toml", "uv.lock"]
-must_ignore = [".env", ".venv", "private.pem", "private.key"]
+must_ignore = [".env", ".venv"]
 first = { say = "Look for a Python project in the folders above. The starter of the API would change it:", run = "uv workspace dir", sees = "found in current directory or any parent directory", fails = true, after = "Go on if you see `found in current directory or any parent directory`. Stop if you see the name of a folder, and go to a folder outside it." }
 start = [
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },

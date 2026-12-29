@@ -37,7 +37,7 @@ run = ["uv sync --locked", "uv run python -m pytest || test $? -eq 5  # 5: there
 [service]
 writes = [".gitignore", ".python-version", "README.md", "main.py", "pyproject.toml", "uv.lock"]
 unticked = ["docs-user"]
-must_ignore = [".env", ".venv", "private.pem", "private.key"]
+must_ignore = [".env", ".venv"]
 ignored = [".env", ".env.*", "!.env.example", "*.pem", "*.key"]
 ignore_lacks = ["!/uv.lock"] # many people have lock files in an ignore file for all their projects
 start = [
@@ -46,6 +46,8 @@ start = [
 .env
 .env.*
 !.env.example
+# Private keys. Is one of these a public certificate that Git should keep?
+# Then add its own path below: !/ca.pem for one beside this file, !/certs/ca.pem for one in certs/
 *.pem
 *.key""" },
     { when = "tests", say = "install pytest, the tool that runs the tests:", run = "uv add --dev pytest", sees = "+ pytest" },

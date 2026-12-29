@@ -76,7 +76,7 @@ writes = ["go.mod", "cmd/my-project/main.go"]
 without = ["first-test"]
 before = ["`go version` shows `go1.22` or a higher number: an older Go does not know the address in this program. Missing or older? [Install Go](https://go.dev/doc/install)."]
 keeps_tests = true
-must_ignore = [".env", "private.pem", "private.key"]
+must_ignore = [".env"]
 serve = "go run ./cmd/my-project"
 answer = { url = "http://127.0.0.1:8080", shows = "It works", say = "You see `It works`. The program answers only at this address, and only to your own computer." }
 start = [
@@ -123,7 +123,7 @@ names = "Use only small letters, digits and `-`, and begin with a letter. Not `v
 writes = ["go.mod", "cmd/my-project/main.go"]
 without = ["first-test"]
 keeps_tests = true
-must_ignore = [".env", "private.pem", "private.key"]
+must_ignore = [".env"]
 start = [
     { git = true, say = "Make the folder a Git repository:", run = "git init", sees = "Initialized empty Git repository" },
     { say = "Give your code its module path, the name under which Go finds it. If it will be on GitHub, write `github.com/YOUR_NAME/my-project`. Not sure yet? Keep `example.com`:", run = "go mod init example.com/my-project", sees = "creating new go.mod" },

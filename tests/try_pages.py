@@ -427,7 +427,7 @@ def try_kept_env() -> None:
         commit(repo)
         needs = build.say(build.Take("env-example", None), "needs")
         note(f"kept .env {folder}: the page sees it", run(re.findall(r"`(git ls-files [^`]*)`", needs)[0], place) == (0, ".env"))
-        (place / ".gitignore").write_text(".env\n")
+        (place / ".gitignore").write_text(build.PARTS["env-example"]["shared"][0]["add"] + "\n")  # all the lines of that step
         out = ""
         for line in [*re.findall(r"`(git (?:add|rm) [^`]*)`", needs), build.CHOSEN, "git commit -m state"]:
             code, more = run(line, place)
@@ -439,30 +439,47 @@ def try_kept_env() -> None:
 
 
 def try_kept_ignore() -> None:
-    """The folder of a new project was not empty: its .gitignore names no key. `add` keeps it, and the page says stop."""
+    """The reader has a .gitignore that names no key. `add` keeps it where a part brings one, and the page says stop."""
+    note("the written list of pages that must keep keys out names each page", set(KEEP_KEYS) == set(build.pages_of_all()), str(set(KEEP_KEYS) ^ set(build.pages_of_all())))
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
         steps = by_key(build.kind_sections(components, PATCHES))
-        checks = [item for item in steps["save"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore ")]
-        takes = [take for take in build.offered(components) if take.part == "gitignore"]
-        if not (checks and takes):
-            continue
+        [check] = [item for item in steps["save"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore ")]
         label = f"{name}, a .gitignore of the reader"
         repo = repository(new_folder(f"kept ignore {name}") / "project")
-        theirs = [check.prints[0] for check in checks]
+        theirs = [word for word in check.prints if word not in build.KEY_FILES] or ["mine"]
         write(repo / ".gitignore", "".join(f"{word}\n" for word in theirs))
-        [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
-        works(f"{label}: {clone.run}", clone.run, repo)
-        for key in ("look", "add"):
-            [item] = [item for item in steps[key] if isinstance(item, build.Do)]
-            code, out = run(item.run, repo)
-            note(f"{label}: {item.run} says keep", code == 0 and any(line.startswith("  keep .gitignore") for line in out.splitlines()), out)
-        note(f"{label}: the page says stop at that word", build.KEEP_LINE in steps["look"])
-        for check in checks:
-            code, out = run(check.run, repo)
-            missing = [word for word in check.prints if word not in out.splitlines()]
-            note(f"{label}: {check.run} shows that names are missing", missing == list(check.prints[1:]), out)
-            write(repo / ".gitignore", "".join(f"{word}\n" for word in [*theirs, *[word.replace("private.", "*.") for word in missing]]))
-            follow(label, check, repo, set())
+        if any(take.part == "gitignore" for take in build.offered(components)):
+            [clone] = [item for item in steps["clone"] if isinstance(item, build.Do)]
+            works(f"{label}: {clone.run}", clone.run, repo)
+            for key in ("look", "add"):  # one command for each folder
+                found = [run(item.run, repo) for item in steps[key] if isinstance(item, build.Do)]
+                out = "\n".join(words for _, words in found)
+                note(f"{label}: step {key} says keep", not any(code for code, _ in found) and any(line.startswith("  keep .gitignore") for line in out.splitlines()), out)
+            note(f"{label}: the page says stop at that word", build.KEEP_LINE in steps["look"])
+        code, out = run(check.run, repo)
+        missing = [word for word in check.prints if word not in out.splitlines()]
+        note(f"{label}: {check.run} shows that the keys are missing", missing == list(build.KEY_FILES), out)
+        write(repo / ".gitignore", "".join(f"{word}\n" for word in [*theirs, *[word.replace("private.", "*.") for word in missing]]))
+        follow(label, check, repo, set())
+
+
+def try_certificate() -> None:
+    """A public certificate that Git should keep: the line that the comment names takes back that file, and no other."""
+    blocks = {
+        "the lines of a page without a starter": build.KEY_LINES,
+        "env-example": build.PARTS["env-example"]["shared"][0]["add"],
+        **{path.parent.name: path.read_text(encoding="utf-8") for path in sorted((ROOT / "parts/gitignore").glob("files*/.gitignore"))},
+    }
+    for label, block in blocks.items():
+        named = re.findall(r"(!/\S*ca\.pem) for one", block)
+        if not note(f"certificate, {label}: the comment names the lines", len(named) == 2, str(named)):
+            continue
+        for line in named:
+            repo = repository(new_folder(f"certificate {label} {line.count('/')}") / "project")
+            write(repo / ".gitignore", f"{block.rstrip()}\n{line}\n")
+            kept = line.removeprefix("!/")
+            codes = [run(f"git check-ignore -q {name}", repo, "")[0] for name in (kept, f"private/{kept}")]
+            note(f"certificate, {label}: {line} lets {kept} in, and private/{kept} stays out", codes == [1, 0], str(codes))
 
 
 def try_loose_env() -> None:
@@ -1560,6 +1577,8 @@ def like_the_tree(label: str, components: list[build.Component], chosen: set[bui
         with_, without = (set(re.findall(r"`([^`]+)`", text)) for text in (sign.partition("without")[0], sign.partition("without")[2]))
         if with_ <= taken and not without & taken:
             shown.append(build.Place(file))
+    if not chosen and not any(part.start for part in components):  # this reader does not get to the step that writes it
+        shown = [place for place in shown if place.name != ".gitignore"]
     if not chosen:  # uv writes this file with the first package, and the starter of a Python package installs none
         shown = [place for place in shown if place.name != "uv.lock"]
         files = [file for file in files if file != "uv.lock"]
@@ -1587,15 +1606,25 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
             (folder / place / name).write_text("KEY=dummy\n")
 
 
-# Where private keys must stay out of Git. Written here: the file under trial does not say.
-KEEP_KEYS = ("fastapi", "go")  # our part "gitignore" for these names them
-PAGE_KEEPS_KEYS = ("python-app",)  # the page itself has the reader add the lines, with or without parts
-KEEP_STARTS = ("engine",)  # here our part "gitignore" for Rust names them
+# The pages whose reader must end up with private keys out of Git. Written here: the file under trial does not say.
+KEEP_KEYS = (
+    "app-nextjs", "app-web-api", "backend-fastapi", "backend-go", "collection", "engine-rust", "monorepo",
+    "package-go", "package-python", "package-rust", "package-typescript", "research", "service-go", "service-python-app",
+)
+PAGE_KEEPS_KEYS = ("python-app",)  # the page has the reader add the lines in step 1, so a copy has them with any parts
+# Pages with several folders, without the part `gitignore`: the folders that an ignore file in Git still covers. At the
+# top folder such a page writes into .git/info/exclude alone, which a copy does not have.
+KEPT_BELOW = {"app-web-api": ("api", "web")}
 
 
-def keeps_keys(components: list[build.Component]) -> bool:
-    """Whether a reader of this page must end up with private keys out of Git."""
-    return any(take.part == "gitignore" and take.eco in KEEP_KEYS or take.part == "gitignore" and any(part.start in KEEP_STARTS for part in components) for take in build.offered(components)) or any(part.eco in PAGE_KEEPS_KEYS for part in components)
+def copy_keeps_keys(components: list[build.Component], chosen: set[build.Take]) -> bool:
+    """Whether the files that Git holds name private keys. .git/info/exclude is not in a copy."""
+    programs = [part for part in components if part.start]
+    if not (chosen or programs):  # such a reader stops after step 1
+        return False
+    if any(take.part in ("gitignore", "env-example") for take in chosen) or any(part.eco in PAGE_KEEPS_KEYS for part in programs):
+        return True
+    return not any(take.part == "gitignore" for take in build.offered(components))  # the page writes the lines itself
 
 
 def alembic(label: str, folder: Path, words: str) -> None:
@@ -1649,7 +1678,7 @@ def ends_on_sigterm(label: str, folder: Path, item: build.Do) -> None:
         program.wait()
 
 
-def no_secrets(label: str, folder: Path, places: list[str], keys: bool = False) -> None:
+def no_secrets(label: str, folder: Path, places: list[str], keys: bool = False, below: tuple[str, ...] = ()) -> None:
     """None may land in the commit. A fresh copy has only the ignore files that Git holds, not .git/info/exclude."""
     held = [name for name in git("ls-files", folder).splitlines() if Path(name).name in SECRETS + KEYS]
     note(f"{label}: no .env and no key in the commit", not held, str(held))
@@ -1657,9 +1686,11 @@ def no_secrets(label: str, folder: Path, places: list[str], keys: bool = False) 
     code, out = run(f'git clone -q --no-hardlinks "{folder.as_posix()}" .', copy, "")
     note(f"{label}: a fresh copy can be made", code == 0, out)
     covered = [place for place in places if (copy / ".gitignore").exists() or (copy / place / ".gitignore").exists()]
-    write_secrets(copy, covered, SECRETS + (KEYS if keys else ()))
+    write_secrets(copy, covered, SECRETS)
+    if keys:
+        write_secrets(copy, list(below) or sorted({"", *covered}), KEYS)
     out = git("status --short --untracked-files=all", copy)
-    note(f"{label}: in a fresh copy, no .env is shown in {covered}", not out, out)
+    note(f"{label}: in a fresh copy, no .env{' and no key' if keys else ''} is shown in {covered}", not out, out)
 
 
 ABOVE = {  # a project of somebody else in the folder above
@@ -1690,7 +1721,9 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         if not section.step or (not chosen and build.skipped(components, section.key)):
             continue
         if section.key == "save":
-            write_secrets(folder, places, SECRETS + (KEYS if keeps_keys(components) else ()))
+            write_secrets(folder, places, SECRETS)
+            if name in KEEP_KEYS:
+                write_secrets(folder, sorted({"", *places}), KEYS)
         for item in section.items:
             if isinstance(item, str) or not item.when.fits(chosen):
                 continue
@@ -1809,7 +1842,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if (folder / ".parts").is_dir() and any(take.part == "agents-file" for take in chosen):  # without it, a reader skips `part check`
         code, out = run(f"{build.PART} check", folder)
         note(f"{label}: `part check` reminds of no row", code == 0 and "does not contain" not in out, out)
-    no_secrets(label, folder, places, keeps_keys(components) and (any(take.part == "gitignore" for take in chosen) or any(part.eco in PAGE_KEEPS_KEYS for part in components)))  # .git/info/exclude is not in a copy
+    below = () if any(take.part == "gitignore" for take in chosen) else KEPT_BELOW.get(name, ())
+    no_secrets(label, folder, places, name in KEEP_KEYS and copy_keeps_keys(components, chosen), below)
     if "uv add alembic" in other.get("also", []):
         note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
     if "later" in other:
@@ -2993,7 +3027,7 @@ def main() -> int:
     if "shell" in WHAT:
         tasks.append((try_shell,))
     if {"parts", "cases"} & set(WHAT):
-        tasks += [(try_start,), (try_kept_env,), (try_kept_ignore,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
+        tasks += [(try_start,), (try_kept_env,), (try_kept_ignore,), (try_certificate,), (try_loose_env,), (try_words,), (try_ignored,), (try_own_ignores,), (try_contributing,), (try_text, "Unix", b"\n"), (try_text, "Windows", b"\r\n"), (try_docs,), (try_arrangements,), (try_notes,), (try_work_tracker,), (try_ci_in_a_folder,), (try_older_rows,), (try_go_names,), (try_cargo_workspace,), (try_rust_example,)]
     if {"parts", "pages"} & set(WHAT):
         tasks += [(try_page, f"{part} {eco or ''}".strip(), build.page_name(part, eco), build.Take(part, eco)) for part, eco in PATCHES if "free" not in build.PARTS[part]]
         tasks += [(try_set, page, f"sets/{page}.md", takes) for name in build.SETS for page, takes in build.set_pages(name).items()]
