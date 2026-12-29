@@ -1,3 +1,3 @@
-title = "Add a frame for your documentation"
+title = "Add folders for your documentation"
 what = "You get folders for your pages, sorted by who reads them, and a map. A person or an agent sees at once where a new page goes. What you write in them is yours."
 parts = ["docs-user", "docs-dev", "docs-product", "decisions", "operations", "docs-map"]

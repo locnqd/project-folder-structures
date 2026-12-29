@@ -1,21 +1,23 @@
 # repo-parts
 
-**Ready folders and files for your project: a whole frame to start with, or one part for a project that you already have.**
+**The folder structure for your project. The code is yours to write.**
 
-A repo, short for repository, is a project folder whose history Git keeps. The folders here are arranged so that you, other people and coding agents find things quickly. You add what you want with a few commands, and the files are yours.
+Take a whole skeleton for a new project, or one part for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js. From there you build what you want.
+
+Repo is short for repository: a project folder whose history Git keeps.
 
 **You have a project already?** Choose from [the list of parts](#parts), such as tests, a changelog or a page for coding agents. **Your coding agent does the work?** [Copy a text for it](#with-a-coding-agent).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
-  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md.">
+  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code.">
 </picture>
 
 **This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
 
 ## Start a new project
 
-Open the page of what you make and follow its steps, or [give a text to your coding agent](#with-a-coding-agent). The page shows all folders first, and you choose the parts.
+Open the page of what you make and follow its steps, or [give a text to your coding agent](#with-a-coding-agent). The page shows all folders first, and you choose the parts. Then you write your code.
 
 <!-- kinds: written by tools/build.py -->
 | What do you make? | Open its page |
@@ -41,7 +43,7 @@ Open the page of what you make and follow its steps, or [give a text to your cod
 
 No part is required: you leave out what you do not want.
 
-A finished project looks like this. It is a Python package. Each name on the right is a part of this collection, and you choose the parts. The rest comes from the official starter.
+After these steps, a new project looks like this. It is a Python package, and your code goes into `src/my_project/`. Each name on the right is a part of this collection, and you choose the parts. The rest comes from the official starter.
 
 <!-- tree: written by tools/build.py -->
 ```text
@@ -111,7 +113,7 @@ Several at once, for one purpose:
 
 <!-- sets: written by tools/build.py -->
 - [Prepare a project for several coding agents](sets/agents.md): `agents-file`, `agent-limits`, `work-tracker` and `decisions`
-- [Add a frame for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
+- [Add folders for your documentation](sets/docs.md): `docs-user`, `docs-dev`, `docs-product`, `decisions`, `operations` and `docs-map`
 - [Add the pages that an open source project needs](sets/open-source.md): `contributing`, `security-policy` and `issue-forms`
 <!-- end of sets -->
 
@@ -227,7 +229,6 @@ Stop and tell me if a command does not show what the page says.
 ```
 
 ## What is safe here
-
 
 - A part is plain text files. You can read them first: each part's page links to them.
 - Adding a part never overwrites a file of yours. `part.sh` leaves your file as it is and adds the others.

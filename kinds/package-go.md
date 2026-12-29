@@ -226,7 +226,7 @@ It ends without an error.
 
 Did you make a program? `go build -o bin/ .` puts the finished program into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them.
 
-Your project is ready.
+The skeleton is ready. What goes into it is yours to write.
 
 ## 7. Save your first commit
 

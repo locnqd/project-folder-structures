@@ -300,7 +300,7 @@ Open `http://127.0.0.1:8000` in your browser. You see `Hello World`. `http://127
 
 Press the keys Ctrl and C together to stop the app.
 
-Your project is ready.
+The skeleton is ready. What goes into it is yours to write.
 
 ## 7. Save your first commit
 

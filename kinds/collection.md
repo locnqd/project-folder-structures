@@ -168,7 +168,7 @@ git -c 'alias.check=!sh tests/check-text.sh' check
 
 You see `Nothing is wrong`.
 
-Your project is ready.
+The skeleton is ready. What goes into it is yours to write.
 
 ## 7. Save your first commit
 

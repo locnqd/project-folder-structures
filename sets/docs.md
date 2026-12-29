@@ -1,5 +1,5 @@
 <!-- Written by tools/build.py. Change the file in sets/ that ends in .toml, not this page. -->
-# Add a frame for your documentation
+# Add folders for your documentation
 
 You get folders for your pages, sorted by who reads them, and a map. A person or an agent sees at once where a new page goes. What you write in them is yours.
 

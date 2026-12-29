@@ -280,7 +280,7 @@ You see `Running`. Then press the keys Ctrl and C together: you see `Stopped`.
 
 `go run` is for your own computer. On a server, do not start the program with it: SIGTERM, the signal that asks a program to stop, ends `go run` and leaves your program running. Build the program there and start the built one. `go build -o bin/ ./cmd/my-project` puts it into the folder `bin/`, as `bin/my-project` (on Windows `bin/my-project.exe`). Git must not keep that folder. The line `/bin/` leaves it out: is it in neither `.gitignore` nor `.git/info/exclude`? Then add it to one of them. In `docs/operations/run.md`, if you have it, the start command is that built program, such as `bin/my-project`, not `go run`; how to stop it and to read its logs depends on what runs it on your server.
 
-Your project is ready.
+The skeleton is ready. What goes into it is yours to write.
 
 ## 7. Save your first commit
 

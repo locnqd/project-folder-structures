@@ -215,7 +215,7 @@ uv build
 
 It ends without an error.
 
-Your project is ready.
+The skeleton is ready. What goes into it is yours to write.
 
 ## 7. Save your first commit
 
