@@ -83,12 +83,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # "shell parts" takes longer than a job may, so it is split. "shell" is alone for powershell, where test_part takes a quarter of an hour.
+          # "shell parts" takes longer than a job may, so it is split. "shell" is alone: test_part takes a quarter of an hour there.
           # Each shell and each line ending once: the other two pairs ran the same trials.
           - { os: windows-latest, shell: powershell, crlf: "true", what: shell }
           - { os: windows-latest, shell: powershell, crlf: "true", what: pages }
           - { os: windows-latest, shell: powershell, crlf: "true", what: cases }
-          - { os: windows-latest, shell: pwsh, crlf: "false", what: shell pages }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: shell }
+          - { os: windows-latest, shell: pwsh, crlf: "false", what: pages }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: cases }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app }
