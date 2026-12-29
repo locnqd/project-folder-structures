@@ -41,8 +41,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds package monorepo research collection backend }
-          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices package monorepo research collection backend }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: shell parts kinds package monorepo research collection backend service }
+          - { os: ubuntu-latest, shell: bash, crlf: "false", what: choices package monorepo research collection backend service }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app }
           - { os: ubuntu-latest, shell: bash, crlf: "false", what: kinds app-web-api }
           - { os: ubuntu-latest, shell: zsh, crlf: "false", what: kinds app }
@@ -95,20 +95,20 @@ jobs:
           - { os: windows-latest, shell: pwsh, crlf: "false", what: pages 1of2 }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: pages 2of2 }
           - { os: windows-latest, shell: pwsh, crlf: "false", what: cases }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend 1of3 }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend 2of3 }
-          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend 3of3 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 1of3 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 2of3 }
+          - { os: windows-latest, shell: powershell, crlf: "true", what: kinds package monorepo research collection backend service 3of3 }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app 1of2 }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app 2of2 }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api 1of2 }
           - { os: windows-latest, shell: powershell, crlf: "true", what: kinds app-web-api 2of2 }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend 1of3 }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend 2of3 }
-          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend 3of3 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend service 1of3 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend service 2of3 }
+          - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds package monorepo research collection backend service 3of3 }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app 1of2 }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app 2of2 }
           - { os: windows-latest, shell: pwsh, crlf: "true", what: kinds app-web-api }
-          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package monorepo research collection backend }
+          - { os: macos-latest, shell: zsh, crlf: "false", what: shell parts kinds package monorepo research collection backend service }
     steps: *pages
   # A Mac is waited for longest, so the apps run there only on Monday and by hand.
   mac-apps:

@@ -11,8 +11,8 @@ exists = "Keep your own `.gitignore`. Add the lines that it does not have yet. A
 gone = "Without a `.gitignore`, Git shows `.env` and build results as new files. Never commit them: name them in an ignore file of your own."
 shared = []
 
-[fit]
-go = "add the name of your program, if you have one, with `/` before it, as in `/PROGRAM_NAME` (on Windows `/PROGRAM_NAME.exe`): `go build` puts the program into the folder where you run it, here the folder of your project. Without `/`, Git would also leave out each folder and file with that name. Is your program in `cmd/PROGRAM_NAME/`? Then add no line: build it with `go build -o bin/ ./cmd/PROGRAM_NAME`, and this file leaves `bin/` out."
+[more]
+go = "Is your project a program? Build it with `go build -o bin/ .`, or with `./cmd/PROGRAM_NAME` instead of `.` if it is in that folder. This file leaves `bin/` out. A plain `go build` puts the program into the folder where you run it, and Git would take it."
 
 [needs]
 rust = "Your project has no `.gitignore` in its folder. `cargo new` writes one for a new project outside a Git repository, but none inside a repository. Is it a member of a Cargo workspace? Then add this part in the top folder of the workspace, where Cargo writes `target/`."

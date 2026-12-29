@@ -162,7 +162,10 @@ class Pages(unittest.TestCase):
                 self.assertEqual(text.count(f"Only with `{part}` in `{place}` and `agents-file`: in `AGENTS.md`, put these rows in the place of the row"), 1)
 
     def test_ways_to_arrange_the_code_name_each_other(self):
-        """Nobody finds out only later that there was another way, or that one is enough. Only a backend ticks one."""
+        """Nobody finds out only later that there was another way, or that one is enough.
+
+        Only a backend ticks one, and a service in Go, whose folders are those of the backend.
+        """
         ways = [part for part in build.PARTS if build.PARTS[part].get("one_of") == "code"]
         self.assertGreater(len(ways), 2)
         for part in ways:
@@ -175,7 +178,7 @@ class Pages(unittest.TestCase):
                     self.assertEqual(f"is for {build.PARTS[other]['suits']}." in text, named, f"{part}, {eco}: {other}")
         for name, components in build.pages_of_all().items():
             ticked = {take.part for part in components for take in part.ticked} & set(ways)
-            self.assertEqual(bool(ticked), name.startswith("backend-"), name)
+            self.assertEqual(bool(ticked), name.startswith("backend-") or name == "service-go", name)
             offered = {take.part for take in build.offered(components)} & set(ways)
             text = (ROOT / f"kinds/{name}.md").read_text(encoding="utf-8")
             # one way, and it is ticked: there is no other to name

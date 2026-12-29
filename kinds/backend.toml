@@ -1,7 +1,7 @@
 title = "Start a new <<name>> backend"
 what = """A backend that is an API: a program that waits for requests and answers them, and has no web page of its own. Other programs ask it, such as a phone app or a web page that lives elsewhere.
 
-A program that runs on without anybody asking it, such as a bot or a worker that does jobs one after the other, is something else. It has no page here yet."""
+A program that runs on without anybody asking it, such as a bot or a worker that does jobs one after the other, is something else: a service, in [Python](service-python-app.md) or in [Go](service-go.md)."""
 choose = "A **backend** alone: a program that waits for requests from other programs and answers them (an API), with no web page of its own"
 
 ticked = ["agents-file", "code-folders", "first-test", "ci", "env-example", "gitignore", "operations", "docs-user", "docs-dev"]

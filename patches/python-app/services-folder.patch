@@ -1,0 +1,16 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
+diff --git a/services/README.md b/services/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec7cbaa460c965773b1ec87b0b2851234116d474
+--- /dev/null
++++ b/services/README.md
+@@ -0,0 +1,5 @@
++# Services
++
++- **Here:** the work itself, such as a calculation, or a question to a database or to another program.
++- **Not here:** what starts the work, such as a message or the clock.
++- **Name:** the topic, in small letters, such as `orders.py`. Import it with `from services import orders`, without a dot before `services`.

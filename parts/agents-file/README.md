@@ -9,6 +9,7 @@ Choose what you use:
 - [FastAPI](fastapi.md)
 - [Go](go.md)
 - [Next.js](nextjs.md)
+- [Python, a program with `main.py`](python-app.md)
 - [Python](python.md)
 - [Research, only text](research.md)
 - [Rust](rust.md)

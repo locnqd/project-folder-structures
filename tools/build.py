@@ -345,6 +345,8 @@ class Do(NamedTuple):
     indent: bool = False
     serves: bool = False  # it runs until the reader stops it
     last: str = ""  # where "sees" has to stand, such as "in the last line", and the words that must not
+    starts: bool = False  # it starts the program of a service, which has no address
+    stops: str = ""  # the words that the program writes when the reader stops it
 
 
 class Ask(NamedTuple):
@@ -578,7 +580,8 @@ def looked(takes: Iterable[Take], patches: Patches, covered: dict[str, list[str]
         free = PARTS[take.part].get("free")
         rows = free_rows(take.part, base(take)) if free and free.get("row") else []  # printed for an AGENTS.md that lacks them
         names = files_of(take, patches)
-        ignored = [name for name in names if any(fnmatch.fnmatch(Path(name).name, pattern) for pattern in covered.get(take.folder, []))]
+        # The last line that matches decides, as in Git: `!name` takes a file back.
+        ignored = [name for name in names if [line[0] for line in covered.get(take.folder, []) if fnmatch.fnmatch(Path(name).name, line.removeprefix("!"))][-1:] not in ([], ["!"])]
         lines += [f"{take.word} at {'the top folder' if base(take) in ('', '.') else base(take)}", *[f"  add {name}" for name in names],
                   *[f"  your .gitignore ignores {name}: Git holds it all the same, but would not take up a new file like it" for name in ignored],
                   *([ADD_ROW.replace("this row", "these rows" if len(rows) > 1 else "this row"), *rows] if rows else [])]
@@ -988,6 +991,11 @@ class Component(NamedTuple):
     after: list[Take] = []  # listed too, but the reader adds them after the first commit, each from its own page
 
 
+def short_name(eco: str) -> str:
+    """The name of an ecosystem where no other of the same language stands beside it."""
+    return ECOSYSTEMS[eco].get("short", ECOSYSTEMS[eco]["name"])
+
+
 def pages_of(kind: str) -> dict[str, list[Component]]:
     """The pages of a kind: one per ecosystem, or a single one if the kind names its components."""
     data = KINDS[kind]
@@ -996,10 +1004,14 @@ def pages_of(kind: str) -> dict[str, list[Component]]:
         writes = set(ECOSYSTEMS[eco][start].get("writes", [])) if start else set()  # a part that brings nothing more is not on the page
         without = ECOSYSTEMS[eco][start].get("without", []) if start else []
         ticked, *others = ([take for take in here(one.get(key, []), eco or None, folder) if take.part not in without and (not (files := {at(PARTS[take.part].get("free", {}).get("was") or PARTS[take.part].get("free", {}).get("path", ""), name) for name in sources(*take.key)}) or not files <= writes)] for key in ("ticked", "listed", "after"))
-        return Component(eco, start, folder, ticked, *others)
+        listed, after = others
+        unticked = ECOSYSTEMS[eco][start].get("unticked", []) if start else []  # offered, but not in the commands as printed
+        listed = [*listed, *[take for take in ticked if take.part in unticked]]
+        ticked = [take for take in ticked if take.part not in unticked]
+        return Component(eco, start, folder, ticked, listed, after)
 
     if "components" not in data:
-        return {f"{kind}-{eco}": [program(data, eco, kind)] for eco in ECOSYSTEMS if kind in ECOSYSTEMS[eco]}
+        return {f"{kind}-{eco}": [program(data, eco, kind)] for eco in sorted(ECOSYSTEMS, key=lambda eco: [*data.get("ecosystems", []), eco].index(eco)) if kind in ECOSYSTEMS[eco]}
     return {kind: [program(data, data.get("ecosystem", ""), data.get("start", "")), *[program(one, one["ecosystem"], one["start"], one["folder"]) for one in data["components"]]]}
 
 
@@ -1092,6 +1104,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             found.append(Do(within(part.folder, final), f"{verb}{where}:" if tests else f"{upper(verb)}{where}:", after="It ends without an error.", when=When(none=tests)))
         check += found
     check += start_steps([part for part in reversed(programs) if "answer" in ECOSYSTEMS[part.eco] | ECOSYSTEMS[part.eco].get(part.start, {})], takes, several)
+    check += [Do(**runs, starts=True, serves="stops" in runs) for part in programs if (runs := ECOSYSTEMS[part.eco][part.start].get("runs"))]
     check += [ECOSYSTEMS[part.eco][part.start]["finally"] for part in programs if "finally" in ECOSYSTEMS[part.eco][part.start]]
     if not programs:
         check += [Do(say(take, "check"), say(take, "check_new"), sees=say(take, "sees"), when=When(every=(take,))) for take in takes if say(take, "check_new")]
@@ -1120,7 +1133,8 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             if item["file"] == ".gitignore":  # the starter, or a part, may have these lines already. A file at the top counts for all folders
                 item = item | {"add": "\n".join(line for line in item["add"].splitlines() if line not in known)}
                 above = tuple(other for other in ignoring if other.folder in ("", take.folder) and set(item["add"].splitlines()) <= set(added(patches[other.key], ".gitignore")))
-                edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`{', or create the file' if above else ''}:", item["add"], when=When(every=(take,), none=above)))
+                if item["add"]:
+                    edits.append(Edit(file + item["file"], f"add this at the end of `{file}{item['file']}`{', or create the file' if above else ''}:", item["add"], when=When(every=(take,), none=above)))
                 continue
             if item["replace"] and not item["under"]:
                 edits.append(Edit(file + item["file"], f"in `{file}{item['file']}`, replace the line `{item['replace'].strip()}` with:", item["add"], replace=item["replace"], when=When(every=(take,))))
@@ -1347,7 +1361,7 @@ def kind_page(name: str, components: list[Component], patches: Patches) -> bytes
     own = f" Choose for {listing(homes, 'and for')} on their own." if len(homes) > 1 else ""
     before = list(dict.fromkeys(line for part in components if part.start for line in ECOSYSTEMS[part.eco][part.start].get("before", ECOSYSTEMS[part.eco]["before"])))  # a start may ask for more
     top = [
-        MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'], ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
+        MADE.format(f"kinds/{kind}.toml or ecosystems/"), f"# {fill(data['title'].replace('<<short>>', short_name(ecos[0]) if ecos else ''), ecos[0] if len(ecos) == 1 else None, kind)}", "", data["what"], "",
         "Already have a project? Take single parts from the [list](../README.md#parts). The commands work in PowerShell, bash and zsh.", "",
         *([
             "**Coding agents:** show the user the tree and the list below and ask for the names of the project and the parts. Create, download and install nothing before the answer. Change only these names in the commands. Skip what is only for other parts. Stop if a command does not show what the page says. Ask for the words that fill the blanks. Commit only if the user told you to.", "",
@@ -1407,7 +1421,7 @@ def front_page(patches: Patches) -> bytes:
     page = (ROOT / "README.md").read_text(encoding="utf-8")
     kinds = ["| People get | Open |", "|---|---|"]
     for kind, data in sorted(KINDS.items(), key=lambda item: "link" in item[1] and "start" not in item[1]):  # those without a program last
-        kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(ECOSYSTEMS[part.eco]['name'] for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
+        kinds.append(f"| {data['choose']} | " + ", ".join(f"[{data.get('link') or ' and '.join(short_name(part.eco) for part in components if part.start)}](kinds/{name}.md)" for name, components in pages_of(kind).items()) + " |")
     parts = []
     for group, title in GROUPS.items():
         parts += [f"### {title}", "", "| Part | What you get | Creates | Also |", "|---|---|---|---|"]

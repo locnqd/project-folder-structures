@@ -125,6 +125,28 @@ class Running:
     def output(self) -> str:
         return "\n".join(log.read_text(encoding="utf-8", errors="replace") for _, log in self.started)
 
+    def writes(self, words: str) -> bool:
+        """Whether a program writes these words, at the latest after two minutes, or before all of them have ended."""
+        end = time.monotonic() + 120
+        while True:
+            running = any(program.poll() is None for program, _ in self.started)
+            if words in self.output():
+                return True
+            if not running or time.monotonic() > end:
+                return False
+            time.sleep(0.3)
+
+    def interrupt(self) -> bool:
+        """Press Ctrl and C, as the reader does. Whether all programs end then."""
+        for program, _ in self.started:
+            os.killpg(program.pid, signal.SIGINT)
+        try:
+            for program, _ in self.started:
+                program.wait(30)
+        except subprocess.TimeoutExpired:
+            return False
+        return True
+
     def stop(self) -> None:
         if not self.started:
             return
@@ -1075,10 +1097,17 @@ def try_go_names() -> None:
     # The page of the part "gitignore" says which line keeps a built program out. The program is called "x".
     code, out = run(adds(build.Take("gitignore", "go")), repo)
     note("go names, gitignore: added", code == 0, out)
-    rule = re.search(r"as in `(/PROGRAM_NAME)` \(on Windows `(/PROGRAM_NAME\.exe)`\)", build.say(build.Take("gitignore", "go"), "fit"))
-    with (repo / ".gitignore").open("a", encoding="utf-8") as file:
-        file.write("".join(f"\n{line.replace('PROGRAM_NAME', 'x')}" for line in rule.groups()) + "\n")
-    works("go names: go build", "go build", repo)
+    # A program called "docs", with the folder of the part "docs-dev": the command of the page still builds, and the rule hides no page.
+    code, out = run(adds(build.Take("docs-dev", None)), repo)
+    note("go names, docs-dev: added", code == 0, out)
+    write(repo / "go.mod", "module example.com/docs\n")
+    said = re.findall(r"`(go build -o bin/ \.)`", build.say(build.Take("gitignore", "go"), "more"))
+    note("go names: the page of gitignore names the command that builds", len(said) == 1, str(said))
+    for line in said:
+        works(f"go names: {line}, for a program called docs", line, repo)
+    write(repo / "docs" / "dev" / "new.md", "# New\n")
+    seen = git("status --short --untracked-files=all", repo).splitlines()
+    note("go names: Git sees main.go and a new page in docs/, and no program", any(line.endswith(" main.go") for line in seen) and any(line.endswith("docs/dev/new.md") for line in seen) and any((repo / "bin").glob("docs*")) and not any(" bin/" in line for line in seen), str(seen))
     for name in ("my-project", "cmd"):  # a program in cmd/NAME, built into bin/: the names that a rule could confuse with a folder
         write(repo / "cmd" / name / "main.go", "package main\n\nfunc main() {}\n")
         works(f"go names: go build -o bin/ ./cmd/{name}", f"go build -o bin/ ./cmd/{name}", repo)
@@ -1518,12 +1547,14 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
             (folder / place / name).write_text("KEY=dummy\n")
 
 
-KEEP_KEYS = ("fastapi", "go")  # our .gitignore for these must keep private keys out. Written here: the file under trial does not say
+# Where private keys must stay out of Git. Written here: the file under trial does not say.
+KEEP_KEYS = ("fastapi", "go")  # our part "gitignore" for these names them
+PAGE_KEEPS_KEYS = ("python-app",)  # the page itself has the reader add the lines, with or without parts
 
 
 def keeps_keys(components: list[build.Component]) -> bool:
     """Whether a reader of this page must end up with private keys out of Git."""
-    return any(take.part == "gitignore" and take.eco in KEEP_KEYS for take in build.offered(components))
+    return any(take.part == "gitignore" and take.eco in KEEP_KEYS for take in build.offered(components)) or any(part.eco in PAGE_KEEPS_KEYS for part in components)
 
 
 def alembic(label: str, folder: Path, words: str) -> None:
@@ -1541,6 +1572,40 @@ def alembic(label: str, folder: Path, words: str) -> None:
     works(f"{label}: a first change of the tables", f'{before} alembic revision -m "first"', folder)
     status, out = run(f"{before} alembic upgrade head --sql", folder)
     note(f"{label}: Alembic reads the address from .env and writes the SQL", status == 0 and "CREATE TABLE alembic_version" in out, out)
+
+
+def env_file(label: str, folder: Path, words: str) -> None:
+    """The command that the page names for a project with a .env file hands the program what stands in that file."""
+    said = re.findall(r"If you have a `\.env` file, start with `([^`]+)`", words)
+    if not note(f"{label}: the page names the command for a .env file", len(said) == 1, str(said)):
+        return
+    rows = [line for name, _, line in table_of(folder / "AGENTS.md") if name.startswith("Start,")] if is_ours(folder / "AGENTS.md") else said
+    note(f"{label}: the page and AGENTS.md name the same command for a .env file", rows == said, f"{said} {rows}")
+    program, kept = folder / "main.py", (folder / "main.py").read_bytes()
+    program.write_bytes(kept + b'\nimport os\n\nprint(os.environ.get("TRIAL_VALUE", "not set"))\n')
+    write(folder / ".env", "TRIAL_VALUE=from-the-env-file\n")
+    code, out = run(said[0], folder)
+    note(f"{label}: {said[0]} gives the program the values of .env", code == 0 and "from-the-env-file" in out, out)
+    program.write_bytes(kept)
+    (folder / ".env").unlink()
+
+
+def ends_on_sigterm(label: str, folder: Path, item: build.Do) -> None:
+    """A server stops the built program with SIGTERM: it has to say its last word and end well."""
+    built = folder / "bin" / "my-project"
+    if not note(f"{label}: there is a built program", built.exists(), str(built)):
+        return
+    program = subprocess.Popen([str(built)], cwd=folder, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        first = program.stdout.readline()  # it listens for the signal before it writes this
+        program.send_signal(signal.SIGTERM)
+        rest = program.communicate(timeout=30)[0]
+        note(f"{label}: the built program ends well on SIGTERM", item.sees in first and item.stops in rest and program.returncode == 0, f"{program.returncode} {first}{rest}")
+    except subprocess.TimeoutExpired:
+        note(f"{label}: the built program ends well on SIGTERM", False, "it runs on")
+    finally:
+        program.kill()
+        program.wait()
 
 
 def no_secrets(label: str, folder: Path, places: list[str], keys: bool = False) -> None:
@@ -1571,7 +1636,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     home = folder = new_folder(f"kind {label}")
     served, asked, printed = set(), [], []
     programs = [part for part in components if part.start]
-    places = ["", *{part.folder for part in programs} - {""}] if any("answer" in build.ECOSYSTEMS[part.eco] for part in programs) or any(build.PARTS[take.part].get("ignores") for take in build.offered(components)) else []
+    places = ["", *{part.folder for part in programs} - {""}] if any("answer" in build.ECOSYSTEMS[part.eco] for part in programs) or any(build.PARTS[take.part].get("ignores") for take in build.offered(components)) or any("ignore_lacks" in build.ECOSYSTEMS[part.eco][part.start] and "must_ignore" in build.ECOSYSTEMS[part.eco][part.start] for part in programs) else []
     if inside:
         (home / inside).write_text(ABOVE[inside])
         kept = (home / inside).read_text()
@@ -1603,6 +1668,14 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 code, out = run(item.run, folder)
                 note(f"{label}: the page stops the reader before anything is written", code == 0 and item.sees not in out and (home / inside).read_text() == kept and {p.name for p in home.iterdir()} == {inside}, out)
                 return
+            if item.serves and item.stops:  # a service: it has no address, and says that it runs and that it has stopped
+                running.start(item.run, folder)
+                note(f"{label}: {item.run} writes {item.sees}", running.writes(item.sees), running.output())
+                if os.name != "nt":  # a script cannot press Ctrl and C for a program on Windows, so there it is only ended
+                    note(f"{label}: Ctrl and C end it, and it writes {item.stops}", running.interrupt() and item.stops in running.output(), running.output())
+                running.stop()
+                served.add(item.run)
+                continue
             if item.serves:
                 address = next(later.url for later in section.items[section.items.index(item) + 1:] if isinstance(later, build.Ask))
                 if not running.started and not wait_until_free(address):
@@ -1629,6 +1702,8 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 note(f"{label}: Git shows no .env and no key before the commit", not shown, str(shown))
             if not follow(label, item, folder, chosen, line, printed if line.startswith(f"{build.PART} add ") else None):
                 return None
+            if item.starts:
+                served.add(line)
             if line.startswith("mkdir "):
                 note(f"{label}: stops if the folder exists", run(line, folder)[0] != 0)
             if line.startswith("cd "):
@@ -1653,25 +1728,9 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                     path.write_text(other["write"][1] + "\n" + "".join(rest), encoding="utf-8")
         if section.key == "check":
             words = " ".join(item for item in section.items if isinstance(item, str))
-            for build_line, ignore, private in re.findall(r"`(go build[^`]*)` puts .*? Add its name to `([^`]+)`(?:, or if you have no such file, to `([^`]+)`)?", words):
-                below = (folder / "cmd/my-project/main.go").exists()  # then `/` keeps that folder
-                if below or (folder / "main.go").exists():  # the page speaks of programs
-                    with (folder / (ignore if (folder / ignore).exists() or not private else private)).open("a", encoding="utf-8") as file:
-                        printed = re.search(r"as in `([^`]+)` \(on Windows `([^`]+)`\)", words)  # the rule, as the page writes it
-                        file.write("\n" + "\n".join(printed.groups() if printed else ("my-project", "my-project.exe")) + "\n")
-                    code, out = run(build_line, folder)
-                    built = [name for name in names(folder) if name.startswith("my-project")]
-                    note(f"{label}: Git does not see the program that go build writes", code == 0 and bool(built) and not [one for one in status(folder, EACH) if re.search(r" my-project(\.exe)?$", one)], f"{out} {status(folder, EACH)}")
-                    new = folder / ("cmd" if below else "internal") / "my-project" / "health.go"
-                    made_here = not new.parent.exists()
-                    write(new, "package my_project\n")
-                    note(f"{label}: Git still sees a new file in a folder with the name of the program", run(f"git check-ignore --no-index -q {new.relative_to(folder).as_posix()}", folder, "")[0] == 1)
-                    new.unlink()
-                    if made_here:
-                        new.parent.rmdir()
-                        if not any(new.parent.parent.iterdir()):
-                            new.parent.parent.rmdir()
             for build_line in re.findall(r"`(go build -o bin/ [^`]*)` puts", words):
+                if build_line.endswith(" .") and not (folder / "main.go").exists():  # a library builds no program
+                    continue
                 rule = re.findall(r"The line `([^`]+)` leaves it out: is it in neither `([^`]+)` nor `([^`]+)`\?", words)
                 if note(f"{label}: the page names the line that leaves the program out", len(rule) == 1, str(rule)):
                     line, ignore, private = rule[0]
@@ -1684,6 +1743,15 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
                 built = names(folder / "bin") if (folder / "bin").exists() else set()
                 seen = status(folder, EACH)
                 note(f"{label}: Git does not see the program that {build_line} writes", code == 0 and any(one.startswith("my-project") for one in built) and not [one for one in seen if " bin/" in one], f"{out} {built} {seen}")
+            says = " ".join(item for part in sections for item in part.items if isinstance(item, str))  # the notes too
+            if any(part.eco == "python-app" for part in components):
+                env_file(label, folder, says)
+            if any(isinstance(item, build.Do) and item.stops for item in section.items) and (folder / "cmd/my-project/main.go").exists():
+                named = re.findall(r"such as the message `([^`]+)`", says)
+                code = (folder / "cmd/my-project/main.go").read_text(encoding="utf-8")
+                note(f"{label}: the program writes the message that the page names", len(named) == 1 and f'log.Println("{named[0]}")' in code, str(named))
+                if os.name != "nt":  # Windows has no SIGTERM
+                    ends_on_sigterm(label, folder, next(item for item in section.items if isinstance(item, build.Do) and item.stops))
             for line in other.get("try", []):
                 works(f"{label}: {line}", line, folder)
     if not chosen and not programs:
@@ -1692,7 +1760,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
     if (folder / ".parts").is_dir() and any(take.part == "agents-file" for take in chosen):  # without it, a reader skips `part check`
         code, out = run(f"{build.PART} check", folder)
         note(f"{label}: `part check` reminds of no row", code == 0 and "does not contain" not in out, out)
-    no_secrets(label, folder, places, keeps_keys(components) and any(take.part == "gitignore" for take in chosen))  # .git/info/exclude is not in a copy
+    no_secrets(label, folder, places, keeps_keys(components) and (any(take.part == "gitignore" for take in chosen) or any(part.eco in PAGE_KEEPS_KEYS for part in components)))  # .git/info/exclude is not in a copy
     if "uv add alembic" in other.get("also", []):
         note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
     if "later" in other:
@@ -2893,6 +2961,10 @@ def main() -> int:
     if "choices" in WHAT:
         tasks += [(try_first_tests,), (try_own_test,), (try_workspaces,)]
     first, tasks = first[SLICE - 1::SLICES], tasks[SLICE - 1::SLICES]
+    for task in list(tasks):  # the first trial of this page is in another slice, so another one fills the stores
+        if task[0] is walk and task[1] not in {trial[1] for trial in first}:
+            first.append(task)
+            tasks.remove(task)
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()
@@ -2915,9 +2987,9 @@ def main() -> int:
             ENV |= {"npm_config_cache": str(BASE / "npm"), "UV_CACHE_DIR": str(BASE / "uv")}
         for key in ("VIRTUAL_ENV", "FORCE_COLOR"):
             ENV.pop(key, None)
-        for trial in first:  # one after the other: they fill the stores of npm and uv for all others
-            timed(*trial)
         with ThreadPoolExecutor(max_workers=4) as POOL:
+            for trial in first:  # one after the other: they fill the stores of npm and uv for all others. npx fails when four fetch the same program
+                timed(*trial)
             for trial in tasks:
                 begin(*trial)
             for done in TRIALS:  # the list grows meanwhile

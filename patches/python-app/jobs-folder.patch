@@ -1,0 +1,16 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+readme: yes
+ignored: add
+diff --git a/jobs/README.md b/jobs/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..01e13961406385ea56ddb19129d42dce6fbe4616
+--- /dev/null
++++ b/jobs/README.md
+@@ -0,0 +1,5 @@
++# Jobs
++
++- **Here:** what the clock starts, such as a report every morning.
++- **Not here:** the work itself. If you have the folder `services/`, put it there, so that other code can call it too.
++- **Name:** what the job does, in small letters, such as `daily_report.py`. Import it with `from jobs import daily_report`, without a dot before `jobs`.

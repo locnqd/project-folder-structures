@@ -1,0 +1,16 @@
+path: .
+source: https://github.com/nguyenquocduyloc/template-draft
+top: yes
+ignored: add
+stay: conftest.py vitest.config.mts
+diff --git a/tests/test_main.py b/tests/test_main.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d68bbd473a25a90e840dbb1f4378e8adb61b34bc
+--- /dev/null
++++ b/tests/test_main.py
+@@ -0,0 +1,5 @@
++import main
++
++
++def test_the_program_has_a_start():
++    assert callable(main.main)  # "import main" has loaded your code; nothing runs on
