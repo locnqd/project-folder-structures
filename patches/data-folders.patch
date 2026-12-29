@@ -1,7 +1,7 @@
 row: | Data that several scripts or trials use | `{}/raw/` as it came, never changed. `{}/processed/` if a script made it |
 path: data
 also: ml/data datasets
-source: https://github.com/nguyenquocduyloc/template-draft
+source: https://github.com/nguyenquocduyloc/repo-parts
 diff --git a/processed/README.md b/processed/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..f4814128e981ff129b071a0174490b553fdfd068

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Adds a part of this collection to your project, or takes it out, with Git's own tools. It asks nothing. Run it there:
-#   git -c alias.part='!sh ../template-draft/part.sh' part look|add|remove PART[=PATH]...  (or: part check)
+#   git -c alias.part='!sh ../repo-parts/part.sh' part look|add|remove PART[=PATH]...  (or: part check)
 # It never changes a file that you have. Before its files, a patch may say: path (the usual one), row (for AGENTS.md), also (usual
 # other folders), source, top (it may go into `.`), readme (its README.md is content, so add it beside other files too), ignored (add
 # a file that Git ignores: the name is ours, not a path that you chose), stay (names that `remove` leaves).

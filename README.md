@@ -1,4 +1,4 @@
-# template-draft
+# repo-parts
 
 Folders for your project, already well arranged, so that you, other people and coding agents find things quickly. Take the whole frame for one kind of project, or a single part. To add a part, you paste a few commands, and the files are yours.
 
@@ -156,7 +156,7 @@ Copy one of these, change the first line and give it to your agent. For a new pr
 
 ```text
 Set up a new Python library called my-project, in a new folder inside this one.
-Follow https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/README.md
+Follow https://raw.githubusercontent.com/nguyenquocduyloc/repo-parts/main/README.md
 and its links. Read them with curl: search results can be old.
 Show me the tree and the list of parts from the page, and wait for my choice.
 Before I choose, create, download and install nothing.
@@ -171,7 +171,7 @@ For a project that you already have, start it in that project:
 
 ```text
 Add decision records to the project in this folder.
-Follow https://raw.githubusercontent.com/nguyenquocduyloc/template-draft/main/README.md
+Follow https://raw.githubusercontent.com/nguyenquocduyloc/repo-parts/main/README.md
 and its links. Read them with curl: search results can be old.
 Show me the parts that fit, with what each creates, changes and installs, and wait.
 Before I choose, create, download and install nothing.
@@ -188,7 +188,7 @@ Stop and tell me if a command does not show what the page says.
 - `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
-- Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/template-draft/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+- Every Monday all commands run on Windows, macOS and Linux. [See when they last passed](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
 
 ## Use it freely
 

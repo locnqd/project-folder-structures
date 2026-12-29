@@ -1,6 +1,6 @@
 path: .agents/skills
 also: .agents/skills .claude/skills skills
-source: https://github.com/nguyenquocduyloc/template-draft
+source: https://github.com/nguyenquocduyloc/repo-parts
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..aeaa00d25a13a90b092f6ab83a8eb4d06f2b50e5

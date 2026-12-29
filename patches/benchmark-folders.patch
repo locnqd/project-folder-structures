@@ -1,7 +1,7 @@
 row: | A task, a system to compare, or the result of a benchmark run | `{}/tasks/`, `{}/systems/` or `{}/results/` |
 path: .
 also: benchmark benchmarks
-source: https://github.com/nguyenquocduyloc/template-draft
+source: https://github.com/nguyenquocduyloc/repo-parts
 top: yes
 diff --git a/results/README.md b/results/README.md
 new file mode 100644

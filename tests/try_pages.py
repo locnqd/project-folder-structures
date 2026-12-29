@@ -1880,7 +1880,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             works(f"{label}: without {take}", 'git commit -m "Remove a part"', folder)
             no_traces(label, folder, take)
     if inside:
-        note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir() if not p.name.startswith("template-draft-")} <= {inside, "my-project", "template-draft"})
+        note(f"{label}: the project above is as it was", (home / inside).read_text() == kept and {p.name for p in home.iterdir() if not p.name.startswith("repo-parts-")} <= {inside, "my-project", "repo-parts"})
     return folder
 
 
@@ -2598,7 +2598,7 @@ def try_free(part: str) -> None:
     def add(home: Path, repo: Path, path: str, rows: bool = True, without: tuple[str, ...] = ()) -> None:
         """Each step of the page, from the download to the commit."""
         found = steps(path)
-        if not (home / "template-draft").exists():
+        if not (home / "repo-parts").exists():
             [clone] = [item for item in found["clone"] if isinstance(item, build.Do)]
             do(repo, clone)
         before = names(repo)
@@ -2886,7 +2886,7 @@ def try_free(part: str) -> None:
     if mine:
         write(repo / mine, "my own words\n")
     before = status(repo)
-    script = home / "template-draft/part.sh"  # the trial's own download: the script dies right after it has written the files
+    script = home / "repo-parts/part.sh"  # the trial's own download: the script dies right after it has written the files
     whole, last = script.read_text(encoding="utf-8"), 'stop "Git could not add the files. Its message is above."\n'
     write(script, whole.replace(last, last + "kill -9 $$\n"))
     _, out = run(one(path, "add", " add ").run, repo, in_order=True)  # on Windows, Git ends with 0 after a killed script
