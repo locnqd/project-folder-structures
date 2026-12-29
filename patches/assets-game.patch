@@ -1,7 +1,7 @@
 row: | Picture, sound, 3D model or other file that the game loads | `{}/`, in the folder of its type |
 path: assets
 also: data content media src/assets
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..e7bbe37b62a4c17ae8fa483b37cd643612ac1c6e

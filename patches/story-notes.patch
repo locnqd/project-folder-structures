@@ -1,7 +1,7 @@
 row: | The plan of the story, a secret, or a person or place in it | `{}/` |
 path: docs/story
 also: notes story lore
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..6fcc41dc7f27f35d0e604f10c0af41eb6e9ac4f4

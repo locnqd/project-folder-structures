@@ -1,7 +1,7 @@
 row: | Something that you measure or try, with its results | `{}/SHORT_NAME/`, see `{}/README.md` if there is one |
 path: experiments
 also: research/experiments ml/experiments benchmarks/experiments
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..0626748fca9e232d98547e14eaa77b32ef9b53da

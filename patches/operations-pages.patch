@@ -1,7 +1,7 @@
 row: | Steps for one job or failure, or a report on an outage | `{}/runbooks/` or `{}/postmortems/` |
 path: docs/operations
 also: docs/ops
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 top: yes
 diff --git a/postmortems/README.md b/postmortems/README.md
 new file mode 100644

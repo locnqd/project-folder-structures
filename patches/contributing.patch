@@ -1,5 +1,5 @@
 path: .
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 top: yes
 ignored: add
 diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md

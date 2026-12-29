@@ -22,8 +22,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = "https://github.com/nguyenquocduyloc/repo-parts"
-NEAR = "../repo-parts"  # where a reader has the collection, seen from the project
+SOURCE = "https://github.com/locnqd/project-folder-structures"
+NEAR = "../project-folder-structures"  # where a reader has the collection, seen from the project
 RUNS = f"{SOURCE}/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess"
 MADE = "<!-- Written by tools/build.py. Change {}, not this page. -->"
 MARKER = re.compile(r"<<(\w+)>>")

@@ -1,7 +1,7 @@
 row: | For people who use or change the project: a lesson, the steps to a goal, facts to look up, or how something works | `{}/tutorials/`, `{}/how-to/`, `{}/reference/` or `{}/explanation/` |
 path: docs/user
 also: doc documentation
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 diff --git a/explanation/README.md b/explanation/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..c7ae4d61412320c89357628875b7d9c39f98dc3f

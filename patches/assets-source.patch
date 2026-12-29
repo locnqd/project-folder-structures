@@ -1,7 +1,7 @@
 row: | A file that an artist edits, such as a `.blend` or `.psd` file | `{}/` |
 path: assets-source
 also: art assets_dev assets-src source-assets
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..554d6e556ec632fba33229f80f0a8f52a70e1b93

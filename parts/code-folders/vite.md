@@ -36,10 +36,10 @@ You see an empty line. If not, go to the folder above and repeat.
 ## 2. Download the parts next to your project
 
 ```shell
-git clone https://github.com/nguyenquocduyloc/repo-parts ../repo-parts
+git clone https://github.com/locnqd/project-folder-structures ../project-folder-structures
 ```
 
-If it says `already exists`, write any name that is not taken yet, such as `../repo-parts-2`, here and in all later commands.
+If it says `already exists`, write any name that is not taken yet, such as `../project-folder-structures-2`, here and in all later commands.
 
 The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
@@ -48,7 +48,7 @@ The commands below run the script [`part.sh`](../../part.sh) from that folder. I
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part look vite/code-folders
+git -c alias.part='!sh ../project-folder-structures/part.sh' part look vite/code-folders
 ```
 
 You see:
@@ -72,7 +72,7 @@ Nothing was changed.
 Do not commit yet: step 6 comes first.
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part add vite/code-folders
+git -c alias.part='!sh ../project-folder-structures/part.sh' part add vite/code-folders
 ```
 
 You see:
@@ -121,7 +121,7 @@ git commit -m "Add the files of code-folders"
 ## If something goes wrong
 
 - A line that begins with `stop:` says what to do.
-- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../repo-parts`. Write its real place in the command.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../project-folder-structures`. Write its real place in the command.
 - `ignored by one of your .gitignore files`: Git leaves this file out on purpose. Drop it from the command.
 - Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
@@ -146,7 +146,7 @@ git commit -m "Add the files of code-folders"
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part remove vite/code-folders
+git -c alias.part='!sh ../project-folder-structures/part.sh' part remove vite/code-folders
 ```
 
 You see:
@@ -184,7 +184,7 @@ git commit -m "Remove the files of code-folders"
 Is your project in a folder such as `web`? Write `=web` right behind `vite/code-folders`, in `look`, `add` and `remove`:
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part look vite/code-folders=web
+git -c alias.part='!sh ../project-folder-structures/part.sh' part look vite/code-folders=web
 ```
 
 - **Commands that begin with `git`:** run them in the top folder, and write `web/` before each file of your project but `AGENTS.md`.
@@ -223,4 +223,4 @@ Then:
 git commit -m "Remove the files of code-folders"
 ```
 
-`.parts/vite.code-folders.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/vite.code-folders.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
