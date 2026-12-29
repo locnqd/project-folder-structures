@@ -107,7 +107,7 @@ The page also says which words you fill in before you commit, and how to take th
 
 ## Parts
 
-Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A script of this collection, [`part.sh`](part.sh), adds the files, and it needs only Git. It writes a small note into `.parts/`, so that it can take the part out again.
+Add one of these to a project that you already have. If you have an `AGENTS.md`, some parts add a row to it. A script of this collection, [`part.sh`](part.sh), adds the files, and it needs only Git. It writes a small note into `.parts/`, so that it can take the part out again. Only `agent-limits` has no files: its page gives you a text that you put into `AGENTS.md` yourself.
 
 Several at once, for one purpose:
 
@@ -230,7 +230,7 @@ Stop and tell me if a command does not show what the page says.
 
 ## What is safe here
 
-- A part is plain text files. You can read them first: each part's page links to them.
+- A part is plain text files. You can read them first: each part's page links to them, and the page of `agent-limits` shows its text.
 - Adding a part never overwrites a file of yours. `part.sh` leaves your file as it is and adds the others.
 - `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
