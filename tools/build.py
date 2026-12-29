@@ -563,7 +563,7 @@ KEPT = "- A later step adds files. Does `add` name one with `keep`? It is yours:
 NO_STOP = "**Stop at a line that begins with `stop:` or `error`.** A `stop:` line says what to do."
 KEEP_LINE = "**Does a line say `keep`?** Step [[create]] writes none of these files, so your folder was not empty. Stop, and look at that file before you go on."
 MADE_UP = " `private.pem` and `private.key` stand for any private key: you need no such file."
-PRINTED_ROWS = "did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under \"Where new things go\" in `AGENTS.md`, once."
+PRINTED_ROWS = "did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under \"Where new things go\" in `AGENTS.md`, once."
 NO_SCRIPT = f"- An error that names `part.sh`, without `stop:`: the folder from step [[clone]] is not at `{NEAR}`. Write its real place in the command."
 SCRIPT = "The commands below run the script [`part.sh`]({}part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute."
 

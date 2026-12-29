@@ -219,7 +219,7 @@ Only with `agents-file`, and with `docs-user`, `docs-dev` or `docs-product`: in 
 | What the project is for, what it will not do, and what comes next | `docs/product/`. Check a wish against it before you build |
 ```
 
-Only with `agents-file`, and with `decisions`: did `add` print `Put this row` or `Put these rows`? Those rows are in no list on this page. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
+Only with `agents-file`, and with `decisions`: did `add` print `Put this row` or `Put these rows`? This step does not list them. Copy each row below such a line to the end of the table under "Where new things go" in `AGENTS.md`, once.
 
 ## 6. Check the result
 
