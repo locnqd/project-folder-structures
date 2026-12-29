@@ -1195,7 +1195,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
             Section("add", "Add the files", add),
             *([Section("blanks", "Finish the parts" if finish else "Fill in the blanks", [*edits, *finish])] if edits or finish else []),
         ]
-    found.append(Section("check", "Check the result", [*check, "The skeleton is ready. What goes into it is yours to write."]))
+    found.append(Section("check", "Check the result", [*check, "The skeleton is ready. What you make in it is yours."]))
     ignores = [  # whoever leaves out the part gets no file, but installed packages must not land in the commit
         Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip().replace("beside this file", "in the project's top folder"), when=When(none=(take,)))  # in that list, no .gitignore stands beside the path
         for take in ignoring for path, _ in sources(*take.key).values()

@@ -454,7 +454,7 @@ Only with `api-types`: open `http://localhost:5173/api/health` in your browser. 
 
 Press the keys Ctrl and C together to stop each, in its own terminal. Close the second terminal.
 
-The skeleton is ready. What goes into it is yours to write.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 

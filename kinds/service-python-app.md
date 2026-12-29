@@ -245,7 +245,7 @@ uv run main.py
 
 You see `Hello from`. The name of your project follows these words. Then the program ends. Your work goes into `main()`, and a program that runs on has a loop there. To stop such a program, press the keys Ctrl and C together: Python then shows `KeyboardInterrupt`, which is right.
 
-The skeleton is ready. What goes into it is yours to write.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 

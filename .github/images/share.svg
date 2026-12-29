@@ -2,10 +2,11 @@
   <title>repo-parts: folders and files for your project</title>
   <rect width="1280" height="640" fill="#ffffff"/>
   <text x="62" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="52" font-weight="700" fill="#1f2328">repo-parts</text>
-  <text x="64" y="278" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">The folder structure</text>
-  <text x="64" y="320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">for your project.</text>
-  <text x="64" y="362" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">The code is yours</text>
-  <text x="64" y="404" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">to write.</text>
+  <text x="64" y="278" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">A well-arranged</text>
+  <text x="64" y="320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">folder structure</text>
+  <text x="64" y="362" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">for your project.</text>
+  <text x="64" y="404" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">What you make</text>
+  <text x="64" y="446" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="30" fill="#59636e">in it is yours.</text>
   <g transform="translate(412 88) scale(1.14)">
   <text x="8" y="22" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#1f2328">1. Choose one kind of project</text>
   <rect x="8" y="36" width="348" height="172" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="2"/>
@@ -35,7 +36,7 @@
   <text x="442" y="159" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="20" fill="#1f2328">package.json</text>
   <text x="442" y="191" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="18" fill="#59636e">folders and a small starter</text>
   <rect x="428" y="219" width="268" height="44" rx="6" fill="#ffffff" stroke="#59636e" stroke-width="2" stroke-dasharray="6 5"/>
-  <text x="442" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328">your code</text>
+  <text x="442" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328">your code, text or data</text>
   <path d="M364 139H418M410 132l8 7l-8 7" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="8" y="278" width="190" height="34" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
   <text x="21" y="302" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="20" fill="#1f2328">docs-user</text>

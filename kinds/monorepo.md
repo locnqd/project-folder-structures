@@ -251,7 +251,7 @@ uv build --all-packages
 
 It ends without an error.
 
-The skeleton is ready. What goes into it is yours to write.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 

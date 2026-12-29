@@ -269,7 +269,7 @@ Press the keys Ctrl and C together to stop the app.
 
 Next.js also writes a block for coding agents into `AGENTS.md`, or makes that file. Keep the block: it comes back at each start. Its documentation says [how to turn that off](https://nextjs.org/docs/app/guides/ai-agents).
 
-The skeleton is ready. What goes into it is yours to write.
+The skeleton is ready. What you make in it is yours.
 
 ## 7. Save your first commit
 

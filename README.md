@@ -1,8 +1,8 @@
 # repo-parts
 
-**The folder structure for your project. The code is yours to write.**
+**A well-arranged folder structure for your project. What you make in it is yours.**
 
-Take a whole skeleton for a new project, or one part for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js. From there you build what you want.
+Each thing has its place, so you, other people and coding agents find it quickly. Take a whole skeleton for a new project, or one part for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js.
 
 Repo is short for repository: a project folder whose history Git keeps.
 
@@ -10,14 +10,14 @@ Repo is short for repository: a project folder whose history Git keeps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/parts-dark.svg">
-  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code.">
+  <img src=".github/images/parts-light.svg" width="720" alt="Two steps make a project folder. First you choose one kind of project: app, API, library, game, service or bot, several packages, research, or collection. The kind app gives folders and a small starter: app/, public/ and package.json. Then you add any parts, or only these to a project you have: docs-user gives docs/user/, first-test gives tests/, and changelog gives CHANGELOG.md. In the middle of the folder is the place for your code, text or data.">
 </picture>
 
 **This is a draft.** Names, pages and parts still change. What you have added to your project stays as it is.
 
 ## Start a new project
 
-Open the page of what you make and follow its steps, or [give a text to your coding agent](#with-a-coding-agent). The page shows all folders first, and you choose the parts. Then you write your code.
+Open the page of what you make and follow its steps, or [give a text to your coding agent](#with-a-coding-agent). The page shows all folders first, and you choose the parts. Then you fill the folders with your own work.
 
 <!-- kinds: written by tools/build.py -->
 | What do you make? | Open its page |
