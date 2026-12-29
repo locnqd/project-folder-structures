@@ -427,7 +427,7 @@ def try_kept_env() -> None:
         commit(repo)
         needs = build.say(build.Take("env-example", None), "needs")
         note(f"kept .env {folder}: the page sees it", run(re.findall(r"`(git ls-files [^`]*)`", needs)[0], place) == (0, ".env"))
-        (place / ".gitignore").write_text(".env\n")
+        (place / ".gitignore").write_text(build.PARTS["env-example"]["shared"][0]["add"] + "\n")  # all the lines of that step
         out = ""
         for line in [*re.findall(r"`(git (?:add|rm) [^`]*)`", needs), build.CHOSEN, "git commit -m state"]:
             code, more = run(line, place)
