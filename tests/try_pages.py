@@ -3012,6 +3012,10 @@ def main() -> int:
     if "choices" in WHAT:
         tasks += [(try_first_tests,), (try_own_test,), (try_workspaces,)]
     first, tasks = first[SLICE - 1::SLICES], tasks[SLICE - 1::SLICES]
+    for task in list(tasks):  # the first trial of this page is in another slice, so another one fills the stores
+        if task[0] is walk and task[1] not in {trial[1] for trial in first}:
+            first.append(task)
+            tasks.remove(task)
     # On GitHub the folder for scratch is on the faster drive of Windows. The stores of npm and uv go there too.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=os.environ.get("RUNNER_TEMP")) as temporary:
         BASE = Path(temporary).resolve()
@@ -3034,9 +3038,9 @@ def main() -> int:
             ENV |= {"npm_config_cache": str(BASE / "npm"), "UV_CACHE_DIR": str(BASE / "uv")}
         for key in ("VIRTUAL_ENV", "FORCE_COLOR"):
             ENV.pop(key, None)
-        for trial in first:  # one after the other: they fill the stores of npm and uv for all others
-            timed(*trial)
         with ThreadPoolExecutor(max_workers=4) as POOL:
+            for trial in first:  # one after the other: they fill the stores of npm and uv for all others. npx fails when four fetch the same program
+                timed(*trial)
             for trial in tasks:
                 begin(*trial)
             for done in TRIALS:  # the list grows meanwhile
