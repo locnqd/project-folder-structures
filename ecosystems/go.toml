@@ -13,7 +13,7 @@ check = "go vet ./..."
 [places]
 code = "The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import"
 tests = "`FILE_NAME_test.go`, beside the code"
-examples = "`example_test.go` beside the package that it shows, as `func Example()` or `func Example_name()`"
+examples = "`example_test.go` in the same folder as the Go files of the package that it shows, as `func Example()` or `func Example_name()`"
 
 # The new project starts as a program, so the files of the parts begin with "package main".
 [first_test]

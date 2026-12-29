@@ -440,7 +440,6 @@ def try_kept_env() -> None:
 
 def try_kept_ignore() -> None:
     """The reader has a .gitignore that names no key. `add` keeps it where a part brings one, and the page says stop."""
-    note("the written list of pages that must keep keys out names each page", set(KEEP_KEYS) == set(build.pages_of_all()), str(set(KEEP_KEYS) ^ set(build.pages_of_all())))
     for name, components in [page for kind in ONLY or build.KINDS for page in build.pages_of(kind).items()]:
         steps = by_key(build.kind_sections(components, PATCHES))
         [check] = [item for item in steps["save"] if isinstance(item, build.Do) and item.run.startswith("git check-ignore ")]
@@ -1606,11 +1605,6 @@ def write_secrets(folder: Path, places: list[str], names: tuple[str, ...] = SECR
             (folder / place / name).write_text("KEY=dummy\n")
 
 
-# The pages whose reader must end up with private keys out of Git. Written here: the file under trial does not say.
-KEEP_KEYS = (
-    "app-nextjs", "app-web-api", "backend-fastapi", "backend-go", "collection", "engine-rust", "monorepo", "novel",
-    "package-go", "package-python", "package-rust", "package-typescript", "research", "service-go", "service-python-app",
-)
 PAGE_KEEPS_KEYS = ("python-app",)  # the page has the reader add the lines in step 1, so a copy has them with any parts
 # Pages with several folders, without the part `gitignore`: the folders that an ignore file in Git still covers. At the
 # top folder such a page writes into .git/info/exclude alone, which a copy does not have.
@@ -1722,8 +1716,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
             continue
         if section.key == "save":
             write_secrets(folder, places, SECRETS)
-            if name in KEEP_KEYS:
-                write_secrets(folder, sorted({"", *places}), KEYS)
+            write_secrets(folder, sorted({"", *places}), KEYS)  # every page keeps private keys out of Git
         for item in section.items:
             if isinstance(item, str) or not item.when.fits(chosen):
                 continue
@@ -1843,7 +1836,7 @@ def steps_of_a_kind(running: Running, name: str, way: str, chosen: set[build.Tak
         code, out = run(f"{build.PART} check", folder)
         note(f"{label}: `part check` reminds of no row", code == 0 and "does not contain" not in out, out)
     below = () if any(take.part == "gitignore" for take in chosen) else KEPT_BELOW.get(name, ())
-    no_secrets(label, folder, places, name in KEEP_KEYS and copy_keeps_keys(components, chosen), below)
+    no_secrets(label, folder, places, copy_keeps_keys(components, chosen), below)
     if "uv add alembic" in other.get("also", []):
         note(f"{label}: the password of the database is not in the commit", run("git grep -n dummy%40secret HEAD", folder, "") == (1, ""))
     if "later" in other:

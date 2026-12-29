@@ -4,7 +4,7 @@ top: yes
 ignored: add
 diff --git a/AGENTS.md b/AGENTS.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..8f35da1e765126b74984da2cb32141695b1c5e89
+index 0000000000000000000000000000000000000000..0f973d5efab6272032ba68ebf5dce6d495a22c88
 --- /dev/null
 +++ b/AGENTS.md
 @@ -0,0 +1,19 @@
@@ -24,6 +24,6 @@ index 0000000000000000000000000000000000000000..8f35da1e765126b74984da2cb3214169
 +|---|---|
 +| Code | The top folder; `internal/NAME/` for packages only this project uses, `NAME/` for ones others import |
 +| Test, if no other row fits | `FILE_NAME_test.go`, beside the code |
-+| Runnable example | `example_test.go` beside the package that it shows, as `func Example()` or `func Example_name()` |
++| Runnable example | `example_test.go` in the same folder as the Go files of the package that it shows, as `func Example()` or `func Example_name()` |
 +
 +Create a folder when its first file arrives, unless it is already there with a `README.md` that says what goes in. When a command or a place changes, change it here in the same commit.
