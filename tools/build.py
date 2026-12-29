@@ -1197,7 +1197,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
         ]
     found.append(Section("check", "Check the result", [*check, "Your project is ready."]))
     ignores = [  # whoever leaves out the part gets no file, but installed packages must not land in the commit
-        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip(), when=When(none=(take,)))
+        Edit(".git/info/exclude", "add this at the end of `.git/info/exclude`, Git's private list. It stays on this computer, and copies of your project do not get it:", path.read_text(encoding="utf-8").strip().replace("beside this file", "in the project's top folder"), when=When(none=(take,)))  # in that list, no .gitignore stands beside the path
         for take in ignoring for path, _ in sources(*take.key).values()
     ]
     for part in programs:  # an ignore file of the starter that does not know files with secrets, or lets the reader's list for all projects take the lock file
@@ -1211,7 +1211,7 @@ def kind_sections(components: list[Component], patches: Patches) -> list[Section
     hold = next((ECOSYSTEMS[part.eco][part.start]["must_ignore_hold"] for part in programs if "must_ignore_hold" in ECOSYSTEMS[part.eco][part.start]), "secrets or installed packages" if must else "secrets")
     found.append(Section("save", "Save your first commit", [
         *ignores,
-        Do(f"git check-ignore {' '.join([*must, *KEY_FILES])}", f"These hold {hold}.{MADE_UP} This shows each name that Git leaves out:", prints=(*must, *KEY_FILES), after="**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`."),
+        Do(f"git check-ignore {' '.join([*must, *KEY_FILES])}", f"The next command asks about {hold}.{MADE_UP} It shows each name that Git leaves out:", prints=(*must, *KEY_FILES), after="**Stop if a name is missing,** and add it to `.gitignore`. For `private.pem` or `private.key`, add `*.pem` or `*.key`."),
         Do("git status --short --untracked-files=all", "A commit is a state that you can go back to. This lists its files:", after="**Stop if you see a file that Git must not keep,** such as `.env` or a private key, often a file `*.pem` or `*.key`. Move a private key out of the folder of your project. Write the name of any other such file into `.gitignore`."),
         Do("git add --all", "Choose them all:"),
         Do('git commit -m "Start the project"', "Save them:"),

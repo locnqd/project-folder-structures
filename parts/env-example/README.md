@@ -62,7 +62,7 @@ Nothing was changed.
 
 ## 4. Add the files
 
-Do not commit yet: step 7 comes first.
+Do not commit yet: step 6 comes first.
 
 ```shell
 git -c alias.part='!sh ../repo-parts/part.sh' part add env-example
@@ -97,23 +97,7 @@ Then run:
 git add .gitignore
 ```
 
-## 6. Fill in the blanks
-
-This shows where your own words belong. No name left in the command? Then skip it:
-
-```shell
-git grep FILL_ME_IN -- .env.example
-```
-
-Replace each `FILL_ME_IN` and the hint in brackets after it with your own words. Repeat the command until it prints nothing.
-
-Then choose your changes for the next commit:
-
-```shell
-git add .env.example
-```
-
-## 7. Check the result
+## 6. Check the result
 
 ```shell
 git status --short --untracked-files=no
@@ -169,7 +153,7 @@ git -c alias.part='!sh ../repo-parts/part.sh' part remove env-example
 You see:
 
 ```text
-kept, because you changed it or took it out of Git: .env.example
+removed: .env.example
 ```
 
 A line with `kept` names a file that stays. It is yours. If you do not need it, delete it and run `git add` with its name. A line with `gone already` names a file that is not there any more.
@@ -203,10 +187,20 @@ git -c alias.part='!sh ../repo-parts/part.sh' part look env-example=packages/ui
 
 Older pages of this collection added these files with `git apply`. Then your note is `.parts/env-example.toml`, without a path, and `part remove` does not read it. Take the files out with Git, after you [check for saved work](#before-you-start). Are they inside a folder of your project, such as `packages/ui/`? Then write `packages/ui/` before each name in the commands below.
 
-`.env.example` may hold your own words, so keep it. Only the note goes. **No `.parts/env-example.toml`?** Then skip the command.
+In the top folder of your project, first look whether anybody changed one of them. This only reads:
 
 ```shell
-git rm .parts/env-example.toml
+git --no-pager log --oneline --name-only -- .env.example
+```
+
+A name that you see more than once was changed by somebody. A name that you do not see is not saved, or not there.
+
+Take out of the next command each such name, and each file in which you or anybody else wrote: Git would delete that file. The note stays in the command.
+
+**No `.parts/env-example.toml`?** Older pages told some readers to leave it out. Then leave it out of the command, and also each file that you had before you took these: it is yours. No name left? Then skip the command.
+
+```shell
+git rm .env.example .parts/env-example.toml
 ```
 
 Then:

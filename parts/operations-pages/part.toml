@@ -1,7 +1,7 @@
 id = "operations-pages"
 group = "docs"
 title = "Runbooks and postmortems"
-what = "Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. They replace one page that holds everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/)."
+what = "Two folders for an app that several people keep running: the steps for each job or failure, and a report on each outage. With them, `run.md` does not have to hold everything. The reports are what Google calls [postmortems](https://sre.google/sre-book/postmortem-culture/)."
 place = "package"
 needs = "Several people keep your app running. For one person, the part `operations` is enough."
 check = ""
