@@ -1,10 +1,8 @@
-# repo-parts
+# project-folder-structures
 
 **A well-arranged folder structure for your project. What you make in it is yours.**
 
 Each thing has its place, so you, other people and coding agents find it quickly. Take a whole skeleton for a new project, or one part for a project that you already have. You get folders, short pages that say what goes where, and small files such as a first test. A new program also begins with a few lines of code, in most kinds from the official starter of its tool, such as Next.js.
-
-Repo is short for repository: a project folder whose history Git keeps.
 
 **You have a project already?** Choose from [the list of parts](#parts), such as tests, a changelog or a page for coding agents. **Your coding agent does the work?** [Copy a text for it](#with-a-coding-agent).
 
@@ -86,7 +84,7 @@ Each part has a page with all its steps. It shows which files you get, and you c
 For example, the part [`security-policy`](parts/security-policy/README.md) adds a page that tells people how to report a security hole. Its page first has you download this collection next to your project. Then you look, which changes nothing:
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part look security-policy
+git -c alias.part='!sh ../project-folder-structures/part.sh' part look security-policy
 ```
 
 ```text
@@ -206,7 +204,7 @@ Copy one of these, change the first line and give it to your agent. For a new pr
 
 ```text
 Set up a new Python library called my-project, in a new folder inside this one.
-Follow https://raw.githubusercontent.com/nguyenquocduyloc/repo-parts/main/README.md
+Follow https://raw.githubusercontent.com/locnqd/project-folder-structures/main/README.md
 and its links. Read them with curl: search results can be old.
 Show me the tree and the list of parts from the page, and wait for my choice.
 Before I choose, create, download and install nothing.
@@ -221,7 +219,7 @@ For a project that you already have, start it in that project:
 
 ```text
 Add decision records to the project in this folder.
-Follow https://raw.githubusercontent.com/nguyenquocduyloc/repo-parts/main/README.md
+Follow https://raw.githubusercontent.com/locnqd/project-folder-structures/main/README.md
 and its links. Read them with curl: search results can be old.
 Show me the parts that fit, with what each creates, changes and installs, and wait.
 Before I choose, create, download and install nothing.
@@ -238,7 +236,7 @@ Stop and tell me if a command does not show what the page says.
 - `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
-- Every Monday the commands are tried on Windows, macOS and Linux. [See how the last runs ended](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule).
+- Every Monday the commands are tried on Windows, macOS and Linux. [See how the last runs ended](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule).
 
 ## Use it freely
 

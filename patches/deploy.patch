@@ -1,7 +1,7 @@
 row: | File that puts the program online | `{}/` |
 path: deploy
 also: infra ops deployment
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..744d3b7b3c4d2f57243c44d524492b82680d327f

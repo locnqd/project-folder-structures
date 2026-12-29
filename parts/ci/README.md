@@ -15,4 +15,4 @@ Choose what you use:
 - [Python workspace with uv](uv-workspace.md)
 - [Vite and FastAPI](vite-fastapi.md)
 
-No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).

@@ -1,7 +1,7 @@
 row: | Picture, icon or font that the app shows | `{}/`, in the folder of its type |
 path: src/assets
 also: assets img images src/images
-source: https://github.com/nguyenquocduyloc/repo-parts
+source: https://github.com/locnqd/project-folder-structures
 diff --git a/README.md b/README.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..8ba86a66bd59144cc17460e4b86059b80c83d6bf

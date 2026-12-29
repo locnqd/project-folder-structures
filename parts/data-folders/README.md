@@ -38,10 +38,10 @@ You see an empty line. If not, go to the folder above and repeat.
 ## 2. Download the parts next to your project
 
 ```shell
-git clone https://github.com/nguyenquocduyloc/repo-parts ../repo-parts
+git clone https://github.com/locnqd/project-folder-structures ../project-folder-structures
 ```
 
-If it says `already exists`, write any name that is not taken yet, such as `../repo-parts-2`, here and in all later commands.
+If it says `already exists`, write any name that is not taken yet, such as `../project-folder-structures-2`, here and in all later commands.
 
 The commands below run the script [`part.sh`](../../part.sh) from that folder. It uses Git and the tools that come with Git. You can read it first. On Windows, one of them can take half a minute.
 
@@ -60,7 +60,7 @@ Do your scripts look for the data in another folder? Then write that path.
 This changes nothing:
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part look data-folders=data
+git -c alias.part='!sh ../project-folder-structures/part.sh' part look data-folders=data
 ```
 
 You see:
@@ -89,7 +89,7 @@ Do you have files there already? Then some lines differ, and all your files stay
 Do not commit yet: the row for `AGENTS.md` comes first.
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part add data-folders=data
+git -c alias.part='!sh ../project-folder-structures/part.sh' part add data-folders=data
 ```
 
 You see:
@@ -129,7 +129,7 @@ This prints nothing.
 This looks in `AGENTS.md` for each path of what you added this way, as its row writes it, between backticks: your own words may differ, the path may not.
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part check
+git -c alias.part='!sh ../project-folder-structures/part.sh' part check
 ```
 
 You see:
@@ -181,7 +181,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 ## If something goes wrong
 
 - A line that begins with `stop:` says what to do.
-- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../repo-parts`. Write its real place in the command.
+- An error that names `part.sh`, without `stop:`: the folder from step 2 is not at `../project-folder-structures`. Write its real place in the command.
 - Did you or your computer stop `add` in the middle? Files may be there with no note. This shows them, with `A` or `??`:
 
   ```shell
@@ -205,7 +205,7 @@ Took them all out? Then `part remove` finds no file and says `None of its files 
 In the top folder of your project:
 
 ```shell
-git -c alias.part='!sh ../repo-parts/part.sh' part remove data-folders=data
+git -c alias.part='!sh ../project-folder-structures/part.sh' part remove data-folders=data
 ```
 
 You see:
@@ -286,4 +286,4 @@ Then:
 git commit -m "Remove the files of data-folders"
 ```
 
-Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/nguyenquocduyloc/repo-parts/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+Files in `.parts/` are notes of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
