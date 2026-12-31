@@ -120,7 +120,7 @@ These hold for every coding agent. The user is the person who gives out the work
 
 You have a section "Limits" already? Put only the points that you miss into your own section.
 
-These are strict answers to start with. Change them as you like, such as the last one to "agents, when all tests pass".
+These are strict answers to start with. Change them as you like, but keep the last one: an agent may merge a change for you only when you named it in the chat.
 
 This is a text, not a lock: an agent can still do whatever its access allows. If your agent program does not read `AGENTS.md`, put the section into the file that it reads.
 
