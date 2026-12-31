@@ -166,4 +166,4 @@ git -c alias.part='!sh ../project-folder-structures/part.sh' part look python-ap
 - **Other commands**, such as `uv run python -m pytest`: run them in `packages/ui`.
 - **An `AGENTS.md` in the top folder:** if its row "Test" is for all projects, take it and "Test one member" out only with the last test of all, not of `packages/ui`. Run `git add` for each `AGENTS.md` that you changed.
 
-`.parts/python-app.first-test.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+`.parts/python-app.first-test.top.toml` is a note of what you took. No credit needed ([MIT-0](../../LICENSE)). Set to be tried every Monday on Windows, macOS and Linux: [see how the runs ended](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule).

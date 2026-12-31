@@ -24,7 +24,7 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://github.com/locnqd/project-folder-structures"
 NEAR = "../project-folder-structures"  # where a reader has the collection, seen from the project
-RUNS = f"{SOURCE}/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess"
+RUNS = f"{SOURCE}/actions/workflows/try.yml?query=event%3Aschedule"
 MADE = "<!-- Written by tools/build.py. Change {}, not this page. -->"
 MARKER = re.compile(r"<<(\w+)>>")
 
@@ -552,7 +552,7 @@ def here(names: list[str], eco: str | None, folder: str = "", paths: dict[str, s
     ]
 
 
-FREE = f"No credit needed ([MIT-0]({{}}LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass]({RUNS})."
+FREE = f"No credit needed ([MIT-0]({{}}LICENSE)). Set to be tried every Monday on Windows, macOS and Linux: [see how the runs ended]({RUNS})."
 GIT = "- `git --version` shows a version number. Git keeps the history of your files."
 START = "git status --short --untracked-files=all"
 SAVED = f"- `{START}` prints nothing, or only `??` lines: loose files, which may stay. Commit (save in Git) anything else first{{}}, but never `.env`."

@@ -236,7 +236,7 @@ Stop and tell me if a command does not show what the page says.
 - `part.sh` is a short script that runs on your computer. You can read it first.
 - Later steps install packages and run code, also code of the part. The page names each file that they write, or lets Git show it.
 - Your project does not depend on this repository afterwards.
-- Every Monday the commands are tried on Windows, macOS and Linux. [See how the last runs ended](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule).
+- The commands are set to be tried every Monday on Windows, macOS and Linux. [See how the runs ended](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule).
 
 ## Use it freely
 

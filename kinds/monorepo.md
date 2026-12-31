@@ -330,4 +330,4 @@ Nothing moves. Each new member is a step of its own: begin from saved work, in t
 - Run `uv lock`, which writes the new member into `uv.lock`. Then save everything as in step 7.
 - Only now add parts to it, such as [`first-test`](../parts/first-test/python.md). "Several projects in one repository" on that page says how its commands change. Write `apps/my-app` where it says `packages/ui`.
 
-To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Tested every Monday on Windows, macOS and Linux: [last pass](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule+is%3Asuccess).
+To add or remove a part later, open its page. Files in `.parts/` are only notes of what you took. No credit needed ([MIT-0](../LICENSE)). Set to be tried every Monday on Windows, macOS and Linux: [see how the runs ended](https://github.com/locnqd/project-folder-structures/actions/workflows/try.yml?query=event%3Aschedule).
